@@ -164,39 +164,46 @@ async function runM34Tests() {
   });
 
   // ==========================================================================
-  // Suite 4: Review Hub Scoping & CTA Navigation
+  // Suite 4: Popup-Only Review Bridge & Mode Selection Verification
   // ==========================================================================
-  runner.describe('Suite 4: Review Hub Scoping & CTA Navigation', () => {});
+  runner.describe('Suite 4: Popup-Only Review Bridge & Mode Selection', () => {});
 
   const hubPageContent = fs.readFileSync(
     path.resolve(process.cwd(), 'src/app/review/page.tsx'),
     'utf-8'
   );
+  const modalContent = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/components/student/ActionSelectionModal.tsx'),
+    'utf-8'
+  );
 
-  await runner.it('4.1: Cross-classroom query when classParam is absent', () => {
+  await runner.it('4.1: Vertical /review hub list is removed and redirects to /student?openReview=1', () => {
+    expect(hubPageContent.includes('HUB_MODES')).toBe(false);
+    expect(hubPageContent.includes('/student?openReview=1')).toBe(true);
+    expect(hubPageContent.includes('ActionSelectionModal')).toBe(true);
+  });
+
+  await runner.it('4.2: /review embed popup bridge uses lightweight summary=1 instead of full word list', () => {
     expect(hubPageContent.includes("authFetch('/api/words?summary=1'")).toBe(true);
-    expect(hubPageContent.includes("classroomId: null")).toBe(true);
-  });
-
-  await runner.it('4.2: Scoped classroom query when classParam is present', () => {
-    expect(hubPageContent.includes("authFetch(url, {})") || hubPageContent.includes("authFetch(url)")).toBe(true);
     expect(hubPageContent.includes("/api/words?classroomId=${encodeURIComponent(classParam)}&summary=1")).toBe(true);
+    expect(hubPageContent.includes('&filter=review')).toBe(false);
   });
 
-  await runner.it('4.3: Primary CTA links to /review/session?mode=mixed with scoping', () => {
-    expect(hubPageContent.includes("withClass('/review/session?mode=mixed')")).toBe(true);
-    expect(hubPageContent.includes("⚡ Bắt đầu phiên ôn tập ({dueCount} từ)")).toBe(true);
+  await runner.it('4.3: ActionSelectionModal exposes all review modes and custom multi-select', () => {
+    expect(modalContent.includes('/review/session?mode=mixed')).toBe(true);
+    expect(modalContent.includes('/review/session?mode=mcq')).toBe(true);
+    expect(modalContent.includes('/review/session?mode=type')).toBe(true);
+    expect(modalContent.includes('/review/session?mode=cloze')).toBe(true);
+    expect(modalContent.includes('/review/session?mode=listen')).toBe(true);
+    expect(modalContent.includes('/flashcard')).toBe(true);
+    expect(modalContent.includes('/review/session?mode=custom&items=')).toBe(true);
+  });
 
-    // Verify withClass behavior
+  await runner.it('4.4: Review session page parses both quick modes and custom items', () => {
+    expect(sessionPageContent.includes('parseReviewSessionMode')).toBe(true);
+    expect(sessionPageContent.includes('parseCustomItemModes')).toBe(true);
     expect(withClass('/review/session?mode=mixed', null)).toBe('/review/session?mode=mixed');
     expect(withClass('/review/session?mode=mixed', 'class-uuid')).toBe('/review/session?mode=mixed&class=class-uuid');
-  });
-
-  await runner.it('4.4: Zero due words offers Free Review and Practice quiz CTAs', () => {
-    expect(hubPageContent.includes("withClass('/review/session?mode=mixed&free=1')")).toBe(true);
-    expect(hubPageContent.includes("🔄 Ôn tập tự do (Tất cả từ đã học)")).toBe(true);
-    expect(hubPageContent.includes("withClass('/practice')")).toBe(true);
-    expect(hubPageContent.includes("🧠 Quiz trắc nghiệm")).toBe(true);
   });
 
   // ==========================================================================

@@ -80,6 +80,15 @@ function readInitialJoinClassParam(): string | null {
   }
 }
 
+function readInitialOpenReviewParam(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URLSearchParams(window.location.search).get('openReview') === '1';
+  } catch {
+    return false;
+  }
+}
+
 function scopeParamFor(scope: string): string {
   return scope && scope !== '__personal__'
     ? `&classroomId=${encodeURIComponent(scope)}`
@@ -176,7 +185,10 @@ export function useStudentDashboard() {
   const isJoinModalOpen = isHydrated ? joinModalOpenState : false;
 
   // Action Selection Modal
-  const [actionModalType, setActionModalType] = useState<ActionSelectionType | null>(null);
+  const [initialOpenReviewParam] = useState<boolean>(() => readInitialOpenReviewParam());
+  const [actionModalType, setActionModalType] = useState<ActionSelectionType | null>(() =>
+    initialOpenReviewParam ? 'review' : null,
+  );
 
   // Summary counts (never flash personal counts on cold ?class=<id>)
   const initialSummary = isInitialPersonal
@@ -631,19 +643,27 @@ export function useStudentDashboard() {
     };
   }, []);
 
-  // Strip ?joinClass=... from URL without touching state
+  // Strip ?joinClass=... and ?openReview=1 from URL without touching state
   useEffect(() => {
-    if (!initialJoinParam || typeof window === 'undefined') return;
+    if ((!initialJoinParam && !initialOpenReviewParam) || typeof window === 'undefined') return;
     try {
       const url = new URL(window.location.href);
+      let changed = false;
       if (url.searchParams.has('joinClass')) {
         url.searchParams.delete('joinClass');
+        changed = true;
+      }
+      if (url.searchParams.has('openReview')) {
+        url.searchParams.delete('openReview');
+        changed = true;
+      }
+      if (changed) {
         window.history.replaceState({}, '', url.toString());
       }
     } catch {
       // ignore
     }
-  }, [initialJoinParam]);
+  }, [initialJoinParam, initialOpenReviewParam]);
 
   const handleSwitchScope = useCallback(
     (newScope: string) => {
@@ -804,7 +824,7 @@ export function useStudentDashboard() {
     isFreePlan,
     greeting,
     mascotMood,
-    actionModalType,
+    actionModalType: isHydrated ? actionModalType : null,
     setActionModalType,
     milestonePopup,
     setMilestonePopup,

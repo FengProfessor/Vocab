@@ -5,8 +5,8 @@
 
 import { judgeAnswer, type Verdict } from '@/lib/study';
 
-/** Session mode do user chọn trên hub. */
-export type ReviewSessionMode = 'mixed' | 'cloze' | 'listen' | 'mcq' | 'type' | 'flash';
+/** Session mode do user chọn trên popup. */
+export type ReviewSessionMode = 'mixed' | 'cloze' | 'listen' | 'mcq' | 'type' | 'flash' | 'custom';
 
 /** Item mode thực thi trong 1 card. */
 export type ItemMode =
@@ -17,6 +17,137 @@ export type ItemMode =
   | 'listen_mcq' // nghe → 4 EN
   | 'listen_type' // nghe → gõ (dictation)
   | 'type_vi_en'; // nghĩa → gõ EN
+
+export const ALL_ITEM_MODES: readonly ItemMode[] = [
+  'mcq_vi_en',
+  'mcq_en_vi',
+  'cloze_mcq',
+  'cloze_type',
+  'listen_mcq',
+  'listen_type',
+  'type_vi_en',
+] as const;
+
+export const ITEM_MODE_OPTIONS: ReadonlyArray<{
+  id: ItemMode;
+  emoji: string;
+  title: string;
+  desc: string;
+  group: 'mcq' | 'type';
+}> = [
+  {
+    id: 'mcq_vi_en',
+    emoji: '🅰️',
+    title: 'Nghĩa → chọn từ',
+    desc: 'Xem nghĩa Việt, chọn từ tiếng Anh',
+    group: 'mcq',
+  },
+  {
+    id: 'mcq_en_vi',
+    emoji: '🅱️',
+    title: 'Từ → chọn nghĩa',
+    desc: 'Xem từ tiếng Anh, chọn nghĩa Việt',
+    group: 'mcq',
+  },
+  {
+    id: 'cloze_mcq',
+    emoji: '🧩',
+    title: 'Điền câu (chọn)',
+    desc: 'Chọn từ điền vào chỗ trống',
+    group: 'mcq',
+  },
+  {
+    id: 'listen_mcq',
+    emoji: '🎧',
+    title: 'Nghe → chọn từ',
+    desc: 'Nghe phát âm, chọn 1 trong 4 từ',
+    group: 'mcq',
+  },
+  {
+    id: 'type_vi_en',
+    emoji: '⌨️',
+    title: 'Nghĩa → gõ từ',
+    desc: 'Xem nghĩa Việt, gõ chính tả từ',
+    group: 'type',
+  },
+  {
+    id: 'cloze_type',
+    emoji: '✏️',
+    title: 'Điền câu (gõ)',
+    desc: 'Gõ từ vào chỗ trống trong câu',
+    group: 'type',
+  },
+  {
+    id: 'listen_type',
+    emoji: '✍️',
+    title: 'Nghe → gõ từ',
+    desc: 'Nghe phát âm và chép chính tả',
+    group: 'type',
+  },
+];
+
+const VALID_ITEM_MODE_SET = new Set<string>(ALL_ITEM_MODES);
+
+export function parseReviewSessionMode(raw: string | null | undefined): ReviewSessionMode {
+  if (
+    raw === 'mixed' ||
+    raw === 'cloze' ||
+    raw === 'listen' ||
+    raw === 'mcq' ||
+    raw === 'type' ||
+    raw === 'custom'
+  ) {
+    return raw;
+  }
+  return 'mixed';
+}
+
+export function parseCustomItemModes(raw: string | null | undefined): ItemMode[] {
+  if (!raw || typeof raw !== 'string') return [];
+  const seen = new Set<ItemMode>();
+  const result: ItemMode[] = [];
+  for (const part of raw.split(',')) {
+    const trimmed = part.trim();
+    if (VALID_ITEM_MODE_SET.has(trimmed)) {
+      const m = trimmed as ItemMode;
+      if (!seen.has(m)) {
+        seen.add(m);
+        result.push(m);
+      }
+    }
+  }
+  return result;
+}
+
+export function sessionModeLabel(
+  session: ReviewSessionMode,
+  customModes?: readonly ItemMode[],
+): string {
+  switch (session) {
+    case 'mcq':
+      return 'Trắc nghiệm';
+    case 'type':
+      return 'Gõ từ';
+    case 'cloze':
+      return 'Điền vào câu';
+    case 'listen':
+      return 'Luyện nghe';
+    case 'flash':
+      return 'Flashcard';
+    case 'custom': {
+      if (customModes && customModes.length === 1) {
+        return itemModeLabel(customModes[0]).vi;
+      }
+      if (customModes && customModes.length > 1) {
+        return `Tự chọn (${customModes.length} dạng)`;
+      }
+      return 'Ôn hỗn hợp';
+    }
+    case 'mixed':
+    default:
+      return 'Ôn hỗn hợp';
+  }
+}
 
 export interface ReviewWordLike {
   id: string;
@@ -659,6 +790,7 @@ export function pickItemMode(
   session: ReviewSessionMode,
   _poolHasExamples?: boolean,
   lastMode?: ItemMode | null,
+  customModes?: readonly ItemMode[],
 ): ItemMode {
   const level = word.srsLevel ?? 0;
   // Chỉ coi cloze-able khi example thực sự chứa target (không fallback stem "___")
@@ -666,6 +798,42 @@ export function pickItemMode(
   const hasExample = Boolean(
     cloze && cloze.stem.includes('___') && cloze.stem !== '___' && cloze.full !== cloze.answer,
   );
+
+  if (session === 'custom') {
+    const seen = new Set<ItemMode>();
+    const selected: ItemMode[] = [];
+    for (const m of customModes ?? []) {
+      if (VALID_ITEM_MODE_SET.has(m) && !seen.has(m)) {
+        seen.add(m);
+        selected.push(m);
+      }
+    }
+    if (selected.length > 0) {
+      const eligible = hasExample
+        ? selected
+        : selected.filter((m) => m !== 'cloze_mcq' && m !== 'cloze_type');
+      if (eligible.length > 0) {
+        return pickWeighted(
+          eligible.map((mode) => ({ mode, weight: 1 })),
+          lastMode,
+        );
+      }
+      // Chỉ chọn cloze_* nhưng từ không có câu ví dụ phù hợp → giữ đúng phong cách chọn/gõ
+      const hasClozeMcq = selected.includes('cloze_mcq');
+      const hasClozeType = selected.includes('cloze_type');
+      if (hasClozeMcq && hasClozeType) {
+        return pickWeighted(
+          [
+            { mode: 'mcq_vi_en', weight: 0.5 },
+            { mode: 'type_vi_en', weight: 0.5 },
+          ],
+          lastMode,
+        );
+      }
+      if (hasClozeMcq) return 'mcq_vi_en';
+      return 'type_vi_en';
+    }
+  }
 
   if (session === 'cloze') {
     if (!hasExample) return 'type_vi_en';

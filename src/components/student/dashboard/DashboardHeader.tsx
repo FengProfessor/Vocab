@@ -20,6 +20,7 @@ interface DashboardHeaderProps {
   studyStreak: number;
   gamification: UserGamification;
   classroomId: string | null;
+  onOpenReview?: () => void;
 }
 
 export function DashboardHeader({
@@ -36,6 +37,7 @@ export function DashboardHeader({
   studyStreak,
   gamification,
   classroomId,
+  onOpenReview,
 }: DashboardHeaderProps) {
   const firstName = profile?.full_name?.split(' ')[0] || 'bạn';
 
@@ -87,6 +89,7 @@ export function DashboardHeader({
             dailyGoalXp={gamification.today_xp}
             dailyGoal={gamification.daily_goal}
             classroomId={classroomId}
+            onOpenReview={onOpenReview}
           />
         </div>
       </div>

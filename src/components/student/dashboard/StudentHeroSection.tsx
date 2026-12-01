@@ -8,7 +8,6 @@ import type { ActiveVocabPack } from './types';
 
 interface StudentHeroSectionProps {
   learnHref: string;
-  reviewHref: string;
   verbDrillHref: string;
   reviewSessionHref: (mode: string) => string;
   learnHeaderLink: ReactNode;
@@ -19,7 +18,6 @@ interface StudentHeroSectionProps {
 
 export function StudentHeroSection({
   learnHref,
-  reviewHref,
   verbDrillHref,
   reviewSessionHref,
   learnHeaderLink,
@@ -82,13 +80,14 @@ export function StudentHeroSection({
         <div className="group relative flex flex-col justify-between rounded-xl border border-emerald-300/70 bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 p-2 px-2.5 text-white shadow-sm shadow-emerald-500/10 transition-all hover:shadow-md hover:shadow-emerald-500/20 md:p-2.5 md:px-3">
           <div className="flex items-center justify-between gap-2.5">
             {reviewHeaderLink}
-            <Link
-              href={reviewHref}
-              aria-label="Bắt đầu ôn tập FSRS"
-              className="hidden h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white font-bold text-emerald-700 shadow-xs transition-transform group-hover:translate-x-0.5 md:flex"
+            <button
+              type="button"
+              onClick={() => onOpenActionModal('review')}
+              aria-label="Chọn chế độ ôn tập FSRS"
+              className="hidden h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md bg-white font-bold text-emerald-700 shadow-xs transition-transform group-hover:translate-x-0.5 md:flex"
             >
               <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            </button>
           </div>
 
           <div className="mt-1.5 flex items-center justify-end border-t border-white/15 pt-1 md:mt-2 md:flex-wrap md:justify-start md:gap-1 md:pt-1.5">
@@ -124,10 +123,10 @@ export function StudentHeroSection({
               type="button"
               onClick={() => onOpenActionModal('review')}
               className="inline-flex h-5.5 w-full cursor-pointer items-center justify-center gap-1 rounded bg-white/15 px-2 text-[10px] font-extrabold text-white backdrop-blur-sm transition hover:bg-white/25 md:ml-auto md:h-6 md:w-auto"
-              title="Xem tất cả 5 chế độ ôn tập FSRS"
+              title="Chọn chế độ & dạng bài ôn tập FSRS"
             >
               <SlidersHorizontal className="h-2.5 w-2.5" />
-              <span>Tất cả</span>
+              <span>Chọn dạng</span>
             </button>
           </div>
         </div>
