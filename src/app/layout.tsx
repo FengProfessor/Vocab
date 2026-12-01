@@ -8,6 +8,7 @@ import { PostHogProvider } from '@/components/PostHogProvider';
 import { ClientBoot } from '@/components/ClientBoot';
 import { DevFcmButton } from '@/components/DevFcmButton';
 import { StudentProvider } from '@/components/student/StudentProvider';
+import { GlobalReviewModal } from '@/components/student/GlobalReviewModal';
 import { VocabLookupProvider } from '@/components/vocab/VocabLookupProvider';
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -122,6 +123,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <VocabLookupProvider>
                 {children}
               </VocabLookupProvider>
+              <GlobalReviewModal />
             </StudentProvider>
           </ErrorBoundary>
           {/* Nút Test Firebase — CHỈ hiện ở môi trường dev trên /test-fcm hoặc ?debugFcm=1 */}

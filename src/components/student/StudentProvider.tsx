@@ -9,13 +9,7 @@ import React, {
   useMemo,
   type ReactNode,
 } from 'react';
-import dynamic from 'next/dynamic';
 import type { AppSession as Session } from '@/lib/app-session-types';
-
-const ActionSelectionModal = dynamic(
-  () => import('@/components/student/ActionSelectionModal').then((m) => m.ActionSelectionModal),
-  { ssr: false },
-);
 import { supabase, type Profile, type UserGamification } from '@/lib/supabase';
 import { effectiveCurrentStreak } from '@/lib/gamification';
 import { authFetch } from '@/lib/auth-fetch';
@@ -54,6 +48,10 @@ export interface ReviewModalOptions {
   reviewDueCount?: number;
 }
 
+export interface ReviewModalState extends ReviewModalOptions {
+  open: boolean;
+}
+
 export interface StudentContextValue {
   session: Session | null;
   profile: ShellProfile | null;
@@ -61,6 +59,7 @@ export interface StudentContextValue {
   wordSummary: WordSummaryData;
   isTeacherUser: boolean;
   isLoading: boolean;
+  reviewModal: ReviewModalState;
   refreshProfile: () => Promise<void>;
   refreshGamification: () => Promise<void>;
   refreshWordSummary: () => Promise<void>;
@@ -337,11 +336,7 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
     return readLastProfileCache()?.role === 'teacher';
   });
   const [isLoading, setIsLoading] = useState<boolean>(() => !readLastProfileCache());
-  const [reviewModal, setReviewModal] = useState<{
-    open: boolean;
-    classroomId?: string | null;
-    reviewDueCount?: number;
-  }>({ open: false });
+  const [reviewModal, setReviewModal] = useState<ReviewModalState>({ open: false });
 
   const openReviewModal = useCallback((opts?: ReviewModalOptions) => {
     setReviewModal({
@@ -770,6 +765,7 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
       wordSummary,
       isTeacherUser,
       isLoading,
+      reviewModal,
       refreshProfile,
       refreshGamification,
       refreshWordSummary,
@@ -784,6 +780,7 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
       wordSummary,
       isTeacherUser,
       isLoading,
+      reviewModal,
       refreshProfile,
       refreshGamification,
       refreshWordSummary,
@@ -796,18 +793,6 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
   return (
     <StudentContext.Provider value={value}>
       {children}
-      {reviewModal.open && (
-        <ActionSelectionModal
-          type="review"
-          onClose={closeReviewModal}
-          reviewDueCount={reviewModal.reviewDueCount ?? wordSummary.reviewDueCount}
-          currentClassScope={
-            reviewModal.classroomId !== undefined
-              ? reviewModal.classroomId
-              : wordSummary.classroomId
-          }
-        />
-      )}
     </StudentContext.Provider>
   );
 }
