@@ -27,6 +27,7 @@ import {
 import { ExampleWithSub } from '@/components/study/ExampleWithSub';
 import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
 import { useOptionalVocabLookup } from '@/components/vocab/VocabLookupProvider';
+import { useStudentContext } from '@/components/student/StudentProvider';
 import { parseIpa } from '@/lib/study';
 import { resolveImageSrc } from '@/lib/media-url';
 
@@ -82,6 +83,7 @@ function formatNextReview(iso?: string, level?: number): string {
 
 export function WordDetailModal({ wordId, onClose, onDeleted }: WordDetailModalProps) {
   const router = useRouter();
+  const studentCtx = useStudentContext();
   const vocabLookup = useOptionalVocabLookup();
   const closeLookup = vocabLookup?.closeLookup;
   const [word, setWord] = useState<WordDetail | null>(null);
@@ -239,8 +241,13 @@ export function WordDetailModal({ wordId, onClose, onDeleted }: WordDetailModalP
 
   const handleReview = useCallback(() => {
     if (!word) return;
-    router.push(`/review?class=${word.classroom_id}`);
-  }, [router, word]);
+    if (studentCtx) {
+      onClose();
+      studentCtx.openReviewModal({ classroomId: word.classroom_id });
+      return;
+    }
+    router.push(`/student?openReview=1&class=${encodeURIComponent(word.classroom_id)}`);
+  }, [onClose, router, studentCtx, word]);
 
   if (!open) return null;
 

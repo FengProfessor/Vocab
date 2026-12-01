@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Bell, BookOpen, Flame, Target, X } from 'lucide-react';
 import Link from 'next/link';
+import { useStudentContext } from '@/components/student/StudentProvider';
 
 interface Notification {
   id: string;
@@ -10,6 +11,7 @@ interface Notification {
   title: string;
   description: string;
   href?: string;
+  onClick?: () => void;
   color: string;
 }
 
@@ -20,6 +22,7 @@ interface NotificationBellProps {
   dailyGoalXp: number;
   dailyGoal: number;
   classroomId: string | null;
+  onOpenReview?: () => void;
 }
 
 export function NotificationBell({
@@ -29,9 +32,11 @@ export function NotificationBell({
   dailyGoalXp,
   dailyGoal,
   classroomId,
+  onOpenReview,
 }: NotificationBellProps) {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const studentCtx = useStudentContext();
 
   // Đóng dropdown khi click ngoài
   useEffect(() => {
@@ -47,9 +52,16 @@ export function NotificationBell({
   // Tính toán notifications từ business logic — không cần bảng DB riêng
   const notifications: Notification[] = [];
 
-  const reviewHref = classroomId && classroomId !== '__personal__'
-    ? `/review?class=${encodeURIComponent(classroomId)}`
-    : '/review';
+  const handleOpenReview = () => {
+    if (onOpenReview) {
+      onOpenReview();
+      return;
+    }
+    studentCtx?.openReviewModal({
+      classroomId,
+      reviewDueCount: dueCount,
+    });
+  };
 
   if (dueCount > 0) {
     notifications.push({
@@ -57,7 +69,7 @@ export function NotificationBell({
       icon: <BookOpen className="h-4 w-4" />,
       title: `${dueCount} từ cần ôn hôm nay`,
       description: 'Đừng để streak bị gãy!',
-      href: reviewHref,
+      onClick: handleOpenReview,
       color: 'text-amber-500 bg-amber-500/10',
     });
   }
@@ -79,7 +91,7 @@ export function NotificationBell({
       icon: <Flame className="h-4 w-4" />,
       title: `Streak ${streak} ngày — bảo vệ ngay!`,
       description: `Còn ${dailyGoal - dailyGoalXp} XP nữa để đạt mục tiêu hôm nay`,
-      href: reviewHref,
+      onClick: handleOpenReview,
       color: 'text-orange-500 bg-orange-500/10',
     });
   }
@@ -139,6 +151,18 @@ export function NotificationBell({
                 <Link key={n.id} href={n.href} onClick={() => setIsOpen(false)}>
                   {inner}
                 </Link>
+              ) : n.onClick ? (
+                <button
+                  key={n.id}
+                  type="button"
+                  className="w-full text-left"
+                  onClick={() => {
+                    setIsOpen(false);
+                    n.onClick?.();
+                  }}
+                >
+                  {inner}
+                </button>
               ) : (
                 <div key={n.id}>{inner}</div>
               );

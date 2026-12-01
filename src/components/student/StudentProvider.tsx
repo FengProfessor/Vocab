@@ -9,7 +9,13 @@ import React, {
   useMemo,
   type ReactNode,
 } from 'react';
+import dynamic from 'next/dynamic';
 import type { AppSession as Session } from '@/lib/app-session-types';
+
+const ActionSelectionModal = dynamic(
+  () => import('@/components/student/ActionSelectionModal').then((m) => m.ActionSelectionModal),
+  { ssr: false },
+);
 import { supabase, type Profile, type UserGamification } from '@/lib/supabase';
 import { effectiveCurrentStreak } from '@/lib/gamification';
 import { authFetch } from '@/lib/auth-fetch';
@@ -43,6 +49,11 @@ export interface WordSummaryData {
   levelCounts?: number[];
 }
 
+export interface ReviewModalOptions {
+  classroomId?: string | null;
+  reviewDueCount?: number;
+}
+
 export interface StudentContextValue {
   session: Session | null;
   profile: ShellProfile | null;
@@ -54,6 +65,8 @@ export interface StudentContextValue {
   refreshGamification: () => Promise<void>;
   refreshWordSummary: () => Promise<void>;
   updateWordSummary: (counts: Partial<WordSummaryData>) => void;
+  openReviewModal: (opts?: ReviewModalOptions) => void;
+  closeReviewModal: () => void;
 }
 
 const DEFAULT_GAMIFICATION: UserGamification = {
@@ -324,6 +337,23 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
     return readLastProfileCache()?.role === 'teacher';
   });
   const [isLoading, setIsLoading] = useState<boolean>(() => !readLastProfileCache());
+  const [reviewModal, setReviewModal] = useState<{
+    open: boolean;
+    classroomId?: string | null;
+    reviewDueCount?: number;
+  }>({ open: false });
+
+  const openReviewModal = useCallback((opts?: ReviewModalOptions) => {
+    setReviewModal({
+      open: true,
+      classroomId: opts?.classroomId,
+      reviewDueCount: opts?.reviewDueCount,
+    });
+  }, []);
+
+  const closeReviewModal = useCallback(() => {
+    setReviewModal({ open: false });
+  }, []);
 
   const refreshProfile = useCallback(async () => {
     if (!session?.user?.id) return;
@@ -744,6 +774,8 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
       refreshGamification,
       refreshWordSummary,
       updateWordSummary,
+      openReviewModal,
+      closeReviewModal,
     }),
     [
       session,
@@ -756,10 +788,28 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
       refreshGamification,
       refreshWordSummary,
       updateWordSummary,
+      openReviewModal,
+      closeReviewModal,
     ],
   );
 
-  return <StudentContext.Provider value={value}>{children}</StudentContext.Provider>;
+  return (
+    <StudentContext.Provider value={value}>
+      {children}
+      {reviewModal.open && (
+        <ActionSelectionModal
+          type="review"
+          onClose={closeReviewModal}
+          reviewDueCount={reviewModal.reviewDueCount ?? wordSummary.reviewDueCount}
+          currentClassScope={
+            reviewModal.classroomId !== undefined
+              ? reviewModal.classroomId
+              : wordSummary.classroomId
+          }
+        />
+      )}
+    </StudentContext.Provider>
+  );
 }
 
 export function StudentProvider({ children }: { children: ReactNode }) {

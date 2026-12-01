@@ -8,7 +8,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  ArrowRight, ChevronLeft, Loader2, Snail, Volume2,
+  ArrowRight, ChevronLeft, Loader2, SlidersHorizontal, Snail, Volume2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase, type WordFamilyEntry } from '@/lib/supabase';
@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { StudentShell } from '@/components/student/StudentShell';
+import { useStudentContext } from '@/components/student/StudentProvider';
 import {
   speak, canAutoFocus, parseIpa, type Verdict,
 } from '@/lib/study';
@@ -31,8 +32,11 @@ import {
   buildWordChoices,
   itemModeLabel,
   makeCloze,
+  parseCustomItemModes,
+  parseReviewSessionMode,
   pickItemMode,
   resultToQuality,
+  sessionModeLabel,
   shuffle,
   verdictAndQuality,
 } from '@/lib/review-modes';
@@ -121,15 +125,19 @@ export function formatNextDue(isoString: string, now: Date = new Date()): string
   }
 }
 
-function parseSessionMode(raw: string | null): ReviewSessionMode {
-  if (raw === 'cloze' || raw === 'listen' || raw === 'mixed') return raw;
-  return 'mixed';
-}
-
 function SessionContent() {
   const router = useRouter();
+  const studentCtx = useStudentContext();
   const searchParams = useSearchParams();
-  const sessionMode = parseSessionMode(searchParams.get('mode'));
+  const sessionMode = parseReviewSessionMode(searchParams.get('mode'));
+  const itemsParam = searchParams.get('items');
+  const customModes = useMemo(() => parseCustomItemModes(itemsParam), [itemsParam]);
+  const customModesKey = customModes.join(',');
+  const isClozeOnly =
+    sessionMode === 'cloze' ||
+    (sessionMode === 'custom' &&
+      customModes.length > 0 &&
+      customModes.every((m) => m === 'cloze_mcq' || m === 'cloze_type'));
   const classParam = searchParams.get('class');
   const freeParam = searchParams.get('free');
 
@@ -183,7 +191,12 @@ function SessionContent() {
 
   const modeMeta = useMemo(() => itemModeLabel(itemMode), [itemMode]);
 
-  const setupCard = useCallback((word: WordItem, all: WordItem[], mode: ReviewSessionMode) => {
+  const setupCard = useCallback((
+    word: WordItem,
+    all: WordItem[],
+    mode: ReviewSessionMode,
+    custom?: readonly ItemMode[],
+  ) => {
     // Hủy auto-play + audio từ thẻ trước (lookup freeDict có thể còn treo)
     if (listenTimer.current) {
       clearTimeout(listenTimer.current);
@@ -199,7 +212,7 @@ function SessionContent() {
       const c = makeCloze(w.example, w.word);
       return Boolean(c && c.stem.includes('___') && c.stem !== '___' && c.full !== c.answer);
     });
-    const im = pickItemMode(word, mode, hasEx, lastModeRef.current ?? undefined);
+    const im = pickItemMode(word, mode, hasEx, lastModeRef.current ?? undefined, custom);
     lastModeRef.current = im;
     setItemMode(im);
     setInput('');
@@ -340,6 +353,14 @@ function SessionContent() {
       // Deduplicate words so a word is not reviewed twice in the same session
       freeWords = deduplicateWords(freeWords);
 
+      if (isClozeOnly) {
+        const withEx = freeWords.filter((w) => {
+          const c = makeCloze(w.example, w.word);
+          return Boolean(w.example?.trim() && c && c.stem.includes('___') && c.stem !== '___');
+        });
+        if (withEx.length >= 2) freeWords = withEx;
+      }
+
       if (freeWords.length === 0) {
         toast.info('Chưa có từ nào trong kho từ để ôn tập tự do.');
         setIsLoadingFree(false);
@@ -355,7 +376,7 @@ function SessionContent() {
       setStats({ correct: 0, close: 0, wrong: 0 });
       setDone(false);
       setCurrent(shuffled[0]);
-      setupCard(shuffled[0], shuffled, sessionMode);
+      setupCard(shuffled[0], shuffled, sessionMode, customModes);
       toast.success(`Đã nạp ${shuffled.length} từ đã học để ôn tập tự do!`);
     } catch (err: unknown) {
       console.error('[ReviewSession] free review error:', err);
@@ -363,24 +384,34 @@ function SessionContent() {
     } finally {
       setIsLoadingFree(false);
     }
-  }, [classroomId, router, sessionMode, setupCard]);
+  }, [classroomId, customModes, isClozeOnly, router, sessionMode, setupCard]);
 
   useEffect(() => {
     const isFree = freeParam === '1';
-    const currentKey = `${classParam ?? ''}:${sessionMode}:${isFree ? '1' : '0'}`;
+    const currentKey = `${classParam ?? ''}:${sessionMode}:${customModesKey}:${isFree ? '1' : '0'}`;
     if (initializedRef.current && initKeyRef.current === currentKey) {
       return;
     }
     initializedRef.current = true;
     initKeyRef.current = currentKey;
+    let cancelled = false;
 
     const init = async () => {
+      ratedWordIdsRef.current.clear();
+      setIsFreeReview(isFree);
+      setClassroomId(classParam);
+      classroomIdRef.current = classParam;
+      setDone(false);
+      setProgress(0);
+      setStats({ correct: 0, close: 0, wrong: 0 });
+      setIsLoading(true);
       let hasCached = false;
       const isPersonalScope = !classParam || classParam === '__personal__';
       const hydrateFromIndexedDB = async (uid: string) => {
         if (isFree || !isPersonalScope) return;
         try {
           const cachedWords = await getOfflineStudyQueue(uid, 'review');
+          if (cancelled) return;
           if (cachedWords.length > 0) {
             const mapped: WordItem[] = cachedWords.map((cw) => ({
               id: cw.id,
@@ -399,7 +430,7 @@ function SessionContent() {
             }));
             const readyCached = mapped.filter(isCardReady);
             let dueCached = readyCached.filter((w) => w.isDue !== false);
-            if (sessionMode === 'cloze') {
+            if (isClozeOnly) {
               const withEx = dueCached.filter((w) => {
                 const c = makeCloze(w.example, w.word);
                 return Boolean(w.example?.trim() && c && c.stem.includes('___') && c.stem !== '___');
@@ -413,7 +444,7 @@ function SessionContent() {
               queueRef.current = [...finalDueCached];
               setTotal(finalDueCached.length);
               setCurrent(finalDueCached[0]);
-              setupCard(finalDueCached[0], readyCached.length >= 2 ? readyCached : finalDueCached, sessionMode);
+              setupCard(finalDueCached[0], readyCached.length >= 2 ? readyCached : finalDueCached, sessionMode, customModes);
               setIsLoading(false);
               hasCached = true;
               void import('@/lib/offline/audio-cache')
@@ -434,6 +465,7 @@ function SessionContent() {
           supabase.auth.getSession(),
           cachedUserId ? hydrateFromIndexedDB(cachedUserId) : Promise.resolve(),
         ]);
+        if (cancelled) return;
         const { data: { session }, error } = sessionRes;
         if (error) return;
         if (!session?.user) {
@@ -445,12 +477,14 @@ function SessionContent() {
         setUserId(user.id);
 
         if (isFree) {
+          if (cancelled) return;
           await startFreeReview();
           return;
         }
 
         if (!hasCached && user.id !== cachedUserId) {
           await hydrateFromIndexedDB(user.id);
+          if (cancelled) return;
         }
 
         const cid = classroomIdRef.current ?? classroomId;
@@ -459,7 +493,9 @@ function SessionContent() {
           : `/api/words`;
         // Ưu tiên nạp danh sách đến hạn ôn (RPC get_due_words_list, siêu nhẹ ~120ms)
         const dueRes = await authFetch(`${base}${base.includes('?') ? '&' : '?'}filter=review&limit=${SESSION_CAP}`, {});
+        if (cancelled) return;
         const dueJson = await dueRes.json().catch(() => ({ success: false }));
+        if (cancelled) return;
 
         if (!dueJson.success) {
           if (!hasCached) {
@@ -517,7 +553,9 @@ function SessionContent() {
         if (dueWords.length > 0 && dueWords.length < 4) {
           try {
             const allRes = await authFetch(`${base}${base.includes('?') ? '&' : '?'}limit=30&noCount=1`, {});
+            if (cancelled) return;
             const allJson = await allRes.json().catch(() => ({ success: false }));
+            if (cancelled) return;
             if (allJson.success && Array.isArray(allJson.data)) {
               allWords = allJson.data as WordItem[];
             }
@@ -539,7 +577,7 @@ function SessionContent() {
         }
 
         // Cloze session: ưu tiên từ có example chứa target word
-        if (sessionMode === 'cloze') {
+        if (isClozeOnly) {
           const withEx = due.filter((w) => {
             const c = makeCloze(w.example, w.word);
             return Boolean(w.example?.trim() && c && c.stem.includes('___') && c.stem !== '___');
@@ -568,13 +606,14 @@ function SessionContent() {
               .order('next_review_date', { ascending: true })
               .limit(1)
               .maybeSingle();
+            if (cancelled) return;
             if (nextDueData?.next_review_date) {
               setNextDueTime(nextDueData.next_review_date);
             }
           } catch {
             // silent
           }
-          setIsLoading(false);
+          if (!cancelled) setIsLoading(false);
           return;
         }
 
@@ -594,23 +633,26 @@ function SessionContent() {
         queueRef.current = [...due];
         setTotal(ratedWordIdsRef.current.size + due.length);
         setCurrent(due[0]);
-        setupCard(due[0], ready.length >= 2 ? ready : due, sessionMode);
+        setupCard(due[0], ready.length >= 2 ? ready : due, sessionMode, customModes);
         void import('@/lib/offline/audio-cache')
           .then((m) => m.prefetchAudioWindow(due, 0, 4))
           .catch(() => {});
       } catch (err: unknown) {
-        if (!hasCached) {
+        if (!cancelled && !hasCached) {
           const msg = err instanceof Error ? err.message : 'Unknown';
           console.error('[ReviewSession] load:', msg);
           toast.error('Lỗi tải phiên ôn.');
         }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
     void init();
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [classParam, sessionMode, freeParam]);
+  }, [classParam, sessionMode, customModesKey, freeParam]);
 
   useEffect(() => () => {
     if (advanceTimer.current) clearTimeout(advanceTimer.current);
@@ -656,11 +698,11 @@ function SessionContent() {
 
     const next = rest[0];
     setCurrent(next);
-    setupCard(next, pool.length >= 2 ? pool : rest, sessionMode);
+    setupCard(next, pool.length >= 2 ? pool : rest, sessionMode, customModes);
     void import('@/lib/offline/audio-cache')
       .then((m) => m.prefetchAudioWindow(rest, 0, 4))
       .catch(() => {});
-  }, [isFreeReview, pool, sessionMode, setupCard, total]);
+  }, [customModes, isFreeReview, pool, sessionMode, setupCard, total]);
 
   const finalize = useCallback(
     (isCorrect: boolean, isClose: boolean, quality: 0 | 3 | 4 | 5) => {
@@ -806,9 +848,15 @@ function SessionContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done, isLoading, current, choices, verdict, selected, canSkip]);
 
-  const hubHref = classroomId ? `/review?class=${encodeURIComponent(classroomId)}` : '/review';
-  const sessionTitle =
-    sessionMode === 'cloze' ? 'Cloze' : sessionMode === 'listen' ? 'Nghe' : 'Ôn hỗn hợp';
+  const homeHref = classroomId ? `/student?class=${encodeURIComponent(classroomId)}` : '/student';
+  const handleOpenModePopup = () => {
+    if (studentCtx) {
+      studentCtx.openReviewModal({ classroomId });
+      return;
+    }
+    router.push(classroomId ? `/student?openReview=1&class=${encodeURIComponent(classroomId)}` : '/student?openReview=1');
+  };
+  const sessionTitle = sessionModeLabel(sessionMode, customModes);
 
   if (isLoading) {
     return (
@@ -867,16 +915,19 @@ function SessionContent() {
             </p>
 
             <div className="pt-2 flex flex-col gap-2 w-full">
-              <Link href="/student" className="w-full">
+              <Link href={homeHref} className="w-full">
                 <Button variant="outline" className="h-11 w-full rounded-2xl font-bold border-slate-200 hover:bg-slate-50">
                   🏠 Về trang chủ
                 </Button>
               </Link>
-              <Link href={hubHref} className="w-full">
-                <Button variant="ghost" className="h-10 w-full rounded-2xl font-semibold text-slate-500 hover:text-slate-800">
-                  ← Về Hub ôn tập
-                </Button>
-              </Link>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={handleOpenModePopup}
+                className="h-10 w-full rounded-2xl font-semibold text-slate-500 hover:text-slate-800"
+              >
+                🎛️ Chọn dạng ôn khác
+              </Button>
             </div>
           </div>
         </div>
@@ -918,9 +969,17 @@ function SessionContent() {
             >
               <ArrowRight className="mr-2 h-4 w-4" /> {isFreeReview ? 'Ôn tiếp lượt khác' : 'Ôn tiếp'}
             </Button>
-            <Link href={hubHref}>
-              <Button variant="outline" className="h-12 w-full rounded-2xl font-bold">
-                <ChevronLeft className="mr-2 h-4 w-4" /> Hub ôn tập
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleOpenModePopup}
+              className="h-12 w-full rounded-2xl font-bold"
+            >
+              <SlidersHorizontal className="mr-2 h-4 w-4" /> Đổi dạng ôn
+            </Button>
+            <Link href={homeHref}>
+              <Button variant="ghost" className="h-11 w-full rounded-2xl font-semibold text-slate-600">
+                🏠 Về trang chủ
               </Button>
             </Link>
           </div>
@@ -941,8 +1000,9 @@ function SessionContent() {
       {/* Header */}
       <div className="flex shrink-0 items-center gap-2 px-3 pb-1 pt-[max(0.5rem,env(safe-area-inset-top))]">
         <Link
-          href={hubHref}
+          href={homeHref}
           className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm"
+          aria-label="Về trang chủ"
         >
           <ChevronLeft className="h-5 w-5" />
         </Link>
@@ -967,6 +1027,15 @@ function SessionContent() {
             />
           </div>
         </div>
+        <button
+          type="button"
+          onClick={handleOpenModePopup}
+          className="flex h-8 shrink-0 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2 text-[11px] font-bold text-slate-600 shadow-2xs hover:border-indigo-300 hover:text-indigo-700 cursor-pointer"
+          title="Đổi dạng ôn tập"
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Đổi dạng</span>
+        </button>
         <span className="shrink-0 text-xs font-black text-slate-500">
           {progress}/{total}
         </span>

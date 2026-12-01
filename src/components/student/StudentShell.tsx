@@ -122,6 +122,8 @@ interface StudentShellProps {
   classroomId?: string | null;
   /** Khi true (vd /student dùng PriorityBannerSlot), ẩn banner promo/quota khỏi chrome chung */
   suppressGlobalBanners?: boolean;
+  /** Callback mở popup chọn chế độ ôn tập */
+  onOpenReview?: () => void;
 }
 
 export function StudentShell({
@@ -139,6 +141,7 @@ export function StudentShell({
   reviewDueCount: propReviewDueCount,
   classroomId: propClassroomId,
   suppressGlobalBanners = false,
+  onOpenReview,
 }: StudentShellProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -629,18 +632,38 @@ export function StudentShell({
     return undefined;
   };
 
+  const handleOpenReview = () => {
+    if (onOpenReview) {
+      onOpenReview();
+      return;
+    }
+    context?.openReviewModal({
+      classroomId: effectiveClassroomId,
+      reviewDueCount: effectiveReviewDueCount,
+    });
+  };
+
   const renderNavLink = (
     item: StudentNavItem,
     active: boolean,
     onClick?: () => void,
   ) => {
     const Icon = item.icon;
+    const isReviewLink = item.href.startsWith('/review');
     return (
       <Link
         key={item.href}
         href={item.href}
         data-onboarding={item.onboardingId || onboardingIdFor(item.href)}
-        onClick={onClick}
+        onClick={(e) => {
+          if (isReviewLink) {
+            e.preventDefault();
+            onClick?.();
+            handleOpenReview();
+            return;
+          }
+          onClick?.();
+        }}
         aria-current={active ? 'page' : undefined}
         className={cn(
           'group flex min-h-[34px] items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] transition-all',
@@ -1130,6 +1153,7 @@ export function StudentShell({
                 dailyGoalXp={effectiveGamification.today_xp}
                 dailyGoal={effectiveGamification.daily_goal}
                 classroomId={effectiveClassroomId}
+                onOpenReview={handleOpenReview}
               />
               <div className="hidden h-[22px] w-px bg-[#e8e8ee] sm:block dark:bg-slate-800" />
               <div className="relative" ref={profileRef}>

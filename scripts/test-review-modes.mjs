@@ -36,6 +36,9 @@ const {
   generateClozeCandidates,
   getWordInflections,
   pickItemMode,
+  parseReviewSessionMode,
+  parseCustomItemModes,
+  sessionModeLabel,
   resultToQuality,
   buildWordChoices,
   verdictAndQuality,
@@ -395,6 +398,63 @@ console.log('\npickItemMode');
   assert('session cloze no ex fallback → type_vi_en', pickItemMode(youngNoEx, 'cloze', false) === 'type_vi_en');
   assert('session listen → listen_*', ['listen_mcq', 'listen_type'].includes(pickItemMode(matureWithEx, 'listen', true)));
   assert('session type → type_vi_en', pickItemMode(matureWithEx, 'type', true) === 'type_vi_en');
+  assert('session mcq → mcq_vi_en or mcq_en_vi', ['mcq_vi_en', 'mcq_en_vi'].includes(pickItemMode(matureWithEx, 'mcq', true)));
+
+  // 8. Custom session modes & parsers
+  assert('parseReviewSessionMode accepts mcq/type/cloze/listen/mixed/custom',
+    parseReviewSessionMode('mcq') === 'mcq' &&
+    parseReviewSessionMode('type') === 'type' &&
+    parseReviewSessionMode('cloze') === 'cloze' &&
+    parseReviewSessionMode('listen') === 'listen' &&
+    parseReviewSessionMode('mixed') === 'mixed' &&
+    parseReviewSessionMode('custom') === 'custom'
+  );
+  assert('parseReviewSessionMode falls back to mixed on null/unknown',
+    parseReviewSessionMode(null) === 'mixed' && parseReviewSessionMode('bogus') === 'mixed'
+  );
+  assert('parseCustomItemModes deduplicates and filters invalid entries',
+    JSON.stringify(parseCustomItemModes('mcq_vi_en, bogus, cloze_mcq, mcq_vi_en, listen_type')) ===
+    JSON.stringify(['mcq_vi_en', 'cloze_mcq', 'listen_type'])
+  );
+  assert('sessionModeLabel formats single and multi custom modes',
+    sessionModeLabel('mcq') === 'Trắc nghiệm' &&
+    sessionModeLabel('type') === 'Gõ từ' &&
+    sessionModeLabel('custom', ['listen_mcq']) === 'Nghe → chọn' &&
+    sessionModeLabel('custom', ['mcq_vi_en', 'cloze_mcq']) === 'Tự chọn (2 dạng)'
+  );
+
+  // Single custom mode locked 100%
+  const singleCustomPicks = [];
+  for (let i = 0; i < 40; i++) {
+    singleCustomPicks.push(pickItemMode(matureWithEx, 'custom', true, singleCustomPicks[i - 1], ['listen_mcq']));
+  }
+  assert('custom single mode locked 100% to listen_mcq', singleCustomPicks.every((m) => m === 'listen_mcq'));
+
+  // Multi custom mode rotates only among selected modes
+  const multiSelected = ['mcq_vi_en', 'listen_type'];
+  const multiCustomPicks = [];
+  let multiStreakFails = 0;
+  let prevCustom;
+  for (let i = 0; i < 60; i++) {
+    const picked = pickItemMode(matureWithEx, 'custom', true, prevCustom, multiSelected);
+    multiCustomPicks.push(picked);
+    if (prevCustom && picked === prevCustom) multiStreakFails++;
+    prevCustom = picked;
+  }
+  assert('custom multi mode only picks requested modes', multiCustomPicks.every((m) => multiSelected.includes(m)));
+  assert('custom multi mode rotates without back-to-back repeats', multiStreakFails === 0);
+
+  // Cloze-only custom fallback on word without example preserves MCQ vs Type style
+  assert('custom cloze_mcq only on no-example word → mcq_vi_en',
+    pickItemMode(youngNoEx, 'custom', false, null, ['cloze_mcq']) === 'mcq_vi_en'
+  );
+  assert('custom cloze_type only on no-example word → type_vi_en',
+    pickItemMode(youngNoEx, 'custom', false, null, ['cloze_type']) === 'type_vi_en'
+  );
+
+  // Empty custom modes fallback to mixed behavior
+  const emptyCustomPick = pickItemMode(matureWithEx, 'custom', true, null, []);
+  assert('custom empty array falls back to valid mixed mode', typeof emptyCustomPick === 'string' && emptyCustomPick.length > 0);
 }
 
 // --- shuffle / hub ---

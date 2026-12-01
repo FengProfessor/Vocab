@@ -32,6 +32,7 @@ import {
   writeDailyReadingCache,
 } from '@/lib/dashboard-snapshot-cache';
 import { StudentShell } from '@/components/student/StudentShell';
+import { useStudentContext } from '@/components/student/StudentProvider';
 import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
 import { InteractiveFormattedText, InteractiveClozeText } from '@/components/vocab';
 import { playWordAudio } from '@/lib/audio';
@@ -100,6 +101,7 @@ function formatDate(dateStr: string): string {
 
 // ── Component ──
 export default function DailyReadingPage() {
+  const studentCtx = useStudentContext();
   const initialSnapshot = useMemo(() => readLastDailyReadingCache(), []);
   const initialDaily = useMemo(() => {
     if (initialSnapshot && Array.isArray(initialSnapshot.exercises) && initialSnapshot.exercises.length > 0) {
@@ -619,7 +621,13 @@ export default function DailyReadingPage() {
                 <Plus className="h-3.5 w-3.5" /> Tra & lưu từ mới
               </Link>
               <Link
-                href="/review"
+                href="/student?openReview=1"
+                onClick={(e) => {
+                  if (studentCtx) {
+                    e.preventDefault();
+                    studentCtx.openReviewModal();
+                  }
+                }}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
               >
                 Ôn tập SRS

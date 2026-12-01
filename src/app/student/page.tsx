@@ -54,11 +54,6 @@ export default function StudentDashboard() {
     handleMilestoneClaimed,
   } = useStudentDashboard();
 
-  const reviewHref =
-    currentClassScope && currentClassScope !== '__personal__'
-      ? `/review?class=${encodeURIComponent(currentClassScope)}`
-      : '/review';
-
   const learnHref =
     currentClassScope && currentClassScope !== '__personal__'
       ? `/flashcard?mode=learn&class=${encodeURIComponent(currentClassScope)}`
@@ -102,10 +97,11 @@ export default function StudentDashboard() {
   );
 
   const reviewHeaderLink = (
-    <Link
-      href={reviewHref}
+    <button
+      type="button"
+      onClick={() => setActionModalType('review')}
       data-onboarding="review"
-      className="flex min-w-0 flex-1 items-center gap-2 md:gap-2.5"
+      className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left md:gap-2.5"
     >
       <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20 text-sm shadow-inner backdrop-blur-sm md:h-8 md:w-8 md:text-base">
         🔄
@@ -131,7 +127,7 @@ export default function StudentDashboard() {
             : 'Ôn luyện tự do củng cố trí nhớ dài hạn'}
         </p>
       </div>
-    </Link>
+    </button>
   );
 
   return (
@@ -145,6 +141,7 @@ export default function StudentDashboard() {
       displayStreak={studyStreak}
       reviewDueCount={reviewDueCount}
       classroomId={classroomId}
+      onOpenReview={() => setActionModalType('review')}
       onJoinClass={() => {
         setJoinError(null);
         setJoinCode('');
@@ -167,6 +164,7 @@ export default function StudentDashboard() {
           studyStreak={studyStreak}
           gamification={gamification}
           classroomId={classroomId}
+          onOpenReview={() => setActionModalType('review')}
         />
 
         <PriorityBannerSlot
@@ -179,7 +177,6 @@ export default function StudentDashboard() {
         {/* Block 2: Action-First Hero + Continue Learning Strip */}
         <StudentHeroSection
           learnHref={learnHref}
-          reviewHref={reviewHref}
           verbDrillHref={verbDrillHref}
           reviewSessionHref={reviewSessionHref}
           learnHeaderLink={learnHeaderLink}

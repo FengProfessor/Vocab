@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -14,8 +14,18 @@ import {
   Target,
   Layers,
   Video,
+  Check,
+  ArrowLeft,
+  SlidersHorizontal,
+  Sparkles,
 } from 'lucide-react';
 import { getNetworkPolicy } from '@/lib/offline/network-policy';
+import {
+  ALL_ITEM_MODES,
+  ITEM_MODE_OPTIONS,
+  parseCustomItemModes,
+  type ItemMode,
+} from '@/lib/review-modes';
 
 export type ActionSelectionType =
   | 'review'
@@ -42,7 +52,12 @@ interface ActionSelectionModalProps {
   reviewDueCount?: number;
   newCount?: number;
   currentClassScope?: string | null;
+  embedMode?: boolean;
 }
+
+const CUSTOM_MODES_STORAGE_KEY = 'lingopro_review_custom_modes_v1';
+const PRESET_MCQ_ONLY: readonly ItemMode[] = ['mcq_vi_en', 'mcq_en_vi', 'cloze_mcq', 'listen_mcq'];
+const PRESET_TYPE_ONLY: readonly ItemMode[] = ['type_vi_en', 'cloze_type', 'listen_type'];
 
 export function ActionSelectionModal({
   type,
@@ -50,22 +65,49 @@ export function ActionSelectionModal({
   reviewDueCount = 0,
   newCount = 0,
   currentClassScope,
+  embedMode = false,
 }: ActionSelectionModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const canPrefetch = getNetworkPolicy().canPrefetchRoutes;
 
+  const [showCustomPicker, setShowCustomPicker] = useState(false);
+  const [selectedModes, setSelectedModes] = useState<ItemMode[]>(['mcq_vi_en', 'cloze_mcq']);
+  const [freeReview, setFreeReview] = useState(false);
+
+  const handleClose = useCallback(() => {
+    setShowCustomPicker(false);
+    setFreeReview(false);
+    onClose();
+  }, [onClose]);
+
+  // Nạp các dạng chơi đã chọn từ localStorage (an toàn SSR)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const saved = localStorage.getItem(CUSTOM_MODES_STORAGE_KEY);
+      if (saved) {
+        const parsed = parseCustomItemModes(saved);
+        if (parsed.length > 0) {
+          queueMicrotask(() => setSelectedModes(parsed));
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   // Đóng khi ấn Escape & prefetch modal routes khi mở (nếu mạng cho phép)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') handleClose();
     };
     if (type) {
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
       if (getNetworkPolicy().canPrefetchRoutes) {
         const routesByType: Record<ActionSelectionType, string[]> = {
-          review: ['/review/session'],
+          review: ['/review/session', '/flashcard'],
           listening: ['/practice/listening', '/toeic'],
           reading: ['/practice/reading-library', '/toeic'],
           learn: ['/flashcard', '/import', '/library'],
@@ -84,7 +126,7 @@ export function ActionSelectionModal({
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [type, onClose, router]);
+  }, [type, handleClose, router]);
 
   if (!type) return null;
 
@@ -92,6 +134,58 @@ export function ActionSelectionModal({
     if (!currentClassScope || currentClassScope === '__personal__') return href;
     const join = href.includes('?') ? '&' : '?';
     return `${href}${join}class=${encodeURIComponent(currentClassScope)}`;
+  };
+
+  const buildReviewHref = (rawPath: string) => {
+    const url = new URL(rawPath, 'http://localhost');
+    if (currentClassScope && currentClassScope !== '__personal__') {
+      url.searchParams.set('class', currentClassScope);
+    }
+    if (freeReview) {
+      if (url.pathname === '/flashcard') {
+        url.searchParams.set('mode', 'free');
+      } else {
+        url.searchParams.set('free', '1');
+      }
+    }
+    if (embedMode) {
+      url.searchParams.set('embed', '1');
+      url.searchParams.set('from', 'hub');
+    }
+    return `${url.pathname}${url.search}`;
+  };
+
+  const persistSelectedModes = (next: ItemMode[]) => {
+    setSelectedModes(next);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(CUSTOM_MODES_STORAGE_KEY, next.join(','));
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  const toggleItemMode = (modeId: ItemMode) => {
+    if (selectedModes.includes(modeId)) {
+      persistSelectedModes(selectedModes.filter((m) => m !== modeId));
+    } else {
+      const nextSet = new Set([...selectedModes, modeId]);
+      persistSelectedModes(ALL_ITEM_MODES.filter((m) => nextSet.has(m)));
+    }
+  };
+
+  const isGroupFull = (groupModes: readonly ItemMode[]) =>
+    groupModes.every((m) => selectedModes.includes(m));
+
+  const toggleGroup = (groupModes: readonly ItemMode[]) => {
+    if (isGroupFull(groupModes)) {
+      const groupSet = new Set<ItemMode>(groupModes);
+      persistSelectedModes(selectedModes.filter((m) => !groupSet.has(m)));
+    } else {
+      const nextSet = new Set<ItemMode>([...selectedModes, ...groupModes]);
+      persistSelectedModes(ALL_ITEM_MODES.filter((m) => nextSet.has(m)));
+    }
   };
 
   let title = '';
@@ -103,74 +197,89 @@ export function ActionSelectionModal({
 
   switch (type) {
     case 'review':
-      title = 'Ôn tập';
-      titleBadge = (
-        <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 tabular-nums shadow-3xs">
-          {reviewDueCount > 0 ? `${reviewDueCount} từ` : '0 từ'}
-        </span>
-      );
-      subtitle = 'Hệ thống giãn cách FSRS thông minh';
-      // 5 ô vuông căn đều trên mobile (3 + 2), lưới 3 cột trên desktop
-      gridLayout = 'flex flex-wrap justify-center gap-2.5 py-1 md:grid md:grid-cols-3 md:gap-3.5';
-      modalMaxWidth = 'md:max-w-[560px]';
-      options = [
-        {
-          id: 'mixed',
-          icon: <Zap className="w-4 h-4 text-indigo-600" />,
-          title: 'Hỗn hợp',
-          description: 'Kết hợp đa dạng bài tập FSRS',
-          href: withClass('/review/session?mode=mixed'),
-          badge: reviewDueCount > 0 ? `${reviewDueCount} từ` : 'FSRS',
-          badgeColor: 'bg-indigo-600 text-white',
-          iconBg: 'bg-indigo-50/80 text-indigo-600',
-        },
-        {
-          id: 'type',
-          icon: <Keyboard className="w-4 h-4 text-amber-600" />,
-          title: 'Gõ từ',
-          description: 'Luyện gõ chính tả từ vựng',
-          href: withClass('/review/session?mode=type'),
-          badge: 'Spelling',
-          badgeColor: 'bg-amber-100 text-amber-800',
-          iconBg: 'bg-amber-50/80 text-amber-600',
-        },
-        {
-          id: 'cloze',
-          icon: <Layers className="w-4 h-4 text-emerald-600" />,
-          title: 'Điền từ',
-          description: 'Điền từ vào ngữ cảnh câu',
-          href: withClass('/review/session?mode=cloze'),
-          badge: 'Cloze',
-          badgeColor: 'bg-emerald-100 text-emerald-800',
-          iconBg: 'bg-emerald-50/80 text-emerald-600',
-        },
-        {
-          id: 'listen',
-          icon: <Headphones className="w-4 h-4 text-purple-600" />,
-          title: 'Luyện nghe',
-          description: 'Nghe phát âm nhận diện từ',
-          href: withClass('/review/session?mode=listen'),
-          badge: 'Audio',
-          badgeColor: 'bg-purple-100 text-purple-800',
-          iconBg: 'bg-purple-50/80 text-purple-600',
-        },
-        {
-          id: 'mcq',
-          icon: <Target className="w-4 h-4 text-sky-600" />,
-          title: 'Trắc nghiệm',
-          description: 'Phản xạ chọn nghĩa nhanh',
-          href: withClass('/review/session?mode=mcq'),
-          badge: 'MCQ',
-          badgeColor: 'bg-sky-100 text-sky-800',
-          iconBg: 'bg-sky-50/80 text-sky-600',
-        },
-      ];
+      if (showCustomPicker) {
+        title = 'Tự chọn dạng chơi';
+        subtitle = 'Chỉ xuất hiện đúng các dạng bạn chọn';
+        modalMaxWidth = 'md:max-w-[520px]';
+      } else {
+        title = 'Ôn tập';
+        titleBadge = (
+          <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 tabular-nums shadow-3xs">
+            {reviewDueCount > 0 ? `${reviewDueCount} từ` : '0 từ'}
+          </span>
+        );
+        subtitle = 'Chọn dạng bài bạn muốn luyện · FSRS';
+        gridLayout = 'grid grid-cols-3 gap-2 py-1 md:gap-3';
+        modalMaxWidth = 'md:max-w-[560px]';
+        options = [
+          {
+            id: 'mixed',
+            icon: <Zap className="w-4 h-4 text-indigo-600" />,
+            title: 'Hỗn hợp',
+            description: 'Kết hợp đa dạng bài tập FSRS',
+            href: buildReviewHref('/review/session?mode=mixed'),
+            badge: reviewDueCount > 0 ? `${reviewDueCount} từ` : 'FSRS',
+            badgeColor: 'bg-indigo-600 text-white',
+            iconBg: 'bg-indigo-50/80 text-indigo-600',
+          },
+          {
+            id: 'mcq',
+            icon: <Target className="w-4 h-4 text-sky-600" />,
+            title: 'Trắc nghiệm',
+            description: 'Chỉ chọn đáp án EN ↔ VI',
+            href: buildReviewHref('/review/session?mode=mcq'),
+            badge: '4 đáp án',
+            badgeColor: 'bg-sky-100 text-sky-800',
+            iconBg: 'bg-sky-50/80 text-sky-600',
+          },
+          {
+            id: 'type',
+            icon: <Keyboard className="w-4 h-4 text-amber-600" />,
+            title: 'Gõ từ',
+            description: 'Chỉ gõ chính tả từ tiếng Anh',
+            href: buildReviewHref('/review/session?mode=type'),
+            badge: 'Gõ phím',
+            badgeColor: 'bg-amber-100 text-amber-800',
+            iconBg: 'bg-amber-50/80 text-amber-600',
+          },
+          {
+            id: 'cloze',
+            icon: <Layers className="w-4 h-4 text-emerald-600" />,
+            title: 'Điền từ',
+            description: 'Điền từ vào câu ví dụ',
+            href: buildReviewHref('/review/session?mode=cloze'),
+            badge: 'Ngữ cảnh',
+            badgeColor: 'bg-emerald-100 text-emerald-800',
+            iconBg: 'bg-emerald-50/80 text-emerald-600',
+          },
+          {
+            id: 'listen',
+            icon: <Headphones className="w-4 h-4 text-purple-600" />,
+            title: 'Luyện nghe',
+            description: 'Nghe phát âm nhận diện từ',
+            href: buildReviewHref('/review/session?mode=listen'),
+            badge: 'Audio',
+            badgeColor: 'bg-purple-100 text-purple-800',
+            iconBg: 'bg-purple-50/80 text-purple-600',
+          },
+          {
+            id: 'flashcard',
+            icon: <BookOpen className="w-4 h-4 text-rose-600" />,
+            title: 'Flashcard',
+            description: 'Lật thẻ & tự chấm độ nhớ',
+            href: buildReviewHref('/flashcard'),
+            badge: 'Lật thẻ',
+            badgeColor: 'bg-rose-100 text-rose-800',
+            iconBg: 'bg-rose-50/80 text-rose-600',
+          },
+        ];
+      }
       break;
 
     case 'listening':
       title = 'Chọn chế độ Luyện nghe';
       subtitle = 'Kho video đời sống & Part 1-4 TOEIC';
-      gridLayout = 'grid grid-cols-2 gap-2.5 max-w-[210px] mx-auto w-full py-1 md:max-w-none md:gap-4';
+      gridLayout = 'grid grid-cols-2 gap-2.5 max-w-[240px] mx-auto w-full py-1 md:max-w-none md:gap-4';
       modalMaxWidth = 'md:max-w-[460px]';
       options = [
         {
@@ -207,7 +316,7 @@ export function ActionSelectionModal({
     case 'reading':
       title = 'Chọn chế độ Luyện đọc';
       subtitle = 'Thư viện 619 bài đọc A1–C2 & Part 5-7 TOEIC';
-      gridLayout = 'grid grid-cols-2 gap-2.5 max-w-[210px] mx-auto w-full py-1 md:max-w-none md:gap-4';
+      gridLayout = 'grid grid-cols-2 gap-2.5 max-w-[240px] mx-auto w-full py-1 md:max-w-none md:gap-4';
       modalMaxWidth = 'md:max-w-[460px]';
       options = [
         {
@@ -330,7 +439,7 @@ export function ActionSelectionModal({
 
       title = 'Luyện thi TOEIC';
       subtitle = 'Luyện đề thi chuẩn & Học từ vựng TOEIC';
-      gridLayout = 'grid grid-cols-2 gap-2.5 max-w-[210px] mx-auto w-full py-1 md:max-w-none md:gap-4';
+      gridLayout = 'grid grid-cols-2 gap-2.5 max-w-[240px] mx-auto w-full py-1 md:max-w-none md:gap-4';
       modalMaxWidth = 'md:max-w-[460px]';
       options = [
         {
@@ -363,36 +472,95 @@ export function ActionSelectionModal({
     }
   }
 
+  const handleStartCustomReview = () => {
+    if (selectedModes.length === 0) return;
+    const href = buildReviewHref(
+      `/review/session?mode=custom&items=${selectedModes.join(',')}`,
+    );
+    handleClose();
+    router.push(href);
+  };
+
+  const mcqOptions = ITEM_MODE_OPTIONS.filter((o) => o.group === 'mcq');
+  const typeOptions = ITEM_MODE_OPTIONS.filter((o) => o.group === 'type');
+
+  const renderGroupPills = (groupOpts: typeof ITEM_MODE_OPTIONS) => (
+    <div className="grid grid-cols-2 gap-1.5">
+      {groupOpts.map((opt) => {
+        const checked = selectedModes.includes(opt.id);
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            aria-pressed={checked}
+            onClick={() => toggleItemMode(opt.id)}
+            className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer active:scale-[0.98] ${
+              checked
+                ? 'border-indigo-500 bg-indigo-50/75 ring-1 ring-indigo-500/25'
+                : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+            }`}
+          >
+            <span className="text-sm shrink-0 leading-none">{opt.emoji}</span>
+            <span className="min-w-0 flex-1 truncate text-[11.5px] font-bold text-slate-800">
+              {opt.title}
+            </span>
+            <span
+              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
+                checked
+                  ? 'border-indigo-600 bg-indigo-600 text-white'
+                  : 'border-slate-300 bg-white text-transparent'
+              }`}
+            >
+              <Check className="h-3 w-3 stroke-[3]" />
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 bg-black/40 md:bg-black/45 backdrop-blur-[2px] md:backdrop-blur-[3px] animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3.5 md:p-6 bg-black/40 md:bg-black/45 backdrop-blur-[2px] md:backdrop-blur-[3px] animate-in fade-in duration-150"
       onClick={(e) => {
-        if (e.target === overlayRef.current) onClose();
+        if (e.target === overlayRef.current) handleClose();
       }}
     >
       <div
-        className={`w-full max-w-[330px] ${modalMaxWidth} bg-white rounded-2xl md:rounded-3xl border border-slate-200/90 shadow-2xl p-4 md:p-6 flex flex-col gap-3 md:gap-5 animate-in zoom-in-95 duration-150`}
+        className={`w-full max-w-[350px] ${modalMaxWidth} max-h-[90dvh] bg-white rounded-2xl md:rounded-3xl border border-slate-200/90 shadow-2xl p-4 md:p-6 flex flex-col gap-3 md:gap-4 animate-in zoom-in-95 duration-150 overflow-y-auto`}
         role="dialog"
         aria-modal="true"
         aria-label={title}
       >
         {/* Modal Header */}
-        <div className="flex items-center md:items-start justify-between border-b border-slate-100 pb-2.5 md:pb-4 shrink-0">
-          <div>
-            <div className="flex items-center gap-1.5 md:gap-2">
-              <h2 className="text-sm md:text-lg font-black tracking-tight text-slate-900 leading-tight">
-                {title}
-              </h2>
-              {titleBadge}
+        <div className="flex items-center md:items-start justify-between border-b border-slate-100 pb-2.5 md:pb-3.5 shrink-0 gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            {type === 'review' && showCustomPicker && (
+              <button
+                type="button"
+                onClick={() => setShowCustomPicker(false)}
+                className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 active:scale-95 transition-all cursor-pointer"
+                aria-label="Quay lại"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 md:gap-2">
+                <h2 className="text-sm md:text-lg font-black tracking-tight text-slate-900 leading-tight truncate">
+                  {title}
+                </h2>
+                {titleBadge}
+              </div>
+              <p className="text-[10.5px] md:text-xs text-slate-500 font-medium mt-0.5 md:mt-1 truncate">
+                {subtitle}
+              </p>
             </div>
-            <p className="text-[10.5px] md:text-xs text-slate-500 font-medium mt-0.5 md:mt-1">
-              {subtitle}
-            </p>
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center shrink-0 -mr-1 -mt-1 md:mr-0 md:mt-0 text-xs md:text-sm font-bold active:scale-95 transition-all cursor-pointer"
             aria-label="Đóng"
           >
@@ -400,83 +568,189 @@ export function ActionSelectionModal({
           </button>
         </div>
 
-        {/* Unified Responsive Option Grid */}
-        <div className={gridLayout}>
-          {options.map((opt) => {
-            const cardInner = (
-              <div className="group relative flex flex-col items-center justify-center w-[88px] md:w-full min-h-[66px] md:min-h-[120px] rounded-xl md:rounded-2xl border border-slate-200/90 bg-white hover:border-indigo-400 hover:bg-slate-50 md:hover:bg-indigo-50/30 md:hover:shadow-md active:scale-95 md:active:scale-[0.98] transition-all shadow-3xs md:shadow-none cursor-pointer text-center p-1.5 md:p-4">
-                {opt.badge && (
-                  <span
-                    className={`absolute -top-1.5 -right-1 md:-top-2 md:right-2.5 text-[7px] md:text-[10px] font-black px-1.5 md:px-2 py-0.2 md:py-0.5 rounded-full shadow-3xs md:shadow-xs whitespace-nowrap ring-1 md:ring-2 ring-white ${
-                      opt.badgeColor || 'bg-slate-100 text-slate-700'
+        {/* Main 6-card Grid OR Custom 2-group Picker */}
+        {type === 'review' && showCustomPicker ? (
+          <div className="space-y-3 py-0.5">
+            {/* Group 1: Chọn 4 đáp án */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between px-0.5">
+                <span className="text-[11px] font-black uppercase tracking-wider text-sky-700">
+                  Chọn 4 đáp án
+                </span>
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(PRESET_MCQ_ONLY)}
+                  className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                >
+                  {isGroupFull(PRESET_MCQ_ONLY) ? 'Bỏ nhóm' : 'Chọn nhóm'}
+                </button>
+              </div>
+              {renderGroupPills(mcqOptions)}
+            </div>
+
+            {/* Group 2: Tự gõ phím */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between px-0.5">
+                <span className="text-[11px] font-black uppercase tracking-wider text-amber-700">
+                  Tự gõ phím
+                </span>
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(PRESET_TYPE_ONLY)}
+                  className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+                >
+                  {isGroupFull(PRESET_TYPE_ONLY) ? 'Bỏ nhóm' : 'Chọn nhóm'}
+                </button>
+              </div>
+              {renderGroupPills(typeOptions)}
+            </div>
+
+            <button
+              type="button"
+              disabled={selectedModes.length === 0}
+              onClick={handleStartCustomReview}
+              className="w-full h-10 md:h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs md:text-sm font-black shadow-sm transition active:scale-[0.99] cursor-pointer disabled:cursor-not-allowed"
+            >
+              {selectedModes.length > 0
+                ? `Bắt đầu ôn (${selectedModes.length} dạng đã chọn) →`
+                : 'Chọn ít nhất 1 dạng bài để bắt đầu'}
+            </button>
+          </div>
+        ) : (
+          <div className={gridLayout}>
+            {options.map((opt) => {
+              const cardInner = (
+                <div className="group relative flex flex-col items-center justify-center w-full min-h-[72px] md:min-h-[112px] rounded-xl md:rounded-2xl border border-slate-200/90 bg-white hover:border-indigo-400 hover:bg-slate-50 md:hover:bg-indigo-50/30 md:hover:shadow-md active:scale-95 md:active:scale-[0.98] transition-all shadow-3xs md:shadow-none cursor-pointer text-center p-2 md:p-3.5">
+                  {opt.badge && (
+                    <span
+                      className={`absolute -top-1.5 -right-1 md:-top-2 md:right-2.5 text-[7.5px] md:text-[10px] font-black px-1.5 md:px-2 py-0.2 md:py-0.5 rounded-full shadow-3xs md:shadow-xs whitespace-nowrap ring-1 md:ring-2 ring-white ${
+                        opt.badgeColor || 'bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      {opt.badge}
+                    </span>
+                  )}
+                  <div
+                    className={`w-7 h-7 md:w-10 md:h-10 rounded-lg md:rounded-xl flex items-center justify-center mb-1 md:mb-2 shrink-0 md:transition-transform md:group-hover:scale-105 ${
+                      opt.iconBg || 'bg-slate-100'
                     }`}
                   >
-                    {opt.badge}
-                  </span>
-                )}
-                <div
-                  className={`w-7 h-7 md:w-11 md:h-11 rounded-lg md:rounded-xl flex items-center justify-center mb-1 md:mb-2.5 shrink-0 md:transition-transform md:group-hover:scale-105 ${
-                    opt.iconBg || 'bg-slate-100'
-                  }`}
-                >
-                  <div className="flex items-center justify-center md:scale-125">
-                    {opt.icon}
+                    <div className="flex items-center justify-center md:scale-115">
+                      {opt.icon}
+                    </div>
                   </div>
-                </div>
-                <span className="text-[9.5px] md:text-sm font-black text-slate-800 leading-tight md:leading-snug line-clamp-2 md:line-clamp-none max-w-full group-hover:text-indigo-600 transition-colors">
-                  {opt.title}
-                </span>
-                {opt.description && (
-                  <span className="hidden md:block mt-1 text-[11px] font-medium text-slate-500 leading-tight line-clamp-2">
-                    {opt.description}
+                  <span className="text-[10px] md:text-sm font-black text-slate-800 leading-tight md:leading-snug line-clamp-2 md:line-clamp-none max-w-full group-hover:text-indigo-600 transition-colors">
+                    {opt.title}
                   </span>
-                )}
-              </div>
-            );
+                  {opt.description && (
+                    <span className="hidden md:block mt-1 text-[11px] font-medium text-slate-500 leading-tight line-clamp-2">
+                      {opt.description}
+                    </span>
+                  )}
+                </div>
+              );
 
-            if (opt.href) {
+              if (opt.href) {
+                return (
+                  <Link
+                    key={opt.id}
+                    href={opt.href}
+                    prefetch={canPrefetch ? undefined : false}
+                    onClick={handleClose}
+                    className="block w-full"
+                  >
+                    {cardInner}
+                  </Link>
+                );
+              }
+
               return (
-                <Link
+                <button
+                  type="button"
                   key={opt.id}
-                  href={opt.href}
-                  prefetch={canPrefetch ? undefined : false}
-                  onClick={() => onClose()}
-                  className="block"
+                  onClick={() => {
+                    opt.onClick?.();
+                    handleClose();
+                  }}
+                  className="block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl md:rounded-2xl"
                 >
                   {cardInner}
-                </Link>
+                </button>
               );
-            }
+            })}
+          </div>
+        )}
 
-            return (
-              <button
-                type="button"
-                key={opt.id}
-                onClick={() => {
-                  opt.onClick?.();
-                  onClose();
-                }}
-                className="block w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-xl md:rounded-2xl"
-              >
-                {cardInner}
-              </button>
-            );
-          })}
-        </div>
+        {/* Free review toggle (chỉ hiện khi reviewDueCount === 0 để tránh rối mắt) */}
+        {type === 'review' && reviewDueCount === 0 && (
+          <label
+            className={`flex items-center justify-between gap-2.5 rounded-xl border px-3 py-2 cursor-pointer transition select-none shrink-0 ${
+              freeReview
+                ? 'border-amber-300 bg-amber-50/80 text-amber-950'
+                : 'border-indigo-200 bg-indigo-50/50 text-slate-700'
+            }`}
+          >
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Sparkles
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  freeReview ? 'text-amber-600' : 'text-indigo-500'
+                }`}
+              />
+              <span className="truncate text-[11px] md:text-xs font-bold leading-tight">
+                Hết từ đến hạn · Ôn tự do (tất cả từ đã học)
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={freeReview}
+              onChange={(e) => setFreeReview(e.target.checked)}
+              className="sr-only"
+            />
+            <span
+              aria-hidden="true"
+              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                freeReview ? 'bg-amber-500' : 'bg-slate-300'
+              }`}
+            >
+              <span
+                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                  freeReview ? 'translate-x-4.5' : 'translate-x-1'
+                }`}
+              />
+            </span>
+          </label>
+        )}
 
         {/* Modal Footer */}
-        <div className="pt-2 md:pt-3 border-t border-slate-100 flex items-center justify-between text-[10px] md:text-xs text-slate-400 shrink-0">
-          <span className="flex items-center gap-1 md:hidden">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            Chạm ô vuông để bắt đầu
-          </span>
-          <span className="hidden md:flex items-center gap-1.5 font-medium">
-            <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            Chọn một chế độ để bắt đầu · Nhấn ESC để đóng
-          </span>
+        <div className="pt-2 md:pt-2.5 border-t border-slate-100 flex items-center justify-between text-[10px] md:text-xs text-slate-400 shrink-0">
+          {type === 'review' && !showCustomPicker ? (
+            <button
+              type="button"
+              onClick={() => setShowCustomPicker(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/80 px-2.5 py-1 text-[11px] font-extrabold text-indigo-700 hover:bg-indigo-100 active:scale-95 transition-all cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3 h-3" />
+              <span>🎛️ Tự chọn dạng chơi</span>
+            </button>
+          ) : (
+            <>
+              <span className="flex items-center gap-1 md:hidden">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                {type === 'review'
+                  ? 'Chọn đúng các dạng bạn muốn luyện'
+                  : 'Chạm ô vuông để bắt đầu'}
+              </span>
+              <span className="hidden md:flex items-center gap-1.5 font-medium">
+                <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                {type === 'review'
+                  ? 'Chỉ ra đúng các dạng bài bạn đã chọn · ESC để đóng'
+                  : 'Chọn một chế độ để bắt đầu · Nhấn ESC để đóng'}
+              </span>
+            </>
+          )}
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="font-bold text-slate-500 hover:text-slate-800 active:scale-95 transition-all cursor-pointer"
           >
             Đóng
