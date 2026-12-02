@@ -668,16 +668,39 @@ export function WordVaultView() {
               </div>
               <div className="text-[11px] font-bold text-indigo-400">Đã học</div>
             </div>
-            <div className="rounded-xl bg-amber-50/80 px-2.5 py-2 text-center">
-              <div
-                className={`text-base font-black tabular-nums text-amber-700 ${
-                  !countsReady ? 'animate-pulse' : ''
-                }`}
+            {studentCtx ? (
+              <button
+                type="button"
+                onClick={() =>
+                  studentCtx.openReviewModal({
+                    classroomId: currentClassScope,
+                    reviewDueCount: summary.reviewDueCount,
+                  })
+                }
+                className="cursor-pointer rounded-xl bg-amber-50/80 px-2.5 py-2 text-center transition hover:bg-amber-100/80 active:scale-[0.98]"
+                title="Mở bảng chọn dạng ôn tập"
               >
-                {countsReady ? summary.reviewDueCount : '…'}
+                <div
+                  className={`text-base font-black tabular-nums text-amber-700 ${
+                    !countsReady ? 'animate-pulse' : ''
+                  }`}
+                >
+                  {countsReady ? summary.reviewDueCount : '…'}
+                </div>
+                <div className="text-[11px] font-bold text-amber-600/80">Cần ôn →</div>
+              </button>
+            ) : (
+              <div className="rounded-xl bg-amber-50/80 px-2.5 py-2 text-center">
+                <div
+                  className={`text-base font-black tabular-nums text-amber-700 ${
+                    !countsReady ? 'animate-pulse' : ''
+                  }`}
+                >
+                  {countsReady ? summary.reviewDueCount : '…'}
+                </div>
+                <div className="text-[11px] font-bold text-amber-600/80">Cần ôn</div>
               </div>
-              <div className="text-[11px] font-bold text-amber-600/80">Cần ôn</div>
-            </div>
+            )}
           </div>
 
           {countsReady && (summary.total > 0 || levelFilter !== null) && (

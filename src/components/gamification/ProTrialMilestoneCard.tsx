@@ -300,7 +300,15 @@ export function ProTrialMilestoneCard({
               pct={streakPct}
               barClass="bg-orange-500"
               hint={!streakMet ? 'Học mỗi ngày để giữ lửa' : 'Đã xong!'}
-              cta={!streakMet ? { href: '/flashcard', label: 'Ôn ngay' } : undefined}
+              cta={
+                !streakMet
+                  ? {
+                      href: '/student?openReview=1',
+                      label: 'Ôn ngay',
+                      onClick: studentCtx ? () => studentCtx.openReviewModal() : undefined,
+                    }
+                  : undefined
+              }
             />
             <TaskRow
               done={wordsMet}
@@ -372,7 +380,7 @@ function TaskRow({
   pct: number;
   barClass: string;
   hint: string;
-  cta?: { href: string; label: string };
+  cta?: { href: string; label: string; onClick?: () => void };
 }) {
   return (
     <li
@@ -405,14 +413,23 @@ function TaskRow({
           </div>
           <div className="mt-1 flex items-center justify-between gap-2">
             <p className="text-[10px] font-semibold text-slate-400">{hint}</p>
-            {cta && (
-              <Link
-                href={cta.href}
-                className="shrink-0 text-[10px] font-extrabold text-indigo-600 hover:underline"
-              >
-                {cta.label} →
-              </Link>
-            )}
+            {cta &&
+              (cta.onClick ? (
+                <button
+                  type="button"
+                  onClick={cta.onClick}
+                  className="shrink-0 cursor-pointer text-[10px] font-extrabold text-indigo-600 hover:underline"
+                >
+                  {cta.label} →
+                </button>
+              ) : (
+                <Link
+                  href={cta.href}
+                  className="shrink-0 text-[10px] font-extrabold text-indigo-600 hover:underline"
+                >
+                  {cta.label} →
+                </Link>
+              ))}
           </div>
         </div>
       </div>

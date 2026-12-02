@@ -8,7 +8,7 @@ import { supabase, type SRSProgress, type WordFamilyEntry } from '@/lib/supabase
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ChevronLeft, Volume2, RotateCcw, Loader2, RefreshCw, Snail, ChevronDown, HelpCircle } from 'lucide-react';
+import { ChevronLeft, Volume2, RotateCcw, Loader2, RefreshCw, Snail, ChevronDown, HelpCircle, SlidersHorizontal } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { useGamification } from '@/hooks/useGamification';
@@ -17,6 +17,7 @@ import { Celebration } from '@/components/gamification/Celebration';
 import { StreakCounter } from '@/components/gamification/StreakCounter';
 import { DailyGoalRing } from '@/components/gamification/DailyGoalRing';
 import { StudentShell } from '@/components/student/StudentShell';
+import { useStudentContext } from '@/components/student/StudentProvider';
 import { LearnMode } from './LearnMode';
 import { StudyGuideModal, STUDY_GUIDE_KEY } from '@/components/StudyGuideModal';
 import { speak, parseIpa, canAutoFocus } from '@/lib/study';
@@ -69,6 +70,7 @@ function ReviewSession({
   freeMode?: boolean;
 }) {
   const router = useRouter();
+  const studentCtx = useStudentContext();
   const vocabLookup = useOptionalVocabLookup();
 
   const [userId, setUserId] = useState<string | null>(() => readLastProfileCache()?.id ?? null);
@@ -90,9 +92,9 @@ function ReviewSession({
   const [goodStreak, setGoodStreak] = useState(0);
   const [xpPopup, setXpPopup] = useState<{ show: boolean; amount: number }>({ show: false, amount: 0 });
   const [showFlipHint, setShowFlipHint] = useState(false);
-  // Chế độ gõ từ (Active Recall). Tắt → lật thẻ truyền thống, đỡ mỏi tay trên mobile.
+  // Chế độ gõ từ (tùy chọn). Mặc định tắt để Flashcard đúng nghĩa lật thẻ.
   // Đọc localStorage sau mount để tránh hydration mismatch.
-  const [typingMode, setTypingMode] = useState(true);
+  const [typingMode, setTypingMode] = useState(false);
   const [autoAdvanceTime, setAutoAdvanceTime] = useState<number | null>(null);
   // Hướng dẫn bấm nút — tự hiện lần đầu (localStorage), mở lại qua nút "?"
   const [showGuide, setShowGuide] = useState(false);
@@ -339,9 +341,9 @@ function ReviewSession({
       .catch(() => {});
   }, [queue]);
 
-  // Khôi phục lựa chọn chế độ gõ
+  // Khôi phục lựa chọn chế độ gõ (opt-in qua 'on')
   useEffect(() => {
-    setTypingMode(localStorage.getItem('lingopro_typing_mode') !== 'off');
+    setTypingMode(localStorage.getItem('lingopro_typing_mode') === 'on');
   }, []);
 
   // Hiện hướng dẫn lần đầu vào ôn tập
@@ -588,7 +590,7 @@ function ReviewSession({
           </CardContent>
         </Card>
 
-        <div className="flex flex-col sm:flex-row gap-4 w-full max-w-sm">
+        <div className="flex flex-col sm:flex-row gap-3 w-full max-w-md">
           <Button
             variant="outline"
             className="flex-1 h-14 rounded-2xl font-bold border-2 hover:bg-slate-50 transition-all"
@@ -596,6 +598,15 @@ function ReviewSession({
           >
             <ChevronLeft className="mr-2 h-5 w-5" /> Dashboard
           </Button>
+          {studentCtx && (
+            <Button
+              variant="outline"
+              className="flex-1 h-14 rounded-2xl font-bold border-2 border-indigo-200 text-indigo-700 hover:bg-indigo-50 transition-all"
+              onClick={() => studentCtx.openReviewModal({ classroomId })}
+            >
+              <SlidersHorizontal className="mr-2 h-4 w-4" /> Đổi dạng
+            </Button>
+          )}
           <Button className="flex-1 h-14 rounded-2xl bg-primary hover:brightness-110 text-white font-bold shadow-lg border-b-4 border-primary/60 active:translate-y-0.5 active:border-b-0 transition-all" onClick={() => window.location.reload()}>
             <RotateCcw className="mr-2 h-5 w-5" /> {freeMode ? 'Luyện lại' : 'Ôn lại'}
           </Button>
@@ -660,11 +671,24 @@ function ReviewSession({
 
       {/* Session chrome — gọn, không sticky chồng shell */}
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100/80 bg-white/70 px-3 py-1.5 backdrop-blur-md sm:px-4">
-        <Link href="/student">
-          <Button variant="ghost" size="sm" className="h-9 gap-1 rounded-xl px-2 font-bold text-slate-500 hover:text-primary">
-            <ChevronLeft className="h-5 w-5" /> <span className="hidden sm:inline">Dashboard</span>
-          </Button>
-        </Link>
+        <div className="flex items-center gap-1.5">
+          <Link href="/student">
+            <Button variant="ghost" size="sm" className="h-9 gap-1 rounded-xl px-2 font-bold text-slate-500 hover:text-primary">
+              <ChevronLeft className="h-5 w-5" /> <span className="hidden sm:inline">Dashboard</span>
+            </Button>
+          </Link>
+          {studentCtx && (
+            <button
+              type="button"
+              onClick={() => studentCtx.openReviewModal({ classroomId })}
+              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50/80 px-2 text-[11px] font-bold text-indigo-700 transition hover:bg-indigo-100"
+              title="Chọn chế độ ôn tập khác"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Đổi dạng</span>
+            </button>
+          )}
+        </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowGuide(true)}

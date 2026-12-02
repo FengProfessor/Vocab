@@ -64,15 +64,27 @@ export default function StudentDashboard() {
       ? `/practice/verb-drill?class=${encodeURIComponent(currentClassScope)}`
       : '/practice/verb-drill';
 
-  const reviewSessionHref = (mode: string) =>
-    currentClassScope && currentClassScope !== '__personal__'
-      ? `/review/session?mode=${mode}&class=${encodeURIComponent(currentClassScope)}`
-      : `/review/session?mode=${mode}`;
+  const reviewSessionHref = (mode: string) => {
+    const params = new URLSearchParams({ mode });
+    if (currentClassScope && currentClassScope !== '__personal__') {
+      params.set('class', currentClassScope);
+    }
+    if (countsReady && reviewDueCount === 0) {
+      params.set('free', '1');
+    }
+    return `/review/session?${params.toString()}`;
+  };
 
   const learnHeaderLink = (
     <Link
       href={learnHref}
       data-onboarding="learn"
+      onClick={(e) => {
+        if (countsReady && newCount === 0) {
+          e.preventDefault();
+          setActionModalType('learn');
+        }
+      }}
       className="flex min-w-0 flex-1 items-center gap-2 md:gap-2.5"
     >
       <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20 text-sm shadow-inner backdrop-blur-sm md:h-8 md:w-8 md:text-base">
@@ -142,6 +154,8 @@ export default function StudentDashboard() {
       reviewDueCount={reviewDueCount}
       classroomId={classroomId}
       onOpenReview={() => setActionModalType('review')}
+      onOpenPractice={() => setActionModalType('practice')}
+      onOpenExams={() => setActionModalType('exams')}
       onJoinClass={() => {
         setJoinError(null);
         setJoinCode('');
@@ -216,6 +230,7 @@ export default function StudentDashboard() {
           reviewDueCount={reviewDueCount}
           levelCounts={levelCounts}
           onSwitchScope={handleSwitchScope}
+          onOpenReview={() => setActionModalType('review')}
         />
       </div>
 

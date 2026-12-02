@@ -15,9 +15,10 @@ export function GlobalReviewModal() {
   const { reviewModal, closeReviewModal, wordSummary } = studentCtx;
   return (
     <ActionSelectionModal
-      type="review"
+      type={reviewModal.type}
       onClose={closeReviewModal}
       reviewDueCount={reviewModal.reviewDueCount ?? wordSummary.reviewDueCount}
+      newCount={reviewModal.newCount ?? wordSummary.newCount}
       currentClassScope={
         reviewModal.classroomId !== undefined
           ? reviewModal.classroomId

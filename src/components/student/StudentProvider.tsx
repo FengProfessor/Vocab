@@ -43,13 +43,24 @@ export interface WordSummaryData {
   levelCounts?: number[];
 }
 
+export type GlobalActionModalType =
+  | 'review'
+  | 'listening'
+  | 'learn'
+  | 'reading'
+  | 'toeic'
+  | 'practice'
+  | 'exams';
+
 export interface ReviewModalOptions {
   classroomId?: string | null;
   reviewDueCount?: number;
+  newCount?: number;
 }
 
 export interface ReviewModalState extends ReviewModalOptions {
   open: boolean;
+  type: GlobalActionModalType;
 }
 
 export interface StudentContextValue {
@@ -65,6 +76,7 @@ export interface StudentContextValue {
   refreshWordSummary: () => Promise<void>;
   updateWordSummary: (counts: Partial<WordSummaryData>) => void;
   openReviewModal: (opts?: ReviewModalOptions) => void;
+  openActionModal: (type: GlobalActionModalType, opts?: ReviewModalOptions) => void;
   closeReviewModal: () => void;
 }
 
@@ -336,18 +348,33 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
     return readLastProfileCache()?.role === 'teacher';
   });
   const [isLoading, setIsLoading] = useState<boolean>(() => !readLastProfileCache());
-  const [reviewModal, setReviewModal] = useState<ReviewModalState>({ open: false });
+  const [reviewModal, setReviewModal] = useState<ReviewModalState>({
+    open: false,
+    type: 'review',
+  });
 
-  const openReviewModal = useCallback((opts?: ReviewModalOptions) => {
-    setReviewModal({
-      open: true,
-      classroomId: opts?.classroomId,
-      reviewDueCount: opts?.reviewDueCount,
-    });
-  }, []);
+  const openActionModal = useCallback(
+    (type: GlobalActionModalType, opts?: ReviewModalOptions) => {
+      setReviewModal({
+        open: true,
+        type,
+        classroomId: opts?.classroomId,
+        reviewDueCount: opts?.reviewDueCount,
+        newCount: opts?.newCount,
+      });
+    },
+    [],
+  );
+
+  const openReviewModal = useCallback(
+    (opts?: ReviewModalOptions) => {
+      openActionModal('review', opts);
+    },
+    [openActionModal],
+  );
 
   const closeReviewModal = useCallback(() => {
-    setReviewModal({ open: false });
+    setReviewModal({ open: false, type: 'review' });
   }, []);
 
   const refreshProfile = useCallback(async () => {
@@ -771,6 +798,7 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
       refreshWordSummary,
       updateWordSummary,
       openReviewModal,
+      openActionModal,
       closeReviewModal,
     }),
     [
@@ -786,6 +814,7 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
       refreshWordSummary,
       updateWordSummary,
       openReviewModal,
+      openActionModal,
       closeReviewModal,
     ],
   );

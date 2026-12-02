@@ -24,6 +24,7 @@ interface StudentVaultSummaryCardProps {
   reviewDueCount: number;
   levelCounts: number[];
   onSwitchScope: (scope: string) => void;
+  onOpenReview?: () => void;
 }
 
 export function StudentVaultSummaryCard({
@@ -36,6 +37,7 @@ export function StudentVaultSummaryCard({
   reviewDueCount,
   levelCounts,
   onSwitchScope,
+  onOpenReview,
 }: StudentVaultSummaryCardProps) {
   const isScoped = currentClassScope && currentClassScope !== '__personal__';
   const vaultHref = isScoped
@@ -140,14 +142,30 @@ export function StudentVaultSummaryCard({
           </div>
           <div className="text-[11px] font-bold text-indigo-400">Đã học</div>
         </div>
-        <div className="rounded-xl bg-amber-50/80 px-2.5 py-1.5 text-center sm:py-2">
-          <div
-            className={`text-sm font-black tabular-nums text-amber-700 sm:text-base ${!countsReady ? 'animate-pulse' : ''}`}
+        {onOpenReview ? (
+          <button
+            type="button"
+            onClick={onOpenReview}
+            className="cursor-pointer rounded-xl bg-amber-50/80 px-2.5 py-1.5 text-center transition hover:bg-amber-100/80 active:scale-[0.98] sm:py-2"
+            title="Mở bảng chọn dạng ôn tập"
           >
-            {countsReady ? reviewDueCount : '…'}
+            <div
+              className={`text-sm font-black tabular-nums text-amber-700 sm:text-base ${!countsReady ? 'animate-pulse' : ''}`}
+            >
+              {countsReady ? reviewDueCount : '…'}
+            </div>
+            <div className="text-[11px] font-bold text-amber-500">Cần ôn →</div>
+          </button>
+        ) : (
+          <div className="rounded-xl bg-amber-50/80 px-2.5 py-1.5 text-center sm:py-2">
+            <div
+              className={`text-sm font-black tabular-nums text-amber-700 sm:text-base ${!countsReady ? 'animate-pulse' : ''}`}
+            >
+              {countsReady ? reviewDueCount : '…'}
+            </div>
+            <div className="text-[11px] font-bold text-amber-500">Cần ôn</div>
           </div>
-          <div className="text-[11px] font-bold text-amber-500">Cần ôn</div>
-        </div>
+        )}
       </div>
 
       {/* L1–L6 SRS Mastery Bars */}

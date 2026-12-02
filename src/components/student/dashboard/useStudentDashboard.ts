@@ -80,12 +80,26 @@ function readInitialJoinClassParam(): string | null {
   }
 }
 
-function readInitialOpenReviewParam(): boolean {
-  if (typeof window === 'undefined') return false;
+function readInitialOpenModalParam(): ActionSelectionType | null {
+  if (typeof window === 'undefined') return null;
   try {
-    return new URLSearchParams(window.location.search).get('openReview') === '1';
+    const params = new URLSearchParams(window.location.search);
+    const modal = params.get('openModal');
+    if (
+      modal === 'review' ||
+      modal === 'listening' ||
+      modal === 'learn' ||
+      modal === 'reading' ||
+      modal === 'toeic' ||
+      modal === 'practice' ||
+      modal === 'exams'
+    ) {
+      return modal;
+    }
+    if (params.get('openReview') === '1') return 'review';
+    return null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -185,9 +199,11 @@ export function useStudentDashboard() {
   const isJoinModalOpen = isHydrated ? joinModalOpenState : false;
 
   // Action Selection Modal
-  const [initialOpenReviewParam] = useState<boolean>(() => readInitialOpenReviewParam());
-  const [actionModalType, setActionModalType] = useState<ActionSelectionType | null>(() =>
-    initialOpenReviewParam ? 'review' : null,
+  const [initialOpenModalParam] = useState<ActionSelectionType | null>(() =>
+    readInitialOpenModalParam(),
+  );
+  const [actionModalType, setActionModalType] = useState<ActionSelectionType | null>(
+    () => initialOpenModalParam,
   );
 
   // Summary counts (never flash personal counts on cold ?class=<id>)
@@ -645,7 +661,7 @@ export function useStudentDashboard() {
 
   // Strip ?joinClass=... and ?openReview=1 from URL without touching state
   useEffect(() => {
-    if ((!initialJoinParam && !initialOpenReviewParam) || typeof window === 'undefined') return;
+    if ((!initialJoinParam && !initialOpenModalParam) || typeof window === 'undefined') return;
     try {
       const url = new URL(window.location.href);
       let changed = false;
@@ -657,13 +673,17 @@ export function useStudentDashboard() {
         url.searchParams.delete('openReview');
         changed = true;
       }
+      if (url.searchParams.has('openModal')) {
+        url.searchParams.delete('openModal');
+        changed = true;
+      }
       if (changed) {
         window.history.replaceState({}, '', url.toString());
       }
     } catch {
       // ignore
     }
-  }, [initialJoinParam, initialOpenReviewParam]);
+  }, [initialJoinParam, initialOpenModalParam]);
 
   const handleSwitchScope = useCallback(
     (newScope: string) => {

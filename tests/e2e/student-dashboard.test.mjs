@@ -481,8 +481,8 @@ async function runSuite() {
             pass('T1-F6-03');
             assert.deepEqual(
               readingModal.hrefs.slice().sort(),
-              ['/practice/reading-library', '/toeic'],
-              'Reading modal has unique /practice/reading-library and /toeic',
+              ['/practice/reading-library', '/toeic?tab=practice_parts&part=5'],
+              'Reading modal has unique /practice/reading-library and /toeic?tab=practice_parts&part=5',
             );
             assert.equal(new Set(readingModal.hrefs).size, 2);
             pass('T1-F6-04');
@@ -773,7 +773,7 @@ async function runSuite() {
             pass('T3-02');
 
             const modal = await openReadingModalAndInspect(page);
-            assert.deepEqual(modal.hrefs.slice().sort(), ['/practice/reading-library', '/toeic']);
+            assert.deepEqual(modal.hrefs.slice().sort(), ['/practice/reading-library', '/toeic?tab=practice_parts&part=5']);
             pass('T4-04');
           },
         );
@@ -1031,7 +1031,7 @@ async function runSuite() {
             await sleep(200);
 
             const modal = await openReadingModalAndInspect(page);
-            assert.deepEqual(modal.hrefs.slice().sort(), ['/practice/reading-library', '/toeic']);
+            assert.deepEqual(modal.hrefs.slice().sort(), ['/practice/reading-library', '/toeic?tab=practice_parts&part=5']);
             pass('T1-F6-05');
             pass('T3-04');
             await page.keyboard.press('Escape');
@@ -1547,7 +1547,7 @@ async function runSuite() {
         assert(txt.includes('0/619') || txt.includes('Chưa đọc'));
         pass('T2-F6-01');
         const modal = await openReadingModalAndInspect(page);
-        assert.deepEqual(modal.hrefs.slice().sort(), ['/practice/reading-library', '/toeic']);
+        assert.deepEqual(modal.hrefs.slice().sort(), ['/practice/reading-library', '/toeic?tab=practice_parts&part=5']);
         pass('T2-F6-04');
       });
     });
