@@ -21,12 +21,16 @@ export function FeatureUsageTracker() {
     const resolved = resolveFeatureFromPath(pathname, search);
     if (!resolved) return;
 
-    trackFeatureEvent({
-      feature: resolved.feature,
-      eventType: 'view',
-      mode: resolved.mode,
-      path: pathname,
-    });
+    const timer = window.setTimeout(() => {
+      trackFeatureEvent({
+        feature: resolved.feature,
+        eventType: 'view',
+        mode: resolved.mode,
+        path: pathname,
+      });
+    }, 900);
+
+    return () => window.clearTimeout(timer);
   }, [pathname]);
 
   const userId = studentCtx?.session?.user?.id ?? null;
