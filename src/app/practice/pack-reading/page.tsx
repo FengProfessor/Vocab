@@ -25,6 +25,7 @@ import { authFetch } from '@/lib/auth-fetch';
 import { usePlan } from '@/hooks/usePlan';
 import { FREE_PACK_READING_DAILY_LIMIT } from '@/lib/entitlement';
 import { StudentShell } from '@/components/student/StudentShell';
+import { useStudentContext } from '@/components/student/StudentProvider';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
@@ -233,6 +234,7 @@ async function readJsonSafe(res: Response): Promise<Record<string, unknown>> {
 function PackReadingInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const studentCtx = useStudentContext();
 
   // Tự động chuyển hướng sang Thư viện bài đọc chuẩn hóa
   useEffect(() => {
@@ -652,6 +654,12 @@ function PackReadingInner() {
         <div className="flex items-center gap-2">
           <Link
             href="/practice"
+            onClick={(e) => {
+              if (studentCtx) {
+                e.preventDefault();
+                studentCtx.openActionModal('practice');
+              }
+            }}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border bg-white text-slate-600"
             aria-label="Về Sử dụng từ"
           >

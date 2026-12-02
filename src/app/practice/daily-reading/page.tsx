@@ -498,6 +498,12 @@ export default function DailyReadingPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/practice"
+            onClick={(e) => {
+              if (studentCtx) {
+                e.preventDefault();
+                studentCtx.openActionModal('practice');
+              }
+            }}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors shadow-2xs"
             aria-label="Về Sử dụng từ"
           >

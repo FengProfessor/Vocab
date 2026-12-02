@@ -70,6 +70,7 @@ const MIGRATIONS = [
   'supabase/migrations/20261007_standardize_grammar_pedagogy.sql',
   'supabase/migrations/20261015_optimize_crm_customer_stats_perf.sql',
   'supabase/migrations/20261015_reading_library_articles.sql',
+  'supabase/migrations/20261202_feature_usage_events.sql',
 ];
 
 async function main() {

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
-import { Brain, Users, BookOpen, Target, TrendingUp, ChevronLeft, CreditCard, Building2, Trophy } from 'lucide-react';
+import { Brain, Users, BookOpen, Target, TrendingUp, ChevronLeft, CreditCard, Building2, Trophy, BarChart3 } from 'lucide-react';
 import Link from 'next/link';
 import { authFetch } from '@/lib/auth-fetch';
 
@@ -65,7 +65,10 @@ export default function AdminPage() {
           <Brain className="h-5 w-5" />
           Admin Dashboard
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <Link href="/admin/analytics" className="flex items-center gap-1.5 text-sm font-semibold bg-indigo-500/10 text-indigo-700 hover:bg-indigo-500/20 px-4 py-2 rounded-xl transition-colors">
+            <BarChart3 className="h-4 w-4" /> Thống kê tính năng
+          </Link>
           <Link href="/admin/crm" className="flex items-center gap-1.5 text-sm font-semibold bg-blue-500/10 text-blue-700 hover:bg-blue-500/20 px-4 py-2 rounded-xl transition-colors">
             <Users className="h-4 w-4" /> CRM
           </Link>

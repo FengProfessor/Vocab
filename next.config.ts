@@ -9,11 +9,11 @@ const configDir = path.resolve(process.cwd());
 const devEval = process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : '';
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${devEval} https://www.gstatic.com https://us-assets.i.posthog.com https://www.youtube.com https://s.ytimg.com`,
+  `script-src 'self' 'unsafe-inline'${devEval} https://www.gstatic.com https://us-assets.i.posthog.com https://www.youtube.com https://s.ytimg.com https://static.cloudflareinsights.com`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://fcm.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.googleapis.com https://dict.minhqnd.com https://api.dictionaryapi.dev https://us.i.posthog.com https://us-assets.i.posthog.com https://r2tadr.oucommunity.dev https://*.oucommunity.dev https://englishteststore.net https://*.englishteststore.net https://*.r2.dev",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://fcm.googleapis.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://www.googleapis.com https://dict.minhqnd.com https://api.dictionaryapi.dev https://us.i.posthog.com https://us-assets.i.posthog.com https://cloudflareinsights.com https://r2tadr.oucommunity.dev https://*.oucommunity.dev https://englishteststore.net https://*.englishteststore.net https://*.r2.dev",
   // Audio phát âm giọng thật & TOEIC / VSTEP Listening CDN
   "media-src 'self' https://api.dictionaryapi.dev https://ssl.gstatic.com https://dict.youdao.com https://s4-media1.study4.com https://*.study4.com https://storage.googleapis.com https://test.toeicbuilding.com.vn https://*.toeicbuilding.com.vn https://testtoeic.com https://*.testtoeic.com https://r2tadr.oucommunity.dev https://*.oucommunity.dev https://englishteststore.net https://*.englishteststore.net https://*.r2.dev",
   "worker-src 'self'",
@@ -31,13 +31,16 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/api/toeic/**': ['./src/data/toeic/datasets/**/*'],
     '/api/vstep/**': ['./src/data/vstep/**/*.json'],
+    '/api/grammar': ['./scripts/grammar-gen/out/*.json'],
+    '/api/grammar/**': ['./scripts/grammar-gen/out/*.json'],
   },
   // Chặn @vercel/nft quét và copy 2.5GB+ thư mục rác/video/scripts/crawlers vào .next/standalone
   outputFileTracingExcludes: {
     '*': [
       './out/**/*',
       './crawlers/**/*',
-      './scripts/**/*',
+      './scripts/!(grammar-gen)/**/*',
+      './scripts/grammar-gen/*.{js,mjs,ts,py,md}',
       './ios/**/*',
       './android/**/*',
       './scratch/**/*',
@@ -77,6 +80,7 @@ const nextConfig: NextConfig = {
       'wikimedia.org', 'cdn.jsdelivr.net', 'cloudfront.net', 'r2.dev',
       'amazonaws.com', 'google.com', 'study4.com', 'googleapis.com',
       'toeicbuilding.com.vn', 'testtoeic.com',
+      'img.youtube.com', 'i.ytimg.com',
     ].flatMap((h) => [
       { protocol: 'https' as const, hostname: h },
       { protocol: 'https' as const, hostname: `**.${h}` },

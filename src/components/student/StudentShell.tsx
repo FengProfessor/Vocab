@@ -15,6 +15,7 @@ import {
   GraduationCap,
   LogOut,
   Menu,
+  RotateCcw,
   Search,
   User,
   UserPlus,
@@ -832,6 +833,25 @@ export function StudentShell({
 
             {/* Nav scroll — theo phân nhóm, bỏ mục trùng footer */}
             <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-3 scrollbar-none">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  handleOpenReview();
+                }}
+                data-onboarding="mobile-review"
+                className="group mb-1 flex min-h-[38px] w-full items-center justify-between rounded-lg border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-1.5 text-left text-[13px] font-semibold text-emerald-800 transition-colors hover:bg-emerald-100/70 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300"
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <RotateCcw className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={2} />
+                  <span className="truncate">Ôn tập ngắt quãng</span>
+                </span>
+                {effectiveReviewDueCount > 0 && (
+                  <span className="ml-auto shrink-0 rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums">
+                    {effectiveReviewDueCount > 99 ? '99+' : effectiveReviewDueCount}
+                  </span>
+                )}
+              </button>
               {mobileDrawerSections.map((section, sIdx) => (
                 <div key={section.id} className={sIdx === 0 ? 'space-y-0.5' : 'mt-2.5 space-y-0.5'}>
                   <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">

@@ -1,0 +1,571 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  Activity,
+  AlertCircle,
+  BarChart3,
+  ChevronLeft,
+  Database,
+  Layers,
+  MousePointerClick,
+  RefreshCw,
+  RotateCcw,
+  Users,
+} from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+import { authFetch } from '@/lib/auth-fetch';
+import type { FeatureCategory } from '@/lib/feature-analytics';
+
+interface FeatureUsageStat {
+  key: string;
+  label: string;
+  emoji: string;
+  category: FeatureCategory;
+  events: number;
+  views: number;
+  clicks: number;
+  starts: number;
+  completes: number;
+  uniqueUsers: number;
+  uniqueSessions: number;
+  lastUsedAt: string | null;
+  sharePct: number;
+}
+
+interface ReviewModeStat {
+  mode: string;
+  events: number;
+  starts: number;
+  completes: number;
+  uniqueUsers: number;
+}
+
+interface PopupActionStat {
+  mode: string;
+  clicks: number;
+  uniqueUsers: number;
+}
+
+interface HistoricalTableStat {
+  key: string;
+  label: string;
+  table: string;
+  totalRows: number;
+  recentRows: number;
+  recentUsers: number;
+  ok: boolean;
+}
+
+interface DailySeriesPoint {
+  date: string;
+  events: number;
+  users: number;
+}
+
+interface FeatureUsageResponse {
+  success: boolean;
+  days: 7 | 30 | 90;
+  generatedAt: string;
+  cached?: boolean;
+  stale?: boolean;
+  eventsTableAvailable: boolean;
+  summary: {
+    totalEvents: number;
+    productEvents: number;
+    popupClicks: number;
+    uniqueUsers: number;
+    uniqueSessions: number;
+    activeFeaturesCount: number;
+    totalProductFeatures: number;
+    unusedProductFeaturesCount: number;
+  };
+  features: FeatureUsageStat[];
+  unusedFeatures: Array<{
+    key: string;
+    label: string;
+    emoji: string;
+    category: FeatureCategory;
+  }>;
+  reviewModes: ReviewModeStat[];
+  popupActions: PopupActionStat[];
+  dailySeries: DailySeriesPoint[];
+  historicalAdoption: HistoricalTableStat[];
+}
+
+const CACHE_KEY_PREFIX = 'lp:admin:feature-usage:v1:';
+
+const CATEGORY_LABEL: Record<FeatureCategory, { name: string; badgeClass: string }> = {
+  core: { name: 'Cốt lõi', badgeClass: 'bg-indigo-500/10 text-indigo-700' },
+  practice: { name: 'Luyện tập', badgeClass: 'bg-emerald-500/10 text-emerald-700' },
+  exam: { name: 'Luyện thi', badgeClass: 'bg-amber-500/10 text-amber-700' },
+  vault: { name: 'Kho từ & Từ điển', badgeClass: 'bg-sky-500/10 text-sky-700' },
+};
+
+const REVIEW_MODE_LABEL: Record<string, string> = {
+  flashcard: 'Flashcard',
+  mixed: 'Hỗn hợp',
+  cloze: 'Điền từ (Cloze)',
+  listen: 'Nghe viết',
+  mcq_en_vi: 'Trắc nghiệm Anh → Việt',
+  mcq_vi_en: 'Trắc nghiệm Việt → Anh',
+  typing: 'Gõ từ',
+  custom: 'Tùy chọn (Custom)',
+};
+
+function formatDateTimeVi(iso: string | null): string {
+  if (!iso) return 'Chưa có';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export default function AdminFeatureAnalyticsPage() {
+  const router = useRouter();
+  const [days, setDays] = useState<7 | 30 | 90>(30);
+  const [categoryFilter, setCategoryFilter] = useState<'all' | FeatureCategory>('all');
+  const [data, setData] = useState<FeatureUsageResponse | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const loadAnalytics = useCallback(
+    async (targetDays: 7 | 30 | 90, forceRefresh = false) => {
+      if (typeof window !== 'undefined' && !forceRefresh) {
+        try {
+          const cachedRaw = sessionStorage.getItem(`${CACHE_KEY_PREFIX}${targetDays}`);
+          if (cachedRaw) {
+            const parsed = JSON.parse(cachedRaw) as FeatureUsageResponse;
+            if (parsed?.success) {
+              setData(parsed);
+              setIsLoading(false);
+            }
+          }
+        } catch {
+          /* ignore */
+        }
+      }
+
+      if (forceRefresh) setIsRefreshing(true);
+
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) {
+          router.push('/auth');
+          return;
+        }
+
+        const qs = `days=${targetDays}${forceRefresh ? '&refresh=1' : ''}`;
+        const res = await authFetch(`/api/admin/feature-usage?${qs}`);
+        if (res.status === 401) {
+          router.push('/auth');
+          return;
+        }
+        if (res.status === 403) {
+          router.push('/');
+          return;
+        }
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const json = (await res.json()) as FeatureUsageResponse;
+        if (json?.success) {
+          setData(json);
+          setErrorMsg(null);
+          if (typeof window !== 'undefined') {
+            try {
+              sessionStorage.setItem(`${CACHE_KEY_PREFIX}${targetDays}`, JSON.stringify(json));
+            } catch {
+              /* ignore */
+            }
+          }
+        }
+      } catch (err: unknown) {
+        setErrorMsg(err instanceof Error ? err.message : 'Không tải được dữ liệu thống kê');
+      } finally {
+        setIsLoading(false);
+        setIsRefreshing(false);
+      }
+    },
+    [router],
+  );
+
+  useEffect(() => {
+    void loadAnalytics(days, false);
+  }, [days, loadAnalytics]);
+
+  const productFeatures = (data?.features ?? []).filter((f) => f.key !== 'popup_action');
+  const filteredFeatures =
+    categoryFilter === 'all'
+      ? productFeatures
+      : productFeatures.filter((f) => f.category === categoryFilter);
+  const maxFeatureEvents = Math.max(1, ...productFeatures.map((f) => f.events));
+  const recentDaily = (data?.dailySeries ?? []).slice(-14);
+  const maxDailyEvents = Math.max(1, ...recentDaily.map((d) => d.events));
+
+  return (
+    <div className="min-h-dvh bg-muted/40 font-sans">
+      <header className="border-b bg-background/80 backdrop-blur px-4 sm:px-6 flex h-14 items-center gap-3">
+        <Link
+          href="/admin"
+          className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ChevronLeft className="h-4 w-4" /> Admin
+        </Link>
+        <div className="flex items-center gap-2 font-bold text-primary">
+          <BarChart3 className="h-5 w-5" />
+          <span>Thống kê sử dụng tính năng</span>
+        </div>
+
+        <div className="ml-auto flex items-center gap-2">
+          <div className="inline-flex rounded-xl border bg-background p-0.5 text-xs font-semibold">
+            {([7, 30, 90] as const).map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDays(d)}
+                className={`px-2.5 py-1 rounded-lg transition-colors ${
+                  days === d
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {d} ngày
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadAnalytics(days, true)}
+            disabled={isRefreshing}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold border bg-background hover:bg-muted px-3 py-1.5 rounded-xl transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+            Làm mới
+          </button>
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+        {errorMsg && (
+          <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>Lỗi tải dữ liệu: {errorMsg}</span>
+          </div>
+        )}
+
+        {isLoading && !data ? (
+          <div className="h-64 flex items-center justify-center">
+            <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : data ? (
+          <>
+            {!data.eventsTableAvailable && (
+              <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-800 flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>
+                  Bảng telemetry mới chưa có dữ liệu hoặc chưa hoàn tất đồng bộ — đang hiển thị số liệu lịch sử từ các bảng gốc bên dưới.
+                </span>
+              </div>
+            )}
+
+            {/* KPI Summary Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div className="bg-background rounded-2xl border p-4">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Activity className="h-4 w-4 text-indigo-600" />
+                  <span>Tổng lượt sử dụng ({data.days}d)</span>
+                </div>
+                <p className="text-2xl font-bold mt-1">{data.summary.totalEvents.toLocaleString()}</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  {data.summary.productEvents.toLocaleString()} tính năng · {data.summary.popupClicks.toLocaleString()} click pop-up
+                </p>
+              </div>
+
+              <div className="bg-background rounded-2xl border p-4">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Users className="h-4 w-4 text-emerald-600" />
+                  <span>Người dùng & Phiên</span>
+                </div>
+                <p className="text-2xl font-bold mt-1">{data.summary.uniqueUsers.toLocaleString()}</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  {data.summary.uniqueSessions.toLocaleString()} phiên trình duyệt
+                </p>
+              </div>
+
+              <div className="bg-background rounded-2xl border p-4">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Layers className="h-4 w-4 text-amber-600" />
+                  <span>Tính năng đang có người dùng</span>
+                </div>
+                <p className="text-2xl font-bold mt-1">
+                  {data.summary.activeFeaturesCount}/{data.summary.totalProductFeatures}
+                </p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  {data.summary.unusedProductFeaturesCount} tính năng chưa phát sinh lượt
+                </p>
+              </div>
+
+              <div className="bg-background rounded-2xl border p-4">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <MousePointerClick className="h-4 w-4 text-sky-600" />
+                  <span>Top tính năng</span>
+                </div>
+                <p className="text-base font-bold mt-1 truncate">
+                  {productFeatures[0] && productFeatures[0].events > 0
+                    ? `${productFeatures[0].emoji} ${productFeatures[0].label}`
+                    : 'Chưa có sự kiện mới'}
+                </p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  Cập nhật {formatDateTimeVi(data.generatedAt)}
+                  {data.cached ? (data.stale ? ' (cache cũ)' : ' (cache)') : ''}
+                </p>
+              </div>
+            </div>
+
+            {/* 14-Day Trend Bars */}
+            <div className="bg-background rounded-2xl border p-4 sm:p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <h2 className="font-semibold text-sm">Xu hướng 14 ngày gần nhất</h2>
+                  <p className="text-xs text-muted-foreground">Tổng sự kiện view / click / start / complete mỗi ngày</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-[repeat(14,minmax(0,1fr))] gap-1.5 items-end h-24 pt-2">
+                {recentDaily.map((d) => {
+                  const pct = Math.max(4, Math.round((d.events / maxDailyEvents) * 100));
+                  return (
+                    <div key={d.date} className="flex flex-col items-center gap-1 h-full justify-end group">
+                      <div
+                        title={`${d.date}: ${d.events} sự kiện (${d.users} người/phiên)`}
+                        className="w-full rounded-t-md bg-indigo-500/80 group-hover:bg-indigo-600 transition-colors"
+                        style={{ height: `${d.events > 0 ? pct : 3}%`, opacity: d.events > 0 ? 1 : 0.2 }}
+                      />
+                      <span className="text-[10px] text-muted-foreground tabular-nums">
+                        {d.date.slice(8)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Feature Usage Ranking Table */}
+            <div className="bg-background rounded-2xl border overflow-hidden">
+              <div className="px-4 sm:px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-semibold text-sm">Bảng xếp hạng {productFeatures.length} tính năng sản phẩm</h2>
+                  <p className="text-xs text-muted-foreground">
+                    Giúp nhìn ngay học sinh đang dùng nhiều nhất module nào và tính năng nào đang bị bỏ phí
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1 text-xs">
+                  {(['all', 'core', 'practice', 'exam', 'vault'] as const).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategoryFilter(cat)}
+                      className={`px-2.5 py-1 rounded-lg font-medium transition-colors ${
+                        categoryFilter === cat
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-muted/60 text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {cat === 'all' ? 'Tất cả' : CATEGORY_LABEL[cat].name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-xs text-muted-foreground bg-muted/30">
+                      <th className="text-left px-4 py-2.5 font-medium">Tính năng</th>
+                      <th className="text-left px-3 py-2.5 font-medium">Nhóm</th>
+                      <th className="text-left px-3 py-2.5 font-medium min-w-[160px]">Mức độ dùng</th>
+                      <th className="text-right px-3 py-2.5 font-medium">Lượt</th>
+                      <th className="text-right px-3 py-2.5 font-medium">Users</th>
+                      <th className="text-right px-3 py-2.5 font-medium">Start / Xong</th>
+                      <th className="text-right px-4 py-2.5 font-medium">Gần nhất</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {filteredFeatures.map((f) => {
+                      const barPct = f.events > 0 ? Math.max(4, Math.round((f.events / maxFeatureEvents) * 100)) : 0;
+                      const cat = CATEGORY_LABEL[f.category];
+                      return (
+                        <tr key={f.key} className="hover:bg-muted/25">
+                          <td className="px-4 py-2.5 font-medium">
+                            <span className="mr-1.5">{f.emoji}</span>
+                            {f.label}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full ${cat.badgeClass}`}>
+                              {cat.name}
+                            </span>
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <div className="flex items-center gap-2">
+                              <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-indigo-500"
+                                  style={{ width: `${barPct}%` }}
+                                />
+                              </div>
+                              <span className="text-[11px] text-muted-foreground w-10 text-right tabular-nums">
+                                {f.sharePct}%
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
+                            {f.events.toLocaleString()}
+                          </td>
+                          <td className="px-3 py-2.5 text-right tabular-nums text-muted-foreground">
+                            {f.uniqueUsers.toLocaleString()}
+                          </td>
+                          <td className="px-3 py-2.5 text-right tabular-nums text-xs text-muted-foreground">
+                            {f.starts}/{f.completes}
+                          </td>
+                          <td className="px-4 py-2.5 text-right text-xs text-muted-foreground whitespace-nowrap">
+                            {formatDateTimeVi(f.lastUsedAt)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Review Modes + Popup Clicks + Unused Callout */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="bg-background rounded-2xl border p-4 sm:p-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <RotateCcw className="h-4 w-4 text-indigo-600" />
+                  <h2 className="font-semibold text-sm">Chế độ Ôn tập (Review Modes) được chọn</h2>
+                </div>
+                {data.reviewModes.length === 0 ? (
+                  <p className="text-xs text-muted-foreground py-4">
+                    Chưa có lượt chọn chế độ ôn tập nào được ghi nhận trong {data.days} ngày qua.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {data.reviewModes.map((rm) => {
+                      const base = rm.mode.split(':')[0];
+                      const label = REVIEW_MODE_LABEL[base] ? `${REVIEW_MODE_LABEL[base]} (${rm.mode})` : rm.mode;
+                      return (
+                        <div key={rm.mode} className="flex items-center justify-between text-xs border-b last:border-b-0 pb-2 last:pb-0">
+                          <span className="font-medium truncate pr-2">{label}</span>
+                          <span className="text-muted-foreground tabular-nums shrink-0">
+                            {rm.events} lượt · {rm.starts} bắt đầu · {rm.completes} hoàn thành · {rm.uniqueUsers} user
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-background rounded-2xl border p-4 sm:p-5 space-y-3">
+                <div className="flex items-center gap-2">
+                  <MousePointerClick className="h-4 w-4 text-emerald-600" />
+                  <h2 className="font-semibold text-sm">Thẻ trong Pop-up được bấm nhiều nhất</h2>
+                </div>
+                {data.popupActions.length === 0 ? (
+                  <p className="text-xs text-muted-foreground py-4">
+                    Chưa có lượt bấm thẻ pop-up nào được ghi nhận trong {data.days} ngày qua.
+                  </p>
+                ) : (
+                  <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    {data.popupActions.map((pa) => (
+                      <div key={pa.mode} className="flex items-center justify-between text-xs border-b last:border-b-0 pb-1.5 last:pb-0">
+                        <code className="text-[11px] bg-muted px-1.5 py-0.5 rounded">{pa.mode}</code>
+                        <span className="tabular-nums text-muted-foreground">
+                          <strong className="text-foreground">{pa.clicks}</strong> click · {pa.uniqueUsers} user
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Unused Features Callout */}
+            {data.unusedFeatures.length > 0 && (
+              <div className="bg-amber-500/5 border border-amber-500/30 rounded-2xl p-4 sm:p-5">
+                <h2 className="font-semibold text-sm text-amber-900 mb-2">
+                  Tính năng chưa có lượt dùng trong {data.days} ngày ({data.unusedFeatures.length}/{data.summary.totalProductFeatures})
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {data.unusedFeatures.map((uf) => (
+                    <span
+                      key={uf.key}
+                      className="inline-flex items-center gap-1 text-xs bg-background border border-amber-500/30 rounded-full px-3 py-1"
+                    >
+                      <span>{uf.emoji}</span>
+                      <span>{uf.label}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Historical DB Adoption Snapshot */}
+            <div className="bg-background rounded-2xl border overflow-hidden">
+              <div className="px-4 sm:px-5 py-3.5 border-b flex items-center gap-2">
+                <Database className="h-4 w-4 text-primary" />
+                <div>
+                  <h2 className="font-semibold text-sm">Dữ liệu lịch sử sẵn có trong Database (trước & sau khi bật tracking)</h2>
+                  <p className="text-xs text-muted-foreground">
+                    Tổng số bản ghi tích luỹ và số hoạt động trong {data.days} ngày gần nhất ở các bảng nghiệp vụ gốc
+                  </p>
+                </div>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-xs text-muted-foreground bg-muted/30">
+                      <th className="text-left px-4 py-2.5 font-medium">Module / Bảng dữ liệu</th>
+                      <th className="text-right px-3 py-2.5 font-medium">Tổng tích lũy</th>
+                      <th className="text-right px-3 py-2.5 font-medium">Hoạt động {data.days}d</th>
+                      <th className="text-right px-4 py-2.5 font-medium">Users {data.days}d</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {data.historicalAdoption.map((row) => (
+                      <tr key={row.key} className="hover:bg-muted/25">
+                        <td className="px-4 py-2.5">
+                          <div className="font-medium">{row.label}</div>
+                          <div className="text-[11px] text-muted-foreground">{row.table}</div>
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
+                          {row.ok ? row.totalRows.toLocaleString() : '—'}
+                        </td>
+                        <td className="px-3 py-2.5 text-right tabular-nums text-emerald-700 font-medium">
+                          {row.ok ? row.recentRows.toLocaleString() : '—'}
+                        </td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">
+                          {row.ok ? row.recentUsers.toLocaleString() : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        ) : null}
+      </main>
+    </div>
+  );
+}
