@@ -160,7 +160,6 @@ export function trackFeatureEvent(input: TrackFeatureEventInput): void {
   try {
     void fetch('/api/analytics/event', {
       method: 'POST',
-      keepalive: true,
       headers: {
         'Content-Type': 'application/json',
         'X-LingoPro-Request': '1',
