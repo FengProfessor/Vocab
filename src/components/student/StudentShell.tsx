@@ -124,6 +124,10 @@ interface StudentShellProps {
   suppressGlobalBanners?: boolean;
   /** Callback mở popup chọn chế độ ôn tập */
   onOpenReview?: () => void;
+  /** Callback mở popup Trung tâm Luyện tập */
+  onOpenPractice?: () => void;
+  /** Callback mở popup Thi thử & Khảo thí */
+  onOpenExams?: () => void;
 }
 
 export function StudentShell({
@@ -142,6 +146,8 @@ export function StudentShell({
   classroomId: propClassroomId,
   suppressGlobalBanners = false,
   onOpenReview,
+  onOpenPractice,
+  onOpenExams,
 }: StudentShellProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -643,6 +649,24 @@ export function StudentShell({
     });
   };
 
+  const handleOpenPractice = () => {
+    if (onOpenPractice) {
+      onOpenPractice();
+      return;
+    }
+    context?.openActionModal('practice', {
+      classroomId: effectiveClassroomId,
+    });
+  };
+
+  const handleOpenExams = () => {
+    if (onOpenExams) {
+      onOpenExams();
+      return;
+    }
+    context?.openActionModal('exams');
+  };
+
   const renderNavLink = (
     item: StudentNavItem,
     active: boolean,
@@ -650,6 +674,8 @@ export function StudentShell({
   ) => {
     const Icon = item.icon;
     const isReviewLink = item.href.startsWith('/review');
+    const isPracticeLink = item.href === '/practice';
+    const isExamsLink = item.onboardingId === 'toeic';
     return (
       <Link
         key={item.href}
@@ -660,6 +686,18 @@ export function StudentShell({
             e.preventDefault();
             onClick?.();
             handleOpenReview();
+            return;
+          }
+          if (isPracticeLink) {
+            e.preventDefault();
+            onClick?.();
+            handleOpenPractice();
+            return;
+          }
+          if (isExamsLink) {
+            e.preventDefault();
+            onClick?.();
+            handleOpenExams();
             return;
           }
           onClick?.();

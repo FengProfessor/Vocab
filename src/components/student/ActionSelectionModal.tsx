@@ -18,6 +18,10 @@ import {
   ArrowLeft,
   SlidersHorizontal,
   Sparkles,
+  Gamepad2,
+  Mic,
+  GraduationCap,
+  PenLine,
 } from 'lucide-react';
 import { getNetworkPolicy } from '@/lib/offline/network-policy';
 import {
@@ -32,7 +36,9 @@ export type ActionSelectionType =
   | 'listening'
   | 'learn'
   | 'reading'
-  | 'toeic';
+  | 'toeic'
+  | 'practice'
+  | 'exams';
 
 interface ModalOption {
   id: string;
@@ -73,11 +79,12 @@ export function ActionSelectionModal({
 
   const [showCustomPicker, setShowCustomPicker] = useState(false);
   const [selectedModes, setSelectedModes] = useState<ItemMode[]>(['mcq_vi_en', 'cloze_mcq']);
-  const [freeReview, setFreeReview] = useState(false);
+  const [freeReviewOverride, setFreeReviewOverride] = useState<boolean | null>(null);
+  const freeReview = freeReviewOverride ?? reviewDueCount === 0;
 
   const handleClose = useCallback(() => {
     setShowCustomPicker(false);
-    setFreeReview(false);
+    setFreeReviewOverride(null);
     onClose();
   }, [onClose]);
 
@@ -108,10 +115,12 @@ export function ActionSelectionModal({
       if (getNetworkPolicy().canPrefetchRoutes) {
         const routesByType: Record<ActionSelectionType, string[]> = {
           review: ['/review/session', '/flashcard'],
-          listening: ['/practice/listening', '/toeic'],
-          reading: ['/practice/reading-library', '/toeic'],
+          listening: ['/practice/listening', '/toeic?tab=practice_parts&part=1'],
+          reading: ['/practice/reading-library', '/toeic?tab=practice_parts&part=5'],
           learn: ['/flashcard', '/import', '/library'],
-          toeic: ['/toeic', '/toeic/learn'],
+          toeic: ['/toeic', '/toeic?tab=practice_parts&part=1', '/toeic/learn'],
+          practice: ['/practice/verb-drill', '/flashcard?mode=free', '/practice/games'],
+          exams: ['/toeic', '/vstep', '/vnu-bac-3'],
         };
         for (const r of routesByType[type] ?? []) {
           try {
@@ -305,7 +314,7 @@ export function ActionSelectionModal({
           ),
           title: 'Part 1-4 TOEIC',
           description: 'Luyện nghe 100 đề chuẩn cấu trúc ETS',
-          href: '/toeic',
+          href: '/toeic?tab=practice_parts&part=1',
           badge: '100 đề',
           badgeColor: 'bg-indigo-600 text-white',
           iconBg: 'bg-white border border-slate-200/80',
@@ -342,7 +351,7 @@ export function ActionSelectionModal({
           ),
           title: 'Part 5-7 TOEIC',
           description: 'Đọc hiểu & điền câu chuẩn TOEIC',
-          href: '/toeic',
+          href: '/toeic?tab=practice_parts&part=5',
           badge: 'Reading',
           badgeColor: 'bg-indigo-600 text-white',
           iconBg: 'bg-white border border-slate-200/80',
@@ -438,24 +447,29 @@ export function ActionSelectionModal({
       }
 
       title = 'Luyện thi TOEIC';
-      subtitle = 'Luyện đề thi chuẩn & Học từ vựng TOEIC';
-      gridLayout = 'grid grid-cols-2 gap-2.5 max-w-[240px] mx-auto w-full py-1 md:max-w-none md:gap-4';
-      modalMaxWidth = 'md:max-w-[460px]';
+      subtitle = 'Chọn làm Full Test, luyện từng Part hoặc học từ vựng';
+      gridLayout = 'grid grid-cols-3 gap-2.5 py-1 md:gap-3.5';
+      modalMaxWidth = 'md:max-w-[540px]';
       options = [
         {
           id: 'toeic-exam',
-          icon: <Target className="w-4 h-4 text-indigo-600" />,
-          title: 'Vào luyện thi',
-          description: 'Làm đề Full Test hoặc luyện từng Part',
+          icon: <FileText className="w-4 h-4 text-indigo-600" />,
+          title: 'Full Test',
+          description: 'Thi thử 200 câu 120 phút chuẩn ETS',
           href: '/toeic',
-          badge:
-            toeicExamsDone > 0
-              ? `Đã thi ${toeicExamsDone}`
-              : toeicQuestionsDone > 0
-                ? `${toeicQuestionsDone} câu`
-                : '7 Parts',
+          badge: toeicExamsDone > 0 ? `Đã thi ${toeicExamsDone}` : '200 câu',
           badgeColor: 'bg-indigo-600 text-white',
           iconBg: 'bg-indigo-50/80 text-indigo-600',
+        },
+        {
+          id: 'toeic-parts',
+          icon: <Target className="w-4 h-4 text-sky-600" />,
+          title: 'Luyện từng Part',
+          description: 'Chọn Part 1–7 & luyện theo câu sai',
+          href: '/toeic?tab=practice_parts&part=1',
+          badge: toeicQuestionsDone > 0 ? `${toeicQuestionsDone} câu` : '7 Parts',
+          badgeColor: 'bg-sky-600 text-white',
+          iconBg: 'bg-sky-50/80 text-sky-600',
         },
         {
           id: 'toeic-vocab',
@@ -470,6 +484,168 @@ export function ActionSelectionModal({
       ];
       break;
     }
+
+    case 'practice':
+      title = 'Trung tâm Luyện tập';
+      subtitle = 'Chọn nhanh kỹ năng & hoạt động muốn luyện ngay';
+      gridLayout = 'grid grid-cols-3 gap-2 py-1 md:gap-3';
+      modalMaxWidth = 'md:max-w-[560px]';
+      options = [
+        {
+          id: 'verb-drill',
+          icon: <Zap className="w-4 h-4 text-violet-600" />,
+          title: 'Quiz nhớ nhanh',
+          description: 'Trắc nghiệm nhanh A·B·C·D',
+          href: withClass('/practice/verb-drill'),
+          badge: 'A·B·C·D',
+          badgeColor: 'bg-violet-600 text-white',
+          iconBg: 'bg-violet-50/80 text-violet-600',
+        },
+        {
+          id: 'flashcard-free',
+          icon: <BookOpen className="w-4 h-4 text-indigo-600" />,
+          title: 'Flashcard tự do',
+          description: 'Lật thẻ không chờ hạn FSRS',
+          href: withClass('/flashcard?mode=free'),
+          badge: 'Không chờ',
+          badgeColor: 'bg-indigo-100 text-indigo-800',
+          iconBg: 'bg-indigo-50/80 text-indigo-600',
+        },
+        {
+          id: 'games',
+          icon: <Gamepad2 className="w-4 h-4 text-fuchsia-600" />,
+          title: 'Sân chơi Game',
+          description: 'WordCrush 1v1 & mini games',
+          href: '/practice/games',
+          badge: 'Mini game',
+          badgeColor: 'bg-fuchsia-100 text-fuchsia-800',
+          iconBg: 'bg-fuchsia-50/80 text-fuchsia-600',
+        },
+        {
+          id: 'vocab-station',
+          icon: <Sparkles className="w-4 h-4 text-amber-600" />,
+          title: '100 Động từ cốt lõi',
+          description: 'Đọc, đục lỗ & ghép câu S-V-O',
+          href: '/practice/vocab-station',
+          badge: 'A0–A1',
+          badgeColor: 'bg-amber-100 text-amber-800',
+          iconBg: 'bg-amber-50/80 text-amber-600',
+        },
+        {
+          id: 'codemix',
+          icon: <PenLine className="w-4 h-4 text-sky-600" />,
+          title: 'Đặt câu CodeMix',
+          description: 'Viết câu từ vựng & AI gợi ý',
+          href: '/practice/codemix',
+          badge: 'Viết câu',
+          badgeColor: 'bg-sky-100 text-sky-800',
+          iconBg: 'bg-sky-50/80 text-sky-600',
+        },
+        {
+          id: 'reading-library',
+          icon: <FileText className="w-4 h-4 text-emerald-600" />,
+          title: 'Thư viện bài đọc',
+          description: '619 bài đọc song ngữ A1–C2',
+          href: '/practice/reading-library',
+          badge: '619 bài',
+          badgeColor: 'bg-emerald-100 text-emerald-800',
+          iconBg: 'bg-emerald-50/80 text-emerald-600',
+        },
+        {
+          id: 'listening-video',
+          icon: <Headphones className="w-4 h-4 text-purple-600" />,
+          title: 'Luyện nghe Video',
+          description: 'Phụ đề song ngữ đồng bộ',
+          href: '/practice/listening',
+          badge: 'Song ngữ',
+          badgeColor: 'bg-purple-100 text-purple-800',
+          iconBg: 'bg-purple-50/80 text-purple-600',
+        },
+        {
+          id: 'speaking-ai',
+          icon: <Mic className="w-4 h-4 text-rose-600" />,
+          title: 'Luyện nói AI',
+          description: 'Phản xạ nói & sửa phát âm',
+          href: '/student/speaking/foundation',
+          badge: 'A0–C1',
+          badgeColor: 'bg-rose-100 text-rose-800',
+          iconBg: 'bg-rose-50/80 text-rose-600',
+        },
+        {
+          id: 'toeic-practice',
+          icon: <GraduationCap className="w-4 h-4 text-blue-600" />,
+          title: 'Thi thử TOEIC',
+          description: 'Luyện đề & Part 1–7 chuẩn ETS',
+          href: '/toeic',
+          badge: 'ETS',
+          badgeColor: 'bg-blue-100 text-blue-800',
+          iconBg: 'bg-blue-50/80 text-blue-600',
+        },
+      ];
+      break;
+
+    case 'exams':
+      title = 'Thi thử & Khảo thí';
+      subtitle = 'Chọn kỳ thi chuẩn hóa bạn muốn luyện';
+      gridLayout = 'grid grid-cols-3 gap-2.5 py-1 md:gap-3.5';
+      modalMaxWidth = 'md:max-w-[540px]';
+      options = [
+        {
+          id: 'exam-toeic',
+          icon: (
+            <Image
+              src="/images/exams/toeic.png"
+              alt="TOEIC"
+              width={44}
+              height={16}
+              className="h-4 w-auto object-contain"
+            />
+          ),
+          title: 'TOEIC',
+          description: 'Full Test 200 câu & Luyện Part 1–7',
+          href: '/toeic',
+          badge: '7 Parts',
+          badgeColor: 'bg-indigo-600 text-white',
+          iconBg: 'bg-white border border-slate-200/80',
+        },
+        {
+          id: 'exam-vstep',
+          icon: (
+            <Image
+              src="/images/exams/vstep.png"
+              alt="VSTEP"
+              width={44}
+              height={16}
+              className="h-4 w-auto object-contain"
+            />
+          ),
+          title: 'VSTEP',
+          description: 'Đề thi & luyện 4 kỹ năng Bộ GD&ĐT',
+          href: '/vstep',
+          badge: 'B1–B2–C1',
+          badgeColor: 'bg-blue-600 text-white',
+          iconBg: 'bg-white border border-slate-200/80',
+        },
+        {
+          id: 'exam-vnu',
+          icon: (
+            <Image
+              src="/images/exams/vnu-test.png"
+              alt="VNU Test"
+              width={44}
+              height={16}
+              className="h-4 w-auto object-contain"
+            />
+          ),
+          title: 'VNU Test',
+          description: 'Chuẩn đầu ra Bậc 3 · ULIS ĐHQGHN',
+          href: '/vnu-bac-3',
+          badge: 'Bậc 3 / B1',
+          badgeColor: 'bg-emerald-600 text-white',
+          iconBg: 'bg-white border border-slate-200/80',
+        },
+      ];
+      break;
   }
 
   const handleStartCustomReview = () => {
@@ -703,7 +879,7 @@ export function ActionSelectionModal({
             <input
               type="checkbox"
               checked={freeReview}
-              onChange={(e) => setFreeReview(e.target.checked)}
+              onChange={(e) => setFreeReviewOverride(e.target.checked)}
               className="sr-only"
             />
             <span

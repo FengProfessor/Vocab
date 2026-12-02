@@ -345,6 +345,10 @@ export function StudentSkillsAndProgressSection({
             </span>
             <Link
               href="/practice"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenActionModal('practice');
+              }}
               className="shrink-0 whitespace-nowrap text-[10.5px] font-extrabold text-indigo-600 hover:underline sm:text-[11px]"
             >
               Trung tâm Luyện tập →

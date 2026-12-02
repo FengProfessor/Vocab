@@ -633,7 +633,7 @@ export default function DailyReadingPage() {
                 Ôn tập SRS
               </Link>
               <Link
-                href="/flashcard"
+                href="/flashcard?mode=learn"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50/70 dark:border-amber-800/80 dark:bg-amber-950/40 px-3.5 py-2 text-xs font-bold text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-amber-900/50 transition-colors"
               >
                 Học flashcard

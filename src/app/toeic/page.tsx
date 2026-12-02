@@ -2028,10 +2028,13 @@ function ToeicCatalogContent({ tabParam, partParam }: { tabParam: string | null;
 // fallback "Đang nạp…", tiêu đề/LCP chỉ hiện sau khi tải + hydrate JS (~4s trên mobile 4G).
 export default function ToeicHubPage({ searchParams }: { searchParams: Promise<PageSearchParams> }) {
   const params = use(searchParams);
+  const tabParam = firstParam(params.tab);
+  const partParam = firstParam(params.part);
   return (
     <ToeicCatalogContent
-      tabParam={firstParam(params.tab)}
-      partParam={firstParam(params.part)}
+      key={`${tabParam ?? ''}:${partParam ?? ''}`}
+      tabParam={tabParam}
+      partParam={partParam}
     />
   );
 }

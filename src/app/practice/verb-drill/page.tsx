@@ -38,7 +38,7 @@ const POOL_CACHE_TTL_MS = 2 * 60_000;
 const MIN_LEARNED = 4;
 
 type QType = 'meaning' | 'cloze';
-type DrillMode = 'mix' | 'meaning_only';
+type DrillMode = 'mix' | 'meaning_only' | 'cloze_only';
 type Phase = 'setup' | 'quiz' | 'done';
 /** Bậc đúng quiz: 0=chưa, 1, 2, 3, 4=>3 */
 type TierKey = 0 | 1 | 2 | 3 | 4;
@@ -318,6 +318,13 @@ function VerbDrillContent() {
   const searchParams = useSearchParams();
   const initialClassroomId = searchParams.get('class');
   const scopeCacheKey = initialClassroomId || 'all';
+  const modeParam = searchParams.get('mode');
+  const initialDrillMode: DrillMode =
+    modeParam === 'meaning' || modeParam === 'meaning_only'
+      ? 'meaning_only'
+      : modeParam === 'cloze' || modeParam === 'cloze_only'
+        ? 'cloze_only'
+        : 'mix';
 
   const [words, setWords] = useState<WordEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -326,7 +333,7 @@ function VerbDrillContent() {
   /** Kho theo bậc đúng — mặc định auto chọn các kho có từ để vào chơi 1 chạm */
   const [selectedTiers, setSelectedTiers] = useState<Set<TierKey>>(() => new Set());
   const userTouchedTiersRef = useRef(false);
-  const [drillMode, setDrillMode] = useState<DrillMode>('mix');
+  const [drillMode, setDrillMode] = useState<DrillMode>(initialDrillMode);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [wordCount, setWordCount] = useState(15);
   const [queue, setQueue] = useState<QuizQ[]>([]);
@@ -469,7 +476,13 @@ function VerbDrillContent() {
     });
   }, [words, correctMap, selectedTiers]);
 
-  const canQuiz = poolWords.length >= 1 && words.length >= MIN_LEARNED;
+  const clozeCapableWords = useMemo(
+    () => poolWords.filter((w) => blankInExample(w.example, w.lemma) != null),
+    [poolWords],
+  );
+
+  const effectivePool = drillMode === 'cloze_only' ? clozeCapableWords : poolWords;
+  const canQuiz = effectivePool.length >= 1 && words.length >= MIN_LEARNED;
 
   const toggleTier = (t: TierKey) => {
     userTouchedTiersRef.current = true;
@@ -493,17 +506,22 @@ function VerbDrillContent() {
   }, [words.length, tierStats]);
 
   const start = useCallback(() => {
-    if (!canQuiz || poolWords.length === 0) return;
+    if (!canQuiz || effectivePool.length === 0) return;
 
-    // Mix cố định: có example blank được → cloze (~45%), còn lại meaning (hoặc 100% meaning nếu chọn Chỉ nghĩa)
-    const pool = shuffle(poolWords);
+    // - mix: có example blank được → cloze (~45%), còn lại meaning
+    // - meaning_only: 100% chọn nghĩa A/B/C/D
+    // - cloze_only: 100% điền câu từ những từ có example hợp lệ (không fallback sang meaning)
+    const pool = shuffle(effectivePool);
     const n = Math.min(wordCount, pool.length);
     const pickedWords = pool.slice(0, n);
 
     const q: QuizQ[] = [];
     for (const w of pickedWords) {
-      const blank = drillMode === 'mix' ? blankInExample(w.example, w.lemma) : null;
-      const wantCloze = blank != null && Math.random() < 0.45;
+      const blank = drillMode === 'meaning_only' ? null : blankInExample(w.example, w.lemma);
+      const wantCloze =
+        drillMode === 'cloze_only'
+          ? blank != null
+          : blank != null && drillMode === 'mix' && Math.random() < 0.45;
 
       if (wantCloze && blank) {
         const answer = blank.surface;
@@ -523,7 +541,7 @@ function VerbDrillContent() {
           blankSurface: blank.surface,
           opts: buildOpts(answer, distractorPool),
         });
-      } else {
+      } else if (drillMode !== 'cloze_only') {
         q.push({
           type: 'meaning',
           lemma: w.lemma,
@@ -545,7 +563,7 @@ function VerbDrillContent() {
     setRevealed(false);
     setCorrectN(0);
     setPhase('quiz');
-  }, [canQuiz, poolWords, wordCount, drillMode, allMeanings, allLemmas]);
+  }, [canQuiz, effectivePool, wordCount, drillMode, allMeanings, allLemmas]);
 
   const current = queue[idx] ?? null;
   const currentPos = current ? posLabel(current.pos, current.lemma) : null;
@@ -721,7 +739,7 @@ function VerbDrillContent() {
     return buckets;
   }, [phase, queue, correctMap]);
 
-  const maxWords = poolWords.length;
+  const maxWords = effectivePool.length;
 
   return (
     <StudentShell title="Quiz nhớ nhanh A/B/C/D" contentClassName="p-0" hideMobileNav>
@@ -830,28 +848,47 @@ function VerbDrillContent() {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1 text-xs font-bold">
+            <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setDrillMode('mix')}
-                className={`rounded-lg py-1.5 transition ${
+                className={`rounded-lg py-1.5 transition cursor-pointer ${
                   drillMode === 'mix'
                     ? 'bg-white text-violet-700 shadow-xs'
                     : 'text-slate-500 hover:text-slate-700'
                 }`}
               >
-                Hỗn hợp (Nghĩa + Cloze)
+                Hỗn hợp
               </button>
               <button
                 type="button"
                 onClick={() => setDrillMode('meaning_only')}
-                className={`rounded-lg py-1.5 transition ${
+                className={`rounded-lg py-1.5 transition cursor-pointer ${
                   drillMode === 'meaning_only'
                     ? 'bg-white text-violet-700 shadow-xs'
                     : 'text-slate-500 hover:text-slate-700'
                 }`}
               >
-                Chỉ chọn nghĩa A·B·C·D
+                Chỉ nghĩa
+              </button>
+              <button
+                type="button"
+                disabled={clozeCapableWords.length === 0}
+                onClick={() => setDrillMode('cloze_only')}
+                title={
+                  clozeCapableWords.length === 0
+                    ? 'Kho đang chọn chưa có từ kèm câu ví dụ'
+                    : `Chỉ điền từ vào câu ví dụ (${clozeCapableWords.length} từ)`
+                }
+                className={`rounded-lg py-1.5 transition ${
+                  drillMode === 'cloze_only'
+                    ? 'bg-white text-violet-700 shadow-xs cursor-pointer'
+                    : clozeCapableWords.length === 0
+                      ? 'text-slate-300 cursor-not-allowed'
+                      : 'text-slate-500 hover:text-slate-700 cursor-pointer'
+                }`}
+              >
+                Chỉ điền câu
               </button>
             </div>
 
@@ -887,7 +924,9 @@ function VerbDrillContent() {
               <p className="mt-1.5 text-[10px] text-slate-400">
                 {selectedTiers.size === 0
                   ? 'Chưa chọn kho'
-                  : `Đang chọn ${poolWords.length} từ`}
+                  : drillMode === 'cloze_only'
+                    ? `Đang chọn ${effectivePool.length}/${poolWords.length} từ có câu ví dụ`
+                    : `Đang chọn ${effectivePool.length} từ`}
               </p>
             </div>
 
@@ -907,9 +946,13 @@ function VerbDrillContent() {
             <Button
               className="h-11 w-full rounded-xl bg-violet-600 text-sm font-bold hover:bg-violet-700"
               onClick={start}
-              disabled={!canQuiz || poolWords.length === 0}
+              disabled={!canQuiz || effectivePool.length === 0}
             >
-              {selectedTiers.size === 0 ? 'Chọn kho từ trước' : 'Bắt đầu'}
+              {selectedTiers.size === 0
+                ? 'Chọn kho từ trước'
+                : drillMode === 'cloze_only' && effectivePool.length === 0
+                  ? 'Chưa có từ kèm câu ví dụ'
+                  : 'Bắt đầu'}
             </Button>
           </section>
         )}
