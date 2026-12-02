@@ -22,6 +22,7 @@ import {
   speak, canAutoFocus, parseIpa, type Verdict,
 } from '@/lib/study';
 import { stopWordAudio } from '@/lib/audio';
+import { trackFeatureEvent } from '@/lib/feature-analytics';
 import { ExampleWithSub } from '@/components/study/ExampleWithSub';
 import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
 import { InteractiveClozeText, useOptionalVocabLookup } from '@/components/vocab';
@@ -377,6 +378,12 @@ function SessionContent() {
       setDone(false);
       setCurrent(shuffled[0]);
       setupCard(shuffled[0], shuffled, sessionMode, customModes);
+      trackFeatureEvent({
+        feature: 'review',
+        eventType: 'start',
+        mode: sessionMode === 'custom' ? `custom:${customModes.join(',')}` : sessionMode,
+        meta: { count: shuffled.length, free: true },
+      });
       toast.success(`Đã nạp ${shuffled.length} từ đã học để ôn tập tự do!`);
     } catch (err: unknown) {
       console.error('[ReviewSession] free review error:', err);
@@ -634,6 +641,12 @@ function SessionContent() {
         setTotal(ratedWordIdsRef.current.size + due.length);
         setCurrent(due[0]);
         setupCard(due[0], ready.length >= 2 ? ready : due, sessionMode, customModes);
+        trackFeatureEvent({
+          feature: 'review',
+          eventType: 'start',
+          mode: sessionMode === 'custom' ? `custom:${customModes.join(',')}` : sessionMode,
+          meta: { count: due.length, free: false },
+        });
         void import('@/lib/offline/audio-cache')
           .then((m) => m.prefetchAudioWindow(due, 0, 4))
           .catch(() => {});
@@ -690,6 +703,12 @@ function SessionContent() {
     if (rest.length === 0) {
       setDone(true);
       setCurrent(null);
+      trackFeatureEvent({
+        feature: 'review',
+        eventType: 'complete',
+        mode: sessionMode === 'custom' ? `custom:${customModes.join(',')}` : sessionMode,
+        meta: { free: isFreeReview },
+      });
       if (!isFreeReview) {
         invalidateWordSummaryCache();
       }

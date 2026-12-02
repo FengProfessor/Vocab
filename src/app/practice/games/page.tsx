@@ -71,7 +71,18 @@ export default function EnglishGamesPage() {
       <div className="mx-auto max-w-5xl px-1 pb-24 pt-3 text-slate-900 sm:px-4 dark:text-slate-100">
         {storageError && <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800/40 dark:bg-amber-950/30 dark:text-amber-200">Trình duyệt chưa lưu được kỷ lục. Bạn vẫn có thể tiếp tục rèn luyện.</p>}
         {session ? <EnglishGameSession mode={session.mode} words={session.words} onExit={() => setSession(null)} onRecord={recordScore} /> : <>
-          <Link href="/practice" className="mb-4 inline-flex items-center gap-1.5 py-2 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition"><ChevronLeft size={16} /> Quay lại Sử dụng từ & Luyện tập</Link>
+          <Link
+            href="/practice"
+            onClick={(e) => {
+              if (student) {
+                e.preventDefault();
+                student.openActionModal('practice');
+              }
+            }}
+            className="mb-4 inline-flex items-center gap-1.5 py-2 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition"
+          >
+            <ChevronLeft size={16} /> Quay lại Sử dụng từ & Luyện tập
+          </Link>
 
           {/* Hero: Technical Minimalist Speed Training Facility */}
           <section className="relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 p-6 text-white sm:p-8">
@@ -201,7 +212,20 @@ export default function EnglishGamesPage() {
 
           <p className="mt-8 text-center text-xs font-mono text-slate-500">
             Dữ liệu huấn luyện phản xạ tốc độ cao · Tối ưu cho kỳ thi TOEIC, VSTEP & IELTS.<br />
-            Duy trì trí nhớ dài hạn song song với thuật toán <Link href="/review" className="font-semibold text-indigo-600 underline underline-offset-2 hover:text-indigo-700">Ôn tập ngắt quãng (FSRS)</Link>.
+            Duy trì trí nhớ dài hạn song song với thuật toán{' '}
+            <Link
+              href="/review"
+              onClick={(e) => {
+                if (student) {
+                  e.preventDefault();
+                  student.openReviewModal();
+                }
+              }}
+              className="font-semibold text-indigo-600 underline underline-offset-2 hover:text-indigo-700"
+            >
+              Ôn tập ngắt quãng (FSRS)
+            </Link>
+            .
           </p>
         </>}
       </div>

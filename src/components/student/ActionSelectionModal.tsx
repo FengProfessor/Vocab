@@ -24,6 +24,7 @@ import {
   PenLine,
 } from 'lucide-react';
 import { getNetworkPolicy } from '@/lib/offline/network-policy';
+import { trackFeatureEvent } from '@/lib/feature-analytics';
 import {
   ALL_ITEM_MODES,
   ITEM_MODE_OPTIONS,
@@ -650,6 +651,12 @@ export function ActionSelectionModal({
 
   const handleStartCustomReview = () => {
     if (selectedModes.length === 0) return;
+    trackFeatureEvent({
+      feature: 'popup_action',
+      eventType: 'click',
+      mode: 'review:custom',
+      meta: { modalType: type, items: selectedModes },
+    });
     const href = buildReviewHref(
       `/review/session?mode=custom&items=${selectedModes.join(',')}`,
     );
@@ -832,7 +839,16 @@ export function ActionSelectionModal({
                     key={opt.id}
                     href={opt.href}
                     prefetch={canPrefetch ? undefined : false}
-                    onClick={handleClose}
+                    onClick={() => {
+                      trackFeatureEvent({
+                        feature: 'popup_action',
+                        eventType: 'click',
+                        mode: `${type}:${opt.id}`,
+                        path: opt.href,
+                        meta: { modalType: type, optionId: opt.id, badge: opt.badge ?? null },
+                      });
+                      handleClose();
+                    }}
                     className="block w-full"
                   >
                     {cardInner}
@@ -845,6 +861,12 @@ export function ActionSelectionModal({
                   type="button"
                   key={opt.id}
                   onClick={() => {
+                    trackFeatureEvent({
+                      feature: 'popup_action',
+                      eventType: 'click',
+                      mode: `${type}:${opt.id}`,
+                      meta: { modalType: type, optionId: opt.id, badge: opt.badge ?? null },
+                    });
                     opt.onClick?.();
                     handleClose();
                   }}

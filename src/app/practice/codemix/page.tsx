@@ -24,6 +24,7 @@ import {
   CODEMIX_MIN_WORDS,
 } from '@/lib/codemix-constants';
 import { StudentShell } from '@/components/student/StudentShell';
+import { useStudentContext } from '@/components/student/StudentProvider';
 import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
 import { InteractiveFormattedText } from '@/components/vocab';
 
@@ -187,6 +188,7 @@ export default function CodeMixPracticePage() {
 }
 
 function CodeMixPracticeInner() {
+  const studentCtx = useStudentContext();
   const { isPaid, plan, loading: planLoading } = usePlan();
   const searchParams = useSearchParams();
   const embed = searchParams.get('embed') === '1';
@@ -519,6 +521,12 @@ function CodeMixPracticeInner() {
           {!embed && (
             <Link
               href="/practice"
+              onClick={(e) => {
+                if (studentCtx) {
+                  e.preventDefault();
+                  studentCtx.openActionModal('practice');
+                }
+              }}
               className="shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600"
             >
               ←

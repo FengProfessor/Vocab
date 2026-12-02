@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -91,12 +91,18 @@ function ToeicLearnContent() {
     }
   }, []);
 
-  // Sync state when URL params change
+  const lastSyncedQueryRef = useRef<string>(searchParams.toString());
+
+  // Sync state ONLY when Next searchParams actually changes externally
   useEffect(() => {
+    const queryStr = searchParams.toString();
+    if (queryStr === lastSyncedQueryRef.current) return;
+    lastSyncedQueryRef.current = queryStr;
+
     const vParam = searchParams.get('view');
-    if (vParam === 'syllabus' && viewMode !== 'syllabus') {
+    if (vParam === 'syllabus') {
       setViewMode('syllabus');
-    } else if (vParam === 'classroom' && viewMode !== 'classroom') {
+    } else if (vParam === 'classroom' || searchParams.get('lesson') || searchParams.get('slug')) {
       setViewMode('classroom');
     }
 
@@ -104,16 +110,16 @@ function ToeicLearnContent() {
     const slugParam = searchParams.get('slug');
     if (lessonParam) {
       const found = getLessonById(lessonParam);
-      if (found && found.id !== activeLessonId) {
+      if (found) {
         setActiveLessonId(found.id);
       }
     } else if (slugParam) {
       const found = getLessonBySlug(slugParam);
-      if (found && found.id !== activeLessonId) {
+      if (found) {
         setActiveLessonId(found.id);
       }
     }
-  }, [searchParams, activeLessonId, viewMode]);
+  }, [searchParams]);
 
   // Current active lesson object
   const currentLesson: TheoryLesson | undefined = useMemo(() => {
@@ -138,12 +144,13 @@ function ToeicLearnContent() {
 
     const lesson = getLessonById(lessonId);
     if (lesson) {
-      // Clean query parameter update without full page reload
+      // Update URL cleanly via Next router so searchParams stay in sync with state
       const url = new URL(window.location.href);
       url.searchParams.set('lesson', lesson.id);
       url.searchParams.delete('slug');
       url.searchParams.delete('view');
-      window.history.replaceState({}, '', url.toString());
+      lastSyncedQueryRef.current = url.searchParams.toString();
+      router.replace(`${url.pathname}${url.search}`, { scroll: false });
 
       // Update dynamic document title
       document.title = `${lesson.title} — Cẩm Nang Lý Thuyết & Chiến Thuật TOEIC | LingoPro`;
@@ -166,7 +173,8 @@ function ToeicLearnContent() {
           document.title = `${currentLesson.title} — Cẩm Nang Lý Thuyết & Chiến Thuật TOEIC | LingoPro`;
         }
       }
-      window.history.replaceState({}, '', url.toString());
+      lastSyncedQueryRef.current = url.searchParams.toString();
+      router.replace(`${url.pathname}${url.search}`, { scroll: false });
     }
   };
 

@@ -28,6 +28,7 @@ import { authFetch } from '@/lib/auth-fetch';
 import { resolveImageSrc } from '@/lib/media-url';
 import { parseIpa, speak, stopSpeak } from '@/lib/study';
 import { stopWordAudio } from '@/lib/audio';
+import { trackFeatureEvent } from '@/lib/feature-analytics';
 import { stripEmbeddedVietnamese } from '@/lib/review-modes';
 import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
 import { InteractiveClozeText, useOptionalVocabLookup } from '@/components/vocab';
@@ -563,6 +564,12 @@ function VerbDrillContent() {
     setRevealed(false);
     setCorrectN(0);
     setPhase('quiz');
+    trackFeatureEvent({
+      feature: 'verb_drill',
+      eventType: 'start',
+      mode: drillMode,
+      meta: { count: q.length },
+    });
   }, [canQuiz, effectivePool, wordCount, drillMode, allMeanings, allLemmas]);
 
   const current = queue[idx] ?? null;
