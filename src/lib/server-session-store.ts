@@ -55,7 +55,7 @@ async function redis(command: (string | number)[]): Promise<unknown> {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(command),
-      signal: AbortSignal.timeout(3500),
+      signal: AbortSignal.timeout(5000),
       cache: 'no-store',
     });
     if (!response.ok) throw new SessionStoreUnavailableError();
@@ -114,8 +114,10 @@ export async function createSessionVault(
   input: Omit<SessionVault, 'createdAt' | 'expiresAt'>,
 ): Promise<string> {
   const now = Date.now();
-  const generation = await userGeneration(input.userId);
-  await assertResetNotPending(input.userId);
+  const [generation] = await Promise.all([
+    userGeneration(input.userId),
+    assertResetNotPending(input.userId),
+  ]);
   const vault = { ...input, generation: generation ?? undefined, createdAt: now, expiresAt: now + SESSION_LIFETIME_MS };
   if (!isVault(vault)) throw new SessionStoreUnavailableError();
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -124,11 +126,14 @@ export async function createSessionVault(
     const result = await redis(['SET', key, encrypt(vault, key), 'NX', 'PX', SESSION_LIFETIME_MS]);
     if (result === 'OK') {
       // Fence thay trong lúc tạo vault: xóa session vừa tạo, không trả cookie cũ.
-      if (await userGeneration(input.userId) !== generation) {
+      const [postGeneration] = await Promise.all([
+        userGeneration(input.userId),
+        assertResetNotPending(input.userId),
+      ]);
+      if (postGeneration !== generation) {
         await revokeSessionVault(id);
         throw new SessionStoreUnavailableError();
       }
-      await assertResetNotPending(input.userId);
       return id;
     }
     if (result !== null) throw new SessionStoreUnavailableError();

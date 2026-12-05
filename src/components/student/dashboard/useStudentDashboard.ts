@@ -592,15 +592,46 @@ export function useStudentDashboard() {
 
   useEffect(() => {
     const initialScope = currentClassScopeRef.current;
+    const rawPathname = typeof window !== 'undefined' ? window.location.pathname : '/student';
+    const initialRedirectPath =
+      typeof window !== 'undefined' &&
+      rawPathname &&
+      rawPathname !== '/auth' &&
+      !rawPathname.startsWith('/auth/')
+        ? `${rawPathname}${window.location.search}`
+        : '/student';
+
+    let isCancelled = false;
+    let retryCount = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const clearRetryTimer = () => {
+      if (retryTimer !== null) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+    };
 
     const checkAuth = async () => {
       const {
         data: { session },
         error,
       } = await supabase.auth.getSession();
+      if (isCancelled || loadStartedRef.current) return;
       if (error) {
+        if (retryCount < 2 && retryTimer === null) {
+          const delay = retryCount === 0 ? 1500 : 3500;
+          retryCount += 1;
+          retryTimer = setTimeout(() => {
+            retryTimer = null;
+            if (!isCancelled && !loadStartedRef.current) {
+              void checkAuth();
+            }
+          }, delay);
+        }
         return;
       }
+      clearRetryTimer();
 
       if (session?.user) {
         if (initialScope === '__personal__') {
@@ -631,11 +662,7 @@ export function useStudentDashboard() {
         }
       } else {
         clearDashboardSnapshotCache();
-        const redirectPath =
-          typeof window !== 'undefined'
-            ? `${window.location.pathname}${window.location.search}`
-            : '/student';
-        routerRef.current.replace(`/auth?redirectTo=${encodeURIComponent(redirectPath)}`);
+        routerRef.current.replace(`/auth?redirectTo=${encodeURIComponent(initialRedirectPath)}`);
       }
     };
     void checkAuth();
@@ -644,17 +671,21 @@ export function useStudentDashboard() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session?.user) {
+        clearRetryTimer();
         if (!loadStartedRef.current) {
           loadStartedRef.current = true;
           void loadDataRef.current(session.user.id, currentClassScopeRef.current, true);
         }
       } else if (event === 'SIGNED_OUT') {
+        clearRetryTimer();
         loadStartedRef.current = false;
         routerRef.current.replace('/auth');
       }
     });
 
     return () => {
+      isCancelled = true;
+      clearRetryTimer();
       subscription.unsubscribe();
     };
   }, []);

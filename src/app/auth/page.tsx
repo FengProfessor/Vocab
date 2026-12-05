@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import {
@@ -34,6 +33,17 @@ import { readLastProfileCache, clearDashboardSnapshotCache } from '@/lib/dashboa
 
 const display = 'font-bold tracking-tight';
 
+function nonAuthDestination(path: string, fallback: string): string {
+  if (!path) return fallback;
+  try {
+    const pathname = new URL(path, window.location.origin).pathname;
+    if (pathname === '/auth' || pathname.startsWith('/auth/')) return fallback;
+  } catch {
+    return fallback;
+  }
+  return path;
+}
+
 /** sessionStorage keys — không nhét query vào redirectTo (Google/Supabase reject). */
 const OAUTH_ROLE_KEY = 'lingopro_oauth_role';
 const OAUTH_PILOT_KEY = 'lingopro_oauth_pilot';
@@ -49,7 +59,6 @@ const BENEFITS = [
 ] as const;
 
 export default function AuthPage() {
-  const router = useRouter();
   const [mode, setMode] = useState<Mode>('login');
   const [role, setRole] = useState<UserRole>('student');
   const [email, setEmail] = useState('');
@@ -130,11 +139,17 @@ export default function AuthPage() {
       sessionStorage.getItem(OAUTH_ROLE_KEY) === 'teacher';
     if (wantTeacher) return '/teacher';
 
-    return safeInternalRedirect(redirectTo, '/student');
+    return nonAuthDestination(safeInternalRedirect(redirectTo, '/student'), '/student');
   };
 
   useEffect(() => {
     let cancelled = false;
+
+    const safetyTimer = window.setTimeout(() => {
+      if (!cancelled) {
+        setCheckingExistingSession(false);
+      }
+    }, 5000);
 
     const t = window.setTimeout(() => {
       void (async () => {
@@ -155,14 +170,15 @@ export default function AuthPage() {
             if (roleErr) console.warn('[Auth] claim_teacher_role:', roleErr.message);
           });
         }
-        router.replace(destFromSession(session.user));
+        window.location.replace(destFromSession(session.user));
       })();
     }, 0);
     return () => {
       cancelled = true;
+      window.clearTimeout(safetyTimer);
       window.clearTimeout(t);
     };
-  }, [router]);
+  }, []);
 
   /** Chuẩn hóa lỗi Supabase auth → tiếng Việt, gợi ý Google khi rate limit email. */
   const formatAuthError = (raw: string): string => {
@@ -327,7 +343,7 @@ export default function AuthPage() {
       else sessionStorage.removeItem(OAUTH_PILOT_KEY);
       if (source) sessionStorage.setItem(OAUTH_SOURCE_KEY, source.slice(0, 80));
       else sessionStorage.removeItem(OAUTH_SOURCE_KEY);
-      const safeRedirect = safeInternalRedirect(redirectToParam, '');
+      const safeRedirect = nonAuthDestination(safeInternalRedirect(redirectToParam, ''), '');
       if (safeRedirect) sessionStorage.setItem(OAUTH_REDIRECT_TO_KEY, safeRedirect);
       else sessionStorage.removeItem(OAUTH_REDIRECT_TO_KEY);
 

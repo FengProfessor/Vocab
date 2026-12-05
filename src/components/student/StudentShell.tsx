@@ -270,6 +270,27 @@ export function StudentShell({
 
   useEffect(() => {
     let isCancelled = false;
+    let retryCount = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const clearRetryTimer = () => {
+      if (retryTimer !== null) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+    };
+
+    const scheduleRetry = () => {
+      if (isCancelled || retryCount >= 2 || retryTimer !== null) return;
+      const delay = retryCount === 0 ? 1500 : 3500;
+      retryCount += 1;
+      retryTimer = setTimeout(() => {
+        retryTimer = null;
+        if (!isCancelled) {
+          void loadShellData();
+        }
+      }, delay);
+    };
 
     const loadShellData = async () => {
       try {
@@ -279,7 +300,12 @@ export function StudentShell({
         const currentCtx = contextRef.current;
         if (currentCtx) {
           const result = currentCtx.session ? null : await supabase.auth.getSession();
-          if (result?.error) return;
+          if (result?.error) {
+            scheduleRetry();
+            return;
+          }
+          retryCount = 0;
+          clearRetryTimer();
           const session = currentCtx.session ?? result?.data.session;
           if (isCancelled) return;
           if (!session?.user) {
@@ -317,7 +343,12 @@ export function StudentShell({
 
         // Fallback for standalone routes outside StudentProvider (e.g. /journey, /library)
         const { data: { session }, error } = await supabase.auth.getSession();
-        if (error) return;
+        if (error) {
+          scheduleRetry();
+          return;
+        }
+        retryCount = 0;
+        clearRetryTimer();
         if (isCancelled) return;
         if (!session?.user) {
           clearDashboardSnapshotCache();
@@ -407,18 +438,21 @@ export function StudentShell({
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (isCancelled) return;
       if (event === 'SIGNED_OUT') {
+        clearRetryTimer();
         setInternalProfile(null);
         setProfileEmail('');
         if (requireAuth) {
           router.replace('/auth');
         }
       } else if (event === 'TOKEN_REFRESHED' && session?.user) {
+        clearRetryTimer();
         setProfileEmail(session.user.email ?? '');
       }
     });
 
     return () => {
       isCancelled = true;
+      clearRetryTimer();
       subscription.unsubscribe();
     };
   }, [router, requireAuth, hasContext, contextSessionUserId]);

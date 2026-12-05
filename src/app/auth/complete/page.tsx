@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { Loader2 } from 'lucide-react';
+import { AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 import { getStoredReferralCode, clearStoredReferralCode } from '@/lib/referral-tracker';
 import { safeInternalRedirect } from '@/lib/internal-redirect';
 
@@ -11,12 +11,24 @@ const OAUTH_PILOT_KEY = 'lingopro_oauth_pilot';
 const OAUTH_SOURCE_KEY = 'lingopro_oauth_source';
 const OAUTH_REDIRECT_TO_KEY = 'lingopro_oauth_redirect_to';
 
+function nonAuthDestination(path: string, fallback: string): string {
+  if (!path) return fallback;
+  try {
+    const pathname = new URL(path, window.location.origin).pathname;
+    if (pathname === '/auth' || pathname.startsWith('/auth/')) return fallback;
+  } catch {
+    return fallback;
+  }
+  return path;
+}
+
 /**
  * OAuth callback — PKCE exchange.
  * Role/pilot lấy từ sessionStorage (không query trên redirectTo — tránh Google chặn).
  */
 export default function AuthCallbackPage() {
   const ran = useRef(false);
+  const [transientError, setTransientError] = useState(false);
 
   useEffect(() => {
     if (ran.current) return;
@@ -67,22 +79,41 @@ export default function AuthCallbackPage() {
       };
 
       try {
-        let session = null as Awaited<
+        let session: Awaited<
           ReturnType<typeof supabase.auth.getSession>
-        >['data']['session'];
+        >['data']['session'] = null;
+        let lastError: Error | null = null;
+        const retryDelays = [0, 400, 1000, 2000];
+        let confirmedAnonymousAttempts = 0;
 
-        if (!session) {
-          const { data } = await supabase.auth.getSession();
-          session = data.session;
+        for (let attempt = 0; attempt < retryDelays.length; attempt++) {
+          const delay =
+            attempt > 0 && !lastError && confirmedAnonymousAttempts === 1
+              ? 300
+              : retryDelays[attempt];
+          if (delay > 0) {
+            await new Promise((r) => setTimeout(r, delay));
+          }
+          const { data, error } = await supabase.auth.getSession();
+          if (data.session) {
+            session = data.session;
+            lastError = null;
+            break;
+          }
+          lastError = error ?? null;
+          if (!error) {
+            confirmedAnonymousAttempts += 1;
+            if (confirmedAnonymousAttempts >= 2) {
+              break;
+            }
+          }
         }
 
         if (!session) {
-          await new Promise((r) => setTimeout(r, 200));
-          const { data } = await supabase.auth.getSession();
-          session = data.session;
-        }
-
-        if (!session) {
+          if (lastError) {
+            setTransientError(true);
+            return;
+          }
           window.location.replace('/auth?error=oauth_no_session');
           return;
         }
@@ -117,7 +148,7 @@ export default function AuthCallbackPage() {
         const metaRole = session.user.user_metadata?.role;
         const isTeacher = requestedRole === 'teacher' || metaRole === 'teacher';
         const fallbackTarget = isTeacher ? '/teacher' : '/student';
-        const finalTarget = safeInternalRedirect(customRedirect, fallbackTarget);
+        const finalTarget = nonAuthDestination(safeInternalRedirect(customRedirect, fallbackTarget), fallbackTarget);
         go(finalTarget);
       } catch (err) {
         console.error('[AuthCallback]', err);
@@ -125,6 +156,45 @@ export default function AuthCallbackPage() {
       }
     })();
   }, []);
+
+  if (transientError) {
+    return (
+      <div className="relative min-h-dvh flex flex-col items-center justify-center gap-4 bg-[#f6efe6] px-4 text-center text-[#241710]">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+          <div className="absolute left-[-8%] top-[-10%] h-[20rem] w-[20rem] rounded-full bg-[#e57b52]/18 blur-3xl" />
+          <div className="absolute right-[-8%] top-[20%] h-[18rem] w-[18rem] rounded-full bg-[#d2c09e]/30 blur-3xl" />
+        </div>
+        <div className="relative flex max-w-sm flex-col items-center gap-3 rounded-3xl border border-[#241710]/10 bg-white/90 p-6 shadow-lg">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/15 text-amber-700">
+            <AlertCircle className="h-6 w-6" />
+          </div>
+          <p className="text-base font-bold text-[#241710]">
+            Máy chủ xác thực đang bận, vui lòng thử lại
+          </p>
+          <p className="text-xs font-medium text-[#5e4b40]">
+            Phiên đăng nhập của bạn chưa thể xác nhận ngay lúc này. Nhấn thử lại để tiếp tục vào học.
+          </p>
+          <div className="mt-1 flex w-full flex-col gap-2">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#b5502f] px-4 text-sm font-black text-white shadow-sm active:scale-[0.98]"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Thử vào lại
+            </button>
+            <button
+              type="button"
+              onClick={() => window.location.replace('/auth')}
+              className="inline-flex min-h-10 w-full items-center justify-center rounded-full border border-[#bca58f]/45 bg-white px-4 text-xs font-bold text-[#5e4b40] active:scale-[0.98]"
+            >
+              Về trang đăng nhập
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-dvh flex flex-col items-center justify-center gap-3 bg-[#f6efe6] text-[#5e4b40]">

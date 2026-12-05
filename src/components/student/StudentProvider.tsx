@@ -438,6 +438,35 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let isCancelled = false;
+    let retryCount = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const clearRetryTimer = () => {
+      if (retryTimer !== null) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+    };
+
+    const isAuthPath = () => {
+      const currentPath =
+        typeof window !== 'undefined' && typeof window.location?.pathname === 'string'
+          ? window.location.pathname
+          : '';
+      return currentPath === '/auth' || currentPath.startsWith('/auth/');
+    };
+
+    const scheduleBootstrapRetry = () => {
+      if (isCancelled || retryCount >= 2 || retryTimer !== null) return;
+      const delay = retryCount === 0 ? 1500 : 3500;
+      retryCount += 1;
+      retryTimer = setTimeout(() => {
+        retryTimer = null;
+        if (!isCancelled) {
+          void bootstrap();
+        }
+      }, delay);
+    };
 
     const bootstrap = async () => {
       const version = authStateVersion();
@@ -454,10 +483,14 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
             setWordSummary(DEFAULT_WORD_SUMMARY);
             setIsTeacherUser(false);
             clearDashboardSnapshotCache();
+          } else {
+            scheduleBootstrapRetry();
           }
           setIsLoading(false);
           return;
         }
+        retryCount = 0;
+        clearRetryTimer();
 
         // SWR: Synchronous hydration from cache first
         const cachedProfile = getStoredProfile(userId);
@@ -641,13 +674,19 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
       }
     };
 
-    void bootstrap();
+    if (isAuthPath()) {
+      setIsLoading(false);
+    } else {
+      void bootstrap();
+    }
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (isCancelled) return;
       if (event === 'SIGNED_OUT') {
+        retryCount = 0;
+        clearRetryTimer();
         setSession(null);
         setProfile(null);
         setGamification(DEFAULT_GAMIFICATION);
@@ -658,6 +697,8 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
         const nextUserId = nextSession.user.id;
         setSession(nextSession);
         if (event === 'SIGNED_IN') {
+          retryCount = 0;
+          clearRetryTimer();
           setProfile((prev) => (prev?.id === nextUserId ? prev : getStoredProfile(nextUserId)));
           setGamification((prev) =>
             prev.user_id === nextUserId
@@ -703,13 +744,16 @@ function StudentProviderInner({ children }: { children: ReactNode }) {
       }
     });
 
-    const revalidate = () => { void bootstrap(); };
+    const revalidate = () => {
+      if (!isAuthPath()) void bootstrap();
+    };
     window.addEventListener('focus', revalidate);
     window.addEventListener('online', revalidate);
     window.addEventListener('lingopro-plan-changed', revalidate);
 
     return () => {
       isCancelled = true;
+      clearRetryTimer();
       subscription.unsubscribe();
       window.removeEventListener('focus', revalidate);
       window.removeEventListener('online', revalidate);

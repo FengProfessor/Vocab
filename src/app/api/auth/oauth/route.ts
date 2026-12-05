@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { appOrigin, assertAppRequest, cookieHeader, flowCookieName, serverAuthClient } from '@/lib/server-auth-session';
 import { createAuthFlow, FLOW_LIFETIME_MS, SessionStoreUnavailableError } from '@/lib/server-session-store';
@@ -7,7 +8,8 @@ import { checkRateLimitAsync, getClientIp, rateLimitUnavailableResponse } from '
 export async function POST(req: Request) {
   try {
     assertAppRequest(req);
-    const limit = await checkRateLimitAsync(`auth-oauth:${getClientIp(req)}`, 20);
+    const ipDigest = createHash('sha256').update(getClientIp(req)).digest('base64url');
+    const limit = await checkRateLimitAsync(`auth-oauth:${ipDigest}`, 180, 60_000);
     if (!limit.allowed) return NextResponse.json({ error: 'Thử lại sau một phút.' }, { status: 429, headers: PRIVATE_SESSION_HEADERS });
     const auth = serverAuthClient();
     const { data, error } = await auth.client.auth.signInWithOAuth({

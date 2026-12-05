@@ -60,6 +60,9 @@ export default function TeacherDashboard() {
 
   const classSwitcherRef = useRef<HTMLDivElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const authRetryCountRef = useRef(0);
+  const authRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const loadDataRef = useRef<(preferClassId?: string) => Promise<void>>(async () => {});
   const router = useRouter();
 
   // Close popovers on click/touch outside
@@ -142,11 +145,29 @@ export default function TeacherDashboard() {
   );
 
   const loadData = useCallback(async (preferClassId?: string) => {
+    if (authRetryTimerRef.current !== null) {
+      clearTimeout(authRetryTimerRef.current);
+      authRetryTimerRef.current = null;
+    }
     const {
       data: { user },
       error,
     } = await supabase.auth.getUser();
-    if (error) return;
+    if (error) {
+      if (authRetryCountRef.current < 2) {
+        const delay = authRetryCountRef.current === 0 ? 1500 : 3500;
+        authRetryCountRef.current += 1;
+        authRetryTimerRef.current = setTimeout(() => {
+          authRetryTimerRef.current = null;
+          void loadDataRef.current(preferClassId);
+        }, delay);
+        return;
+      }
+      setIsLoading(false);
+      toast.error('Không thể kết nối xác thực, vui lòng tải lại trang.');
+      return;
+    }
+    authRetryCountRef.current = 0;
     if (!user) {
       router.push('/auth');
       return;
@@ -184,6 +205,10 @@ export default function TeacherDashboard() {
   }, [router]);
 
   useEffect(() => {
+    loadDataRef.current = loadData;
+  }, [loadData]);
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('pilot_signup') === '1') {
       track('teacher_signup_completed', {
@@ -194,6 +219,12 @@ export default function TeacherDashboard() {
     const urlTab = params.get('tab') as TeacherTab | null;
     if (urlTab && TABS.some((t) => t.key === urlTab)) setActiveTab(urlTab);
     void loadData(params.get('class') ?? undefined);
+    return () => {
+      if (authRetryTimerRef.current !== null) {
+        clearTimeout(authRetryTimerRef.current);
+        authRetryTimerRef.current = null;
+      }
+    };
   }, [loadData]);
 
   useEffect(() => {

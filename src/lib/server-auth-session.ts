@@ -233,6 +233,9 @@ async function verifySessionById(id: string): Promise<VerifiedAppSession | null>
       await revokeSessionVault(id);
       return null;
     }
+    if (error instanceof Error && error.name === 'TimeoutError') {
+      console.warn('[AuthSession] provider_verify_timeout');
+    }
     if (error instanceof SessionStoreUnavailableError || error instanceof SessionRequestError) throw error;
     throw new SessionStoreUnavailableError();
   }

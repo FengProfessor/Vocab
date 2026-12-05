@@ -212,6 +212,24 @@ export function WordVaultView() {
   // Sync ?class= on mount & check auth
   useEffect(() => {
     let isCancelled = false;
+    let retryCount = 0;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const rawPathname = typeof window !== 'undefined' ? window.location.pathname : '/student/vault';
+    const initialRedirectTarget =
+      typeof window !== 'undefined' &&
+      rawPathname &&
+      rawPathname !== '/auth' &&
+      !rawPathname.startsWith('/auth/')
+        ? `${rawPathname}${window.location.search}`
+        : '/student/vault';
+
+    const clearRetryTimer = () => {
+      if (retryTimer !== null) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+    };
 
     const bootstrapAuth = async () => {
       await Promise.resolve();
@@ -237,10 +255,23 @@ export function WordVaultView() {
           error,
         } = await supabase.auth.getSession();
         if (isCancelled) return;
-        if (error) return;
+        if (error) {
+          if (retryCount < 2 && retryTimer === null) {
+            const delay = retryCount === 0 ? 1500 : 3500;
+            retryCount += 1;
+            retryTimer = setTimeout(() => {
+              retryTimer = null;
+              if (!isCancelled) {
+                void bootstrapAuth();
+              }
+            }, delay);
+          }
+          return;
+        }
+        retryCount = 0;
+        clearRetryTimer();
         if (!session?.user) {
-          const redirectTarget = `${window.location.pathname}${window.location.search}`;
-          router.replace(`/auth?redirectTo=${encodeURIComponent(redirectTarget)}`);
+          router.replace(`/auth?redirectTo=${encodeURIComponent(initialRedirectTarget)}`);
           return;
         }
         setAuthUserId(session.user.id);
@@ -256,14 +287,17 @@ export function WordVaultView() {
     } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (isCancelled) return;
       if (event === 'SIGNED_OUT') {
+        clearRetryTimer();
         router.replace('/auth');
       } else if (nextSession?.user?.id) {
+        clearRetryTimer();
         setAuthUserId(nextSession.user.id);
       }
     });
 
     return () => {
       isCancelled = true;
+      clearRetryTimer();
       subscription.unsubscribe();
     };
   }, [router]);
