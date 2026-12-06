@@ -8,12 +8,19 @@ export type InAppBrowserInfo = {
   appName: string | null;
   isAndroid: boolean;
   isIOS: boolean;
+  isIOSStandalone: boolean;
 };
 
 export function detectInAppBrowser(ua = typeof navigator !== 'undefined' ? navigator.userAgent : ''): InAppBrowserInfo {
   const u = ua || '';
   const isAndroid = /Android/i.test(u);
   const isIOS = /iPhone|iPad|iPod/i.test(u);
+  const nav = typeof navigator !== 'undefined' ? (navigator as Navigator & { standalone?: boolean }) : undefined;
+  const isStandaloneDisplay =
+    typeof window !== 'undefined' &&
+    (nav?.standalone === true ||
+      (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches));
+  const isIOSStandalone = isIOS && isStandaloneDisplay;
 
   const rules: Array<{ re: RegExp; name: string }> = [
     { re: /Zalo/i, name: 'Zalo' },
@@ -26,6 +33,7 @@ export function detectInAppBrowser(ua = typeof navigator !== 'undefined' ? navig
     { re: /Twitter|X\/|X-Client/i, name: 'X (Twitter)' },
     { re: /LinkedInApp/i, name: 'LinkedIn' },
     { re: /Messenger/i, name: 'Messenger' },
+    { re: /GSA\//i, name: 'Google App' },
     // Android WebView generic
     { re: /; wv\)/i, name: 'WebView' },
     // iOS WebView (không có Safari token đầy đủ)
@@ -37,6 +45,7 @@ export function detectInAppBrowser(ua = typeof navigator !== 'undefined' ? navig
     if (!re.test(u)) continue;
     // iOS: chỉ coi WebView nếu KHÔNG có Safari (in-app hay thiếu Version/Safari)
     if (name === 'WebView' && /iPhone|iPad|iPod/i.test(u)) {
+      if (isIOSStandalone) continue;
       const isSafari = /Safari/i.test(u) && !/CriOS|FxiOS|OPiOS|EdgiOS/i.test(u);
       // Chrome iOS = CriOS — OK cho OAuth
       const isChromeIOS = /CriOS/i.test(u);
@@ -63,6 +72,7 @@ export function detectInAppBrowser(ua = typeof navigator !== 'undefined' ? navig
     appName,
     isAndroid,
     isIOS,
+    isIOSStandalone,
   };
 }
 

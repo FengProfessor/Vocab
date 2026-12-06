@@ -43,9 +43,27 @@ export function cookieHeader(name: string, value: string, maxAge: number): strin
     (process.env.NODE_ENV === 'production' ? '; Secure' : '');
 }
 
+export function clientHint(req: Request): string {
+  const ua = req.headers.get('user-agent') ?? '';
+  if (!ua) return 'unknown';
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    if (/Zalo|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|TikTok|BytedanceWebview|GSA\//i.test(ua)) return 'ios_inapp';
+    if (/CriOS/i.test(ua)) return 'ios_chrome';
+    if (/FxiOS|OPiOS|EdgiOS/i.test(ua)) return 'ios_alt';
+    if (/Safari/i.test(ua)) return 'ios_safari';
+    return 'ios_standalone_or_webview';
+  }
+  if (/Android/i.test(ua)) {
+    if (/Zalo|FBAN|FBAV|Instagram|Line\/|TikTok|; wv\)/i.test(ua)) return 'android_inapp';
+    return 'android_browser';
+  }
+  return 'desktop';
+}
+
 export function appOrigin(req: Request): string {
   const configured = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL ||
     (process.env.NODE_ENV === 'production' ? 'https://lingopro.online' : 'http://localhost:3000');
+  const hint = clientHint(req);
   try {
     const allowed = new URL(configured).origin;
     const production = process.env.NODE_ENV === 'production';
@@ -54,29 +72,50 @@ export function appOrigin(req: Request): string {
     // Next standalone có thể dùng hostname nội bộ trong req.url. Chỉ nhận public
     // Host thuộc allowlist; không tin X-Forwarded-Host hoặc nới CSRF theo proxy.
     if (production && host !== null && !/^[a-z0-9.-]+(?::[0-9]{1,5})?$/i.test(host)) {
+      console.warn('[AuthRequest] rejected: invalid_host', hint);
       throw new SessionRequestError(403);
     }
     const actual = production && host !== null ? new URL(`https://${host}`).origin : requestUrl.origin;
     const origins = production
       ? [allowed, 'https://lingopro.online', 'https://www.lingopro.online'] : [allowed];
     if (!origins.includes(actual) || (production && requestUrl.protocol !== 'https:')) {
+      console.warn('[AuthRequest] rejected: disallowed_origin_or_proto', hint);
       throw new SessionRequestError(403);
     }
     return actual;
-  } catch {
+  } catch (err) {
+    if (err instanceof SessionRequestError) throw err;
+    console.warn('[AuthRequest] rejected: app_origin_error', hint);
     throw new SessionRequestError(403);
   }
 }
 
 /** CSRF applies to login and every cookie-auth request, including legacy mutating GETs. */
 export function assertAppRequest(req: Request, requireOrigin = true): void {
-  if (req.headers.has('authorization')) throw new SessionRequestError(403);
+  const hint = clientHint(req);
+  if (req.headers.has('authorization')) {
+    console.warn('[AuthRequest] rejected: unexpected_auth_header', hint);
+    throw new SessionRequestError(403);
+  }
   const expected = appOrigin(req);
   const origin = req.headers.get('origin');
-  if ((requireOrigin && origin !== expected) || (origin !== null && origin !== expected) ||
-      req.headers.get('x-lingopro-request') !== '1') throw new SessionRequestError(403);
+  if (requireOrigin && origin !== expected) {
+    console.warn('[AuthRequest] rejected:', origin === null ? 'origin_missing' : 'origin_mismatch', hint);
+    throw new SessionRequestError(403);
+  }
+  if (origin !== null && origin !== expected) {
+    console.warn('[AuthRequest] rejected: origin_mismatch', hint);
+    throw new SessionRequestError(403);
+  }
+  if (req.headers.get('x-lingopro-request') !== '1') {
+    console.warn('[AuthRequest] rejected: missing_x_header', hint);
+    throw new SessionRequestError(403);
+  }
   const site = req.headers.get('sec-fetch-site');
-  if (site !== null && site !== 'same-origin') throw new SessionRequestError(403);
+  if (site !== null && site !== 'same-origin') {
+    console.warn('[AuthRequest] rejected: invalid_fetch_site', hint);
+    throw new SessionRequestError(403);
+  }
 }
 
 /** Server public Auth client. Custom PKCE storage only holds a verifier in this request. */
@@ -119,13 +158,26 @@ export async function verifiedProviderUser(vault: Pick<SessionVault, 'accessToke
     }),
   ]);
   if (error) {
-    if (error.status === 401 || error.status === 403 || error.status === 400) throw new SessionRequestError(401);
+    if (error.status === 401 || error.status === 403 || error.status === 400) {
+      console.warn('[AuthSession] provider_check: provider_auth_401');
+      throw new SessionRequestError(401);
+    }
+    console.warn('[AuthSession] provider_check: provider_auth_error');
     throw new SessionStoreUnavailableError();
   }
   if (!data.user || data.user.id !== vault.userId || !data.user.email_confirmed_at ||
-      providerSessionId(vault.accessToken) !== vault.providerSessionId) throw new SessionRequestError(401);
-  if (stateError || typeof active !== 'boolean') throw new SessionStoreUnavailableError();
-  if (!active) throw new SessionRequestError(401);
+      providerSessionId(vault.accessToken) !== vault.providerSessionId) {
+    console.warn('[AuthSession] provider_check: provider_user_invalid');
+    throw new SessionRequestError(401);
+  }
+  if (stateError || typeof active !== 'boolean') {
+    console.warn('[AuthSession] provider_check: session_state_error');
+    throw new SessionStoreUnavailableError();
+  }
+  if (!active) {
+    console.warn('[AuthSession] provider_check: session_inactive');
+    throw new SessionRequestError(401);
+  }
   return data.user;
 }
 
@@ -172,10 +224,13 @@ export async function createVerifiedAppSession(req: Request, session: Session): 
  */
 const inFlightSessionVerifications = new Map<string, Promise<VerifiedAppSession | null>>();
 
-async function verifySessionById(id: string): Promise<VerifiedAppSession | null> {
+async function verifySessionById(id: string, hint = 'unknown'): Promise<VerifiedAppSession | null> {
   try {
     let stored = await readSessionVault(id);
-    if (!stored) return null;
+    if (!stored) {
+      console.warn('[AuthSession] rejected: vault_not_found', hint);
+      return null;
+    }
     if (stored.vault.tokenExpiresAt <= Date.now() + 60_000) {
       const owner = await acquireSessionLease(id);
       if (owner) {
@@ -189,6 +244,7 @@ async function verifySessionById(id: string): Promise<VerifiedAppSession | null>
             });
             if (error || !data.session?.expires_at) {
               if (error && (error.status === 400 || error.status === 401 || error.status === 403)) {
+                console.warn('[AuthSession] rejected: refresh_denied', hint);
                 await revokeSessionVault(id); return null;
               }
               throw new SessionStoreUnavailableError();
@@ -234,7 +290,7 @@ async function verifySessionById(id: string): Promise<VerifiedAppSession | null>
       return null;
     }
     if (error instanceof Error && error.name === 'TimeoutError') {
-      console.warn('[AuthSession] provider_verify_timeout');
+      console.warn('[AuthSession] provider_verify_timeout', hint);
     }
     if (error instanceof SessionStoreUnavailableError || error instanceof SessionRequestError) throw error;
     throw new SessionStoreUnavailableError();
@@ -249,7 +305,7 @@ export async function verifiedAppSession(req: Request): Promise<VerifiedAppSessi
   const existing = inFlightSessionVerifications.get(id);
   if (existing) return existing;
 
-  const promise = verifySessionById(id).finally(() => {
+  const promise = verifySessionById(id, clientHint(req)).finally(() => {
     inFlightSessionVerifications.delete(id);
   });
   inFlightSessionVerifications.set(id, promise);

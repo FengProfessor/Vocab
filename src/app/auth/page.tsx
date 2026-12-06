@@ -44,6 +44,26 @@ function nonAuthDestination(path: string, fallback: string): string {
   return path;
 }
 
+function safeSessionGet(key: string): string | null {
+  try {
+    return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSessionSet(key: string, value: string): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(key, value);
+  } catch {}
+}
+
+function safeSessionRemove(key: string): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(key);
+  } catch {}
+}
+
 /** sessionStorage keys — không nhét query vào redirectTo (Google/Supabase reject). */
 const OAUTH_ROLE_KEY = 'lingopro_oauth_role';
 const OAUTH_PILOT_KEY = 'lingopro_oauth_pilot';
@@ -124,19 +144,30 @@ export default function AuthPage() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setGoogleLoading(false);
+        setLoading(false);
+        setStatus('');
+        setCheckingExistingSession(false);
+      }
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
   /** Role từ JWT metadata — KHÔNG query profiles. Default student hoặc redirectTo. */
   const destFromSession = (user: { user_metadata?: Record<string, unknown> } | null | undefined) => {
     const params = new URLSearchParams(window.location.search);
-    const redirectTo = params.get('redirectTo') || sessionStorage.getItem(OAUTH_REDIRECT_TO_KEY);
-    try {
-      sessionStorage.removeItem(OAUTH_REDIRECT_TO_KEY);
-    } catch {}
+    const redirectTo = params.get('redirectTo') || safeSessionGet(OAUTH_REDIRECT_TO_KEY);
+    safeSessionRemove(OAUTH_REDIRECT_TO_KEY);
 
     const metaRole = user?.user_metadata?.role;
     if (metaRole === 'teacher') return '/teacher';
     const wantTeacher =
       params.get('role') === 'teacher' ||
-      sessionStorage.getItem(OAUTH_ROLE_KEY) === 'teacher';
+      safeSessionGet(OAUTH_ROLE_KEY) === 'teacher';
     if (wantTeacher) return '/teacher';
 
     return nonAuthDestination(safeInternalRedirect(redirectTo, '/student'), '/student');
@@ -217,8 +248,8 @@ export default function AuthPage() {
 
     try {
       if (mode === 'signup') {
-        if (role === 'teacher') sessionStorage.setItem(OAUTH_ROLE_KEY, 'teacher');
-        else sessionStorage.removeItem(OAUTH_ROLE_KEY);
+        if (role === 'teacher') safeSessionSet(OAUTH_ROLE_KEY, 'teacher');
+        else safeSessionRemove(OAUTH_ROLE_KEY);
 
         const res = await fetch('/api/auth/register', {
           method: 'POST',
@@ -239,8 +270,8 @@ export default function AuthPage() {
         if (role === 'teacher') {
           const params = new URLSearchParams(window.location.search);
           track('teacher_signup_completed', {
-            plan: params.get('pilot') ?? sessionStorage.getItem('teacher_pilot_plan') ?? undefined,
-            source: params.get('utm_source') ?? sessionStorage.getItem('teacher_pilot_source') ?? 'teacher_landing',
+            plan: params.get('pilot') ?? safeSessionGet('teacher_pilot_plan') ?? undefined,
+            source: params.get('utm_source') ?? safeSessionGet('teacher_pilot_source') ?? 'teacher_landing',
           });
         }
 
@@ -264,6 +295,22 @@ export default function AuthPage() {
         setStatus('Đăng nhập OK nhưng phiên chưa sẵn sàng.');
         setDebugError('Nhấn nút chuyển hướng bên dưới hoặc tắt chế độ Ẩn danh.');
         setLoading(false);
+        return;
+      }
+
+      let cookieCheck = await supabase.auth.getSession();
+      if (!cookieCheck.data.session && cookieCheck.error) {
+        await new Promise((r) => setTimeout(r, 400));
+        cookieCheck = await supabase.auth.getSession();
+      }
+      if (!cookieCheck.data.session) {
+        setLoading(false);
+        setStatus('');
+        const msg = cookieCheck.error
+          ? 'Máy chủ xác thực đang bận, vui lòng thử lại.'
+          : 'Trình duyệt đang chặn cookie đăng nhập (chế độ Ẩn danh hoặc Cài đặt Safari → Chặn tất cả cookie). Hãy tắt chặn cookie hoặc mở bằng Safari/Chrome thường rồi đăng nhập lại.';
+        setDebugError(msg);
+        toast.error(msg);
         return;
       }
 
@@ -327,6 +374,13 @@ export default function AuthPage() {
       toast.error('Mở bằng Chrome hoặc Safari để đăng nhập Google');
       return;
     }
+    if (detected.isIOSStandalone) {
+      const msg =
+        'Bạn đang mở từ Màn hình chính iPhone — hãy đăng nhập bằng Email + Mật khẩu bên dưới (hoặc mở trực tiếp trong Safari để dùng Google).';
+      setDebugError(msg);
+      toast.error('Dùng Email + Mật khẩu ở bên dưới khi mở từ Màn hình chính iPhone');
+      return;
+    }
 
     setGoogleLoading(true);
     setStatus('Đang mở Google...');
@@ -335,17 +389,17 @@ export default function AuthPage() {
     try {
       // Lưu role/pilot vào sessionStorage — redirectTo phải TRÙNG allowlist (không query string)
       const params = new URLSearchParams(window.location.search);
-      sessionStorage.setItem(OAUTH_ROLE_KEY, role);
-      const pilot = params.get('pilot') ?? sessionStorage.getItem('teacher_pilot_plan');
-      const source = params.get('utm_source') ?? sessionStorage.getItem('teacher_pilot_source');
+      safeSessionSet(OAUTH_ROLE_KEY, role);
+      const pilot = params.get('pilot') ?? safeSessionGet('teacher_pilot_plan');
+      const source = params.get('utm_source') ?? safeSessionGet('teacher_pilot_source');
       const redirectToParam = params.get('redirectTo');
-      if (pilot) sessionStorage.setItem(OAUTH_PILOT_KEY, pilot.slice(0, 40));
-      else sessionStorage.removeItem(OAUTH_PILOT_KEY);
-      if (source) sessionStorage.setItem(OAUTH_SOURCE_KEY, source.slice(0, 80));
-      else sessionStorage.removeItem(OAUTH_SOURCE_KEY);
+      if (pilot) safeSessionSet(OAUTH_PILOT_KEY, pilot.slice(0, 40));
+      else safeSessionRemove(OAUTH_PILOT_KEY);
+      if (source) safeSessionSet(OAUTH_SOURCE_KEY, source.slice(0, 80));
+      else safeSessionRemove(OAUTH_SOURCE_KEY);
       const safeRedirect = nonAuthDestination(safeInternalRedirect(redirectToParam, ''), '');
-      if (safeRedirect) sessionStorage.setItem(OAUTH_REDIRECT_TO_KEY, safeRedirect);
-      else sessionStorage.removeItem(OAUTH_REDIRECT_TO_KEY);
+      if (safeRedirect) safeSessionSet(OAUTH_REDIRECT_TO_KEY, safeRedirect);
+      else safeSessionRemove(OAUTH_REDIRECT_TO_KEY);
 
       // Chỉ path sạch — Google + Supabase reject redirect lạ / query
       const redirectTo = `${window.location.origin}/auth/callback`;
@@ -625,11 +679,23 @@ export default function AuthPage() {
                     </div>
                   )}
 
-                  {/* Google trước — chỉ khuyến khích khi KHÔNG in-app */}
+                  {/* iPhone PWA (Thêm vào Màn hình chính) — iOS tách cookie khỏi Safari */}
+                  {inApp?.isIOSStandalone && !inApp?.isInApp && (
+                    <div className="space-y-1.5 rounded-2xl border border-amber-400/40 bg-amber-500/15 p-3.5">
+                      <p className="text-sm font-black text-amber-100">
+                        📱 Đang mở từ Màn hình chính iPhone
+                      </p>
+                      <p className="text-xs font-semibold leading-relaxed text-amber-50/90">
+                        iOS tách riêng phiên đăng nhập giữa Safari và app ngoài màn hình chính. Hãy đăng nhập bằng <b>Email + Mật khẩu</b> bên dưới (hoặc mở trực tiếp <b>lingopro.online/auth</b> trong Safari để dùng Google).
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Google trước — chỉ khuyến khích khi KHÔNG in-app và KHÔNG iOS PWA */}
                   <button
                     type="button"
                     onClick={() => { void handleGoogleSignIn(); }}
-                    disabled={loading || googleLoading || Boolean(inApp?.isInApp)}
+                    disabled={loading || googleLoading || Boolean(inApp?.isInApp || inApp?.isIOSStandalone)}
                     className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-white/15 bg-white text-sm font-bold text-[#241710] transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {googleLoading ? (
@@ -642,11 +708,13 @@ export default function AuthPage() {
                         <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
                       </svg>
                     )}
-                    {inApp?.isInApp
-                      ? 'Google: mở Chrome/Safari'
-                      : googleLoading
-                        ? 'Đang mở Google…'
-                        : 'Tiếp tục với Google'}
+                    {inApp?.isIOSStandalone
+                      ? 'Google: dùng trên Safari (hoặc nhập email dưới)'
+                      : inApp?.isInApp
+                        ? 'Google: mở Chrome/Safari'
+                        : googleLoading
+                          ? 'Đang mở Google…'
+                          : 'Tiếp tục với Google'}
                   </button>
 
                   <div className="flex items-center gap-3 py-0.5">

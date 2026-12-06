@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import {
   appOrigin,
+  clientHint,
   cookieHeader,
   createVerifiedAppSession,
   flowCookieName,
@@ -15,13 +16,14 @@ import { PRIVATE_SESSION_HEADERS, sessionErrorResponse } from '@/lib/session-res
 import { createServiceClient } from '@/lib/supabase-server';
 
 export async function GET(req: Request) {
+  const hint = clientHint(req);
   try {
     const origin = appOrigin(req);
     const url = new URL(req.url);
     const id = requestCookie(req, flowCookieName());
     const code = url.searchParams.get('code');
     const fail = (reason: string) => {
-      console.warn('[AuthCallback] rejected:', reason);
+      console.warn('[AuthCallback] rejected:', reason, hint);
       return NextResponse.redirect(new URL('/auth?error=oauth_relogin', origin), {
         status: 303, headers: { ...PRIVATE_SESSION_HEADERS, 'Set-Cookie': cookieHeader(flowCookieName(), '', 0) },
       });
@@ -56,7 +58,7 @@ export async function GET(req: Request) {
         : error instanceof SessionStoreUnavailableError
           ? 'store_unavailable'
           : 'unexpected_error';
-    console.warn('[AuthCallback] failed:', category);
+    console.warn('[AuthCallback] failed:', category, hint);
     return sessionErrorResponse(error) ?? NextResponse.json({ error: 'Authentication temporarily unavailable' }, {
       status: 503, headers: PRIVATE_SESSION_HEADERS,
     });

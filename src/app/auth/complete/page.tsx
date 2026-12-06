@@ -22,6 +22,20 @@ function nonAuthDestination(path: string, fallback: string): string {
   return path;
 }
 
+function safeSessionGet(key: string): string | null {
+  try {
+    return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(key) : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSessionRemove(key: string): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(key);
+  } catch {}
+}
+
 /**
  * OAuth callback — PKCE exchange.
  * Role/pilot lấy từ sessionStorage (không query trên redirectTo — tránh Google chặn).
@@ -48,28 +62,28 @@ export default function AuthCallbackPage() {
 
       // Ưu tiên sessionStorage; fallback query cũ (nếu còn link cũ)
       const requestedRole =
-        sessionStorage.getItem(OAUTH_ROLE_KEY) ||
+        safeSessionGet(OAUTH_ROLE_KEY) ||
         url.searchParams.get('role') ||
         '';
       const pilot =
-        sessionStorage.getItem(OAUTH_PILOT_KEY) ||
+        safeSessionGet(OAUTH_PILOT_KEY) ||
         url.searchParams.get('pilot') ||
         '';
       const source =
-        sessionStorage.getItem(OAUTH_SOURCE_KEY) ||
+        safeSessionGet(OAUTH_SOURCE_KEY) ||
         url.searchParams.get('source') ||
         '';
       const customRedirect =
-        sessionStorage.getItem(OAUTH_REDIRECT_TO_KEY) ||
+        safeSessionGet(OAUTH_REDIRECT_TO_KEY) ||
         url.searchParams.get('redirectTo') ||
         url.searchParams.get('next') ||
         '';
 
       const go = (path: string) => {
-        sessionStorage.removeItem(OAUTH_ROLE_KEY);
-        sessionStorage.removeItem(OAUTH_PILOT_KEY);
-        sessionStorage.removeItem(OAUTH_SOURCE_KEY);
-        sessionStorage.removeItem(OAUTH_REDIRECT_TO_KEY);
+        safeSessionRemove(OAUTH_ROLE_KEY);
+        safeSessionRemove(OAUTH_PILOT_KEY);
+        safeSessionRemove(OAUTH_SOURCE_KEY);
+        safeSessionRemove(OAUTH_REDIRECT_TO_KEY);
 
         const dest = new URL(safeInternalRedirect(path, '/student'), window.location.origin);
         if (requestedRole === 'teacher') dest.searchParams.set('pilot_signup', '1');
