@@ -147,11 +147,15 @@ export interface StoredSession {
   revision: string;
 }
 
-export async function readSessionVault(id: string): Promise<StoredSession | null> {
+export async function readSessionVault(id: string, expectedUserId?: string): Promise<StoredSession | null> {
   assertServer();
   const key = storeKey('session', id);
   if (!key) return null;
-  const raw = await redis(['GET', key]);
+  const canPrefetchGeneration = Boolean(expectedUserId && UUID_RE.test(expectedUserId));
+  const [raw, prefetchedGeneration] = await Promise.all([
+    redis(['GET', key]),
+    canPrefetchGeneration ? userGeneration(expectedUserId!) : Promise.resolve(undefined),
+  ]);
   if (raw === null) return null;
   const vault = decrypt(raw, key);
   if (!isVault(vault)) throw new SessionStoreUnavailableError();
@@ -159,7 +163,10 @@ export async function readSessionVault(id: string): Promise<StoredSession | null
     await revokeSessionVault(id);
     return null;
   }
-  if ((vault.generation ?? null) !== await userGeneration(vault.userId)) {
+  const currentGeneration = canPrefetchGeneration && vault.userId === expectedUserId
+    ? (prefetchedGeneration ?? null)
+    : await userGeneration(vault.userId);
+  if ((vault.generation ?? null) !== currentGeneration) {
     await revokeSessionVault(id);
     return null;
   }

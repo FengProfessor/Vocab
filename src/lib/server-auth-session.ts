@@ -130,12 +130,21 @@ export function serverAuthClient(verifier?: string) {
     setItem: (name: string, value: string) => { if (name.endsWith('-code-verifier')) storedVerifier = value; },
     removeItem: (name: string) => { if (name.endsWith('-code-verifier')) storedVerifier = null; },
   };
+  const deadline = Date.now() + 12_000;
   const client = createClient(url, key, {
     auth: {
       flowType: 'pkce', persistSession: true, autoRefreshToken: false, detectSessionInUrl: false,
       storage, storageKey: 'lingopro-server-auth',
     },
-    global: { fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(10_000), cache: 'no-store' }) },
+    global: {
+      fetch: (input, init) => {
+        const remaining = deadline - Date.now();
+        if (remaining <= 0) {
+          return Promise.reject(new DOMException('Auth request deadline exceeded', 'TimeoutError'));
+        }
+        return fetch(input, { ...init, signal: AbortSignal.timeout(Math.min(6_000, remaining)), cache: 'no-store' });
+      },
+    },
   });
   return { client, verifier: () => storedVerifier };
 }
@@ -209,7 +218,10 @@ export async function createVerifiedAppSession(req: Request, session: Session): 
   const user = await verifiedProviderUser(input);
   // Old browser session không được giữ sau authentication boundary mới.
   const previous = requestCookie(req, sessionCookieName());
-  if (previous) await revokeSessionVault(previous);
+  if (previous) {
+    shortVerifiedCache.delete(previous);
+    await revokeSessionVault(previous);
+  }
   const id = await createSessionVault(input);
   return {
     publicSession: { user: publicAppUser(user), expires_at: Math.floor((Date.now() + SESSION_LIFETIME_MS) / 1000) },
@@ -224,10 +236,29 @@ export async function createVerifiedAppSession(req: Request, session: Session): 
  */
 const inFlightSessionVerifications = new Map<string, Promise<VerifiedAppSession | null>>();
 
+export interface VerifiedSessionOptions {
+  allowShortCache?: boolean;
+}
+
+const SHORT_VERIFY_CACHE_TTL_MS = 15_000;
+const MAX_SHORT_VERIFY_CACHE_ENTRIES = 1000;
+const shortVerifiedCache = new Map<string, { session: VerifiedAppSession; expiresAt: number }>();
+
+export function invalidateCachedSessionById(id: string): void {
+  shortVerifiedCache.delete(id);
+}
+
+export function invalidateCachedSessionsForUser(userId: string): void {
+  for (const [key, entry] of shortVerifiedCache.entries()) {
+    if (entry.session.user.id === userId) shortVerifiedCache.delete(key);
+  }
+}
+
 async function verifySessionById(id: string, hint = 'unknown'): Promise<VerifiedAppSession | null> {
   try {
     let stored = await readSessionVault(id);
     if (!stored) {
+      shortVerifiedCache.delete(id);
       console.warn('[AuthSession] rejected: vault_not_found', hint);
       return null;
     }
@@ -236,14 +267,18 @@ async function verifySessionById(id: string, hint = 'unknown'): Promise<Verified
       if (owner) {
         try {
           // Re-read after lock: another refresher may already have rotated credentials.
-          stored = await readSessionVault(id);
-          if (!stored) return null;
+          stored = await readSessionVault(id, stored.vault.userId);
+          if (!stored) {
+            shortVerifiedCache.delete(id);
+            return null;
+          }
           if (stored.vault.tokenExpiresAt <= Date.now() + 60_000) {
             const { data, error } = await serverAuthClient().client.auth.refreshSession({
               refresh_token: stored.vault.refreshToken,
             });
             if (error || !data.session?.expires_at) {
               if (error && (error.status === 400 || error.status === 401 || error.status === 403)) {
+                shortVerifiedCache.delete(id);
                 console.warn('[AuthSession] rejected: refresh_denied', hint);
                 await revokeSessionVault(id); return null;
               }
@@ -259,7 +294,10 @@ async function verifySessionById(id: string, hint = 'unknown'): Promise<Verified
             await verifiedProviderUser(next);
             if (!await replaceSessionVault(id, stored, owner, next)) {
               // Mất lease/CAS không đồng nghĩa đăng xuất. Chỉ trả 401 nếu vault đã bị thu hồi.
-              if (!await readSessionVault(id)) return null;
+              if (!await readSessionVault(id, stored.vault.userId)) {
+                shortVerifiedCache.delete(id);
+                return null;
+              }
               throw new SessionStoreUnavailableError();
             }
           }
@@ -270,22 +308,49 @@ async function verifySessionById(id: string, hint = 'unknown'): Promise<Verified
         // Bounded wait; never retry a mutation automatically or fall back to an old bearer.
         for (let attempt = 0; attempt < 20; attempt++) {
           await new Promise(resolve => setTimeout(resolve, 100));
-          const next = await readSessionVault(id);
-          if (!next) return null;
+          const next = await readSessionVault(id, stored.vault.userId);
+          if (!next) {
+            shortVerifiedCache.delete(id);
+            return null;
+          }
           if (next.vault.tokenExpiresAt > Date.now() + 60_000) { stored = next; break; }
         }
         if (stored.vault.tokenExpiresAt <= Date.now() + 60_000) throw new SessionStoreUnavailableError();
       }
-      stored = await readSessionVault(id);
-      if (!stored) return null;
+      stored = await readSessionVault(id, stored.vault.userId);
+      if (!stored) {
+        shortVerifiedCache.delete(id);
+        return null;
+      }
     }
     const user = await verifiedProviderUser(stored.vault);
     // Concurrent logout while provider requests were pending must also be denied.
-    if (!await readSessionVault(id)) return null;
-    return { id, vault: stored.vault, user,
-      publicSession: { user: publicAppUser(user), expires_at: Math.floor(stored.vault.expiresAt / 1000) } };
+    if (!await readSessionVault(id, stored.vault.userId)) {
+      shortVerifiedCache.delete(id);
+      return null;
+    }
+    const verified: VerifiedAppSession = {
+      id,
+      vault: stored.vault,
+      user,
+      publicSession: { user: publicAppUser(user), expires_at: Math.floor(stored.vault.expiresAt / 1000) },
+    };
+    const cacheUntil = Math.min(
+      Date.now() + SHORT_VERIFY_CACHE_TTL_MS,
+      stored.vault.tokenExpiresAt - 60_000,
+      stored.vault.expiresAt,
+    );
+    if (cacheUntil > Date.now()) {
+      if (shortVerifiedCache.size >= MAX_SHORT_VERIFY_CACHE_ENTRIES) {
+        const oldestKey = shortVerifiedCache.keys().next().value;
+        if (oldestKey !== undefined) shortVerifiedCache.delete(oldestKey);
+      }
+      shortVerifiedCache.set(id, { session: verified, expiresAt: cacheUntil });
+    }
+    return verified;
   } catch (error) {
     if (error instanceof SessionRequestError && error.status === 401) {
+      shortVerifiedCache.delete(id);
       await revokeSessionVault(id);
       return null;
     }
@@ -297,10 +362,23 @@ async function verifySessionById(id: string, hint = 'unknown'): Promise<Verified
   }
 }
 
-export async function verifiedAppSession(req: Request): Promise<VerifiedAppSession | null> {
+export async function verifiedAppSession(
+  req: Request,
+  options: VerifiedSessionOptions = {},
+): Promise<VerifiedAppSession | null> {
   assertAppRequest(req, !['GET', 'HEAD'].includes(req.method));
   const id = requestCookie(req, sessionCookieName());
   if (!id) return null;
+
+  if (options.allowShortCache === true) {
+    const cached = shortVerifiedCache.get(id);
+    if (cached) {
+      if (cached.expiresAt > Date.now()) {
+        return cached.session;
+      }
+      shortVerifiedCache.delete(id);
+    }
+  }
 
   const existing = inFlightSessionVerifications.get(id);
   if (existing) return existing;
@@ -313,11 +391,11 @@ export async function verifiedAppSession(req: Request): Promise<VerifiedAppSessi
 }
 
 /** Browser-only API identity; legacy bearer/extension credentials cannot mint a web session. */
-export async function getWebUser(req: Request) {
+export async function getWebUser(req: Request, options: VerifiedSessionOptions = {}) {
   const hasCookie = (req.headers.get('cookie') ?? '').split(';')
     .some(value => value.trim().startsWith(`${sessionCookieName()}=`));
   if (!hasCookie) return { data: { user: null }, error: null };
-  const session = await verifiedAppSession(req);
+  const session = await verifiedAppSession(req, options);
   return { data: { user: session?.user ?? null }, error: null };
 }
 
@@ -325,8 +403,10 @@ export async function logoutAppSession(req: Request): Promise<string> {
   assertAppRequest(req);
   const id = requestCookie(req, sessionCookieName());
   if (id) {
+    shortVerifiedCache.delete(id);
     const session = await readSessionVault(id);
     await revokeSessionVault(id);
+    shortVerifiedCache.delete(id);
     if (session) {
       const { error } = await createServiceClient().auth.admin.signOut(session.vault.accessToken, 'local');
       if (error && error.status !== 401 && error.status !== 403) throw new SessionStoreUnavailableError();

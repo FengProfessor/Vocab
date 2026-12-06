@@ -63,7 +63,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       }
     }
 
-    const auth = await getAuthUser(req).catch(() => null);
+    const auth = await getAuthUser(req, { allowShortCache: true }).catch(() => null);
     const supabase = createServiceClient();
 
     const { error } = await supabase.from('feature_usage_events').insert({

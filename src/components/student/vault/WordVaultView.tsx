@@ -23,7 +23,7 @@ import {
 } from '@/components/student/StudentProvider';
 import { Badge } from '@/components/ui/badge';
 import { WordCardSkeleton } from '@/components/ui/WordCardSkeleton';
-import { authFetch } from '@/lib/auth-fetch';
+import { authFetch, authFetchReadWithRetry } from '@/lib/auth-fetch';
 import { SRS_LEVEL_LABELS, SRS_LEVEL_STABILITY_HINT } from '@/lib/srs';
 import { parseIpa } from '@/lib/study';
 import { supabase, type Word } from '@/lib/supabase';
@@ -344,7 +344,7 @@ export function WordVaultView() {
 
       if (scope === '__personal__') {
         const fresh = forceFresh
-          ? await authFetch('/api/words?summary=1&levels=1')
+          ? await authFetchReadWithRetry('/api/words?summary=1&levels=1')
               .then((r) => (r.ok ? r.json() : null))
               .then((j) =>
                 j?.success
@@ -376,7 +376,7 @@ export function WordVaultView() {
       }
 
       try {
-        const res = await authFetch(
+        const res = await authFetchReadWithRetry(
           `/api/words?summary=1&levels=1&classroomId=${encodeURIComponent(scope)}`,
         );
         const json = (await res.json().catch(() => null)) as {
@@ -460,7 +460,7 @@ export function WordVaultView() {
           params.set('level', String(levelFilter));
         }
 
-        const res = await authFetch(`/api/words?${params.toString()}`);
+        const res = await authFetchReadWithRetry(`/api/words?${params.toString()}`);
         const json = (await res.json().catch(() => null)) as {
           success?: boolean;
           data?: WordWithSource[];

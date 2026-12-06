@@ -1,5 +1,5 @@
 'use client';
-import { authFetch } from '@/lib/auth-fetch';
+import { authFetch, authFetchReadWithRetry } from '@/lib/auth-fetch';
 
 
 import { useState, useEffect, useRef, Suspense } from 'react';
@@ -104,6 +104,7 @@ function ReviewSession({
   const { data: gamification, refresh: refreshGamification } = useGamification(userId);
 
   useEffect(() => {
+    let cancelled = false;
     const init = async () => {
       ratedWordIdsRef.current.clear();
       setQueue([]);
@@ -167,18 +168,33 @@ function ReviewSession({
       try {
         // 1. Instant hydration from IndexedDB (<5ms) in parallel with auth session check
         const cachedUserId = readLastProfileCache()?.id ?? null;
+        const getSessionWithRetry = async () => {
+          const retryDelays = [1200, 2500];
+          for (let attempt = 0; ; attempt++) {
+            const res = await supabase.auth.getSession();
+            if (cancelled || res.data.session || !res.error || attempt >= retryDelays.length) return res;
+            await new Promise((r) => setTimeout(r, retryDelays[attempt]));
+          }
+        };
         const [sessionRes] = await Promise.all([
-          supabase.auth.getSession(),
+          getSessionWithRetry(),
           !freeMode && cachedUserId ? hydrateFromIndexedDB(cachedUserId) : Promise.resolve(),
         ]);
+        if (cancelled) return;
         const { data: { session }, error } = sessionRes;
-        if (error) return;
+        if (error) {
+          if (!hasCached) {
+            toast.error('Không thể kết nối xác thực, vui lòng thử lại.');
+          }
+          return;
+        }
         const user = session?.user;
         if (!user || !session) { router.replace('/auth'); return; }
         setUserId(user.id);
 
         if (!freeMode && !hasCached && user.id !== cachedUserId) {
           await hydrateFromIndexedDB(user.id);
+          if (cancelled) return;
         }
 
         // 2. Background revalidation from /api/words (freeMode loads all saved/assigned words without waiting for FSRS due date)
@@ -187,10 +203,17 @@ function ReviewSession({
           ? `/api/words?classroomId=${encodeURIComponent(initialClassroomId)}&limit=40&noCount=1${filterParam}`
           : `/api/words?limit=40&noCount=1${filterParam}`;
 
-        const res = await fetch(url, {
-          headers: { 'X-LingoPro-Request': '1' },
-        });
-        const data = await res.json();
+        const res = await authFetchReadWithRetry(url);
+        if (cancelled) return;
+        const data = await res.json().catch(() => null) as { success?: boolean; data?: WordItem[]; classroomId?: string } | null;
+        if (cancelled) return;
+
+        if (!res.ok || !data?.success || !Array.isArray(data.data)) {
+          if (!hasCached) {
+            toast.error('Không tải được thẻ từ lúc này, vui lòng thử lại.');
+          }
+          return;
+        }
 
         if (data.success && data.data) {
           if (!initialClassroomId && data.classroomId) setClassroomId(data.classroomId);
@@ -273,31 +296,44 @@ function ReviewSession({
           });
         }
       } catch (err: unknown) {
-        if (!hasCached) {
+        if (!cancelled && !hasCached) {
           const msg = err instanceof Error ? err.message : 'Unknown error';
           console.error('[Flashcard] Load failed:', msg);
-          toast.error('Failed to load flashcards.');
+          toast.error('Không tải được thẻ từ lúc này, vui lòng thử lại.');
         }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
-    init();
+    void init();
+    return () => {
+      cancelled = true;
+    };
   }, [initialClassroomId, freeMode]);
 
   const loadFreeReview = async () => {
     setIsLoading(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) return;
+      let sessionRes = await supabase.auth.getSession();
+      if (!sessionRes.data.session && sessionRes.error) {
+        await new Promise((r) => setTimeout(r, 800));
+        sessionRes = await supabase.auth.getSession();
+      }
+      if (sessionRes.error) {
+        toast.error('Không thể kết nối xác thực, vui lòng thử lại.');
+        return;
+      }
+      if (!sessionRes.data.session) return;
       const url = classroomId
         ? `/api/words?classroomId=${classroomId}&limit=40`
         : `/api/words?limit=40`;
-      const res = await fetch(url, {
-        headers: { 'X-LingoPro-Request': '1' },
-      });
-      const data = await res.json();
-      if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+      const res = await authFetchReadWithRetry(url);
+      const data = await res.json().catch(() => null) as { success?: boolean; data?: WordItem[] } | null;
+      if (!res.ok || !data?.success || !Array.isArray(data.data)) {
+        toast.error('Không tải được từ vựng lúc này, vui lòng thử lại.');
+        return;
+      }
+      if (data.data.length > 0) {
         const freeQueue: WordItem[] = data.data;
         setQueue([...freeQueue]);
         setCurrent(freeQueue[0] || null);

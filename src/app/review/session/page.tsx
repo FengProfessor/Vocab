@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase, type WordFamilyEntry } from '@/lib/supabase';
-import { authFetch } from '@/lib/auth-fetch';
+import { authFetch, authFetchReadWithRetry } from '@/lib/auth-fetch';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -291,8 +291,17 @@ function SessionContent() {
     setIsLoadingFree(true);
     lastModeRef.current = null;
     try {
-      const { data: { session }, error } = await supabase.auth.getSession();
-      if (error) { setIsLoadingFree(false); return; }
+      let sessionRes = await supabase.auth.getSession();
+      if (!sessionRes.data.session && sessionRes.error) {
+        await new Promise((r) => setTimeout(r, 800));
+        sessionRes = await supabase.auth.getSession();
+      }
+      const { data: { session }, error } = sessionRes;
+      if (error) {
+        toast.error('Không thể kết nối xác thực, vui lòng thử lại.');
+        setIsLoadingFree(false);
+        return;
+      }
       if (!session?.user) {
         router.replace('/auth');
         return;
@@ -303,31 +312,37 @@ function SessionContent() {
       setUserId(user.id);
 
       let freeWords: WordItem[] = [];
+      let wordsFetchFailed = false;
+      let fallbackFailed = false;
       const cid = classroomIdRef.current ?? classroomId;
       const base = cid
         ? `/api/words?classroomId=${encodeURIComponent(cid)}`
         : `/api/words`;
 
       try {
-        const res = await authFetch(`${base}${base.includes('?') ? '&' : '?'}limit=40&noCount=1`, {});
+        const res = await authFetchReadWithRetry(`${base}${base.includes('?') ? '&' : '?'}limit=40&noCount=1`, {});
         const json = await res.json().catch(() => ({ success: false }));
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+        if (!res.ok || !json.success) {
+          wordsFetchFailed = true;
+        } else if (Array.isArray(json.data) && json.data.length > 0) {
           freeWords = (json.data as WordItem[]).filter(isCardReady);
         }
       } catch {
-        // fallback bên dưới
+        wordsFetchFailed = true;
       }
 
       // Fallback cross-classroom nếu API trả về rỗng (ví dụ: personal class rỗng nhưng có từ ở các lớp đã tham gia)
       if (freeWords.length === 0) {
         try {
-          const { data: srsRows } = await supabase
+          const { data: srsRows, error: srsErr } = await supabase
             .from('srs_progress')
             .select('word_id, stability, review_count, words(id, word, translation, ipa, pos, example, example_vi, image_url, classroom_id)')
             .eq('user_id', user.id)
             .gt('review_count', 0)
             .limit(60);
-          if (srsRows && srsRows.length > 0) {
+          if (srsErr) {
+            fallbackFailed = true;
+          } else if (srsRows && srsRows.length > 0) {
             const mapped: WordItem[] = [];
             for (const row of srsRows) {
               const rawW = row.words;
@@ -347,7 +362,7 @@ function SessionContent() {
             freeWords = mapped;
           }
         } catch {
-          // ignore
+          fallbackFailed = true;
         }
       }
 
@@ -363,7 +378,11 @@ function SessionContent() {
       }
 
       if (freeWords.length === 0) {
-        toast.info('Chưa có từ nào trong kho từ để ôn tập tự do.');
+        if (wordsFetchFailed || fallbackFailed) {
+          toast.error('Không tải được từ vựng lúc này, vui lòng thử lại.');
+        } else {
+          toast.info('Chưa có từ nào trong kho từ để ôn tập tự do.');
+        }
         setIsLoadingFree(false);
         return;
       }
@@ -468,13 +487,27 @@ function SessionContent() {
         lastModeRef.current = null;
         // 1. Instant hydration from IndexedDB (<5ms) in parallel with auth session check
         const cachedUserId = readLastProfileCache()?.id ?? null;
+        const getSessionWithRetry = async () => {
+          const retryDelays = [1200, 2500];
+          for (let attempt = 0; ; attempt++) {
+            const res = await supabase.auth.getSession();
+            if (cancelled || res.data.session || !res.error || attempt >= retryDelays.length) return res;
+            await new Promise((r) => setTimeout(r, retryDelays[attempt]));
+          }
+        };
         const [sessionRes] = await Promise.all([
-          supabase.auth.getSession(),
+          getSessionWithRetry(),
           cachedUserId ? hydrateFromIndexedDB(cachedUserId) : Promise.resolve(),
         ]);
         if (cancelled) return;
         const { data: { session }, error } = sessionRes;
-        if (error) return;
+        if (error) {
+          if (!hasCached) {
+            toast.error('Không thể kết nối xác thực, vui lòng thử lại.');
+            setIsLoading(false);
+          }
+          return;
+        }
         if (!session?.user) {
           router.replace('/auth');
           return;
@@ -499,14 +532,14 @@ function SessionContent() {
           ? `/api/words?classroomId=${encodeURIComponent(cid)}`
           : `/api/words`;
         // Ưu tiên nạp danh sách đến hạn ôn (RPC get_due_words_list, siêu nhẹ ~120ms)
-        const dueRes = await authFetch(`${base}${base.includes('?') ? '&' : '?'}filter=review&limit=${SESSION_CAP}`, {});
+        const dueRes = await authFetchReadWithRetry(`${base}${base.includes('?') ? '&' : '?'}filter=review&limit=${SESSION_CAP}`, {});
         if (cancelled) return;
         const dueJson = await dueRes.json().catch(() => ({ success: false }));
         if (cancelled) return;
 
-        if (!dueJson.success) {
+        if (!dueRes.ok || !dueJson.success) {
           if (!hasCached) {
-            toast.error('Không tải được từ vựng.');
+            toast.error('Không tải được từ vựng lúc này, vui lòng thử lại.');
             setIsLoading(false);
           }
           return;

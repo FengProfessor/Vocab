@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { supabase, type SRSProgress, type WordFamilyEntry } from '@/lib/supabase';
-import { authFetch } from '@/lib/auth-fetch';
+import { authFetch, authFetchReadWithRetry } from '@/lib/auth-fetch';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -103,6 +103,7 @@ export function LearnMode({ classroomId: initialClassroomId }: { classroomId: st
   // ── Load từ mới (chưa học) hoặc trọn gói (?ids=...) đã enrich ──
   // Từ lộ trình (?ids=...&roadmapStep=...): khi mở gói (?ids=...), hiển thị 100% số từ hợp lệ trong gói.
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       let hasCached = false;
       const isPersonalScope = !initialClassroomId || initialClassroomId === '__personal__';
@@ -166,38 +167,68 @@ export function LearnMode({ classroomId: initialClassroomId }: { classroomId: st
       try {
         // 1. Instant hydration from IndexedDB for new words (<5ms) in parallel with auth session check
         const cachedUserId = readLastProfileCache()?.id ?? null;
+        const getSessionWithRetry = async () => {
+          const retryDelays = [1200, 2500];
+          for (let attempt = 0; ; attempt++) {
+            const res = await supabase.auth.getSession();
+            if (cancelled || res.data.session || !res.error || attempt >= retryDelays.length) return res;
+            await new Promise((r) => setTimeout(r, retryDelays[attempt]));
+          }
+        };
         const [sessionRes] = await Promise.all([
-          supabase.auth.getSession(),
+          getSessionWithRetry(),
           cachedUserId ? hydrateFromIndexedDB(cachedUserId) : Promise.resolve(),
         ]);
+        if (cancelled) return;
         const { data: { session }, error } = sessionRes;
-        if (error) return;
+        if (error) {
+          if (!hasCached) {
+            toast.error('Không thể kết nối xác thực lúc này, vui lòng thử lại.');
+            setPhase('empty');
+          }
+          return;
+        }
         if (!session?.user) { router.replace('/auth'); return; }
         setUserId(session.user.id);
 
         if (!hasCached && session.user.id !== cachedUserId) {
           await hydrateFromIndexedDB(session.user.id);
+          if (cancelled) return;
         }
 
-        const loadWords = async (filter: 'new' | null): Promise<{ words: WordItem[]; classroomId?: string }> => {
+        const loadWords = async (filter: 'new' | null): Promise<{ words: WordItem[]; classroomId?: string; failed: boolean }> => {
           const query = new URLSearchParams({
             limit: String(packFetchLimit),
           });
           if (filter) query.set('filter', filter);
           if (initialClassroomId) query.set('classroomId', initialClassroomId);
           if (idsParam !== null) query.set('ids', idsParam);
-          const res = await authFetch(`/api/words?${query.toString()}`);
-          const data = await res.json() as { success?: boolean; data?: WordItem[]; classroomId?: string };
-          if (!data.success || !data.data) return { words: [] };
-          return { words: data.data, classroomId: data.classroomId };
+          try {
+            const res = await authFetchReadWithRetry(`/api/words?${query.toString()}`);
+            const data = await res.json().catch(() => null) as { success?: boolean; data?: WordItem[]; classroomId?: string } | null;
+            if (!res.ok || !data?.success || !Array.isArray(data.data)) {
+              return { words: [], failed: true };
+            }
+            return { words: data.data, classroomId: data.classroomId, failed: false };
+          } catch {
+            return { words: [], failed: true };
+          }
         };
 
-        let result: { words: WordItem[]; classroomId?: string };
+        let result: { words: WordItem[]; classroomId?: string; failed: boolean };
 
         if (idsParam !== null) {
           // Mở trực tiếp một gói (?ids=...): luôn giữ trọn vẹn 100% số từ hợp lệ trong gói
           // (bao gồm cả từ user đã từng lưu/ôn trước đó) để không bị hụt từ (vd: 14 -> 8).
           const fullPack = await loadWords(null);
+          if (cancelled) return;
+          if (fullPack.failed) {
+            if (!hasCached) {
+              toast.error('Không tải được từ mới lúc này, vui lòng thử lại.');
+              setPhase('empty');
+            }
+            return;
+          }
           const validPackWords = fullPack.words.filter((w) => isWordValidForReview(w));
           if (
             roadmapStepParam &&
@@ -218,6 +249,14 @@ export function LearnMode({ classroomId: initialClassroomId }: { classroomId: st
           result = { ...fullPack, words: validPackWords };
         } else {
           result = await loadWords('new');
+          if (cancelled) return;
+          if (result.failed) {
+            if (!hasCached) {
+              toast.error('Không tải được từ mới lúc này, vui lòng thử lại.');
+              setPhase('empty');
+            }
+            return;
+          }
 
           // Đồng bộ lại IndexedDB cho personal scope (kể cả khi server trả [] để xoá sạch từ đã học trên thiết bị khác)
           if (isPersonalScope) {
@@ -270,6 +309,14 @@ export function LearnMode({ classroomId: initialClassroomId }: { classroomId: st
           } else if (result.words.length === 0) {
             // Tự do vào học từ mới nhưng đã học hết từ mới -> nạp từ đã lưu để củng cố
             const allSaved = await loadWords(null);
+            if (cancelled) return;
+            if (allSaved.failed) {
+              if (!hasCached) {
+                toast.error('Không tải được từ mới lúc này, vui lòng thử lại.');
+                setPhase('empty');
+              }
+              return;
+            }
             if (allSaved.words.length > 0) {
               result = allSaved;
               toast.info('Bạn đã học hết từ mới! Đang mở chế độ củng cố các từ đã lưu.');
@@ -277,6 +324,7 @@ export function LearnMode({ classroomId: initialClassroomId }: { classroomId: st
           }
         }
 
+        if (cancelled) return;
         if (!initialClassroomId && result.classroomId) setClassroomId(result.classroomId);
 
         if (result.words.length === 0) {
@@ -295,15 +343,18 @@ export function LearnMode({ classroomId: initialClassroomId }: { classroomId: st
           setPhase('ready');
         }
       } catch (err) {
-        if (!hasCached) {
+        if (!cancelled && !hasCached) {
           console.error('[Learn] Load failed:', err);
           toast.error('Không tải được từ mới.');
           setPhase('empty');
         }
       } finally {
-        setIsSyncingLatest(false);
+        if (!cancelled) setIsSyncingLatest(false);
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, [initialClassroomId, idsParam, router, roadmapStepParam, forceReplay]);
 
   // Tự phát âm khi đổi thẻ ở bước Giới thiệu.

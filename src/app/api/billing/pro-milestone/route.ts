@@ -16,18 +16,18 @@ import {
   milestoneGateErrorMessage,
 } from '@/lib/pro-trial-milestone';
 
-async function authUser(req: NextRequest) {
+async function authUser(req: NextRequest, allowShortCache = false) {
   const supabase = createServiceClient();
 
   const {
     data: { user },
-  } = await getWebUser(req);
+  } = await getWebUser(req, allowShortCache ? { allowShortCache: true } : undefined);
   return { supabase, user };
 }
 
 export async function GET(req: NextRequest) {
   try {
-    const { supabase, user } = await authUser(req);
+    const { supabase, user } = await authUser(req, true);
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     // allowEnroll: ghi nhận funnel khi còn dưới mốc — power user không được enroll

@@ -4,7 +4,7 @@ import { createServiceClient } from '@/lib/supabase-server';
 import { cacheGet, cacheSet } from '@/lib/ttl-cache';
 import { isCronAuthorizationValid } from '@/lib/cron-auth';
 import { RateLimitUnavailableError } from '@/lib/distributed-rate-limit';
-import { getWebUser, sessionCookieName } from '@/lib/server-auth-session';
+import { getWebUser, sessionCookieName, type VerifiedSessionOptions } from '@/lib/server-auth-session';
 import { PRIVATE_SESSION_HEADERS, sessionErrorResponse } from '@/lib/session-response';
 export { checkRateLimitAsync, RateLimitUnavailableError } from '@/lib/distributed-rate-limit';
 export type { RateLimitResult } from '@/lib/distributed-rate-limit';
@@ -46,11 +46,11 @@ export function hashExtensionToken(token: string): string {
 }
 
 /** Cookie web identity and separate hashed extension credential; browser JWTs are retired. */
-export async function getAuthUser(req: Request): Promise<AuthResult | null> {
+export async function getAuthUser(req: Request, options: VerifiedSessionOptions = {}): Promise<AuthResult | null> {
   const hasCookie = (req.headers.get('cookie') ?? '').split(';')
     .some(value => value.trim().startsWith(`${sessionCookieName()}=`));
   if (hasCookie) {
-    const { data: { user } } = await getWebUser(req);
+    const { data: { user } } = await getWebUser(req, options);
     return user ? { userId: user.id, email: user.email } : null;
   }
   const authHeader = req.headers.get('authorization');

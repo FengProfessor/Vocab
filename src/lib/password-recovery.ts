@@ -1,5 +1,5 @@
 import { createHmac, randomBytes } from 'node:crypto';
-import { appOrigin, assertAppRequest, cookieHeader, providerSessionId, requestCookie,
+import { appOrigin, assertAppRequest, cookieHeader, invalidateCachedSessionsForUser, providerSessionId, requestCookie,
   serverAuthClient, sessionCookieName, SessionRequestError, verifiedProviderUser } from '@/lib/server-auth-session';
 import { beginPasswordReset, createRecoveryRecord, endPasswordReset, FLOW_LIFETIME_MS,
   recoveryRecord, revokeSessionVault, SessionStoreUnavailableError, type SessionVault } from '@/lib/server-session-store';
@@ -142,6 +142,7 @@ export async function updateRecoveredPassword(req: Request): Promise<Response> {
   const vault = await authorizedRecovery(req, true);
   const owner = await beginPasswordReset(vault.userId);
   if (!owner) throw new SessionStoreUnavailableError();
+  invalidateCachedSessionsForUser(vault.userId);
   try {
     const provider = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const publicKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -166,6 +167,7 @@ export async function updateRecoveredPassword(req: Request): Promise<Response> {
     if (!signedOut.ok) throw new SessionStoreUnavailableError();
     const previous = requestCookie(req, sessionCookieName());
     if (previous) await revokeSessionVault(previous);
+    invalidateCachedSessionsForUser(vault.userId);
   } finally {
     await endPasswordReset(vault.userId, owner);
   }

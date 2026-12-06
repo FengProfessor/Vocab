@@ -1007,7 +1007,7 @@ export async function POST(req: Request): Promise<NextResponse> {
 // ─────────────────────────────────────────────────────────────────────────────
 export async function GET(req: Request): Promise<NextResponse> {
   try {
-    const auth = await getAuthUser(req);
+    const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth) return unauthorized();
     const userId = auth.userId;
 

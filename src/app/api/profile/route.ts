@@ -17,7 +17,7 @@ import { getWordSaveUsage } from '@/lib/entitlement-server';
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
-    const auth = await getAuthUser(req);
+    const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth) return unauthorized();
     const supabase = createServiceClient();
     const { data, error: dbErr } = await supabase.from('profiles').select('*').eq('id', auth.userId).single();
