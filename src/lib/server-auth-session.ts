@@ -137,12 +137,27 @@ export function serverAuthClient(verifier?: string) {
       storage, storageKey: 'lingopro-server-auth',
     },
     global: {
-      fetch: (input, init) => {
-        const remaining = deadline - Date.now();
-        if (remaining <= 0) {
-          return Promise.reject(new DOMException('Auth request deadline exceeded', 'TimeoutError'));
+      fetch: async (input, init) => {
+        const method = (init?.method ?? 'GET').toUpperCase();
+        const isReadOnly = method === 'GET' || method === 'HEAD';
+        for (let attempt = 0; attempt < (isReadOnly ? 2 : 1); attempt++) {
+          const remaining = deadline - Date.now();
+          if (remaining <= 0) {
+            throw new DOMException('Auth request deadline exceeded', 'TimeoutError');
+          }
+          const attemptTimeout = attempt === 0 && isReadOnly ? 4_500 : 6_000;
+          try {
+            return await fetch(input, {
+              ...init,
+              signal: AbortSignal.timeout(Math.min(attemptTimeout, remaining)),
+              cache: 'no-store',
+            });
+          } catch (err) {
+            if (!isReadOnly || attempt > 0 || deadline - Date.now() <= 1_000) throw err;
+            await new Promise((resolve) => setTimeout(resolve, 150));
+          }
         }
-        return fetch(input, { ...init, signal: AbortSignal.timeout(Math.min(6_000, remaining)), cache: 'no-store' });
+        throw new DOMException('Auth request deadline exceeded', 'TimeoutError');
       },
     },
   });
@@ -240,7 +255,7 @@ export interface VerifiedSessionOptions {
   allowShortCache?: boolean;
 }
 
-const SHORT_VERIFY_CACHE_TTL_MS = 15_000;
+const SHORT_VERIFY_CACHE_TTL_MS = 30_000;
 const MAX_SHORT_VERIFY_CACHE_ENTRIES = 1000;
 const shortVerifiedCache = new Map<string, { session: VerifiedAppSession; expiresAt: number }>();
 
