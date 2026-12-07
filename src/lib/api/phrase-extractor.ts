@@ -490,24 +490,21 @@ Return ONLY a valid JSON array of objects. If there are no multi-word collocatio
   try {
     let rawResult = '';
 
-    if (hasGeminiKeys()) {
-      try {
-        rawResult = await geminiGenerate(prompt, {
-          model: 'gemini-3.8-flash',
-          json: true,
-          temperature: 0.2,
-        });
-      } catch (geminiErr) {
-        console.warn('[PhraseExtractor] Gemini error, trying AIRouter:', (geminiErr as Error)?.message);
-      }
-    }
-
-    if (!rawResult) {
+    try {
       const router = getRouter();
       const timeoutPromise = new Promise<string>((_, reject) =>
         setTimeout(() => reject(new Error('Phrase extraction timeout')), 8000)
       );
       rawResult = await Promise.race([router.generate(prompt, 'fast', true), timeoutPromise]);
+    } catch (routerErr) {
+      console.warn('[PhraseExtractor] AIRouter error, trying Gemini:', (routerErr as Error)?.message);
+    }
+
+    if (!rawResult && hasGeminiKeys()) {
+      rawResult = await geminiGenerate(prompt, {
+        json: true,
+        temperature: 0.2,
+      });
     }
 
     const cleaned = cleanJsonString(rawResult);

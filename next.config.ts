@@ -29,6 +29,10 @@ const nextConfig: NextConfig = {
   // Docker/Hetzner: image gọn, chỉ copy .next/standalone + static
   output: 'standalone',
   outputFileTracingIncludes: {
+    '/api/**': [
+      './node_modules/google-auth-library/node_modules/gaxios/**/*',
+      './node_modules/gcp-metadata/node_modules/gaxios/**/*',
+    ],
     '/api/toeic/**': ['./src/data/toeic/datasets/**/*'],
     '/api/vstep/**': ['./src/data/vstep/**/*.json'],
     '/api/grammar': ['./scripts/grammar-gen/out/*.json'],

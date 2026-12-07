@@ -40,10 +40,12 @@ const ZHIPU_BASE =
     .replace(/\/$/, '');
 
 const GROQ_MODEL_MAP: Record<ModelTier, string> = {
-  fast: process.env.GROQ_MODEL_FAST?.trim() || 'groq/compound-mini',
-  normal: process.env.GROQ_MODEL_NORMAL?.trim() || 'groq/compound-mini',
-  smart: process.env.GROQ_MODEL_SMART?.trim() || 'groq/compound',
+  fast: process.env.GROQ_MODEL_FAST?.trim() || 'qwen/qwen3.8-27b',
+  normal: process.env.GROQ_MODEL_NORMAL?.trim() || 'qwen/qwen3.8-27b',
+  smart: process.env.GROQ_MODEL_SMART?.trim() || 'openai/gpt-oss-120b',
 };
+
+const GROQ_FALLBACK_MODELS = ['qwen/qwen3.8-27b', 'openai/gpt-oss-20b'];
 
 const TIMEOUT_MAP: Record<ModelTier, number> = {
   fast: 12_000,
@@ -67,16 +69,31 @@ function parseKeys(raw: string, provider: ProviderId): RouterKey[] {
     }));
 }
 
+function stripThinkTags(text: string): string {
+  return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+}
+
 function extractChatText(data: {
   choices?: Array<{
-    message?: { content?: string | null; reasoning_content?: string | null };
+    message?: { content?: string | null; reasoning_content?: string | null; reasoning?: string | null };
   }>;
 }): string {
   const msg = data?.choices?.[0]?.message;
-  const content = (msg?.content ?? '').trim();
+  const content = stripThinkTags(msg?.content ?? '');
   if (content) return content;
-  // Một số model flash trả reasoning_content, content rỗng
-  return (msg?.reasoning_content ?? '').trim();
+  // Một số model flash/reasoning trả reasoning_content hoặc reasoning khi content rỗng
+  const reasoningContent = stripThinkTags(msg?.reasoning_content ?? '');
+  if (reasoningContent) return reasoningContent;
+  return stripThinkTags(msg?.reasoning ?? '');
+}
+
+function isGroqModelUnavailableError(msg: string): boolean {
+  return (
+    msg.includes('HTTP 404') ||
+    msg.includes('model_not_found') ||
+    msg.includes('model_decommissioned') ||
+    msg.includes('does not exist')
+  );
 }
 
 function isBalanceOrQuotaError(msg: string): boolean {
@@ -124,13 +141,55 @@ async function openAiChat(
 
     const data = (await response.json()) as {
       choices?: Array<{
-        message?: { content?: string | null; reasoning_content?: string | null };
+        message?: { content?: string | null; reasoning_content?: string | null; reasoning?: string | null };
       }>;
     };
     return extractChatText(data);
   } finally {
     clearTimeout(timeoutId);
   }
+}
+
+/** Gọi Groq: model theo tier rồi fallback sang model active khác nếu 404/decommissioned */
+async function groqChatWithFallback(
+  apiKey: string,
+  tier: ModelTier,
+  prompt: string,
+  jsonMode: boolean,
+  timeoutMs: number,
+): Promise<string> {
+  const primary = GROQ_MODEL_MAP[tier];
+  const models = [primary, ...GROQ_FALLBACK_MODELS.filter((m) => m !== primary)];
+  let lastErr: Error = new Error('[Groq] no model');
+
+  for (const model of models) {
+    try {
+      console.log(`[AIRouter] Groq ${model}`);
+      const text = await openAiChat(
+        'https://api.groq.com/openai/v1',
+        apiKey,
+        model,
+        prompt,
+        jsonMode,
+        timeoutMs,
+        'Groq',
+      );
+      if (!text) {
+        lastErr = new Error(`[Groq] empty content model=${model}`);
+        continue;
+      }
+      return text;
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      lastErr = err instanceof Error ? err : new Error(msg);
+      if (isGroqModelUnavailableError(msg)) {
+        console.warn(`[AIRouter] Groq model ${model} unavailable, trying fallback`);
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
 }
 
 /** Gọi Zhipu: GLM_MODEL rồi fallback Flash khác */
@@ -215,16 +274,12 @@ export class AIRouter {
 
       try {
         if (keyEntry.provider === 'groq') {
-          const model = GROQ_MODEL_MAP[tier];
-          console.log(`[AIRouter] Groq ${model}`);
-          const text = await openAiChat(
-            'https://api.groq.com/openai/v1',
+          const text = await groqChatWithFallback(
             keyEntry.key,
-            model,
+            tier,
             prompt,
             jsonMode,
             TIMEOUT_MAP[tier],
-            'Groq',
           );
           keyEntry.totalCalls++;
           return text;

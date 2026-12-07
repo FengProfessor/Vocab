@@ -1,0 +1,64 @@
+name: Daily Subscription & DB Maintenance
+
+# Schedule chạy check-expired (hạ gói hết hạn, snapshot analytics, dọn telemetry & token cũ)
+# vào 02:05 sáng VN (19:05 UTC); workflow_dispatch chỉ kiểm tra auth bằng auth-check.
+
+on:
+  schedule:
+    - cron: '5 19 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-maintenance
+  cancel-in-progress: false
+
+jobs:
+  maintain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run scheduled check-expired and DB maintenance
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          endpoint='/api/cron/check-expired'
+          if [ -z "$CRON_SECRET" ]; then
+            echo '::error::Missing CRON_SECRET repo secret'
+            exit 1
+          fi
+          code=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 60 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "https://lingopro.online/api/cron/check-expired")
+          echo "endpoint=$endpoint"
+          echo "HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::scheduled check-expired failed HTTP $code"
+            exit 1
+          fi
+          echo 'PASS'
+
+      - name: Verify cron auth without business side effects
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          endpoint='/api/cron/auth-check'
+          if [ -z "$CRON_SECRET" ]; then
+            echo '::error::Missing CRON_SECRET repo secret'
+            exit 1
+          fi
+          code=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 30 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "https://lingopro.online/api/cron/auth-check")
+          echo "endpoint=$endpoint"
+          echo "HTTP $code"
+          if [ "$code" != "204" ]; then
+            echo "::error::cron auth probe failed HTTP $code"
+            exit 1
+          fi
+          echo 'PASS'

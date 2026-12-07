@@ -264,8 +264,14 @@ export async function GET(req: Request): Promise<NextResponse> {
       return dueStarted ?? 0;
     };
 
+    const MAX_SYSTEMIC_ERRORS = 3;
+    let consecutiveSystemicErrors = 0;
+    let abortedSystemic = false;
+
     // Xử lý 1 user: lấy dueCount (từ RPC map hoặc inline) → gửi push. Null nếu không có từ due.
     const processUser = async (profile: ProfileRow): Promise<PushResult | null> => {
+      if (abortedSystemic) return null;
+
       const dueCount = dueMap ? (dueMap.get(profile.id) ?? 0) : await computeDueInline(profile);
 
       if (dueCount === 0) return null;
@@ -307,6 +313,17 @@ export async function GET(req: Request): Promise<NextResponse> {
       );
 
       const sent = !!(sendResult as { messageId?: string } | undefined)?.messageId;
+      const isSystemic = !!(sendResult as { systemic?: boolean } | undefined)?.systemic;
+
+      if (sent) {
+        consecutiveSystemicErrors = 0;
+      } else if (isSystemic) {
+        consecutiveSystemicErrors += 1;
+        if (consecutiveSystemicErrors >= MAX_SYSTEMIC_ERRORS && !abortedSystemic) {
+          abortedSystemic = true;
+          console.error('[Cron/push-due] Aborting remaining batch after consecutive systemic FCM errors');
+        }
+      }
 
       // Gửi fail → rollback slot để poll sau còn cơ hội (tránh claim xong im lặng).
       if (!sent && !isTest) {
@@ -329,6 +346,7 @@ export async function GET(req: Request): Promise<NextResponse> {
     const results: PushResult[] = [];
 
     for (let i = 0; i < allProfiles.length; i += CONCURRENCY) {
+      if (abortedSystemic) break;
       const batch = allProfiles.slice(i, i + CONCURRENCY);
       const settled = await Promise.allSettled(batch.map(processUser));
       settled.forEach((s, idx) => {
@@ -357,6 +375,7 @@ export async function GET(req: Request): Promise<NextResponse> {
       totalCandidates,
       total: profiles.length,
       notified,
+      ...(abortedSystemic ? { abortedSystemic: true } : {}),
       results,
     });
   } catch (err: unknown) {

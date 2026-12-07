@@ -9,6 +9,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
 import { assertCronAuthorized, safeErrorResponse } from '@/lib/api-security';
 
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
 export async function GET(req: NextRequest) {
   const denied = assertCronAuthorized(req);
   if (denied) return denied;
@@ -27,13 +30,10 @@ export async function GET(req: NextRequest) {
 
     if (fetchErr) throw new Error(fetchErr.message);
 
-    if (!expiredUsers || expiredUsers.length === 0) {
-      return NextResponse.json({ success: true, downgraded: 0, message: 'No expired subscriptions' });
-    }
-
+    const expiredList = expiredUsers || [];
     let downgraded = 0;
 
-    for (const user of expiredUsers) {
+    for (const user of expiredList) {
       // Downgrade to free
       const { error: updateErr } = await supabase
         .from('profiles')
@@ -57,9 +57,11 @@ export async function GET(req: NextRequest) {
       downgraded++;
     }
 
-    console.log(`[Cron] check-expired: downgraded ${downgraded}/${expiredUsers.length} users`);
+    if (expiredList.length > 0) {
+      console.log(`[Cron] check-expired: downgraded ${downgraded}/${expiredList.length} users`);
+    }
 
-    // Snapshot student stats for analytics history (lỗi không chặn cron, nhưng phải lộ ra response)
+    // Snapshot student stats for analytics history (always run even when 0 users expired)
     let snapshotStatus = 'ok';
     try {
       const { error: snapErr } = await supabase.rpc('snapshot_student_stats');
@@ -74,11 +76,48 @@ export async function GET(req: NextRequest) {
       console.error('[Cron] Exception snapshotting student stats:', snapEx);
     }
 
+    // Non-blocking DB retention maintenance (prune telemetry >90d, stale FCM tokens >120d)
+    let prunedFeatureEvents: number | string = 0;
+    try {
+      const cutoff90 = new Date(Date.now() - 90 * 86_400_000).toISOString();
+      const { count, error: fuErr } = await supabase
+        .from('feature_usage_events')
+        .delete({ count: 'exact' })
+        .lt('created_at', cutoff90);
+      if (fuErr) {
+        prunedFeatureEvents = `skipped: ${fuErr.message}`;
+      } else {
+        prunedFeatureEvents = count ?? 0;
+      }
+    } catch {
+      prunedFeatureEvents = 'exception';
+    }
+
+    let prunedStaleFcmTokens: number | string = 0;
+    try {
+      const cutoff120 = new Date(Date.now() - 120 * 86_400_000).toISOString();
+      const { count, error: tokErr } = await supabase
+        .from('fcm_tokens')
+        .delete({ count: 'exact' })
+        .lt('last_used_at', cutoff120);
+      if (tokErr) {
+        prunedStaleFcmTokens = `skipped: ${tokErr.message}`;
+      } else {
+        prunedStaleFcmTokens = count ?? 0;
+      }
+    } catch {
+      prunedStaleFcmTokens = 'exception';
+    }
+
     return NextResponse.json({
       success: true,
       downgraded,
-      total_expired: expiredUsers.length,
+      total_expired: expiredList.length,
       snapshot: snapshotStatus,
+      maintenance: {
+        prunedFeatureEvents,
+        prunedStaleFcmTokens,
+      },
     });
   } catch (err) {
     return safeErrorResponse(err, 'Failed to process expired subscriptions');

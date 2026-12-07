@@ -15,8 +15,11 @@ export interface TranslateResult {
   sourceLang: string;
   targetLang: string;
   fromCache: boolean;
-  provider: 'libretranslate' | 'cache' | 'google-fallback' | 'gemini' | 'words-db';
+  provider: 'libretranslate' | 'cache' | 'google-fallback' | 'ai-router' | 'gemini' | 'words-db';
 }
+
+let googleRateLimitedUntil = 0;
+const GOOGLE_429_COOLDOWN_MS = 15 * 60_000;
 
 function getClient() {
   if (typeof window === 'undefined') {
@@ -78,24 +81,68 @@ async function callLibreTranslate(
 async function callGoogleFallback(
   text: string,
   sourceLang: string,
-  targetLang: string
+  targetLang: string,
+  timeoutMs = 4000
 ): Promise<string> {
+  if (Date.now() < googleRateLimitedUntil) {
+    throw new Error('Google Translate in 429 cooldown');
+  }
   try {
     // Dynamic import to avoid bundling issues on edge/client runtimes
     const { translate: googleTranslate } = await import('@vitalets/google-translate-api');
-    const res = await googleTranslate(text, {
-      from: sourceLang === 'auto' ? undefined : sourceLang,
-      to: targetLang,
-    });
+    const res = await Promise.race([
+      googleTranslate(text, {
+        from: sourceLang === 'auto' ? undefined : sourceLang,
+        to: targetLang,
+      }),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('Google Translate timeout')), timeoutMs)
+      ),
+    ]);
     return res?.text || '';
   } catch (err) {
-    console.warn('[Translate] Fallback to Google Translate failed:', err);
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/TooManyRequests|Too Many Requests|429/i.test(msg)) {
+      googleRateLimitedUntil = Date.now() + GOOGLE_429_COOLDOWN_MS;
+      console.warn('[Translate] Google Translate 429 rate-limited; cooling down 15m');
+    } else {
+      console.warn('[Translate] Fallback to Google Translate failed:', msg);
+    }
     throw err;
   }
 }
 
 /**
- * Fallback to Gemini 2.5 Flash for high-accuracy contextual translation
+ * Fallback to AIRouter (Groq qwen/qwen3.8-27b / Zhipu GLM Flash)
+ */
+async function callAIRouterTranslate(
+  text: string,
+  sourceLang: string,
+  targetLang: string
+): Promise<string> {
+  const { getRouter } = await import('@/lib/ai-router');
+  const src = sourceLang === 'en' ? 'English' : sourceLang === 'vi' ? 'Vietnamese' : sourceLang;
+  const tgt = targetLang === 'vi' ? 'Vietnamese' : targetLang === 'en' ? 'English' : targetLang;
+
+  const prompt = `Translate the following text accurately from ${src} to ${tgt}.
+Preserve natural idioms, conversational nuances, and grammatical context.
+Return ONLY the raw translated text. No quotes, no markdown, no explanations.
+
+Text:
+${text}`;
+
+  const res = await getRouter().generate(prompt, 'fast', false);
+  const cleaned = res
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .trim()
+    .replace(/^"(.*)"$/, '$1')
+    .trim();
+  if (!cleaned) throw new Error('AIRouter returned empty translation');
+  return cleaned;
+}
+
+/**
+ * Fallback to Gemini Flash for high-accuracy contextual translation
  */
 async function callGeminiTranslate(
   text: string,
@@ -116,7 +163,6 @@ Text:
 ${text}`;
 
   const res = await geminiGenerate(prompt, {
-    model: 'gemini-3.8-flash',
     json: false,
     temperature: 0.1,
   });
@@ -263,26 +309,34 @@ export async function translateWithDetails(
     }
   }
 
-  // 3️⃣ Fast fallback to Google Translate, then Gemini AI
+  // 3️⃣ Fast fallback: Google Translate (if not 429 cooled) → AIRouter (Groq/Zhipu) → Gemini AI
   if (!translated) {
     let googleSuccess = false;
-    try {
-      translated = await callGoogleFallback(trimmed, sourceLang, targetLang);
-      if (translated) {
-        provider = 'google-fallback';
-        googleSuccess = true;
+    if (Date.now() >= googleRateLimitedUntil) {
+      try {
+        translated = await callGoogleFallback(trimmed, sourceLang, targetLang, Math.min(timeoutMs, 4000));
+        if (translated) {
+          provider = 'google-fallback';
+          googleSuccess = true;
+        }
+      } catch (fbError) {
+        console.warn(`[Translate] Google fallback failed, trying AIRouter/Gemini:`, (fbError as Error)?.message);
       }
-    } catch (fbError) {
-      console.warn(`[Translate] Google fallback failed, trying Gemini AI:`, (fbError as Error)?.message);
     }
 
     if (!googleSuccess) {
       try {
-        translated = await callGeminiTranslate(trimmed, sourceLang, targetLang);
-        provider = 'gemini';
-      } catch (geminiErr) {
-        console.error(`[Translate] Both Google and Gemini fallbacks failed:`, geminiErr);
-        throw new Error('Dịch không thành công, vui lòng thử lại');
+        translated = await callAIRouterTranslate(trimmed, sourceLang, targetLang);
+        provider = 'ai-router';
+      } catch (routerErr) {
+        console.warn(`[Translate] AIRouter fallback failed, trying Gemini AI:`, (routerErr as Error)?.message);
+        try {
+          translated = await callGeminiTranslate(trimmed, sourceLang, targetLang);
+          provider = 'gemini';
+        } catch (geminiErr) {
+          console.error(`[Translate] All translation fallbacks failed:`, (geminiErr as Error)?.message);
+          throw new Error('Dịch không thành công, vui lòng thử lại');
+        }
       }
     }
   }
@@ -377,53 +431,119 @@ export async function translateBatch(
     return results;
   }
 
-  // Call LibreTranslate batch
-  try {
-    const rawTranslations = await callLibreTranslate(missingTexts, sourceLang, targetLang, timeoutMs);
-    const translatedArray = Array.isArray(rawTranslations)
-      ? rawTranslations
-      : [rawTranslations];
+  // Call LibreTranslate batch ONLY if configured explicitly
+  if (process.env.LIBRETRANSLATE_URL) {
+    try {
+      const rawTranslations = await callLibreTranslate(missingTexts, sourceLang, targetLang, timeoutMs);
+      const translatedArray = Array.isArray(rawTranslations)
+        ? rawTranslations
+        : [rawTranslations];
 
-    const toCache: {
-      source_text: string;
-      source_lang: string;
-      target_lang: string;
-      translated_text: string;
-      provider: string;
-    }[] = [];
+      const toCache: {
+        source_text: string;
+        source_lang: string;
+        target_lang: string;
+        translated_text: string;
+        provider: string;
+      }[] = [];
 
-    missingIndexes.forEach((origIdx, i) => {
-      const trans = translatedArray[i] || '';
-      results[origIdx] = trans;
-      if (trans && missingTexts[i]) {
-        toCache.push({
-          source_text: missingTexts[i],
-          source_lang: sourceLang,
-          target_lang: targetLang,
-          translated_text: trans,
-          provider: 'libretranslate',
-        });
+      missingIndexes.forEach((origIdx, i) => {
+        const trans = translatedArray[i] || '';
+        results[origIdx] = trans;
+        if (trans && missingTexts[i]) {
+          toCache.push({
+            source_text: missingTexts[i],
+            source_lang: sourceLang,
+            target_lang: targetLang,
+            translated_text: trans,
+            provider: 'libretranslate',
+          });
+        }
+      });
+
+      if (useCache && toCache.length > 0) {
+        void asyncSaveCache(client, toCache);
+      }
+
+      return results;
+    } catch (ltErr) {
+      console.warn('[TranslateBatch] LibreTranslate batch failed, falling back:', (ltErr as Error)?.message);
+    }
+  }
+
+  // Concurrent fallback (Google Translate if not cooled → AIRouter → Gemini)
+  const toCache: {
+    source_text: string;
+    source_lang: string;
+    target_lang: string;
+    translated_text: string;
+    provider: string;
+  }[] = [];
+
+  const aiMissing: number[] = [];
+  if (Date.now() < googleRateLimitedUntil) {
+    for (let i = 0; i < missingTexts.length; i++) aiMissing.push(i);
+  } else {
+    const settled = await Promise.allSettled(
+      missingTexts.map((text) => callGoogleFallback(text, sourceLang, targetLang, Math.min(timeoutMs, 3500))),
+    );
+    settled.forEach((res, i) => {
+      const origIdx = missingIndexes[i];
+      if (res.status === 'fulfilled' && res.value) {
+        results[origIdx] = res.value;
+        if (missingTexts[i]) {
+          toCache.push({
+            source_text: missingTexts[i],
+            source_lang: sourceLang,
+            target_lang: targetLang,
+            translated_text: res.value,
+            provider: 'google-fallback',
+          });
+        }
+      } else {
+        aiMissing.push(i);
       }
     });
-
-    if (useCache && toCache.length > 0) {
-      void asyncSaveCache(client, toCache);
-    }
-
-    return results;
-  } catch (ltErr) {
-    console.warn('[TranslateBatch] LibreTranslate batch failed, fallback sequentially:', ltErr);
-    // Fallback item by item
-    for (let i = 0; i < missingIndexes.length; i++) {
-      const origIdx = missingIndexes[i];
-      const text = missingTexts[i];
-      try {
-        const trans = await callGoogleFallback(text, sourceLang, targetLang);
-        results[origIdx] = trans;
-      } catch {
-        results[origIdx] = '';
-      }
-    }
-    return results;
   }
+
+  const AI_CONCURRENCY = 5;
+  for (let offset = 0; offset < aiMissing.length; offset += AI_CONCURRENCY) {
+    const chunk = aiMissing.slice(offset, offset + AI_CONCURRENCY);
+    await Promise.allSettled(
+      chunk.map(async (i) => {
+        const text = missingTexts[i];
+        const origIdx = missingIndexes[i];
+        if (!text) return;
+        let trans = '';
+        let prov = 'ai-router';
+        try {
+          trans = await callAIRouterTranslate(text, sourceLang, targetLang);
+        } catch {
+          try {
+            trans = await callGeminiTranslate(text, sourceLang, targetLang);
+            prov = 'gemini';
+          } catch {
+            trans = '';
+          }
+        }
+        if (trans) {
+          results[origIdx] = trans;
+          toCache.push({
+            source_text: text,
+            source_lang: sourceLang,
+            target_lang: targetLang,
+            translated_text: trans,
+            provider: prov,
+          });
+        } else {
+          results[origIdx] = '';
+        }
+      }),
+    );
+  }
+
+  if (useCache && toCache.length > 0) {
+    void asyncSaveCache(client, toCache);
+  }
+  return results;
 }
