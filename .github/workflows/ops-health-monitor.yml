@@ -1,0 +1,121 @@
+name: Daily Ops Health & Backup Monitor
+
+# Kiểm tra tổng thể mỗi sáng 07:30 VN (00:30 UTC):
+# - HTTPS health các route cốt lõi trên lingopro.online
+# - Hạn chứng chỉ TLS
+# - Trạng thái chạy gần nhất của db-backup.yml, deploy-server.yml, daily-maintenance.yml
+# - Gửi Telegram nếu cấu hình ALERT_TELEGRAM_BOT_TOKEN & ALERT_TELEGRAM_CHAT_ID
+
+on:
+  schedule:
+    - cron: '30 0 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ops-health-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe public endpoints, TLS, and workflow health
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          failures=()
+          summary_lines=()
+
+          check_url() {
+            local url="$1" expected="$2" code total
+            local out
+            out=$(curl --silent --show-error --output /dev/null --max-time 15 \
+              --write-out '%{http_code} %{time_total}' "$url" || echo "000 15.000")
+            code="${out%% *}"
+            total="${out#* }"
+            summary_lines+=("GET ${url} -> HTTP ${code} (${total}s)")
+            if [ "$code" != "$expected" ]; then
+              echo "::error::Endpoint ${url} returned HTTP ${code} (expected ${expected})"
+              failures+=("HTTP ${code} on ${url}")
+            fi
+          }
+
+          check_url "https://lingopro.online/api/health" "200"
+          check_url "https://lingopro.online/student" "200"
+          check_url "https://lingopro.online/api/dictionary/lookup?word=run" "200"
+
+          # TLS certificate remaining days
+          expiry_date=$(echo | openssl s_client -servername lingopro.online -connect lingopro.online:443 2>/dev/null \
+            | openssl x509 -noout -enddate | cut -d= -f2)
+          expiry_epoch=$(date -d "$expiry_date" +%s)
+          now_epoch=$(date +%s)
+          days_left=$(( (expiry_epoch - now_epoch) / 86400 ))
+          summary_lines+=("TLS expires ${expiry_date} (${days_left} days left)")
+          if [ "$days_left" -lt 14 ]; then
+            echo "::error::TLS certificate expires in ${days_left} days (${expiry_date})"
+            failures+=("TLS ${days_left}d left")
+          fi
+
+          # Check latest completed run of critical workflows
+          for wf in db-backup.yml deploy-server.yml daily-maintenance.yml; do
+            json=$(curl --silent --fail -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${REPO}/actions/workflows/${wf}/runs?status=completed&per_page=1")
+            conclusion=$(printf '%s' "$json" | jq -r '.workflow_runs[0].conclusion // "none"')
+            created=$(printf '%s' "$json" | jq -r '.workflow_runs[0].created_at // "never"')
+            summary_lines+=("Workflow ${wf}: ${conclusion} (${created})")
+            if [ "$wf" = "db-backup.yml" ] && [ "$conclusion" != "success" ]; then
+              echo "::error::Latest db-backup.yml conclusion is ${conclusion} (${created})"
+              failures+=("db-backup=${conclusion}")
+            elif [ "$conclusion" = "failure" ]; then
+              echo "::warning::Latest ${wf} conclusion is ${conclusion} (${created})"
+              failures+=("${wf}=${conclusion}")
+            fi
+          done
+
+          report=$(printf '%s\n' "${summary_lines[@]}")
+          printf '%s\n' "$report"
+          {
+            echo "report<<EOF"
+            printf '%s\n' "$report"
+            echo "EOF"
+            echo "failed_count=${#failures[@]}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Send optional Telegram alert or daily summary
+        if: ${{ always() && steps.check.outputs.failed_count != '' }}
+        env:
+          BOT_TOKEN: ${{ secrets.ALERT_TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.ALERT_TELEGRAM_CHAT_ID }}
+          FAILED_COUNT: ${{ steps.check.outputs.failed_count }}
+          REPORT: ${{ steps.check.outputs.report }}
+        run: |
+          if [ -z "${BOT_TOKEN:-}" ] || [ -z "${CHAT_ID:-}" ]; then
+            echo "Telegram alert secrets not configured; skipping notification."
+            exit 0
+          fi
+          prefix="✅ [LingoPro Daily Ops]"
+          if [ "$FAILED_COUNT" -gt 0 ]; then
+            prefix="🚨 [LingoPro Daily Ops - ${FAILED_COUNT} ISSUE(S)]"
+          fi
+          msg="${prefix}"$'\n'"${REPORT}"
+          curl --silent --show-error --output /dev/null --max-time 10 \
+            -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=${msg}" \
+            --data-urlencode "disable_web_page_preview=true" || true
+
+      - name: Fail job if critical checks failed
+        if: ${{ steps.check.outputs.failed_count != '0' }}
+        run: |
+          echo "::error::Ops monitor detected ${FAILED_COUNT} issue(s)"
+          exit 1
+        env:
+          FAILED_COUNT: ${{ steps.check.outputs.failed_count }}

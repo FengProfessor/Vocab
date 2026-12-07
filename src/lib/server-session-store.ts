@@ -50,24 +50,42 @@ function config() {
 
 async function redis(command: (string | number)[]): Promise<unknown> {
   const { url, token } = config();
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(command),
-      signal: AbortSignal.timeout(5000),
-      cache: 'no-store',
-    });
-    if (!response.ok) throw new SessionStoreUnavailableError();
-    const body: unknown = await response.json();
-    if (!body || typeof body !== 'object' || 'error' in body || !('result' in body)) {
+  const isReadOnly = command[0] === 'GET' || command[0] === 'EXISTS';
+  const maxAttempts = isReadOnly ? 2 : 1;
+  const timeoutMs = isReadOnly ? 3_500 : 5_000;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(command),
+        signal: AbortSignal.timeout(timeoutMs),
+        cache: 'no-store',
+      });
+    } catch {
+      if (attempt + 1 < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        continue;
+      }
+      // Không log provider error: có thể chứa credential, endpoint hoặc vault.
       throw new SessionStoreUnavailableError();
     }
-    return body.result;
-  } catch {
-    // Không log provider error: có thể chứa credential, endpoint hoặc vault.
-    throw new SessionStoreUnavailableError();
+
+    if (!response.ok) throw new SessionStoreUnavailableError();
+    try {
+      const body: unknown = await response.json();
+      if (!body || typeof body !== 'object' || 'error' in body || !('result' in body)) {
+        throw new SessionStoreUnavailableError();
+      }
+      return body.result;
+    } catch (err) {
+      if (err instanceof SessionStoreUnavailableError) throw err;
+      throw new SessionStoreUnavailableError();
+    }
   }
+  throw new SessionStoreUnavailableError();
 }
 
 function storeKey(kind: 'session' | 'flow' | 'recovery-flow' | 'recovery', id: string): string | null {
