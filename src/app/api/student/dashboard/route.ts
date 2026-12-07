@@ -355,11 +355,17 @@ async function fetchEnrolledClassrooms(
   }
 }
 
+let challengeTableMissingUntil = 0;
+const CHALLENGE_MISSING_BACKOFF_MS = 60 * 60 * 1000;
+
 async function fetchChallengeWidget(
   supabase: ServiceSupabase,
   userId: string,
   now: Date,
 ): Promise<ChallengeWidgetPayload | null> {
+  if (Date.now() < challengeTableMissingUntil) {
+    return null;
+  }
   try {
     const today = dateKeyInTimeZone(now, APP_TIMEZONE);
     const { data: participation, error: partError } = await supabase
@@ -378,7 +384,12 @@ async function fetchChallengeWidget(
       .maybeSingle();
 
     if (partError) {
-      console.warn('[StudentDashboard] challenge participation error:', partError.message);
+      if (partError.code === 'PGRST205' || /Could not find the table/i.test(partError.message)) {
+        challengeTableMissingUntil = Date.now() + CHALLENGE_MISSING_BACKOFF_MS;
+        console.info('[StudentDashboard] challenge tables absent; suppressing lookup for 1h');
+      } else {
+        console.warn('[StudentDashboard] challenge participation error:', partError.message);
+      }
       return null;
     }
 

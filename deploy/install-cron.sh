@@ -3,7 +3,10 @@
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-ENV_FILE="$APP_DIR/.env"
+ENV_FILE="$APP_DIR/.env.local"
+if [[ ! -f "$ENV_FILE" ]]; then
+  ENV_FILE="$APP_DIR/.env"
+fi
 LOG_FILE="/var/log/lingopro-cron.log"
 
 if [[ ! -f "$ENV_FILE" ]]; then
@@ -20,12 +23,13 @@ DOMAIN="${DOMAIN:-lingopro.online}"
 set +a
 
 if [[ -z "${CRON_SECRET:-}" ]]; then
-  echo "[cron] CRON_SECRET trống trong .env — bỏ qua cron"
+  echo "[cron] CRON_SECRET trống trong $ENV_FILE — bỏ qua cron"
   exit 1
 fi
 
-CRON_LINE_1="0 19 * * * curl -fsS -H \"Authorization: Bearer ${CRON_SECRET}\" \"https://${DOMAIN}/api/cron/check-expired\" >> ${LOG_FILE} 2>&1"
-CRON_LINE_2="*/15 * * * * curl -fsS -H \"Authorization: Bearer ${CRON_SECRET}\" \"https://${DOMAIN}/api/cron/push-due\" >> ${LOG_FILE} 2>&1"
+# Chỉ ghi timestamp + HTTP code để tránh lộ PII học viên ra log đĩa
+CRON_LINE_1="5 19 * * * printf '[%s] check-expired HTTP ' \"\$(date -Is)\" >> ${LOG_FILE} && curl -fsS --max-time 60 -o /dev/null -w '%{http_code}\n' -H \"Authorization: Bearer ${CRON_SECRET}\" \"https://${DOMAIN}/api/cron/check-expired\" >> ${LOG_FILE} 2>&1"
+CRON_LINE_2="*/15 * * * * printf '[%s] push-due HTTP ' \"\$(date -Is)\" >> ${LOG_FILE} && curl -fsS --max-time 90 -o /dev/null -w '%{http_code}\n' -H \"Authorization: Bearer ${CRON_SECRET}\" \"https://${DOMAIN}/api/cron/push-due\" >> ${LOG_FILE} 2>&1"
 
 # Xóa dòng cũ lingopro cron rồi thêm mới
 TMP="$(mktemp)"

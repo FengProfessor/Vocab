@@ -131,13 +131,18 @@ export async function sendPushNotificationToUser(
       });
     } catch (err: unknown) {
       const e = err as { message?: string; code?: string } | undefined;
-      return { error: `Multicast error: ${e?.message || e?.code || 'unknown'}` };
+      const code = e?.code || 'unknown';
+      const message = (e?.message || 'unknown').slice(0, 180);
+      console.error(`[FCM] Multicast error (${code}): ${message}`);
+      return { error: `Multicast error: ${code}: ${message}`, systemic: true };
     }
 
     const deadTokens: string[] = [];
+    const errorCodes = new Set<string>();
 
     response.responses.forEach((resp, idx) => {
       if (!resp.success && resp.error) {
+        if (resp.error.code) errorCodes.add(resp.error.code);
         if (isDeadTokenError(resp.error)) {
           deadTokens.push(tokenStrings[idx]);
         }
@@ -169,12 +174,16 @@ export async function sendPushNotificationToUser(
       };
     }
 
+    console.warn('[FCM] All targets failed; codes=', Array.from(errorCodes).join(',') || 'unknown');
     return {
       error: `All ${tokenStrings.length} notification target(s) failed`,
     };
   } catch (err: unknown) {
     const e = err as { message?: string; code?: string } | undefined;
-    return { error: `Firebase error: ${e?.message || e?.code || 'unknown'}` };
+    const code = e?.code || 'unknown';
+    const message = (e?.message || 'unknown').slice(0, 180);
+    console.error(`[FCM] Firebase error (${code}): ${message}`);
+    return { error: `Firebase error: ${code}: ${message}`, systemic: true };
   }
 }
 

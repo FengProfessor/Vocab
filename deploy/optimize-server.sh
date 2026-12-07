@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Script Tối Ưu Hóa Tiến Trình Node.js Standalone & Systemd (LingoPro Self-Host)
+# Operator-only systemd tuning helper — KHÔNG phải script deploy production.
 # ==============================================================================
 set -euo pipefail
 
@@ -18,8 +19,9 @@ After=network.target
 [Service]
 Type=simple
 User=ubuntu
-WorkingDirectory=/home/ubuntu/Vocab/web-app/.next/standalone
-ExecStart=/usr/bin/node --max-old-space-size=2048 server.js
+WorkingDirectory=/home/ubuntu/Vocab
+EnvironmentFile=/home/ubuntu/Vocab/.env.local
+ExecStart=/usr/bin/node --max-old-space-size=2048 /home/ubuntu/Vocab/.next/standalone/server.js
 Restart=always
 RestartSec=3s
 Environment=NODE_ENV=production
@@ -30,9 +32,9 @@ LimitNOFILE=65535
 WantedBy=multi-user.target
 EOF"
 else
-  echo "🔧 Cập nhật các thông số tối ưu RAM (--max-old-space-size=2048) và RestartSec..."
+  echo "🔧 Cập nhật các thông số tối ưu RAM (--max-old-space-size=2048)..."
   if ! grep -q "max-old-space-size" "$SERVICE_FILE"; then
-    sudo sed -i 's|ExecStart=/usr/bin/node server.js|ExecStart=/usr/bin/node --max-old-space-size=2048 server.js|g' "$SERVICE_FILE" || true
+    sudo sed -i 's|ExecStart=/usr/bin/node /home/ubuntu/Vocab/.next/standalone/server.js|ExecStart=/usr/bin/node --max-old-space-size=2048 /home/ubuntu/Vocab/.next/standalone/server.js|g' "$SERVICE_FILE" || true
   fi
 fi
 
