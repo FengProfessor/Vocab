@@ -41,6 +41,7 @@ function parseEnvFile(filePath, target) {
 
 function loadConfig() {
   const cfg = {};
+  parseEnvFile(path.join(path.dirname(APP_ENV_FILE), '.env.production'), cfg);
   parseEnvFile(APP_ENV_FILE, cfg);
   parseEnvFile(CONFIG_FILE, cfg);
   return {
@@ -115,7 +116,8 @@ function printStatusAndExit() {
   console.log(`Service:    active=${status.service?.active} pid=${status.service?.mainPid} restarts=${status.service?.nRestarts} appRAM=${status.service?.appMemMB ?? '?'} MB`);
   console.log(`Probes:     local=${status.localOk ? 'OK' : 'FAIL'} (${status.localMs}ms) | public=${status.publicOk ? 'OK' : 'FAIL'} (${status.publicMs}ms)`);
   console.log(`Upstream:   Upstash=${status.redisOk ? 'OK' : 'FAIL'} (${status.redisMs}ms) | Supabase=${status.supabaseOk ? 'OK' : 'FAIL'} (${status.supabaseMs}ms)`);
-  console.log(`Host:       memAvail=${status.system?.memAvailMB ?? '?'} MB | disk=${status.system?.diskPct ?? '?'}% | load1m=${status.system?.load1m ?? '?'}`);
+  const driftText = typeof status.clockDriftSec === 'number' ? ` | clockDrift=${status.clockDriftSec}s` : '';
+  console.log(`Host:       memAvail=${status.system?.memAvailMB ?? '?'} MB | disk=${status.system?.diskPct ?? '?'}% | load1m=${status.system?.load1m ?? '?'}${driftText}`);
   console.log(`5m errors:  ${JSON.stringify(status.journalErrors || {})}`);
   console.log(`24h stats:  samples=${samples24h} downSamples=${fail24h} maxRedis=${maxRedis24h}ms maxSupabase=${maxSupa24h}ms`);
   if (Array.isArray(status.recentActions) && status.recentActions.length > 0) {
@@ -137,6 +139,7 @@ async function probeUrl(url, init = {}, timeoutMs = 4000, acceptStatus = (s) => 
       ok: acceptStatus(res.status),
       status: res.status,
       ms: Date.now() - t0,
+      dateHeader: res.headers.get('date') || null,
       bodyText,
     };
   } catch (err) {
@@ -301,6 +304,13 @@ async function main() {
 
   const publicProbe = await probeUrl(cfg.publicUrl, {}, 6000, (s) => s === 200);
   const publicOk = publicProbe.ok;
+  let clockDriftSec = null;
+  if (publicProbe.ok && publicProbe.dateHeader) {
+    const remoteMs = Date.parse(publicProbe.dateHeader);
+    if (Number.isFinite(remoteMs)) {
+      clockDriftSec = Math.round(Math.abs(Date.now() - remoteMs) / 1000);
+    }
+  }
 
   const redisProbe = cfg.upstashUrl && cfg.upstashToken
     ? await probeUrl(
@@ -430,6 +440,18 @@ async function main() {
     }
   }
 
+  // Rule E2: Clock drift guard (e.g. if VPS UDP/123 NTP is blocked)
+  const clockDrifted = clockDriftSec !== null && clockDriftSec > 15;
+  if (clockDrifted) {
+    state.degradedActive = true;
+    if (canAlert('clock-drift', 60 * 60_000)) {
+      markAlert(
+        'clock-drift',
+        `[LingoPro Watchdog] WARN: Dong ho VPS lech ${clockDriftSec}s so voi HTTPS Date header (UDP NTP co the bi chan). Hay chay optimize-server.sh de bat HTTPS timesync fallback.`,
+      );
+    }
+  }
+
   // Rule F: Recovery notice
   const allHealthy =
     localOk &&
@@ -440,7 +462,8 @@ async function main() {
     redisProbe.ms < cfg.upstreamMsThreshold &&
     supabaseProbe.ms < cfg.upstreamMsThreshold &&
     journalErrors.storeUnavailable < 3 &&
-    !hostPressured;
+    !hostPressured &&
+    !clockDrifted;
 
   if (allHealthy && state.degradedActive) {
     state.degradedActive = false;
@@ -478,6 +501,7 @@ async function main() {
     localMs: localProbe.ms,
     publicOk,
     publicMs: publicProbe.ms,
+    clockDriftSec,
     redisOk: redisProbe.ok,
     redisMs: redisProbe.ms,
     supabaseOk: supabaseProbe.ok,
@@ -499,6 +523,7 @@ async function main() {
       localMs: localProbe.ms,
       publicOk,
       publicMs: publicProbe.ms,
+      clockDriftSec,
       redisOk: redisProbe.ok,
       redisMs: redisProbe.ms,
       supabaseOk: supabaseProbe.ok,
