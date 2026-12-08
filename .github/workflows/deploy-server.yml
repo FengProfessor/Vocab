@@ -83,14 +83,16 @@ jobs:
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.11 -color=false
       - name: Validate deployment scripts and migration runner syntax
         run: |
-          bash -n deploy/activate-release.sh deploy/prepare-source.sh deploy/run-deploy.sh tests/deploy/activate-release.test.sh tests/deploy/prepare-source.test.sh tests/deploy/run-deploy.test.sh
+          bash -n deploy/activate-release.sh deploy/prepare-source.sh deploy/run-deploy.sh deploy/cron-trigger.sh deploy/install-cron.sh deploy/optimize-server.sh deploy/watchdog/install-watchdog.sh tests/deploy/activate-release.test.sh tests/deploy/prepare-source.test.sh tests/deploy/run-deploy.test.sh tests/deploy/cron-trigger.test.sh
           node --check scripts/apply-p0-migrations.mjs
+          node --check deploy/watchdog/lingopro-watchdog.mjs
           node --check tests/deploy/ssh-render.test.mjs
       - name: Deployment safety tests
         run: |
           bash tests/deploy/prepare-source.test.sh
           bash tests/deploy/activate-release.test.sh
           bash tests/deploy/run-deploy.test.sh
+          bash tests/deploy/cron-trigger.test.sh
           node tests/deploy/ssh-render.test.mjs
       - name: Security regression tests
         env:
@@ -187,7 +189,21 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - name: Determine SSH transport (direct public IP vs Tailscale)
+        id: transport
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+        run: |
+          set -euo pipefail
+          if [[ "$SERVER_HOST" =~ ^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+$ ]] || [[ "$SERVER_HOST" == *.ts.net ]]; then
+            echo "use_tailscale=true" >> "$GITHUB_OUTPUT"
+            echo "SSH transport: Tailscale VPN"
+          else
+            echo "use_tailscale=false" >> "$GITHUB_OUTPUT"
+            echo "SSH transport: direct public SSH (skipping Tailscale)"
+          fi
       - name: Connect to Tailscale VPN
+        if: ${{ steps.transport.outputs.use_tailscale == 'true' }}
         uses: tailscale/github-action@4e4c49acaa9818630ce0bd7a564372c17e33fb4d # v2
         with:
           authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
@@ -229,10 +245,12 @@ jobs:
           if [ -d "$HOME/Vocab/web-app" ]; then
             live_app_dir="$HOME/Vocab/web-app"
           fi
-          if [ -f "$live_app_dir/.env" ]; then
-            grep -E '^[[:space:]]*(export[[:space:]]+)?NEXT_PUBLIC_[A-Za-z0-9_]+=' "$live_app_dir/.env" \
-              | sed -E 's/^[[:space:]]*(export[[:space:]]+)?//' || true
-          fi
+          for env_src in "$live_app_dir/.env.production" "$live_app_dir/.env"; do
+            if [ -f "$env_src" ]; then
+              grep -E '^[[:space:]]*(export[[:space:]]+)?NEXT_PUBLIC_[A-Za-z0-9_]+=' "$env_src" \
+                | sed -E 's/^[[:space:]]*(export[[:space:]]+)?//' || true
+            fi
+          done
           REMOTE
 
           ssh "${ssh_opts[@]}" "$remote_target" 'bash -s' <<'REMOTE' > .env.production.local
