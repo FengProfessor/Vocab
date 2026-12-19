@@ -33,8 +33,8 @@ fi
 wait_for_ready() {
   local attempt pid code last_pid='' consecutive=0
   for attempt in {1..15}; do
-    if sudo -n systemctl is-active --quiet "$service"; then
-      pid="$(sudo -n systemctl show -p MainPID --value "$service")" || pid=''
+    if systemctl is-active --quiet "$service"; then
+      pid="$(systemctl show -p MainPID --value "$service")" || pid=''
       if [[ "$pid" =~ ^[1-9][0-9]*$ ]]; then
         code="$(curl --silent --show-error --noproxy '*' --max-time 3 \
           --output /dev/null --write-out '%{http_code}' "$health_url")" || code=''
