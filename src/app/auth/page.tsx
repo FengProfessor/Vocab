@@ -277,7 +277,7 @@ export default function AuthPage() {
             email: email.trim(),
             password,
             fullName: fullName.trim(),
-            role,
+            confirmAsTeacher: role === 'teacher',
             website: '', // honeypot
           }),
         });
