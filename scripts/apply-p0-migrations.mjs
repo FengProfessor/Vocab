@@ -71,6 +71,7 @@ const MIGRATIONS = [
   'supabase/migrations/20261015_optimize_crm_customer_stats_perf.sql',
   'supabase/migrations/20261015_reading_library_articles.sql',
   'supabase/migrations/20261202_feature_usage_events.sql',
+  'supabase/migrations/20261218_vocab_perf_rpc_and_index_cleanup.sql',
 ];
 
 async function main() {
@@ -165,10 +166,10 @@ async function main() {
     const probes = [
       `select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace
        where n.nspname='public' and proname in
-       ('confirm_paid_order','claim_onboarding_xp','claim_teacher_role','award_xp','get_word_level_counts','get_due_words_list','get_word_summary','fn_resolve_referral_code')
+       ('confirm_paid_order','claim_onboarding_xp','claim_teacher_role','award_xp','get_word_level_counts','get_due_words_list','get_new_words_list','get_word_summary','fn_resolve_referral_code')
        order by 1`,
       `select indexname from pg_indexes where schemaname='public' and indexname in
-       ('idx_words_added_by_created','idx_srs_user_word','idx_words_classroom_word_lower','idx_srs_user_next_review','idx_words_word_lower')
+       ('idx_words_added_by_created','idx_srs_user_word','idx_words_classroom_word_lower','idx_words_classroom_created','idx_srs_user_next_review','idx_words_word_lower')
        order by 1`,
     ];
     for (const q of probes) {

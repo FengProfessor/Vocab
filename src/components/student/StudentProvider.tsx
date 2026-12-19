@@ -166,7 +166,7 @@ export function fetchGamificationOnce(userId: string): Promise<UserGamification 
         .from('user_gamification')
         .select('*')
         .eq('user_id', userId)
-        .single();
+        .maybeSingle();
       if (version !== authStateVersion()) return null;
       if (!error && data) {
         const normalized: UserGamification = {

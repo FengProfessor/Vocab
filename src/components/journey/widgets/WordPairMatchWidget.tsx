@@ -63,7 +63,9 @@ export const WordPairMatchWidget: React.FC<WordPairMatchWidgetProps> = ({ pairs,
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const onCompleteRef = useRef(onComplete);
-  onCompleteRef.current = onComplete;
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   // Shuffle right items once on pairs change
   const shuffledRight = useMemo(() => {

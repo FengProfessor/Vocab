@@ -11,7 +11,7 @@ import {
   resolveVocabPartialFromSources,
   type GlobalDictRowInput,
 } from '@/lib/vocab-entry-resolver';
-import { invalidateServerWordSummaryCache } from '@/lib/ttl-cache';
+import { invalidateServerWordSummaryCache, invalidateUserClassroomScopeCache } from '@/lib/ttl-cache';
 import { parseIpa } from '@/lib/study';
 import pro3mData from '@/data/vocab/pro3m.json';
 import pro3mPlusData from '@/data/vocab/pro3m-plus.json';
@@ -41,12 +41,13 @@ function legacyMicroPacks(words: string[]): string[][] {
 }
 
 async function getOrCreatePersonalClassroom(supabase: ReturnType<typeof createServiceClient>, userId: string): Promise<string> {
-  const { data: existing } = await supabase.from('classrooms').select('id').eq('teacher_id', userId).eq('name', '__personal__').single();
+  const { data: existing } = await supabase.from('classrooms').select('id').eq('teacher_id', userId).eq('name', '__personal__').maybeSingle();
   if (existing?.id) return existing.id;
   const { data: created, error } = await supabase.from('classrooms').insert({
     teacher_id: userId, name: '__personal__', description: 'Personal word list', invite_code: `P-${userId.slice(0, 8).toUpperCase()}`,
   }).select('id').single();
   if (error) throw new Error(`Cannot create personal classroom: ${error.message}`);
+  invalidateUserClassroomScopeCache(userId);
   return created.id;
 }
 

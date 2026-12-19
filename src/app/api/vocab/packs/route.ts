@@ -148,7 +148,7 @@ async function loadPacks(userId: string, packId?: string): Promise<NextResponse>
 /** GET /api/vocab/packs[?packId=...] */
 export async function GET(req: Request): Promise<NextResponse> {
   try {
-    const auth = await getAuthUser(req);
+    const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth) return unauthorized();
 
     const denied = await assertScrapeQuota(`vocab-packs:${auth.userId}`, QUOTA.contentList);

@@ -13,7 +13,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
  */
 export async function GET(req: NextRequest) {
   try {
-    const authUser = await getAuthUser(req);
+    const authUser = await getAuthUser(req, { allowShortCache: true });
     if (!authUser?.userId) {
       return NextResponse.json({ authenticated: false, progress: null, bookmarks: [] });
     }

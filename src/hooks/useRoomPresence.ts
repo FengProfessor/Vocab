@@ -41,10 +41,13 @@ export function useRoomPresence(opts: {
   const [notReady, setNotReady] = useState(false);
   const [mode, setMode] = useState<'server' | 'local'>('server');
   const nameRef = useRef(displayName);
-  nameRef.current = displayName;
   const overrideRef = useRef(activityOverride);
-  overrideRef.current = activityOverride;
   const userIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    nameRef.current = displayName;
+    overrideRef.current = activityOverride;
+  }, [displayName, activityOverride]);
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {

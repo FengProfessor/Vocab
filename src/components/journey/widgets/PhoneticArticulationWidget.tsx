@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Volume2, Mic, CheckCircle2, XCircle, AlertTriangle, Sparkles, RotateCcw, ArrowRight, Video, Activity } from 'lucide-react';
 import { playWordAudio, stopWordAudio } from '@/lib/audio';
 import type { RachelVideoMeta, MinimalPairItem, PronunciationLesson } from '@/types/pronunciation';
@@ -136,7 +136,9 @@ export const PhoneticArticulationWidget: React.FC<PhoneticArticulationProps> = (
   const [micState, setMicState] = useState<'idle' | 'recording' | 'success' | 'empty' | 'denied'>('idle');
 
   const onCompleteRef = useRef(onComplete);
-  onCompleteRef.current = onComplete;
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   // Decide target word per round (deterministically alternating between a and b)
   const currentPair = validPairs[currentRound] || validPairs[0];
@@ -282,7 +284,7 @@ export const PhoneticArticulationWidget: React.FC<PhoneticArticulationProps> = (
           }`}
         >
           <Video className="w-4 h-4 text-red-500" />
-          <span>Video Rachel's English</span>
+          <span>Video Rachel&apos;s English</span>
         </button>
         <button
           type="button"

@@ -1,11 +1,12 @@
 name: Daily Subscription & DB Maintenance
 
 # Schedule chạy check-expired (hạ gói hết hạn, snapshot analytics, dọn telemetry & token cũ)
-# vào 02:05 sáng VN (19:05 UTC); workflow_dispatch chỉ kiểm tra auth bằng auth-check.
+# vào 02:15 sáng VN (19:15 UTC — lệch khỏi VPS cron 02:05 và db-backup 02:00 để tránh tranh chấp lock DB);
+# workflow_dispatch chỉ kiểm tra auth bằng auth-check.
 
 on:
   schedule:
-    - cron: '5 19 * * *'
+    - cron: '15 19 * * *'
   workflow_dispatch: {}
 
 permissions:
@@ -30,7 +31,7 @@ jobs:
             exit 1
           fi
           code=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
-            --max-time 60 \
+            --max-time 90 \
             -H "Authorization: Bearer $CRON_SECRET" \
             "https://lingopro.online/api/cron/check-expired")
           echo "endpoint=$endpoint"

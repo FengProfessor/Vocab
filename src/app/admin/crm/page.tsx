@@ -189,7 +189,11 @@ export default function CrmDashboard() {
     setError('');
     try {
       // getSession() → trả cả user + token, tránh gọi getUser() riêng + getSession() trong authFetch
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session }, error: authErr } = await supabase.auth.getSession();
+      if (authErr && !session?.user) {
+        setError('Máy chủ xác thực đang bận tạm thời. Nhấn Làm mới để thử lại.');
+        return;
+      }
       if (!session?.user) { router.push('/auth'); return; }
       const url = forceRefresh ? '/api/admin/crm?refresh=1' : '/api/admin/crm';
       const res = await fetch(url, {

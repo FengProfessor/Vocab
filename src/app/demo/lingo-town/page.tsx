@@ -149,8 +149,10 @@ export default function LingoTownPage() {
     startedAt: number;
   } | null>(null);
 
-  progressRef.current = progress;
-  modalRef.current = modal;
+  useEffect(() => {
+    progressRef.current = progress;
+    modalRef.current = modal;
+  }, [progress, modal]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);

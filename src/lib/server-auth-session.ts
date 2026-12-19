@@ -47,14 +47,14 @@ export function clientHint(req: Request): string {
   const ua = req.headers.get('user-agent') ?? '';
   if (!ua) return 'unknown';
   if (/iPhone|iPad|iPod/i.test(ua)) {
-    if (/Zalo|FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|TikTok|BytedanceWebview|GSA\//i.test(ua)) return 'ios_inapp';
+    if (/Zalo|FBAN|FBAV|FB_IAB|FBIOS|Instagram|\bLine\/|TikTok|BytedanceWebview|GSA\//i.test(ua)) return 'ios_inapp';
     if (/CriOS/i.test(ua)) return 'ios_chrome';
     if (/FxiOS|OPiOS|EdgiOS/i.test(ua)) return 'ios_alt';
     if (/Safari/i.test(ua)) return 'ios_safari';
     return 'ios_standalone_or_webview';
   }
   if (/Android/i.test(ua)) {
-    if (/Zalo|FBAN|FBAV|Instagram|Line\/|TikTok|; wv\)/i.test(ua)) return 'android_inapp';
+    if (/Zalo|FBAN|FBAV|Instagram|\bLine\/|TikTok|; wv\)/i.test(ua)) return 'android_inapp';
     return 'android_browser';
   }
   return 'desktop';
@@ -130,7 +130,7 @@ export function serverAuthClient(verifier?: string) {
     setItem: (name: string, value: string) => { if (name.endsWith('-code-verifier')) storedVerifier = value; },
     removeItem: (name: string) => { if (name.endsWith('-code-verifier')) storedVerifier = null; },
   };
-  const deadline = Date.now() + 12_000;
+  const deadline = Date.now() + 15_000;
   const client = createClient(url, key, {
     auth: {
       flowType: 'pkce', persistSession: true, autoRefreshToken: false, detectSessionInUrl: false,
@@ -145,7 +145,7 @@ export function serverAuthClient(verifier?: string) {
           if (remaining <= 0) {
             throw new DOMException('Auth request deadline exceeded', 'TimeoutError');
           }
-          const attemptTimeout = attempt === 0 && isReadOnly ? 4_500 : 6_000;
+          const attemptTimeout = isReadOnly ? (attempt === 0 ? 4_500 : 6_000) : 10_000;
           try {
             return await fetch(input, {
               ...init,
@@ -174,12 +174,37 @@ export function providerSessionId(accessToken: string): string {
   throw new SessionRequestError(401);
 }
 
+async function checkProviderSessionActive(providerSessionUuid: string, userId: string): Promise<{
+  data: unknown;
+  error: unknown;
+}> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await createServiceClient().rpc('is_app_auth_session_active', {
+        p_session_id: providerSessionUuid,
+        p_user_id: userId,
+      });
+      if (!res.error && typeof res.data === 'boolean') return res;
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        continue;
+      }
+      return { data: null, error: err };
+    }
+  }
+  return { data: null, error: new Error('session_state_retry_exhausted') };
+}
+
 export async function verifiedProviderUser(vault: Pick<SessionVault, 'accessToken' | 'userId' | 'providerSessionId'>): Promise<User> {
   const [{ data, error }, { data: active, error: stateError }] = await Promise.all([
     serverAuthClient().client.auth.getUser(vault.accessToken),
-    createServiceClient().rpc('is_app_auth_session_active', {
-      p_session_id: vault.providerSessionId, p_user_id: vault.userId,
-    }),
+    checkProviderSessionActive(vault.providerSessionId, vault.userId),
   ]);
   if (error) {
     if (error.status === 401 || error.status === 403 || error.status === 400) {
@@ -238,8 +263,22 @@ export async function createVerifiedAppSession(req: Request, session: Session): 
     await revokeSessionVault(previous);
   }
   const id = await createSessionVault(input);
+  const now = Date.now();
+  const expiresAt = now + SESSION_LIFETIME_MS;
+  const publicSession: AppSession = { user: publicAppUser(user), expires_at: Math.floor(expiresAt / 1000) };
+  const cacheUntil = Math.min(now + SHORT_VERIFY_CACHE_TTL_MS, input.tokenExpiresAt - 60_000, expiresAt);
+  if (cacheUntil > now) {
+    if (shortVerifiedCache.size >= MAX_SHORT_VERIFY_CACHE_ENTRIES) {
+      const oldestKey = shortVerifiedCache.keys().next().value;
+      if (oldestKey !== undefined) shortVerifiedCache.delete(oldestKey);
+    }
+    shortVerifiedCache.set(id, {
+      session: { id, vault: { ...input, createdAt: now, expiresAt }, user, publicSession },
+      expiresAt: cacheUntil,
+    });
+  }
   return {
-    publicSession: { user: publicAppUser(user), expires_at: Math.floor((Date.now() + SESSION_LIFETIME_MS) / 1000) },
+    publicSession,
     setCookie: cookieHeader(sessionCookieName(), id, SESSION_LIFETIME_MS / 1000),
   };
 }

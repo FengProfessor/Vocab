@@ -123,7 +123,7 @@ export async function POST(req: Request): Promise<NextResponse> {
     if (enrollErr) throw enrollErr;
 
     await import('@/lib/ttl-cache')
-      .then((m) => m.invalidateServerWordSummaryCache(studentId))
+      .then((m) => m.invalidateUserClassroomScopeCache(studentId))
       .catch(() => {});
 
     return NextResponse.json({

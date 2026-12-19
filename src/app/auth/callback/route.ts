@@ -22,14 +22,25 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const id = requestCookie(req, flowCookieName());
     const code = url.searchParams.get('code');
-    const fail = (reason: string) => {
+    const fail = (reason: string, errorCode = 'oauth_relogin') => {
       console.warn('[AuthCallback] rejected:', reason, hint);
-      return NextResponse.redirect(new URL('/auth?error=oauth_relogin', origin), {
+      return NextResponse.redirect(new URL(`/auth?error=${encodeURIComponent(errorCode)}`, origin), {
         status: 303, headers: { ...PRIVATE_SESSION_HEADERS, 'Set-Cookie': cookieHeader(flowCookieName(), '', 0) },
       });
     };
+    if (url.searchParams.has('error')) {
+      if (id) await consumeAuthFlow(id).catch(() => null);
+      const rawErr = (url.searchParams.get('error') ?? '').toLowerCase();
+      const rawDesc = (url.searchParams.get('error_description') ?? '').toLowerCase();
+      const mappedErr =
+        rawErr === 'disallowed_useragent' || rawDesc.includes('disallowed_useragent')
+          ? 'disallowed_useragent'
+          : rawErr === 'access_denied'
+            ? 'access_denied'
+            : 'oauth_relogin';
+      return fail('provider_error', mappedErr);
+    }
     if (!id) return fail('missing_flow_cookie');
-    if (url.searchParams.has('error')) return fail('provider_error');
     if (req.headers.has('authorization')) return fail('unexpected_authorization');
     if (!code || code.length > 2048) return fail('invalid_code');
     const flow = await consumeAuthFlow(id);
@@ -40,7 +51,7 @@ export async function GET(req: Request) {
     if (flow.kind === 'signup') {
       // Confirmation verifies email only; registration never creates an application login.
       await createServiceClient().auth.admin.signOut(data.session.access_token, 'local');
-      return NextResponse.redirect(new URL('/auth?confirmed=1', origin), {
+      return NextResponse.redirect(new URL(safeInternalRedirect(flow.next, '/auth?confirmed=1'), origin), {
         status: 303, headers: { ...PRIVATE_SESSION_HEADERS, 'Set-Cookie': cookieHeader(flowCookieName(), '', 0) },
       });
     }
@@ -59,6 +70,14 @@ export async function GET(req: Request) {
           ? 'store_unavailable'
           : 'unexpected_error';
     console.warn('[AuthCallback] failed:', category, hint);
+    if (error instanceof SessionStoreUnavailableError && (req.headers.get('accept') ?? '').includes('text/html')) {
+      try {
+        const origin = appOrigin(req);
+        return NextResponse.redirect(new URL('/auth?error=auth_unavailable', origin), {
+          status: 303, headers: { ...PRIVATE_SESSION_HEADERS, 'Set-Cookie': cookieHeader(flowCookieName(), '', 0) },
+        });
+      } catch { /* fall through to fail-closed JSON response */ }
+    }
     return sessionErrorResponse(error) ?? NextResponse.json({ error: 'Authentication temporarily unavailable' }, {
       status: 503, headers: PRIVATE_SESSION_HEADERS,
     });

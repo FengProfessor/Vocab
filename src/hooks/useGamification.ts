@@ -33,7 +33,7 @@ export function useGamification(userId: string | null) {
       .from('user_gamification')
       .select('*')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
     if (row) setData(normalizeGamification(row as UserGamification));
   }, [userId]);
 
@@ -50,7 +50,7 @@ export function useGamification(userId: string | null) {
       .from('user_gamification')
       .select('*')
       .eq('user_id', userId)
-      .single()
+      .maybeSingle()
       .then(({ data: row }) => {
         if (cancelled) return;
         if (row) setData(normalizeGamification(row as UserGamification));

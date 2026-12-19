@@ -58,7 +58,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 
 export async function GET(req: Request): Promise<NextResponse> {
   try {
-    const auth = await getAuthUser(req);
+    const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth?.userId) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }

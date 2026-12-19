@@ -117,10 +117,17 @@ export default function AuthPage() {
 
     const timer = window.setTimeout(() => {
       const explicitMode = params.get('mode');
-      if (explicitMode === 'signup' || (!explicitMode && refInUrl)) {
+      if (explicitMode === 'signup' || (!explicitMode && refInUrl && !params.get('confirmed'))) {
         setMode('signup');
       }
-      if (params.get('role') === 'teacher') setRole('teacher');
+      if (params.get('role') === 'teacher') {
+        setRole('teacher');
+        safeSessionSet(OAUTH_ROLE_KEY, 'teacher');
+      }
+      if (params.get('confirmed') === '1') {
+        setMode('login');
+        setStatus('Email đã xác nhận thành công! Hãy đăng nhập bên dưới để bắt đầu học.');
+      }
 
       // Lỗi OAuth từ callback / Google
       const err = params.get('error');
@@ -129,6 +136,8 @@ export default function AuthPage() {
         setDebugError(
           'Google chặn đăng nhập trong Zalo/Facebook/WebView. Mở Chrome hoặc Safari rồi vào lingopro.online/auth',
         );
+      } else if (err === 'auth_unavailable') {
+        setDebugError('Máy chủ xác thực đang bận tạm thời. Vui lòng thử đăng nhập lại sau vài giây.');
       } else if (err === 'oauth_relogin') {
         setDebugError('Phiên xác minh đã hết hạn hoặc mở trên thiết bị khác. Đăng nhập lại bằng email hoặc Google.');
       } else if (err === 'oauth' || err === 'oauth_no_session') {
@@ -217,6 +226,16 @@ export default function AuthPage() {
     if (m.includes('email rate limit') || (m.includes('rate limit') && m.includes('email'))) {
       return 'Hệ thống email đang quá tải (nhiều người đăng ký cùng lúc). Dùng «Tiếp tục với Google» hoặc thử lại sau 10–30 phút.';
     }
+    if (
+      m.includes('temporarily unavailable') ||
+      m.includes('503') ||
+      m.includes('failed to fetch') ||
+      m.includes('networkerror') ||
+      m.includes('load failed') ||
+      m.includes('timeout')
+    ) {
+      return 'Máy chủ xác thực đang bận hoặc kết nối mạng chập chờn. Vui lòng thử lại sau vài giây.';
+    }
     if (m.includes('invalid login') || m.includes('invalid credentials')) {
       return 'Sai email hoặc mật khẩu.';
     }
@@ -258,6 +277,7 @@ export default function AuthPage() {
             email: email.trim(),
             password,
             fullName: fullName.trim(),
+            role,
             website: '', // honeypot
           }),
         });
@@ -299,19 +319,30 @@ export default function AuthPage() {
       }
 
       let cookieCheck = await supabase.auth.getSession();
-      if (!cookieCheck.data.session && cookieCheck.error) {
+      if (cookieCheck.error) {
         await new Promise((r) => setTimeout(r, 400));
         cookieCheck = await supabase.auth.getSession();
       }
-      if (!cookieCheck.data.session) {
+      if (!cookieCheck.error && !cookieCheck.data.session) {
         setLoading(false);
         setStatus('');
-        const msg = cookieCheck.error
-          ? 'Máy chủ xác thực đang bận, vui lòng thử lại.'
-          : 'Trình duyệt đang chặn cookie đăng nhập (chế độ Ẩn danh hoặc Cài đặt Safari → Chặn tất cả cookie). Hãy tắt chặn cookie hoặc mở bằng Safari/Chrome thường rồi đăng nhập lại.';
+        const msg =
+          'Trình duyệt đang chặn cookie đăng nhập (chế độ Ẩn danh hoặc Cài đặt Safari → Chặn tất cả cookie). Hãy tắt chặn cookie hoặc mở bằng Safari/Chrome thường rồi đăng nhập lại.';
         setDebugError(msg);
         toast.error(msg);
         return;
+      }
+
+      const wantTeacher =
+        new URLSearchParams(window.location.search).get('role') === 'teacher' ||
+        safeSessionGet(OAUTH_ROLE_KEY) === 'teacher';
+      if (wantTeacher && session.user?.user_metadata?.role !== 'teacher') {
+        await Promise.race([
+          supabase.rpc('claim_teacher_role').then(({ error: roleErr }) => {
+            if (roleErr) console.warn('[Auth] claim_teacher_role:', roleErr.message);
+          }),
+          new Promise((r) => setTimeout(r, 1500)),
+        ]).catch(() => null);
       }
 
       const refCode = getStoredReferralCode();
@@ -334,8 +365,10 @@ export default function AuthPage() {
         }
       }
 
+      const destination = destFromSession(session.user);
+      safeSessionRemove(OAUTH_ROLE_KEY);
       setStatus('Thành công — đang vào học...');
-      window.location.replace(destFromSession(session.user));
+      window.location.replace(destination);
       return;
     } catch (err: unknown) {
       console.error('CRITICAL Auth Error:', err);

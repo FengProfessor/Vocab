@@ -32,6 +32,10 @@ jobs:
         id: dump
         env:
           DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          FALLBACK_DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_REGION: ${{ secrets.SUPABASE_DB_REGION }}
+          SUPABASE_DB_POOLER_HOST: ${{ secrets.SUPABASE_DB_POOLER_HOST }}
           SUPABASE_PROJECT_REF: jyhdxhqkftirncbstfpe
           BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
           BACKUP_REQUIRE_ENCRYPTION: ${{ vars.BACKUP_REQUIRE_ENCRYPTION }}

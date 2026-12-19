@@ -13,7 +13,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
 
     const supabase = createServiceClient();
-    const { data: { user }, error: authErr } = await getWebUser(req);
+    const { data: { user }, error: authErr } = await getWebUser(req, { allowShortCache: true });
     if (authErr || !user) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
 
     const userId = user.id;
@@ -104,7 +104,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         .from('user_gamification')
         .select('total_xp, current_streak, today_xp, last_active_date')
         .eq('user_id', userId)
-        .single(),
+        .maybeSingle(),
       supabase
         .from('srs_progress')
         .select('word_id, stability, difficulty, next_review_date, review_count, words(word, translation)')

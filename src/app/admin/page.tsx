@@ -29,11 +29,17 @@ export default function AdminPage() {
 
   useEffect(() => {
     const load = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error) {
+        setIsLoading(false);
+        return;
+      }
       if (!user) { router.push('/auth'); return; }
 
       const res = await authFetch('/api/admin/stats');
-      if (!res.ok) { router.push('/'); return; }
+      if (res.status === 401) { router.push('/auth'); return; }
+      if (res.status === 403) { router.push('/'); return; }
+      if (!res.ok) { setIsLoading(false); return; }
       const data = await res.json();
       if (data.success) {
         setUsers(data.users);
@@ -42,8 +48,8 @@ export default function AdminPage() {
       }
       setIsLoading(false);
     };
-    load();
-  }, []);
+    void load();
+  }, [router]);
 
   if (isLoading) {
     return (

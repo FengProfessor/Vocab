@@ -15,7 +15,7 @@ import {
  */
 export async function GET(req: Request) {
   try {
-    const auth = await getAuthUser(req);
+    const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth) return unauthorized();
 
     const { searchParams } = new URL(req.url);

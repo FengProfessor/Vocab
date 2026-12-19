@@ -47,6 +47,11 @@ const DEAD_TOKEN_CODES = new Set([
 
 type TokenRow = { token: string; lastUsedAt: number };
 
+export interface PrefetchedPushTokens {
+  tokens: TokenRow[];
+  legacyFcmToken: string | null;
+}
+
 function isDeadTokenError(err: unknown): boolean {
   const code = (err as { code?: string } | undefined)?.code || '';
   if (DEAD_TOKEN_CODES.has(code)) return true;
@@ -63,36 +68,56 @@ export async function sendPushNotificationToUser(
   userId: string,
   title: string,
   message: string,
-  url: string = '/review'
+  url: string = '/review',
+  prefetched?: PrefetchedPushTokens,
 ) {
   if (typeof window !== 'undefined') return { error: 'running on client' };
 
   try {
     const supabase = createServiceClient();
 
-    const { data: rows } = await supabase
-      .from('fcm_tokens')
-      .select('token, last_used_at')
-      .eq('user_id', userId);
-
     const byToken = new Map<string, TokenRow>();
-    rows?.forEach((r: { token: string | null; last_used_at: string | null }) => {
-      if (!r.token) return;
-      const ts = r.last_used_at ? new Date(r.last_used_at).getTime() : 0;
-      const prev = byToken.get(r.token);
-      if (!prev || ts > prev.lastUsedAt) {
-        byToken.set(r.token, { token: r.token, lastUsedAt: ts });
+    let legacyToken: string | null = null;
+    let hasProfileRow = false;
+
+    if (prefetched) {
+      for (const item of prefetched.tokens) {
+        if (!item.token) continue;
+        const prev = byToken.get(item.token);
+        if (!prev || item.lastUsedAt > prev.lastUsedAt) {
+          byToken.set(item.token, { token: item.token, lastUsedAt: item.lastUsedAt });
+        }
       }
-    });
+      legacyToken = prefetched.legacyFcmToken;
+      hasProfileRow = true;
+    } else {
+      const [{ data: rows }, { data: profile }] = await Promise.all([
+        supabase
+          .from('fcm_tokens')
+          .select('token, last_used_at')
+          .eq('user_id', userId),
+        supabase
+          .from('profiles')
+          .select('fcm_token')
+          .eq('id', userId)
+          .maybeSingle(),
+      ]);
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('fcm_token')
-      .eq('id', userId)
-      .single();
+      rows?.forEach((r: { token: string | null; last_used_at: string | null }) => {
+        if (!r.token) return;
+        const ts = r.last_used_at ? new Date(r.last_used_at).getTime() : 0;
+        const prev = byToken.get(r.token);
+        if (!prev || ts > prev.lastUsedAt) {
+          byToken.set(r.token, { token: r.token, lastUsedAt: ts });
+        }
+      });
 
-    if (profile?.fcm_token && !byToken.has(profile.fcm_token)) {
-      byToken.set(profile.fcm_token, { token: profile.fcm_token, lastUsedAt: 0 });
+      legacyToken = profile?.fcm_token ?? null;
+      hasProfileRow = Boolean(profile);
+    }
+
+    if (legacyToken && !byToken.has(legacyToken)) {
+      byToken.set(legacyToken, { token: legacyToken, lastUsedAt: 0 });
     }
 
     if (byToken.size === 0) return { error: `No token for user ${userId}` };
@@ -151,7 +176,7 @@ export async function sendPushNotificationToUser(
 
     if (deadTokens.length > 0) {
       await supabase.from('fcm_tokens').delete().in('token', deadTokens);
-      if (profile?.fcm_token && deadTokens.includes(profile.fcm_token)) {
+      if (legacyToken && deadTokens.includes(legacyToken)) {
         await supabase.from('profiles').update({ fcm_token: null }).eq('id', userId);
       }
       console.log(`[FCM] Cleared ${deadTokens.length} dead token(s)`);
@@ -161,7 +186,7 @@ export async function sendPushNotificationToUser(
       // Update profile.fcm_token to the freshest successful token if it's not already
       const firstSuccessIdx = response.responses.findIndex(r => r.success);
       const successfulToken = tokenStrings[firstSuccessIdx];
-      if (profile && profile.fcm_token !== successfulToken) {
+      if (hasProfileRow && legacyToken !== successfulToken) {
         await supabase.from('profiles').update({ fcm_token: successfulToken }).eq('id', userId);
       }
 

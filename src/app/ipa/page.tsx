@@ -327,7 +327,7 @@ function IpaMasterclassContent() {
               Đăng nhập
             </Button>
           </Link>
-          <Link href="/auth?tab=register">
+          <Link href="/auth?mode=signup">
             <Button size="sm" className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs h-8 px-2.5 sm:px-3">
               Đăng ký
             </Button>

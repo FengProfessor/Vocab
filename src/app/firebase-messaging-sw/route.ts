@@ -85,12 +85,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Navigation requests: Network-First with offline fallback
+  // Navigation requests: Network-First with redirect safety and offline fallback
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
+          if (!networkResponse || networkResponse.type === 'opaqueredirect') {
+            return networkResponse;
+          }
+          if (networkResponse.redirected) {
+            return new Response(networkResponse.body, {
+              status: networkResponse.status,
+              statusText: networkResponse.statusText,
+              headers: networkResponse.headers,
+            });
+          }
+          if (networkResponse.status === 200) {
             const responseClone = networkResponse.clone();
             caches.open(SHELL_CACHE_NAME).then((cache) => {
               cache.put(event.request, responseClone);

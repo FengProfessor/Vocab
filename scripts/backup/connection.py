@@ -31,9 +31,37 @@ def connection_environment(raw_url: str, project_ref: str) -> dict[str, str]:
     return result
 
 
+def resolve_database_url(environ: dict[str, str], project_ref: str) -> str:
+    raw = (environ.get("DATABASE_URL") or "").strip() or (environ.get("FALLBACK_DATABASE_URL") or "").strip()
+    region = (environ.get("SUPABASE_DB_REGION") or "ap-southeast-1").strip() or "ap-southeast-1"
+    pooler_host = (environ.get("SUPABASE_DB_POOLER_HOST") or f"aws-1-{region}.pooler.supabase.com").strip()
+
+    if not raw:
+        password = (environ.get("SUPABASE_DB_PASSWORD") or "").strip()
+        if password and project_ref.isalnum():
+            from urllib.parse import quote
+            return f"postgresql://postgres.{project_ref}:{quote(password, safe='')}@{pooler_host}:5432/postgres?sslmode=require"
+        return ""
+
+    # GitHub Actions ubuntu-latest runners are IPv4-only; direct db.<ref>.supabase.co hosts are IPv6-only.
+    if environ.get("GITHUB_ACTIONS") == "true" and project_ref.isalnum():
+        parsed = urlsplit(raw)
+        if parsed.hostname == f"db.{project_ref}.supabase.co":
+            from urllib.parse import quote, urlunsplit
+            pw = unquote(parsed.password or "")
+            db_name = unquote(parsed.path.removeprefix("/")) or "postgres"
+            query = parsed.query or "sslmode=require"
+            netloc = f"postgres.{project_ref}:{quote(pw, safe='')}@{pooler_host}:5432"
+            return urlunsplit((parsed.scheme, netloc, f"/{db_name}", query, ""))
+
+    return raw
+
+
 if __name__ == "__main__":
     try:
-        values = connection_environment(os.environ.get("DATABASE_URL", ""), os.environ.get("SUPABASE_PROJECT_REF", ""))
+        ref = os.environ.get("SUPABASE_PROJECT_REF", "").strip()
+        resolved_url = resolve_database_url(dict(os.environ), ref)
+        values = connection_environment(resolved_url, ref)
         descriptor = os.open(sys.argv[1], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as file:
             file.write("".join(f"{key}={value}\n" for key, value in values.items()))

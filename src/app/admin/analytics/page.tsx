@@ -158,7 +158,11 @@ export default function AdminFeatureAnalyticsPage() {
       try {
         const {
           data: { user },
+          error: authErr,
         } = await supabase.auth.getUser();
+        if (authErr && !user) {
+          throw new Error('Máy chủ xác thực đang bận tạm thời, vui lòng thử lại.');
+        }
         if (!user) {
           router.push('/auth');
           return;

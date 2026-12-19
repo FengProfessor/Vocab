@@ -104,7 +104,11 @@ export default function AdminChallengesPage() {
 
   const loadChallenges = async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user }, error: authErr } = await supabase.auth.getUser();
+      if (authErr && !user) {
+        toast.error('Máy chủ xác thực đang bận tạm thời, vui lòng thử lại.');
+        return;
+      }
       if (!user) { router.push('/auth'); return; }
 
       const res = await authFetch('/api/challenges?includeAll=1');

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { createServiceClient } from '@/lib/supabase-server';
-import { sendPushNotificationToUser } from '@/lib/notifications';
+import { createServiceClient, isMissingRpcError, isTransientDbError } from '@/lib/supabase-server';
+import { sendPushNotificationToUser, type PrefetchedPushTokens } from '@/lib/notifications';
 
 // firebase-admin cần Node runtime; cron route không được cache
 export const runtime = 'nodejs';
@@ -116,6 +116,8 @@ function buildCopy(firstName: string, dueCount: number): { title: string; body: 
   };
 }
 
+let inFlightPushDue: Promise<NextResponse> | null = null;
+
 /**
  * GET /api/cron/push-due
  * Poll ~15p (GitHub Actions). User có token + có từ due → push sớm khi vừa đến hạn;
@@ -155,231 +157,334 @@ export async function GET(req: Request): Promise<NextResponse> {
       });
     }
 
-    const supabase = createServiceClient();
-    const now = new Date().toISOString();
-
-    // Cooldown: 1 user tối đa 1 push / COOLDOWN_MINUTES khi vẫn còn due (tránh spam 15p).
-    // Bỏ qua khi test (?hour= hoặc ?all=1) để không vướng dedup lúc thử.
     const isTest = hourParam !== null || sendAll;
-    const runStartedAt = Date.now();
-
-    // ── Chia tải theo thời gian (chống timeout khi nhiều user) — OPT-IN ──
-    // Mặc định (không truyền ?size=/?page=): xử lý TOÀN BỘ như cũ → an toàn tới ~vài trăm user
-    // với 1 trigger/mốc. Khi scale 1000+: đặt lịch cron NHIỀU lần TRONG mốc giờ, mỗi lần thêm
-    // ?size=250 → route tự cắt trang theo phút VN (mỗi `step` phút = 1 trang; 8:00→p0, 8:05→p1...).
-    // Truyền ?page= để ép trang cụ thể. Test (?all=1/?hour=) luôn xử lý toàn bộ.
     const pageParam = searchParams.get('page');
     const paginated = !isTest && (pageParam !== null || searchParams.has('size'));
-    const size = Math.min(Math.max(parseInt(searchParams.get('size') || '250', 10) || 250, 1), 1000);
-    const stepMin = Math.min(Math.max(parseInt(searchParams.get('step') || '5', 10) || 5, 1), 30);
-    const page = pageParam !== null
-      ? Math.max(parseInt(pageParam, 10) || 0, 0)
-      : Math.floor(getVietnamMinute() / stepMin);
 
-    // Gom user_id CÓ thiết bị: bảng fcm_tokens (đa thiết bị) + legacy profiles.fcm_token.
-    // Tránh bỏ sót user chỉ còn token ở fcm_tokens (vd profiles.fcm_token đã bị dọn khi token chết).
-    const userIds = new Set<string>();
-    const { data: tokenRows } = await supabase.from('fcm_tokens').select('user_id');
-    tokenRows?.forEach((r: { user_id: string | null }) => { if (r.user_id) userIds.add(r.user_id); });
-    const { data: legacyRows } = await supabase.from('profiles').select('id').not('fcm_token', 'is', null);
-    legacyRows?.forEach((r: { id: string }) => { if (r.id) userIds.add(r.id); });
-
-    if (userIds.size === 0) {
-      console.log(`[Cron/push-due] No users with tokens (VN ${targetHour}:${String(targetMinute).padStart(2, '0')})`);
-      return NextResponse.json({
-        success: true, vnHour: targetHour, vnMinute: targetMinute, total: 0, notified: 0, results: [],
-      });
+    if (!isTest && !paginated && inFlightPushDue) {
+      return NextResponse.json(
+        { success: true, skipped: 'already running' },
+        { status: 202, headers: { 'Cache-Control': 'no-store' } },
+      );
     }
 
-    // Sắp xếp ổn định theo id → cắt trang (thứ tự nhất quán giữa các lần gọi trong slot).
-    const allIds = Array.from(userIds).sort();
-    const totalCandidates = allIds.length;
-    const totalPages = paginated ? Math.ceil(totalCandidates / size) : 1;
-    const pageIds = paginated ? allIds.slice(page * size, page * size + size) : allIds;
+    const runTick = async (): Promise<NextResponse> => {
+      const supabase = createServiceClient();
+      const now = new Date().toISOString();
+      const runStartedAt = Date.now();
 
-    if (pageIds.length === 0) {
-      // Trang vượt quá danh sách (đã hết user) → no-op.
-      return NextResponse.json({
-        success: true, vnHour: targetHour, vnMinute: targetMinute, page, totalPages, totalCandidates,
-        total: 0, notified: 0, results: [],
-      });
-    }
+      // ── Chia tải theo thời gian (chống timeout khi nhiều user) — OPT-IN ──
+      const size = Math.min(Math.max(parseInt(searchParams.get('size') || '250', 10) || 250, 1), 1000);
+      const stepMin = Math.min(Math.max(parseInt(searchParams.get('step') || '5', 10) || 5, 1), 30);
+      const page = pageParam !== null
+        ? Math.max(parseInt(pageParam, 10) || 0, 0)
+        : Math.floor(getVietnamMinute() / stepMin);
 
-    // Chunk .in() ≤200 id/lần để né giới hạn độ dài URL của PostgREST khi trang lớn.
-    const IN_CHUNK = 200;
-    const profiles: ProfileRow[] = [];
-    for (let i = 0; i < pageIds.length; i += IN_CHUNK) {
-      const slice = pageIds.slice(i, i + IN_CHUNK);
-      const { data, error: profErr } = await supabase
-        .from('profiles')
-        .select('id, full_name, role, fcm_token, last_due_push_slot')
-        .in('id', slice);
-      if (profErr) {
-        console.error('[Cron/push-due] Profile query error:', profErr.message);
-        return NextResponse.json({ success: false, error: profErr.message }, { status: 500 });
-      }
-      if (data) profiles.push(...(data as ProfileRow[]));
-    }
+      // Gom user_id + token CÓ thiết bị song song để tránh N+1 query lúc gửi push.
+      const userIds = new Set<string>();
+      const tokensByUser = new Map<string, Map<string, number>>();
+      const [
+        { data: tokenRows, error: tokenErr },
+        { data: legacyRows, error: legacyErr },
+      ] = await Promise.all([
+        supabase.from('fcm_tokens').select('user_id, token, last_used_at'),
+        supabase.from('profiles').select('id').not('fcm_token', 'is', null),
+      ]);
 
-    if (!profiles.length) {
-      console.log(`[Cron/push-due] No candidate users (VN ${targetHour}:${String(targetMinute).padStart(2, '0')})`);
-      return NextResponse.json({
-        success: true, vnHour: targetHour, vnMinute: targetMinute, page, totalPages, total: 0, notified: 0, results: [],
-      });
-    }
-
-    console.log(
-      `[Cron/push-due] page ${page}/${totalPages} — ${profiles.length} candidate(s) ` +
-      `cooldown=${COOLDOWN_MINUTES}m (VN ${targetHour}:${String(targetMinute).padStart(2, '0')})`
-    );
-
-    // ── Bulk-count từ đến hạn qua RPC (1 query cho CẢ trang, thay N+1) ──
-    // Dùng RPC tên mới để không vô tình gọi bản push_due_counts cũ vốn cộng cả từ chưa học.
-    // Nếu migration chưa chạy prod → dueMap=null → fallback chính xác theo từng user.
-    let dueMap: Map<string, number> | null = null;
-    {
-      const { data: counts, error: rpcErr } = await supabase.rpc('push_actual_due_counts', {
-        p_user_ids: profiles.map(p => p.id),
-        p_now: now,
-      });
-      if (rpcErr) {
-        console.warn('[Cron/push-due] push_actual_due_counts RPC unavailable → fallback inline:', rpcErr.message);
-      } else if (counts) {
-        dueMap = new Map(
-          (counts as { user_id: string; due_count: number | string }[])
-            .map(r => [r.user_id, Number(r.due_count)])
+      if (tokenErr || legacyErr) {
+        const dbErr = tokenErr ?? legacyErr;
+        const msg = dbErr?.message || 'Failed to query push token candidates';
+        if (isTransientDbError(dbErr)) {
+          console.warn('[Cron/push-due] Token candidate query transient failure:', msg);
+          return NextResponse.json(
+            { success: false, error: 'Database temporarily busy; skipped push-due tick' },
+            { status: 503, headers: { 'Retry-After': '60', 'Cache-Control': 'no-store' } },
+          );
+        }
+        console.error('[Cron/push-due] Token candidate query error:', msg);
+        return NextResponse.json(
+          { success: false, error: msg },
+          { status: 500, headers: { 'Cache-Control': 'no-store' } },
         );
       }
-    }
 
-    // Fallback: chỉ đếm từ đã học và thực sự đến hạn, khớp reviewDueCount trên UI.
-    // Không cộng từ mới chưa có lịch SRS vì đó chưa phải là từ "đến hạn ôn".
-    const computeDueInline = async (profile: ProfileRow): Promise<number> => {
-      const { count: dueStarted } = await supabase
-        .from('srs_progress')
-        .select('id', { count: 'exact', head: true })
-        .eq('user_id', profile.id)
-        .gt('review_count', 0)
-        .lte('next_review_date', now);
-      return dueStarted ?? 0;
-    };
-
-    const MAX_SYSTEMIC_ERRORS = 3;
-    let consecutiveSystemicErrors = 0;
-    let abortedSystemic = false;
-
-    // Xử lý 1 user: lấy dueCount (từ RPC map hoặc inline) → gửi push. Null nếu không có từ due.
-    const processUser = async (profile: ProfileRow): Promise<PushResult | null> => {
-      if (abortedSystemic) return null;
-
-      const dueCount = dueMap ? (dueMap.get(profile.id) ?? 0) : await computeDueInline(profile);
-
-      if (dueCount === 0) return null;
-
-      // Cooldown thật: đã push gần đây (< COOLDOWN_MINUTES) → bỏ qua, chờ poll sau.
-      const prevSlot = profile.last_due_push_slot ?? null;
-      if (!isTest && inCooldown(prevSlot, runStartedAt)) {
-        return null;
-      }
-
-      // Claim optimistic: UPDATE chỉ khi last_due_push_slot vẫn = giá trị đã đọc
-      // (hoặc null). 2 cron song song → chỉ 1 claim được → tránh double push.
-      // Nếu cột chưa tồn tại (migration chưa chạy) → claimErr → vẫn gửi như cũ.
-      const newSlot = makePushSlot(Date.now());
-      if (!isTest) {
-        let claimQ = supabase
-          .from('profiles')
-          .update({ last_due_push_slot: newSlot })
-          .eq('id', profile.id);
-        claimQ = prevSlot === null
-          ? claimQ.is('last_due_push_slot', null)
-          : claimQ.eq('last_due_push_slot', prevSlot);
-        const { data: claimed, error: claimErr } = await claimQ.select('id');
-        if (claimErr) {
-          console.warn('[Cron/push-due] dedup claim skipped:', claimErr.message);
-        } else if (!claimed?.length) {
-          return null; // race / đã được nguồn khác claim
+      for (const r of (tokenRows ?? []) as Array<{ user_id: string | null; token: string | null; last_used_at: string | null }>) {
+        if (!r.user_id) continue;
+        userIds.add(r.user_id);
+        if (!r.token) continue;
+        const ts = r.last_used_at ? new Date(r.last_used_at).getTime() : 0;
+        const safeTs = Number.isFinite(ts) ? ts : 0;
+        let userTokenMap = tokensByUser.get(r.user_id);
+        if (!userTokenMap) {
+          userTokenMap = new Map<string, number>();
+          tokensByUser.set(r.user_id, userTokenMap);
+        }
+        const prevTs = userTokenMap.get(r.token);
+        if (prevTs === undefined || safeTs > prevTs) {
+          userTokenMap.set(r.token, safeTs);
         }
       }
+      legacyRows?.forEach((r: { id: string }) => { if (r.id) userIds.add(r.id); });
 
-      const firstName = (profile.full_name || 'bạn').split(' ').pop() || 'bạn';
-      const { title, body } = buildCopy(firstName, dueCount);
+      if (userIds.size === 0) {
+        console.log(`[Cron/push-due] No users with tokens (VN ${targetHour}:${String(targetMinute).padStart(2, '0')})`);
+        return NextResponse.json({
+          success: true, vnHour: targetHour, vnMinute: targetMinute, total: 0, eligible: 0, notified: 0, results: [],
+        });
+      }
 
-      const sendResult = await sendPushNotificationToUser(
-        profile.id,
-        title,
-        body,
-        '/review'
+      // Sắp xếp ổn định theo id → cắt trang (thứ tự nhất quán giữa các lần gọi trong slot).
+      const allIds = Array.from(userIds).sort();
+      const totalCandidates = allIds.length;
+      const totalPages = paginated ? Math.ceil(totalCandidates / size) : 1;
+      const pageIds = paginated ? allIds.slice(page * size, page * size + size) : allIds;
+
+      if (pageIds.length === 0) {
+        // Trang vượt quá danh sách (đã hết user) → no-op.
+        return NextResponse.json({
+          success: true, vnHour: targetHour, vnMinute: targetMinute, page, totalPages, totalCandidates,
+          total: 0, eligible: 0, notified: 0, results: [],
+        });
+      }
+
+      // Chunk .in() ≤200 id/lần để né giới hạn độ dài URL của PostgREST khi trang lớn.
+      const IN_CHUNK = 200;
+      const profiles: ProfileRow[] = [];
+      for (let i = 0; i < pageIds.length; i += IN_CHUNK) {
+        const slice = pageIds.slice(i, i + IN_CHUNK);
+        const { data, error: profErr } = await supabase
+          .from('profiles')
+          .select('id, full_name, role, fcm_token, last_due_push_slot')
+          .in('id', slice);
+        if (profErr) {
+          if (isTransientDbError(profErr)) {
+            console.warn('[Cron/push-due] Profile query transient failure:', profErr.message);
+            return NextResponse.json(
+              { success: false, error: 'Database temporarily busy; skipped push-due tick' },
+              { status: 503, headers: { 'Retry-After': '60', 'Cache-Control': 'no-store' } },
+            );
+          }
+          console.error('[Cron/push-due] Profile query error:', profErr.message);
+          return NextResponse.json(
+            { success: false, error: profErr.message },
+            { status: 500, headers: { 'Cache-Control': 'no-store' } },
+          );
+        }
+        if (data) profiles.push(...(data as ProfileRow[]));
+      }
+
+      if (!profiles.length) {
+        console.log(`[Cron/push-due] No candidate users (VN ${targetHour}:${String(targetMinute).padStart(2, '0')})`);
+        return NextResponse.json({
+          success: true, vnHour: targetHour, vnMinute: targetMinute, page, totalPages, total: 0, eligible: 0, notified: 0, results: [],
+        });
+      }
+
+      // Lọc user đang trong cooldown TRƯỚC khi gọi RPC đếm từ đến hạn.
+      const eligibleProfiles = isTest
+        ? profiles
+        : profiles.filter((p) => !inCooldown(p.last_due_push_slot ?? null, runStartedAt));
+
+      if (eligibleProfiles.length === 0) {
+        return NextResponse.json({
+          success: true,
+          vnHour: targetHour,
+          vnMinute: targetMinute,
+          cooldownMinutes: COOLDOWN_MINUTES,
+          page,
+          totalPages,
+          totalCandidates,
+          total: profiles.length,
+          eligible: 0,
+          notified: 0,
+          skipped: 'all in cooldown',
+          results: [],
+        });
+      }
+
+      console.log(
+        `[Cron/push-due] page ${page}/${totalPages} — ${eligibleProfiles.length}/${profiles.length} eligible ` +
+        `cooldown=${COOLDOWN_MINUTES}m (VN ${targetHour}:${String(targetMinute).padStart(2, '0')})`
       );
 
-      const sent = !!(sendResult as { messageId?: string } | undefined)?.messageId;
-      const isSystemic = !!(sendResult as { systemic?: boolean } | undefined)?.systemic;
-
-      if (sent) {
-        consecutiveSystemicErrors = 0;
-      } else if (isSystemic) {
-        consecutiveSystemicErrors += 1;
-        if (consecutiveSystemicErrors >= MAX_SYSTEMIC_ERRORS && !abortedSystemic) {
-          abortedSystemic = true;
-          console.error('[Cron/push-due] Aborting remaining batch after consecutive systemic FCM errors');
+      // ── Bulk-count từ đến hạn qua RPC (1 query cho user hết cooldown, thay N+1) ──
+      // Nếu DB đang timeout/quá tải thì fail-fast 503, tuyệt đối không fallback N+1 HEAD counts.
+      let dueMap: Map<string, number> | null = null;
+      {
+        const { data: counts, error: rpcErr } = await supabase.rpc('push_actual_due_counts', {
+          p_user_ids: eligibleProfiles.map(p => p.id),
+          p_now: now,
+        });
+        if (rpcErr) {
+          if (!isMissingRpcError(rpcErr)) {
+            console.warn('[Cron/push-due] push_actual_due_counts RPC error → aborting tick:', rpcErr.message);
+            return NextResponse.json(
+              { success: false, error: 'Database temporarily busy; skipped push-due tick' },
+              { status: 503, headers: { 'Retry-After': '60', 'Cache-Control': 'no-store' } },
+            );
+          }
+          console.warn('[Cron/push-due] push_actual_due_counts RPC missing → fallback inline:', rpcErr.message);
+        } else if (counts) {
+          dueMap = new Map(
+            (counts as { user_id: string; due_count: number | string }[])
+              .map(r => [r.user_id, Number(r.due_count)])
+          );
         }
       }
 
-      // Gửi fail → rollback slot để poll sau còn cơ hội (tránh claim xong im lặng).
-      if (!sent && !isTest) {
-        const { error: rbErr } = await supabase
-          .from('profiles')
-          .update({ last_due_push_slot: prevSlot })
-          .eq('id', profile.id)
-          .eq('last_due_push_slot', newSlot);
-        if (rbErr) console.warn('[Cron/push-due] slot rollback failed:', rbErr.message);
-        else console.warn(`[Cron/push-due] send fail → rollback slot for ${profile.id.slice(0, 8)}`);
+      // Fallback: chỉ đếm từ đã học và thực sự đến hạn, khớp reviewDueCount trên UI.
+      const computeDueInline = async (profile: ProfileRow): Promise<number> => {
+        const { count: dueStarted } = await supabase
+          .from('srs_progress')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', profile.id)
+          .gt('review_count', 0)
+          .lte('next_review_date', now);
+        return dueStarted ?? 0;
+      };
+
+      const MAX_SYSTEMIC_ERRORS = 3;
+      let consecutiveSystemicErrors = 0;
+      let abortedSystemic = false;
+
+      // Xử lý 1 user: lấy dueCount (từ RPC map hoặc inline) → gửi push. Null nếu không có từ due.
+      const processUser = async (profile: ProfileRow): Promise<PushResult | null> => {
+        if (abortedSystemic) return null;
+
+        const dueCount = dueMap ? (dueMap.get(profile.id) ?? 0) : await computeDueInline(profile);
+
+        if (dueCount === 0) return null;
+
+        const prevSlot = profile.last_due_push_slot ?? null;
+        if (!isTest && inCooldown(prevSlot, runStartedAt)) {
+          return null;
+        }
+
+        // Claim optimistic: UPDATE chỉ khi last_due_push_slot vẫn = giá trị đã đọc
+        // (hoặc null). Chỉ bỏ qua claim nếu cột chưa tồn tại (42703).
+        const newSlot = makePushSlot(Date.now());
+        if (!isTest) {
+          let claimQ = supabase
+            .from('profiles')
+            .update({ last_due_push_slot: newSlot })
+            .eq('id', profile.id);
+          claimQ = prevSlot === null
+            ? claimQ.is('last_due_push_slot', null)
+            : claimQ.eq('last_due_push_slot', prevSlot);
+          const { data: claimed, error: claimErr } = await claimQ.select('id');
+          if (claimErr) {
+            if (claimErr.code !== '42703') {
+              console.warn('[Cron/push-due] dedup claim error → skipping user:', claimErr.message);
+              return null;
+            }
+            console.warn('[Cron/push-due] dedup claim skipped (missing column):', claimErr.message);
+          } else if (!claimed?.length) {
+            return null; // race / đã được nguồn khác claim
+          }
+        }
+
+        const firstName = (profile.full_name || 'bạn').split(' ').pop() || 'bạn';
+        const { title, body } = buildCopy(firstName, dueCount);
+        const tokenMap = tokensByUser.get(profile.id);
+        const prefetched: PrefetchedPushTokens = {
+          tokens: tokenMap ? Array.from(tokenMap, ([token, lastUsedAt]) => ({ token, lastUsedAt })) : [],
+          legacyFcmToken: profile.fcm_token ?? null,
+        };
+
+        const sendResult = await sendPushNotificationToUser(
+          profile.id,
+          title,
+          body,
+          '/review',
+          prefetched,
+        );
+
+        const sent = !!(sendResult as { messageId?: string } | undefined)?.messageId;
+        const isSystemic = !!(sendResult as { systemic?: boolean } | undefined)?.systemic;
+
+        if (sent) {
+          consecutiveSystemicErrors = 0;
+        } else if (isSystemic) {
+          consecutiveSystemicErrors += 1;
+          if (consecutiveSystemicErrors >= MAX_SYSTEMIC_ERRORS && !abortedSystemic) {
+            abortedSystemic = true;
+            console.error('[Cron/push-due] Aborting remaining batch after consecutive systemic FCM errors');
+          }
+        }
+
+        // Gửi fail → rollback slot để poll sau còn cơ hội (tránh claim xong im lặng).
+        if (!sent && !isTest) {
+          const { error: rbErr } = await supabase
+            .from('profiles')
+            .update({ last_due_push_slot: prevSlot })
+            .eq('id', profile.id)
+            .eq('last_due_push_slot', newSlot);
+          if (rbErr) console.warn('[Cron/push-due] slot rollback failed:', rbErr.message);
+          else console.warn(`[Cron/push-due] send fail → rollback slot for ${profile.id.slice(0, 8)}`);
+        }
+
+        return { userId: profile.id, name: profile.full_name, dueCount, sent };
+      };
+
+      const CONCURRENCY = 5;
+      const results: PushResult[] = [];
+
+      for (let i = 0; i < eligibleProfiles.length; i += CONCURRENCY) {
+        if (abortedSystemic) break;
+        const batch = eligibleProfiles.slice(i, i + CONCURRENCY);
+        const settled = await Promise.allSettled(batch.map(processUser));
+        settled.forEach((s, idx) => {
+          if (s.status === 'fulfilled') {
+            if (s.value) results.push(s.value);
+          } else {
+            const reason = s.reason instanceof Error ? s.reason.message : String(s.reason);
+            console.error(`[Cron/push-due] Error processing user ${batch[idx].id}:`, reason);
+          }
+        });
       }
 
-      return { userId: profile.id, name: profile.full_name, dueCount, sent };
+      const notified = results.filter(r => r.sent).length;
+      console.log(
+        `[Cron/push-due] Sent ${notified}/${eligibleProfiles.length} eligible (${profiles.length} total) ` +
+        `(cooldown ${COOLDOWN_MINUTES}m, VN ${targetHour}:${String(targetMinute).padStart(2, '0')})`
+      );
+
+      return NextResponse.json({
+        success: true,
+        vnHour: targetHour,
+        vnMinute: targetMinute,
+        cooldownMinutes: COOLDOWN_MINUTES,
+        page,
+        totalPages,
+        totalCandidates,
+        total: profiles.length,
+        eligible: eligibleProfiles.length,
+        notified,
+        ...(abortedSystemic ? { abortedSystemic: true } : {}),
+        results,
+      });
     };
 
-    // Chạy song song theo lô (tuần tự ~0.5-1s/user → vài chục user là timeout).
-    // Concurrency vừa phải để không nghẽn connection Supabase / quota FCM.
-    const CONCURRENCY = 15;
-    const allProfiles = profiles as ProfileRow[];
-    const results: PushResult[] = [];
-
-    for (let i = 0; i < allProfiles.length; i += CONCURRENCY) {
-      if (abortedSystemic) break;
-      const batch = allProfiles.slice(i, i + CONCURRENCY);
-      const settled = await Promise.allSettled(batch.map(processUser));
-      settled.forEach((s, idx) => {
-        if (s.status === 'fulfilled') {
-          if (s.value) results.push(s.value);
-        } else {
-          const reason = s.reason instanceof Error ? s.reason.message : String(s.reason);
-          console.error(`[Cron/push-due] Error processing user ${batch[idx].id}:`, reason);
+    if (!isTest && !paginated) {
+      const pending = runTick().finally(() => {
+        if (inFlightPushDue === pending) {
+          inFlightPushDue = null;
         }
       });
+      inFlightPushDue = pending;
+      return await pending;
     }
 
-    const notified = results.filter(r => r.sent).length;
-    console.log(
-      `[Cron/push-due] Sent ${notified}/${profiles.length} notifications ` +
-      `(cooldown ${COOLDOWN_MINUTES}m, VN ${targetHour}:${String(targetMinute).padStart(2, '0')})`
-    );
-
-    return NextResponse.json({
-      success: true,
-      vnHour: targetHour,
-      vnMinute: targetMinute,
-      cooldownMinutes: COOLDOWN_MINUTES,
-      page,
-      totalPages,
-      totalCandidates,
-      total: profiles.length,
-      notified,
-      ...(abortedSystemic ? { abortedSystemic: true } : {}),
-      results,
-    });
+    return await runTick();
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'Unknown error';
+    if (isTransientDbError(err)) {
+      console.warn('[Cron/push-due] Transient DB error:', msg);
+      return NextResponse.json(
+        { success: false, error: 'Database temporarily busy; skipped push-due tick' },
+        { status: 503, headers: { 'Retry-After': '60', 'Cache-Control': 'no-store' } },
+      );
+    }
     console.error('[Cron/push-due] Fatal error:', msg);
     return NextResponse.json({ success: false, error: msg }, { status: 500 });
   }

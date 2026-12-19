@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createServiceClient } from '@/lib/supabase-server';
+import { createServiceClient, isTransientDbError } from '@/lib/supabase-server';
 import { getClientIp } from '@/lib/api-security';
 import { cacheGet, cacheSet } from '@/lib/ttl-cache';
 import { assertScrapeQuota, QUOTA } from '@/lib/anti-scrape';
@@ -43,6 +43,10 @@ interface LookupGlobalDictRow {
 const CACHE_TTL_MS = 24 * 3600 * 1000; // 24 giờ lưu RAM
 const CACHE_HEADERS = {
   'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',
+} as const;
+const DEGRADED_CACHE_TTL_MS = 60_000;
+const DEGRADED_CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=60, stale-while-revalidate=60',
 } as const;
 
 /** Cặp vai trò hay bị gán nhầm "trái nghĩa" (teach↔learn ≠ hot↔cold). */
@@ -647,25 +651,32 @@ export async function GET(req: Request) {
 
     let gdRow: LookupGlobalDictRow | null = null;
     let prefetchedStemRows: Array<{ word: string; data?: Record<string, unknown> | null }> = [];
+    let toeicDbFailed = false;
 
     if (supabaseClient) {
       const candidateStems = getDerivationalStems(matchedToeicKey)
         .filter((s) => s !== matchedToeicKey && s.length >= 3)
         .slice(0, 5);
       try {
+        const timeoutSignal = AbortSignal.timeout(3_000);
         const [gdRes, stemRes] = await Promise.all([
           supabaseClient
             .from('global_dictionary')
             .select('word, data, tags, image_url, image_source')
             .eq('word', matchedToeicKey)
+            .abortSignal(timeoutSignal)
             .maybeSingle(),
           ramNonSelfCount < 2 && candidateStems.length > 0
             ? supabaseClient
                 .from('global_dictionary')
                 .select('word, data')
                 .in('word', candidateStems)
-            : Promise.resolve({ data: [] as Array<{ word: string; data?: Record<string, unknown> | null }> }),
+                .abortSignal(timeoutSignal)
+            : Promise.resolve({ data: [] as Array<{ word: string; data?: Record<string, unknown> | null }>, error: null }),
         ]);
+        if (gdRes.error || stemRes.error) {
+          toeicDbFailed = true;
+        }
         if (gdRes.data?.data) {
           gdRow = gdRes.data as LookupGlobalDictRow;
         }
@@ -673,6 +684,7 @@ export async function GET(req: Request) {
           prefetchedStemRows = stemRes.data as typeof prefetchedStemRows;
         }
       } catch {
+        toeicDbFailed = true;
         // Offline/test/network fallback
       }
     }
@@ -688,7 +700,7 @@ export async function GET(req: Request) {
         matchedToeicKey,
         combinedBaseFamily,
         extraData?.morphology,
-        supabaseClient,
+        toeicDbFailed ? null : supabaseClient,
         prefetchedStemRows,
       );
     } catch {
@@ -696,12 +708,14 @@ export async function GET(req: Request) {
     }
 
     const body = buildToeicCollocationPayload(matchedToeicKey, toeicEntry, familyWords, gdRow);
-    cacheSet(cacheKey, { status: 200, body }, CACHE_TTL_MS);
+    const toeicCacheTtl = toeicDbFailed ? DEGRADED_CACHE_TTL_MS : CACHE_TTL_MS;
+    const toeicCacheHeaders = toeicDbFailed ? DEGRADED_CACHE_HEADERS : CACHE_HEADERS;
+    cacheSet(cacheKey, { status: 200, body }, toeicCacheTtl);
     if (matchedToeicKey !== word) {
-      cacheSet(`dict-lookup:${matchedToeicKey}`, { status: 200, body }, CACHE_TTL_MS);
+      cacheSet(`dict-lookup:${matchedToeicKey}`, { status: 200, body }, toeicCacheTtl);
     }
     return NextResponse.json(body, {
-      headers: { ...CACHE_HEADERS, 'X-Lookup-Cache': 'HIT-TOEIC-COLLOCATION' },
+      headers: { ...toeicCacheHeaders, 'X-Lookup-Cache': 'HIT-TOEIC-COLLOCATION' },
     });
   }
 
@@ -715,28 +729,47 @@ export async function GET(req: Request) {
 
     let resolvedRow: LookupGlobalDictRow | null = null;
     let matchedDbKey = '';
+    let dbLookupFailed = false;
 
     if (supabase && allCandidateKeys.length > 0) {
-      const { data: gdRows, error } = await supabase
-        .from('global_dictionary')
-        .select('word, data, tags, image_url, image_source')
-        .in('word', allCandidateKeys);
+      try {
+        const { data: gdRows, error } = await supabase
+          .from('global_dictionary')
+          .select('word, data, tags, image_url, image_source')
+          .in('word', allCandidateKeys)
+          .abortSignal(AbortSignal.timeout(4_000));
 
-      if (error) throw error;
-
-      if (gdRows && gdRows.length > 0) {
-        const altMap = new Map(
-          gdRows
-            .filter((r) => Boolean(r && r.data))
-            .map((r) => [(r.word as string).toLowerCase().trim(), r]),
-        );
-        for (const key of allCandidateKeys) {
-          const match = altMap.get(key);
-          if (match) {
-            resolvedRow = match as LookupGlobalDictRow;
-            matchedDbKey = key;
-            break;
+        if (error) {
+          if (isTransientDbError(error)) {
+            dbLookupFailed = true;
+            console.warn('[Dictionary Lookup] Transient DB error, falling back:', error.message);
+          } else {
+            throw error;
           }
+        } else if (gdRows && gdRows.length > 0) {
+          const altMap = new Map(
+            gdRows
+              .filter((r) => Boolean(r && r.data))
+              .map((r) => [(r.word as string).toLowerCase().trim(), r]),
+          );
+          for (const key of allCandidateKeys) {
+            const match = altMap.get(key);
+            if (match) {
+              resolvedRow = match as LookupGlobalDictRow;
+              matchedDbKey = key;
+              break;
+            }
+          }
+        }
+      } catch (lookupErr) {
+        if (isTransientDbError(lookupErr)) {
+          dbLookupFailed = true;
+          console.warn(
+            '[Dictionary Lookup] Transient DB exception, falling back:',
+            lookupErr instanceof Error ? lookupErr.message : String(lookupErr),
+          );
+        } else {
+          throw lookupErr;
         }
       }
     }
@@ -758,14 +791,16 @@ export async function GET(req: Request) {
             ik,
             combinedBaseFamily,
             extraData?.morphology,
-            supabase,
+            dbLookupFailed ? null : supabase,
           ).catch(() => collectRamFamilyWords(ik, combinedBaseFamily, inflectedToeic.parentWord));
 
           const body = buildToeicCollocationPayload(ik, inflectedToeic, familyWords, matchingExtraRow);
-          cacheSet(cacheKey, { status: 200, body }, CACHE_TTL_MS);
-          cacheSet(`dict-lookup:${ik}`, { status: 200, body }, CACHE_TTL_MS);
+          const ttl = dbLookupFailed ? DEGRADED_CACHE_TTL_MS : CACHE_TTL_MS;
+          const headers = dbLookupFailed ? DEGRADED_CACHE_HEADERS : CACHE_HEADERS;
+          cacheSet(cacheKey, { status: 200, body }, ttl);
+          cacheSet(`dict-lookup:${ik}`, { status: 200, body }, ttl);
           return NextResponse.json(body, {
-            headers: { ...CACHE_HEADERS, 'X-Lookup-Cache': 'HIT-TOEIC-COLLOCATION' },
+            headers: { ...headers, 'X-Lookup-Cache': 'HIT-TOEIC-COLLOCATION' },
           });
         }
       }
@@ -777,7 +812,12 @@ export async function GET(req: Request) {
         const matchedStaticKey =
           allCandidateKeys.find((k) => Boolean(resolveStaticVocabFallback(k)?.translation)) || word;
         const pronunciations = parsePronunciations(staticFallback.ipa);
-        const familyWords = await enrichFamilyWords(matchedStaticKey, [], undefined, supabase);
+        const familyWords = await enrichFamilyWords(
+          matchedStaticKey,
+          [],
+          undefined,
+          dbLookupFailed ? null : supabase,
+        );
         const body: Record<string, unknown> = {
           success: true,
           source: 'static_curriculum_fallback',
@@ -821,12 +861,14 @@ export async function GET(req: Request) {
           wordFamily: familyWords,
           word_family: familyWords,
         };
-        cacheSet(cacheKey, { status: 200, body }, CACHE_TTL_MS);
+        const ttl = dbLookupFailed ? DEGRADED_CACHE_TTL_MS : CACHE_TTL_MS;
+        const headers = dbLookupFailed ? DEGRADED_CACHE_HEADERS : CACHE_HEADERS;
+        cacheSet(cacheKey, { status: 200, body }, ttl);
         if (matchedStaticKey !== word) {
-          cacheSet(`dict-lookup:${matchedStaticKey}`, { status: 200, body }, CACHE_TTL_MS);
+          cacheSet(`dict-lookup:${matchedStaticKey}`, { status: 200, body }, ttl);
         }
         return NextResponse.json(body, {
-          headers: { ...CACHE_HEADERS, 'X-Lookup-Cache': 'HIT-STATIC-FALLBACK' },
+          headers: { ...headers, 'X-Lookup-Cache': 'HIT-STATIC-FALLBACK' },
         });
       }
 
@@ -856,14 +898,18 @@ export async function GET(req: Request) {
         }
 
         if (extData) {
-          upsertExternalToGlobalDict(resolvedLemma, extData);
+          if (!dbLookupFailed) {
+            upsertExternalToGlobalDict(resolvedLemma, extData);
+          }
           const body = buildExternalLookupPayload(resolvedLemma, word, extData);
-          cacheSet(cacheKey, { status: 200, body }, CACHE_TTL_MS);
+          const ttl = dbLookupFailed ? DEGRADED_CACHE_TTL_MS : CACHE_TTL_MS;
+          const headers = dbLookupFailed ? DEGRADED_CACHE_HEADERS : CACHE_HEADERS;
+          cacheSet(cacheKey, { status: 200, body }, ttl);
           if (resolvedLemma !== word) {
-            cacheSet(`dict-lookup:${resolvedLemma}`, { status: 200, body }, CACHE_TTL_MS);
+            cacheSet(`dict-lookup:${resolvedLemma}`, { status: 200, body }, ttl);
           }
           return NextResponse.json(body, {
-            headers: { ...CACHE_HEADERS, 'X-Lookup-Cache': 'MISS-EXTERNAL' },
+            headers: { ...headers, 'X-Lookup-Cache': 'MISS-EXTERNAL' },
           });
         }
       }
@@ -887,14 +933,30 @@ export async function GET(req: Request) {
               translation: translatedText,
               translatedText,
             };
-            cacheSet(`dict-lookup:tr:${word}`, { status: 200, body }, CACHE_TTL_MS);
+            const ttl = dbLookupFailed ? DEGRADED_CACHE_TTL_MS : CACHE_TTL_MS;
+            const headers = dbLookupFailed ? DEGRADED_CACHE_HEADERS : CACHE_HEADERS;
+            cacheSet(`dict-lookup:tr:${word}`, { status: 200, body }, ttl);
             return NextResponse.json(body, {
-              headers: { ...CACHE_HEADERS, 'X-Lookup-Cache': 'MISS-TRANSLATE' },
+              headers: { ...headers, 'X-Lookup-Cache': 'MISS-TRANSLATE' },
             });
           }
         } catch {
           // Graceful fallthrough to 404
         }
+      }
+
+      if (dbLookupFailed) {
+        return NextResponse.json(
+          { success: false, error: 'Dictionary service temporarily busy. Please retry.' },
+          {
+            status: 503,
+            headers: {
+              'Retry-After': '5',
+              'Cache-Control': 'no-store',
+              'X-Lookup-Cache': 'ERROR',
+            },
+          },
+        );
       }
 
       // Tìm kiếm gợi ý sửa lỗi gõ sai chính tả từ 40,860 từ trong RAM

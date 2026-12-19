@@ -16,6 +16,7 @@ type Body = {
   email?: string;
   password?: string;
   fullName?: string;
+  role?: string;
   /** Honeypot — bot điền field ẩn */
   website?: string;
 };
@@ -123,7 +124,8 @@ export async function POST(req: Request) {
 
     const verifier = serverAuth.verifier();
     if (!verifier) return NextResponse.json({ error: 'Verification temporarily unavailable' }, { status: 503, headers: PRIVATE_SESSION_HEADERS });
-    const flow = await createAuthFlow({ verifier, next: '/auth?confirmed=1', kind: 'signup' });
+    const confirmTarget = body.role === 'teacher' ? '/auth?confirmed=1&role=teacher' : '/auth?confirmed=1';
+    const flow = await createAuthFlow({ verifier, next: confirmTarget, kind: 'signup' });
     return NextResponse.json({
       success: true,
       verificationRequired: true,

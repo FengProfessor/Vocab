@@ -87,6 +87,16 @@ export function invalidateServerWordSummaryCache(userId: string): void {
 }
 
 /**
+ * Xóa toàn bộ cache scope lớp học (RAM) + enrollment + word summary cho một user
+ * khi user tham gia/rời lớp hoặc vừa tạo personal classroom mới.
+ */
+export function invalidateUserClassroomScopeCache(userId: string): void {
+  cacheDelete(`user-cls-scope:${userId}`);
+  cacheDelete(`student-enrollments:${userId}`);
+  invalidateServerWordSummaryCache(userId);
+}
+
+/**
  * Xóa cache word summary của giáo viên/người thao tác và toàn bộ học sinh đang enrolled
  * trong lớp khi kho từ của lớp có thay đổi.
  */

@@ -1,7 +1,7 @@
 import { sessionErrorResponse } from '@/lib/session-response';
 import { NextResponse } from 'next/server';
 import { type DictionaryData, type SRSProgress, type Word, type WordFamilyEntry } from '@/lib/supabase';
-import { createServiceClient } from '@/lib/supabase-server';
+import { createServiceClient, isMissingRpcError, isTransientDbError } from '@/lib/supabase-server';
 import { enrichWord as performAIEnrichment } from '@/lib/ai-enrich';
 import { resolveWordImage } from '@/lib/image-pipeline';
 import { stabilityToLevel, reviewCountToLevel } from '@/lib/srs';
@@ -15,7 +15,7 @@ import { rateLimitUnavailableResponse,
 } from '@/lib/api-security';
 import { assertScrapeQuota, QUOTA } from '@/lib/anti-scrape';
 import { checkWordSaveQuota, resolveUserPlanInfo, recordWordSaved } from '@/lib/entitlement-server';
-import { cacheGet, cacheSet, invalidateClassroomWordSummaryCaches, invalidateServerWordSummaryCache } from '@/lib/ttl-cache';
+import { cacheGet, cacheSet, invalidateClassroomWordSummaryCaches, invalidateServerWordSummaryCache, invalidateUserClassroomScopeCache } from '@/lib/ttl-cache';
 import { aggregateWordSummaries, mergeAndDedupeNewWords } from '@/lib/unified-student-words';
 import { parseIpa } from '@/lib/study';
 import { isWordValidForReview, deduplicateReviewWords } from '@/lib/review-queue';
@@ -191,8 +191,13 @@ async function getOrCreatePersonalClassroom(supabase: ReturnType<typeof createSe
 
   if (error) throw new Error(`Cannot create personal classroom: ${error.message}`);
   cacheSet(cacheKey, created.id as string, 10 * 60_000);
+  invalidateUserClassroomScopeCache(userId);
   return created.id as string;
 }
+
+type ClassroomScope = { classroomIds: string[]; personalClassroomId: string | null };
+const inFlightClassroomScopes = new Map<string, Promise<ClassroomScope>>();
+const CLASSROOM_SCOPE_TTL_MS = 60_000;
 
 /**
  * Helper: Lấy danh sách ID các lớp học học sinh được phép học mặc định:
@@ -202,21 +207,45 @@ async function getOrCreatePersonalClassroom(supabase: ReturnType<typeof createSe
 async function getUserClassroomScope(
   supabase: ReturnType<typeof createServiceClient>,
   userId: string,
-): Promise<{ classroomIds: string[]; personalClassroomId: string | null }> {
-  const [{ data: personalClass }, { data: enrolledClasses }] = await Promise.all([
-    supabase.from('classrooms').select('id').eq('teacher_id', userId).eq('name', '__personal__').maybeSingle(),
-    supabase.from('enrollments').select('classroom_id').eq('student_id', userId),
-  ]);
-  const personalClassroomId = (personalClass?.id as string | undefined) ?? null;
-  const cids = new Set<string>();
-  if (personalClassroomId) cids.add(personalClassroomId);
-  (enrolledClasses || []).forEach((e) => {
-    if (e.classroom_id) cids.add(e.classroom_id as string);
-  });
-  return {
-    classroomIds: Array.from(cids),
-    personalClassroomId,
-  };
+): Promise<ClassroomScope> {
+  const cacheKey = `user-cls-scope:${userId}`;
+  const cached = cacheGet<ClassroomScope>(cacheKey);
+  if (cached) return cached;
+
+  const existing = inFlightClassroomScopes.get(userId);
+  if (existing) return existing;
+
+  const promise = (async () => {
+    try {
+      const [
+        { data: personalClass, error: personalErr },
+        { data: enrolledClasses, error: enrolledErr },
+      ] = await Promise.all([
+        supabase.from('classrooms').select('id').eq('teacher_id', userId).eq('name', '__personal__').maybeSingle(),
+        supabase.from('enrollments').select('classroom_id').eq('student_id', userId),
+      ]);
+      if (personalErr) throw personalErr;
+      if (enrolledErr) throw enrolledErr;
+
+      const personalClassroomId = (personalClass?.id as string | undefined) ?? null;
+      const cids = new Set<string>();
+      if (personalClassroomId) cids.add(personalClassroomId);
+      (enrolledClasses || []).forEach((e) => {
+        if (e.classroom_id) cids.add(e.classroom_id as string);
+      });
+      const scope: ClassroomScope = {
+        classroomIds: Array.from(cids),
+        personalClassroomId,
+      };
+      cacheSet(cacheKey, scope, CLASSROOM_SCOPE_TTL_MS);
+      return scope;
+    } finally {
+      inFlightClassroomScopes.delete(userId);
+    }
+  })();
+
+  inFlightClassroomScopes.set(userId, promise);
+  return promise;
 }
 
 async function getUserClassroomIds(
@@ -387,7 +416,7 @@ async function fetchWordSummaryCounts(
           reviewDueCount: 0,
           levelCounts: [0, 0, 0, 0, 0, 0],
         };
-        cacheSet(cacheKey, emptyResult, includeLevels ? 60_000 : 30_000);
+        cacheSet(cacheKey, emptyResult, includeLevels ? 120_000 : 60_000);
         return emptyResult;
       }
 
@@ -428,8 +457,13 @@ async function fetchWordSummaryCounts(
             parsedSummaries.length === 1
               ? parsedSummaries[0]
               : aggregateWordSummaries(parsedSummaries);
-          cacheSet(cacheKey, result, includeLevels ? 60_000 : 30_000);
+          cacheSet(cacheKey, result, includeLevels ? 120_000 : 60_000);
           return result;
+        }
+      } else {
+        const firstErr = rpcResults.find((res) => res.error)?.error;
+        if (firstErr && !isMissingRpcError(firstErr)) {
+          throw firstErr;
         }
       }
 
@@ -1080,20 +1114,22 @@ export async function GET(req: Request): Promise<NextResponse> {
       personalClassroomId = personalId;
       targetClassroomIds = [personalId];
     } else if (classroomId) {
-      const { data: cls } = await supabase
+      const { data: cls, error: clsErr } = await supabase
         .from('classrooms')
         .select('teacher_id')
         .eq('id', classroomId)
         .maybeSingle();
+      if (clsErr) throw clsErr;
       const isTeacher = cls?.teacher_id === userId;
-      const { data: enrolled } = isTeacher
-        ? { data: true }
+      const { data: enrolled, error: enrolledErr } = isTeacher
+        ? { data: true, error: null }
         : await supabase
             .from('enrollments')
             .select('id')
             .eq('classroom_id', classroomId)
             .eq('student_id', userId)
             .maybeSingle();
+      if (enrolledErr) throw enrolledErr;
       if (!isTeacher && !enrolled) return unauthorized();
       targetClassroomIds = [classroomId];
     } else {
@@ -1247,6 +1283,11 @@ export async function GET(req: Request): Promise<NextResponse> {
             JSON.stringify({ success: true, data: enriched, classroomId: responseClassroomId, total: enriched.length }),
             { headers: { 'Cache-Control': 'no-store, must-revalidate, max-age=0' } },
           );
+        } else {
+          const firstDueErr = rpcResults.find((res) => res.error)?.error;
+          if (firstDueErr && !isMissingRpcError(firstDueErr)) {
+            throw firstDueErr;
+          }
         }
       }
 
@@ -1419,6 +1460,8 @@ export async function GET(req: Request): Promise<NextResponse> {
               JSON.stringify({ success: true, data: enriched, classroomId: responseClassroomId, total: enriched.length }),
               { headers: { 'Cache-Control': 'no-store, must-revalidate, max-age=0' } },
             );
+          } else if (rpcErr && !isMissingRpcError(rpcErr)) {
+            throw rpcErr;
           }
         } else {
           const newRpcResults = await Promise.all(
@@ -1479,6 +1522,11 @@ export async function GET(req: Request): Promise<NextResponse> {
               JSON.stringify({ success: true, data: merged, classroomId: responseClassroomId, total: merged.length }),
               { headers: { 'Cache-Control': 'no-store, must-revalidate, max-age=0' } },
             );
+          } else {
+            const firstNewErr = newRpcResults.find((res) => res.error)?.error;
+            if (firstNewErr && !isMissingRpcError(firstNewErr)) {
+              throw firstNewErr;
+            }
           }
         }
       }
@@ -1501,7 +1549,8 @@ export async function GET(req: Request): Promise<NextResponse> {
         let idQuery = supabase
           .from('words')
           .select('id, word, classroom_id, created_at, src:dictionary_data->>source')
-          .order('created_at', { ascending: false });
+          .order('created_at', { ascending: false })
+          .limit(1000);
         idQuery =
           targetClassroomIds.length === 1
             ? idQuery.eq('classroom_id', targetClassroomIds[0])
@@ -2038,6 +2087,13 @@ export async function GET(req: Request): Promise<NextResponse> {
       : typeof error === 'object' && error !== null && 'message' in error
         ? String((error as { message?: unknown }).message)
         : 'Unknown error';
+    if (isTransientDbError(error)) {
+      console.warn('GET /api/words transient DB failure:', msg);
+      return NextResponse.json(
+        { success: false, error: 'Database temporarily busy. Please retry.' },
+        { status: 503, headers: { 'Retry-After': '5', 'Cache-Control': 'no-store' } },
+      );
+    }
     console.error('GET /api/words Error:', msg, error);
     return NextResponse.json({ success: false, error: msg }, { status: 500 });
   }

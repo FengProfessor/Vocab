@@ -24,7 +24,7 @@ type StepRow = { step_id: string; status: string; score: number | null; complete
  */
 export async function GET(req: NextRequest) {
   try {
-    const auth = await getAuthUser(req);
+    const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth) return unauthorized();
     const supabase = createServiceClient();
 
