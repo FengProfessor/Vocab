@@ -1,5 +1,5 @@
 /**
- * Apply P0 security/billing migrations to production Postgres.
+ * Apply P0 security/billing/performance migrations to production Postgres.
  *
  * Requires one of:
  *   DATABASE_URL / SUPABASE_DB_URL
@@ -33,26 +33,55 @@ function loadEnvFile(filePath) {
 loadEnvFile(path.join(root, '.env.local'));
 loadEnvFile(path.join(root, '.env'));
 
-function buildConnectionString() {
-  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
-  if (process.env.SUPABASE_DB_URL) return process.env.SUPABASE_DB_URL;
+function buildConnectionCandidates() {
+  let primary = process.env.DATABASE_URL || process.env.SUPABASE_DB_URL || '';
+  if (!primary) {
+    const password = process.env.SUPABASE_DB_PASSWORD;
+    if (!password) return [];
 
-  const password = process.env.SUPABASE_DB_PASSWORD;
-  if (!password) return null;
+    const ref =
+      process.env.SUPABASE_PROJECT_REF ||
+      (process.env.NEXT_PUBLIC_SUPABASE_URL || '')
+        .replace('https://', '')
+        .split('.')[0];
+    const region = process.env.SUPABASE_DB_REGION || 'ap-southeast-1';
+    const user = `postgres.${ref}`;
+    const host =
+      process.env.SUPABASE_DB_POOLER_HOST ||
+      `aws-1-${region}.pooler.supabase.com`;
+    primary = `postgresql://${user}:${encodeURIComponent(password)}@${host}:5432/postgres`;
+  }
 
-  const ref =
-    process.env.SUPABASE_PROJECT_REF ||
-    (process.env.NEXT_PUBLIC_SUPABASE_URL || '')
-      .replace('https://', '')
-      .split('.')[0];
-  // Project LingoPro pooler is aws-1 (not aws-0). Override with SUPABASE_DB_POOLER_HOST.
-  const region = process.env.SUPABASE_DB_REGION || 'ap-southeast-1';
-  const user = `postgres.${ref}`;
-  const host =
-    process.env.SUPABASE_DB_POOLER_HOST ||
-    `aws-1-${region}.pooler.supabase.com`;
-  return `postgresql://${user}:${encodeURIComponent(password)}@${host}:6543/postgres`;
+  const candidates = [];
+  // Prefer Session Pooler (:5432) for DDL migrations on Supavisor, with :6543 fallback
+  if (primary.includes('.pooler.supabase.com:6543')) {
+    candidates.push(primary.replace('.pooler.supabase.com:6543', '.pooler.supabase.com:5432'));
+    candidates.push(primary);
+  } else if (primary.includes('.pooler.supabase.com:5432')) {
+    candidates.push(primary);
+    candidates.push(primary.replace('.pooler.supabase.com:5432', '.pooler.supabase.com:6543'));
+  } else {
+    candidates.push(primary);
+  }
+  return candidates;
 }
+
+function isTransientPoolerError(err) {
+  const msg = String(err?.message || '');
+  return (
+    /authentication did not complete within/i.test(msg) ||
+    /Failed to connect to database/i.test(msg) ||
+    /Connection terminated/i.test(msg) ||
+    /timeout expired/i.test(msg) ||
+    /Circuit breaker/i.test(msg) ||
+    /ETIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN/i.test(msg) ||
+    err?.code === '57P01' ||
+    err?.code === '08006' ||
+    err?.code === '08001'
+  );
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const MIGRATIONS = [
   'supabase/migrations/20260710_security_hardening.sql',
@@ -75,19 +104,11 @@ const MIGRATIONS = [
   'supabase/migrations/20261219_teacher_dashboard_perf.sql',
 ];
 
-async function main() {
-  const cs = buildConnectionString();
-  if (!cs) {
-    console.error('[ApplyMigrations] Missing DATABASE_URL or SUPABASE_DB_PASSWORD');
-    console.error('  Set SUPABASE_DB_PASSWORD from Supabase Dashboard → Project Settings → Database');
-    process.exit(2);
-  }
-
-  console.log('[ApplyMigrations] dryRun=', dryRun);
+async function runWithClient(cs) {
   const client = new pg.Client({
     connectionString: cs,
     ssl: { rejectUnauthorized: false },
-    connectionTimeoutMillis: 15_000,
+    connectionTimeoutMillis: 30_000,
   });
 
   await client.connect();
@@ -97,40 +118,53 @@ async function main() {
     if (!dryRun) {
       await client.query('begin');
       try {
-        // Transaction lock hoạt động cả với Supabase transaction pooler (port 6543).
         await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['lingopro-app-migrations']);
-        await client.query(fs.readFileSync(
-          path.join(root, 'supabase/migrations/20260924_migration_history.sql'),
-          'utf8',
-        ));
+        await client.query(
+          fs.readFileSync(path.join(root, 'supabase/migrations/20260924_migration_history.sql'), 'utf8'),
+        );
         await client.query('commit');
       } catch (err) {
-        await client.query('rollback');
+        await client.query('rollback').catch(() => {});
         throw err;
       }
     }
+
     const { rows: historyTable } = await client.query(
       "SELECT to_regclass('app_migrations.applied') AS name",
     );
 
+    const appliedMap = new Map();
+    if (historyTable[0]?.name) {
+      const { rows: allApplied } = await client.query(
+        'SELECT filename, checksum FROM app_migrations.applied',
+      );
+      for (const row of allApplied) {
+        appliedMap.set(row.filename, row.checksum);
+      }
+    }
+
     for (const rel of MIGRATIONS) {
       const full = path.join(root, rel);
       const sql = fs.readFileSync(full, 'utf8');
-      // Checkout Windows có CRLF; checksum phải giống runner Linux dùng LF.
       const checksum = createHash('sha256').update(sql.replace(/\r\n/g, '\n')).digest('hex');
+      const existingChecksum = appliedMap.get(rel);
+
       if (dryRun) {
-        const recorded = historyTable[0].name
-          ? await client.query(
-            'SELECT checksum FROM app_migrations.applied WHERE filename = $1',
-            [rel],
-          )
-          : { rows: [] };
-        if (recorded.rows.length > 0 && recorded.rows[0].checksum !== checksum) {
+        if (existingChecksum && existingChecksum !== checksum) {
           throw new Error(`Migration checksum changed after apply: ${rel}`);
         }
-        console.log(`[ApplyMigrations] ${recorded.rows.length > 0 ? 'APPLIED' : 'PENDING'} ${rel}`);
+        console.log(`[ApplyMigrations] ${existingChecksum ? 'APPLIED' : 'PENDING'} ${rel}`);
         continue;
       }
+
+      if (existingChecksum) {
+        if (existingChecksum !== checksum) {
+          throw new Error(`Migration checksum changed after apply: ${rel}`);
+        }
+        console.log(`[ApplyMigrations] SKIP already applied: ${rel}`);
+        continue;
+      }
+
       await client.query('begin');
       try {
         await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['lingopro-app-migrations']);
@@ -143,6 +177,7 @@ async function main() {
             throw new Error(`Migration checksum changed after apply: ${rel}`);
           }
           await client.query('commit');
+          appliedMap.set(rel, rows[0].checksum);
           console.log(`[ApplyMigrations] SKIP already applied: ${rel}`);
           continue;
         }
@@ -153,9 +188,10 @@ async function main() {
           [rel, checksum],
         );
         await client.query('commit');
+        appliedMap.set(rel, checksum);
         console.log(`[ApplyMigrations] OK ${rel}`);
       } catch (err) {
-        await client.query('rollback');
+        await client.query('rollback').catch(() => {});
         console.error(`[ApplyMigrations] FAIL ${rel}:`, err.message);
         throw err;
       }
@@ -163,14 +199,13 @@ async function main() {
 
     if (dryRun) return;
 
-    // Post-apply probes
     const probes = [
       `select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace
        where n.nspname='public' and proname in
-       ('confirm_paid_order','claim_onboarding_xp','claim_teacher_role','award_xp','get_word_level_counts','get_due_words_list','get_new_words_list','get_word_summary','fn_resolve_referral_code')
+       ('confirm_paid_order','claim_onboarding_xp','claim_teacher_role','award_xp','get_word_level_counts','get_due_words_list','get_new_words_list','get_word_summary','fn_resolve_referral_code','get_classroom_assigned_progress_counts','get_students_latest_quizzes')
        order by 1`,
       `select indexname from pg_indexes where schemaname='public' and indexname in
-       ('idx_words_added_by_created','idx_srs_user_word','idx_words_classroom_word_lower','idx_words_classroom_created','idx_srs_user_next_review','idx_words_word_lower')
+       ('idx_words_added_by_created','idx_srs_user_word','idx_words_classroom_word_lower','idx_words_classroom_created','idx_srs_user_next_review','idx_words_word_lower','idx_enrollments_classroom_student','idx_quiz_results_classroom_user')
        order by 1`,
     ];
     for (const q of probes) {
@@ -178,10 +213,47 @@ async function main() {
       console.log('[ApplyMigrations] probe results:', rows);
     }
   } finally {
-    await client.end();
+    await client.end().catch(() => {});
+  }
+}
+
+async function main() {
+  const candidates = buildConnectionCandidates();
+  if (candidates.length === 0) {
+    console.error('[ApplyMigrations] Missing DATABASE_URL or SUPABASE_DB_PASSWORD');
+    console.error('  Set SUPABASE_DB_PASSWORD from Supabase Dashboard → Project Settings → Database');
+    process.exit(2);
   }
 
-  console.log('[ApplyMigrations] done');
+  console.log('[ApplyMigrations] dryRun=', dryRun);
+
+  const maxAttempts = 4;
+  let lastErr = null;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const cs = candidates[(attempt - 1) % candidates.length];
+    const portLabel = cs.includes(':5432') ? 'session-pooler:5432' : cs.includes(':6543') ? 'tx-pooler:6543' : 'direct';
+    try {
+      if (attempt > 1) {
+        console.log(`[ApplyMigrations] Retry attempt ${attempt}/${maxAttempts} via ${portLabel}...`);
+      }
+      await runWithClient(cs);
+      console.log('[ApplyMigrations] done');
+      return;
+    } catch (err) {
+      lastErr = err;
+      if (!isTransientPoolerError(err) || attempt === maxAttempts) {
+        throw err;
+      }
+      const delayMs = attempt * 2000;
+      console.warn(
+        `[ApplyMigrations] Transient DB pooler error on ${portLabel} (${err.message}); retrying in ${delayMs}ms...`,
+      );
+      await sleep(delayMs);
+    }
+  }
+
+  throw lastErr;
 }
 
 main().catch((err) => {

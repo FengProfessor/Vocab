@@ -20,9 +20,7 @@ CREATE INDEX IF NOT EXISTS idx_quiz_results_classroom_user
   ON public.quiz_results (classroom_id, user_id);
 
 -- 2. Rewrite public.student_progress without words x quiz_results Cartesian product
-DROP VIEW IF EXISTS public.student_progress;
-
-CREATE VIEW public.student_progress
+CREATE OR REPLACE VIEW public.student_progress
 WITH (security_invoker = true)
 AS
 WITH stats AS (
