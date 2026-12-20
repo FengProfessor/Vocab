@@ -1,21 +1,19 @@
 import type { LookupAddress, LookupOptions } from 'node:dns';
 import type { LookupFunction } from 'node:net';
 
-const GLOBAL_PATCH_KEY = '__lingoproUpstreamKeepAliveInstalled';
+const GLOBAL_PATCH_KEY = '__lingoproUndiciPoolConfigured';
 
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs' && typeof process.env.NEXT_RUNTIME !== 'undefined') {
     return;
   }
-  const g = globalThis as Record<string, unknown>;
+  const g = globalThis as Record<string | symbol, unknown>;
   if (g[GLOBAL_PATCH_KEY]) return;
   g[GLOBAL_PATCH_KEY] = true;
 
   const dns = await import('node:dns');
   const net = await import('node:net');
   const https = await import('node:https');
-  const tls = await import('node:tls');
-  const zlib = await import('node:zlib');
 
   try {
     dns.setDefaultResultOrder('ipv4first');
@@ -26,51 +24,63 @@ export async function register() {
       net.setDefaultAutoSelectFamilyAttemptTimeout(1500);
     }
   } catch {
-    // Ignore in restricted environments
+    // Ignore in restricted runtimes
   }
 
-  interface HealthyIpEntry {
-    ip: string;
+  interface RankedIpsEntry {
+    orderedIps: string[];
     expiresAt: number;
   }
 
-  const healthyIpCache = new Map<string, HealthyIpEntry>();
-  const inFlightProbes = new Map<string, Promise<string | null>>();
+  const rankedIpCache = new Map<string, RankedIpsEntry>();
+  const inFlightProbes = new Map<string, Promise<string[]>>();
 
-  const probeTlsIpv4 = (hostname: string, ip: string, timeoutMs = 2800): Promise<string> =>
+  const probeHttpsL7 = (hostname: string, ip: string, pathStr: string, timeoutMs = 3000): Promise<string> =>
     new Promise((resolve, reject) => {
-      const socket = tls.connect({
-        host: ip,
-        port: 443,
-        servername: hostname,
-        rejectUnauthorized: true,
-      });
       let settled = false;
+      const req = https.request(
+        {
+          host: ip,
+          port: 443,
+          path: pathStr,
+          method: 'GET',
+          servername: hostname,
+          agent: false,
+          headers: {
+            Host: hostname,
+            Connection: 'close',
+          },
+        },
+        (res) => {
+          res.resume();
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            resolve(ip);
+          }
+        },
+      );
       const timer = setTimeout(() => {
-        if (settled) return;
-        settled = true;
-        socket.destroy();
-        reject(new Error(`TLS probe timeout for ${ip}`));
+        if (!settled) {
+          settled = true;
+          req.destroy();
+          reject(new Error(`L7 probe timeout for ${ip}`));
+        }
       }, timeoutMs);
       timer.unref?.();
 
-      socket.once('secureConnect', () => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        socket.end();
-        resolve(ip);
+      req.on('error', (err) => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          req.destroy();
+          reject(err);
+        }
       });
-      socket.once('error', (err) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        socket.destroy();
-        reject(err);
-      });
+      req.end();
     });
 
-  const refreshFastestIpv4 = async (hostname: string): Promise<string | null> => {
+  const rankHostIpv4s = async (hostname: string): Promise<string[]> => {
     const existing = inFlightProbes.get(hostname);
     if (existing) return existing;
 
@@ -84,16 +94,22 @@ export async function register() {
           ips = lookedUp.map((entry) => entry.address);
         }
         const uniqueIps = [...new Set(ips.filter(Boolean))];
-        if (uniqueIps.length === 0) return null;
-        if (uniqueIps.length === 1) {
-          healthyIpCache.set(hostname, { ip: uniqueIps[0], expiresAt: Date.now() + 90_000 });
-          return uniqueIps[0];
+        if (uniqueIps.length <= 1) {
+          if (uniqueIps.length === 1) {
+            rankedIpCache.set(hostname, { orderedIps: uniqueIps, expiresAt: Date.now() + 90_000 });
+          }
+          return uniqueIps;
         }
-        const winner = await Promise.any(uniqueIps.map((ip) => probeTlsIpv4(hostname, ip)));
-        healthyIpCache.set(hostname, { ip: winner, expiresAt: Date.now() + 90_000 });
-        return winner;
+
+        const probePath = hostname.endsWith('.supabase.co') ? '/auth/v1/health' : '/';
+        const winner = await Promise.any(
+          uniqueIps.map((ip) => probeHttpsL7(hostname, ip, probePath)),
+        );
+        const orderedIps = [winner, ...uniqueIps.filter((ip) => ip !== winner)];
+        rankedIpCache.set(hostname, { orderedIps, expiresAt: Date.now() + 90_000 });
+        return orderedIps;
       } catch {
-        return null;
+        return [];
       } finally {
         inFlightProbes.delete(hostname);
       }
@@ -114,292 +130,92 @@ export async function register() {
     options: LookupOptions,
     callback: LookupCallback,
   ): void => {
-    const cached = healthyIpCache.get(hostname);
-    if (cached && cached.expiresAt > Date.now()) {
+    const isManaged = hostname.endsWith('.supabase.co') || hostname.endsWith('.upstash.io');
+    const cached = isManaged ? rankedIpCache.get(hostname) : undefined;
+    if (cached && cached.expiresAt > Date.now() && cached.orderedIps.length > 0) {
       if (options?.all) {
-        callback(null, [{ address: cached.ip, family: 4 }]);
+        callback(
+          null,
+          cached.orderedIps.map((address) => ({ address, family: 4 })),
+        );
       } else {
-        callback(null, cached.ip, 4);
+        callback(null, cached.orderedIps[0], 4);
       }
       return;
     }
-    void refreshFastestIpv4(hostname);
+
+    if (isManaged) {
+      void rankHostIpv4s(hostname);
+    }
+
     if (options?.all) {
-      dns.lookup(hostname, { all: true, family: 4 }, (err, addresses) => {
-        if (err) {
-          dns.lookup(hostname, { all: true }, (err2, addresses2) => callback(err2, addresses2));
-          return;
-        }
-        callback(null, addresses);
-      });
+      dns.lookup(hostname, { all: true }, (err, addresses) => callback(err, addresses));
     } else {
-      dns.lookup(hostname, { family: 4 }, (err, address, family) => {
-        if (err) {
-          dns.lookup(hostname, (err2, address2, family2) => callback(err2, address2, family2));
-          return;
-        }
-        callback(null, address, family);
-      });
+      dns.lookup(hostname, (err, address, family) => callback(err, address, family));
     }
   };
 
-  const upstreamAgent = new https.Agent({
-    keepAlive: true,
-    keepAliveMsecs: 15_000,
-    maxSockets: 64,
-    maxFreeSockets: 16,
-    timeout: 65_000,
-    scheduling: 'lifo',
-    lookup: smartIpv4Lookup,
-  });
-
-  const isManagedUpstreamHost = (hostname: string): boolean =>
-    hostname.endsWith('.supabase.co') || hostname.endsWith('.upstash.io');
-
-  const decompressBody = (buf: Buffer, encoding: string | undefined): Buffer => {
-    if (!encoding || buf.length === 0) return buf;
-    const norm = encoding.trim().toLowerCase();
-    if (norm === 'gzip' || norm === 'x-gzip') return zlib.gunzipSync(buf);
-    if (norm === 'br') return zlib.brotliDecompressSync(buf);
-    if (norm === 'deflate') return zlib.inflateSync(buf);
-    return buf;
-  };
-
-  const executeHttpsRequest = (
-    url: URL,
-    method: string,
-    outHeaders: Record<string, string>,
-    bodyBuf: Buffer | null,
-    signal: AbortSignal | null | undefined,
-    allowReusedRetry: boolean,
-  ): Promise<Response> =>
-    new Promise((resolve, reject) => {
-      if (signal?.aborted) {
-        reject(signal.reason ?? new DOMException('The operation was aborted.', 'AbortError'));
-        return;
-      }
-
-      let settled = false;
-      const req = https.request(
-        {
-          protocol: 'https:',
-          hostname: url.hostname,
-          port: url.port ? Number(url.port) : 443,
-          path: `${url.pathname}${url.search}`,
-          method,
-          headers: outHeaders,
-          servername: url.hostname,
-          agent: upstreamAgent,
-        },
-        (res) => {
-          const chunks: Buffer[] = [];
-          res.on('data', (chunk: Buffer) => {
-            chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-          });
-          res.on('end', () => {
-            if (settled) return;
-            settled = true;
-            cleanup();
-            try {
-              const status = res.statusCode ?? 502;
-              const rawBuf = Buffer.concat(chunks);
-              const contentEncoding =
-                typeof res.headers['content-encoding'] === 'string'
-                  ? res.headers['content-encoding']
-                  : undefined;
-              const decoded = decompressBody(rawBuf, contentEncoding);
-
-              const respHeaders = new Headers();
-              for (const [key, val] of Object.entries(res.headers)) {
-                if (val === undefined) continue;
-                const lower = key.toLowerCase();
-                if (
-                  contentEncoding &&
-                  (lower === 'content-encoding' ||
-                    lower === 'content-length' ||
-                    lower === 'transfer-encoding')
-                ) {
-                  continue;
-                }
-                if (Array.isArray(val)) {
-                  for (const item of val) respHeaders.append(key, item);
-                } else {
-                  respHeaders.set(key, val);
-                }
-              }
-
-              const isNullBody =
-                status === 101 ||
-                status === 204 ||
-                status === 205 ||
-                status === 304 ||
-                method === 'HEAD';
-              resolve(
-                new Response(isNullBody ? null : new Uint8Array(decoded), {
-                  status,
-                  statusText: res.statusMessage || '',
-                  headers: respHeaders,
-                }),
-              );
-            } catch (err) {
-              reject(err);
-            }
-          });
-          res.on('error', (err) => {
-            if (settled) return;
-            settled = true;
-            cleanup();
-            reject(err);
-          });
-        },
-      );
-
-      const onAbort = () => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        const reason = signal?.reason ?? new DOMException('The operation was aborted.', 'AbortError');
-        healthyIpCache.delete(url.hostname);
-        void refreshFastestIpv4(url.hostname);
-        req.destroy();
-        reject(reason);
-      };
-
-      const cleanup = () => {
-        if (signal) signal.removeEventListener('abort', onAbort);
-      };
-
-      if (signal) {
-        signal.addEventListener('abort', onAbort, { once: true });
-      }
-
-      req.on('error', (err: NodeJS.ErrnoException) => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-
-        if (allowReusedRetry && req.reusedSocket && !signal?.aborted) {
-          executeHttpsRequest(url, method, outHeaders, bodyBuf, signal, false).then(resolve, reject);
-          return;
-        }
-
-        healthyIpCache.delete(url.hostname);
-        void refreshFastestIpv4(url.hostname);
-        reject(err);
-      });
-
-      if (bodyBuf && bodyBuf.byteLength > 0) {
-        req.write(bodyBuf);
-      }
-      req.end();
-    });
-
-  const originalFetch = globalThis.fetch;
-
-  const managedFetch: typeof fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-    let targetUrlStr: string;
-    if (typeof input === 'string') {
-      targetUrlStr = input;
-    } else if (input instanceof URL) {
-      targetUrlStr = input.toString();
-    } else {
-      targetUrlStr = input.url;
-    }
-
-    let parsedUrl: URL | null = null;
-    if (targetUrlStr.startsWith('https://')) {
-      try {
-        parsedUrl = new URL(targetUrlStr);
-      } catch {
-        parsedUrl = null;
+  // Trigger lazy undici initialization in Node 20/22/24 and upgrade global Agent keep-alive from 4s -> 55s
+  try {
+    void new Response('ok');
+    const dispatcherSym = Object.getOwnPropertySymbols(globalThis).find((sym) =>
+      String(sym).includes('undici.globalDispatcher'),
+    );
+    if (dispatcherSym) {
+      const currentDispatcher = g[dispatcherSym] as { constructor?: new (opts: Record<string, unknown>) => unknown } | undefined;
+      const AgentConstructor = currentDispatcher?.constructor;
+      if (typeof AgentConstructor === 'function' && AgentConstructor.name === 'Agent') {
+        g[dispatcherSym] = new AgentConstructor({
+          keepAliveTimeout: 55_000,
+          keepAliveMaxTimeout: 120_000,
+          connections: 64,
+          pipelining: 1,
+          connect: {
+            timeout: 12_000,
+            autoSelectFamily: true,
+            autoSelectFamilyAttemptTimeout: 1500,
+            lookup: smartIpv4Lookup,
+          },
+        });
       }
     }
+  } catch {
+    // Fallback gracefully to default Node fetch dispatcher
+  }
 
-    if (!parsedUrl || !isManagedUpstreamHost(parsedUrl.hostname)) {
-      return originalFetch(input, init);
-    }
-
-    const reqObj = input instanceof Request && !init ? input : new Request(input, init);
-    const method = reqObj.method.toUpperCase();
-    const signal = init?.signal ?? reqObj.signal;
-
-    const outHeaders: Record<string, string> = {};
-    reqObj.headers.forEach((value, key) => {
-      const lower = key.toLowerCase();
-      if (lower === 'host' || lower === 'connection') return;
-      outHeaders[key] = value;
-    });
-    if (!('accept-encoding' in outHeaders) && !('Accept-Encoding' in outHeaders)) {
-      outHeaders['accept-encoding'] = 'gzip, deflate, br';
-    }
-
-    let bodyBuf: Buffer | null = null;
-    if (method !== 'GET' && method !== 'HEAD' && reqObj.body !== null) {
-      const ab = await reqObj.arrayBuffer();
-      if (ab.byteLength > 0) {
-        bodyBuf = Buffer.from(ab);
-        outHeaders['content-length'] = String(bodyBuf.byteLength);
-      } else {
-        outHeaders['content-length'] = '0';
-      }
-    }
-
-    return executeHttpsRequest(parsedUrl, method, outHeaders, bodyBuf, signal, true);
-  };
-
-  globalThis.fetch = managedFetch;
-
-  // Pre-warm and keep TLS socket pools hot 24/7 with zero DB queries and zero Redis commands
-  let warmupInFlight = false;
-  const warmUpstreamPools = async () => {
-    if (warmupInFlight) return;
-    warmupInFlight = true;
+  // Keep Supabase TLS pool warm every 35s (well within 55s keepAliveTimeout) using native GET
+  let warming = false;
+  const warmSupabasePool = async () => {
+    if (warming) return;
+    warming = true;
     try {
       const supaUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '');
       const supaAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
       const upstashUrl = (process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
 
-      const tasks: Promise<unknown>[] = [];
-      if (supaUrl.startsWith('https://')) {
-        try {
-          const host = new URL(supaUrl).hostname;
-          tasks.push(
-            refreshFastestIpv4(host).then(() =>
-              managedFetch(`${supaUrl}/auth/v1/health`, {
-                method: 'GET',
-                headers: supaAnon ? { apikey: supaAnon } : undefined,
-                signal: AbortSignal.timeout(8_000),
-              }).then((r) => r.arrayBuffer()),
-            ),
-          );
-        } catch {
-          // Ignore background warmup errors
-        }
-      }
       if (upstashUrl.startsWith('https://')) {
-        try {
-          const host = new URL(upstashUrl).hostname;
-          tasks.push(
-            refreshFastestIpv4(host).then(() =>
-              managedFetch(upstashUrl, {
-                method: 'HEAD',
-                signal: AbortSignal.timeout(6_000),
-              }).then((r) => r.arrayBuffer()),
-            ),
-          );
-        } catch {
-          // Ignore background warmup errors
-        }
+        await rankHostIpv4s(new URL(upstashUrl).hostname).catch(() => null);
       }
-      await Promise.allSettled(tasks);
+      if (supaUrl.startsWith('https://')) {
+        await rankHostIpv4s(new URL(supaUrl).hostname).catch(() => null);
+        const res = await fetch(`${supaUrl}/auth/v1/health`, {
+          method: 'GET',
+          headers: supaAnon ? { apikey: supaAnon } : undefined,
+          signal: AbortSignal.timeout(8_000),
+          cache: 'no-store',
+        });
+        await res.arrayBuffer();
+      }
+    } catch {
+      // Ignore background warmup errors
     } finally {
-      warmupInFlight = false;
+      warming = false;
     }
   };
 
-  void warmUpstreamPools();
-  const warmTimer = setInterval(() => {
-    void warmUpstreamPools();
-  }, 45_000);
-  warmTimer.unref?.();
+  void warmSupabasePool();
+  const timer = setInterval(() => {
+    void warmSupabasePool();
+  }, 35_000);
+  timer.unref?.();
 }
