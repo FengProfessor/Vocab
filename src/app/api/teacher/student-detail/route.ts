@@ -167,7 +167,7 @@ export async function GET(req: Request): Promise<NextResponse> {
         .limit(20),
       supabase
         .from('grammar_micro_progress')
-        .select('id, stage, completed_steps, updated_at')
+        .select('stage, completed_steps, updated_at')
         .eq('user_id', studentId)
         .order('updated_at', { ascending: false })
         .limit(20),
@@ -179,7 +179,7 @@ export async function GET(req: Request): Promise<NextResponse> {
         .limit(20),
       supabase
         .from('user_toeic_question_history')
-        .select('id, question_id, part, is_correct, last_answered_at')
+        .select('question_id, part, is_correct, last_answered_at')
         .eq('user_id', studentId)
         .order('last_answered_at', { ascending: false })
         .limit(30),
@@ -302,7 +302,7 @@ export async function GET(req: Request): Promise<NextResponse> {
       if (!gmp.updated_at) continue;
       const steps = Array.isArray(gmp.completed_steps) ? gmp.completed_steps.length : 0;
       timeline.push({
-        id: `grammar-micro-${gmp.id}`,
+        id: `grammar-micro-${gmp.stage}-${gmp.updated_at}`,
         type: 'grammar',
         timestamp: gmp.updated_at,
         title: `Micro-lesson: Giai đoạn ${gmp.stage ? gmp.stage.toUpperCase() : 'Foundation'}`,
@@ -340,11 +340,11 @@ export async function GET(req: Request): Promise<NextResponse> {
     for (const t of toeicList) {
       if (!t.last_answered_at) continue;
       timeline.push({
-        id: `toeic-${t.id}`,
+        id: `toeic-${t.question_id}-${t.last_answered_at}`,
         type: 'toeic',
         timestamp: t.last_answered_at,
         title: `Luyện đề Sát thủ TOEIC Part ${t.part || 5}`,
-        subtitle: `Câu hỏi: ${t.question_id || t.id}`,
+        subtitle: `Câu hỏi: ${t.question_id}`,
         badge: t.is_correct ? 'Chính xác' : 'Sai',
         badgeVariant: t.is_correct ? 'emerald' : 'rose',
         details: { part: t.part, isCorrect: t.is_correct, questionId: t.question_id },

@@ -111,7 +111,7 @@ export async function GET(req: Request) {
     type ReviewRow = { user_id: string; last_reviewed_at: string };
     type GrammarRow = { id: string; user_id: string; lesson_id: string; mastery_score: number; last_reviewed_at: string };
     type ReadingRow = { id: string; user_id: string; exercise_id: string; completed_at: string; mcq_score: number; mcq_total: number };
-    type ToeicRow = { id: string; user_id: string; part: number; is_correct: boolean; last_answered_at: string };
+    type ToeicRow = { user_id: string; question_id: string; part: number; is_correct: boolean; last_answered_at: string };
     type AssessmentRow = { id: string; user_id: string; track?: string; score: number; passed?: boolean; created_at: string };
 
     let wordsDueToday = 0;
@@ -166,7 +166,7 @@ export async function GET(req: Request) {
           .limit(20),
         supabase
           .from('user_toeic_question_history')
-          .select('id, user_id, part, is_correct, last_answered_at')
+          .select('user_id, question_id, part, is_correct, last_answered_at')
           .in('user_id', studentIds)
           .gte('last_answered_at', sevenDaysAgoISO)
           .order('last_answered_at', { ascending: false })

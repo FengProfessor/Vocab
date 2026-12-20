@@ -260,36 +260,7 @@ export async function translateWithDetails(
         };
       }
 
-      // Check words table if translation is EN -> VI
-      if (sourceLang === 'en' && targetLang === 'vi') {
-        const { data: wordMatch } = await client
-          .from('words')
-          .select('example_vi')
-          .eq('example', trimmed)
-          .not('example_vi', 'is', null)
-          .limit(1)
-          .maybeSingle();
-
-        if (wordMatch?.example_vi) {
-          // Ghi ngược vào translations cache để lần sau đọc từ translations
-          void asyncSaveCache(client, [{
-            source_text: trimmed,
-            source_lang: sourceLang,
-            target_lang: targetLang,
-            translated_text: wordMatch.example_vi,
-            provider: 'words-db',
-            updated_at: new Date().toISOString(),
-          }]);
-
-          return {
-            translatedText: wordMatch.example_vi,
-            sourceLang,
-            targetLang,
-            fromCache: true,
-            provider: 'cache',
-          };
-        }
-      }
+      // Rely solely on indexed public.translations cache; avoid unindexed full-table scan on public.words.example.
     } catch {
       // Ignore cache lookup errors and proceed
     }

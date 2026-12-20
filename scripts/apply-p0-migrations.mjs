@@ -71,6 +71,7 @@ function isTransientPoolerError(err) {
   return (
     /authentication did not complete within/i.test(msg) ||
     /Failed to connect to database/i.test(msg) ||
+    /EAUTHQUERY|connection to database not available/i.test(msg) ||
     /Connection terminated/i.test(msg) ||
     /timeout expired/i.test(msg) ||
     /Circuit breaker/i.test(msg) ||
@@ -206,7 +207,7 @@ async function runWithClient(cs) {
        ('confirm_paid_order','claim_onboarding_xp','claim_teacher_role','award_xp','get_word_level_counts','get_due_words_list','get_new_words_list','get_word_summary','fn_resolve_referral_code','get_classroom_student_progress','get_classroom_assigned_progress_counts','get_students_latest_quizzes')
        order by 1`,
       `select indexname from pg_indexes where schemaname='public' and indexname in
-       ('idx_words_added_by_created','idx_srs_user_word','idx_words_classroom_word_lower','idx_words_classroom_created','idx_words_classroom_pending','idx_srs_user_next_review','idx_words_word_lower','idx_enrollments_classroom_student','idx_quiz_results_classroom_user')
+       ('idx_words_added_by_created','idx_srs_user_word','idx_words_classroom_word_lower','idx_words_classroom_created','idx_words_classroom_pending','idx_user_toeic_history_user_answered','idx_srs_user_next_review','idx_words_word_lower','idx_enrollments_classroom_student','idx_quiz_results_classroom_user')
        order by 1`,
     ];
     for (const q of probes) {
