@@ -2,14 +2,13 @@
 -- Migration: 20261219_teacher_dashboard_perf.sql
 -- Description:
 --   1. Composite indexes for classroom enrollments & classroom quiz results.
---   2. Rewrite public.student_progress (security_invoker = true) using LATERAL
---      subqueries to eliminate the M x N Cartesian join (words x quiz_results)
---      and 5 global COUNT(DISTINCT) sorts on large classrooms.
---   3. Rewrite public.get_students_activity_summary(uuid[]) to replace the
+--   2. Additive RPC public.get_classroom_student_progress(uuid, uuid) using
+--      LATERAL indexed subqueries to eliminate the M x N Cartesian join
+--      (words x quiz_results) without altering existing public.student_progress view.
+--   3. Optimize public.get_students_activity_summary(uuid[]) to replace the
 --      OR-join full-table scan over public.words with an indexed UNION ALL.
 --   4. Add service-role RPCs get_classroom_assigned_progress_counts and
---      get_students_latest_quizzes to eliminate multi-megabyte raw row transfers
---      in /api/teacher/stats.
+--      get_students_latest_quizzes to eliminate raw row transfers in /api/teacher/stats.
 -- =============================================================================
 
 -- 1. Composite indexes for fast teacher classroom lookups
@@ -19,72 +18,97 @@ CREATE INDEX IF NOT EXISTS idx_enrollments_classroom_student
 CREATE INDEX IF NOT EXISTS idx_quiz_results_classroom_user
   ON public.quiz_results (classroom_id, user_id);
 
--- 2. Rewrite public.student_progress without words x quiz_results Cartesian product
-CREATE OR REPLACE VIEW public.student_progress
-WITH (security_invoker = true)
-AS
-WITH stats AS (
-  SELECT
-    p.id AS student_id,
-    p.full_name AS student_name,
-    p.email,
-    e.classroom_id,
-    COALESCE(srs.total_words, 0)::bigint AS total_words,
-    COALESCE(srs.mastered_words, 0)::bigint AS mastered_words,
-    COALESCE(srs.active_days_14, 0)::bigint AS active_days_14,
-    qr.avg_quiz_accuracy,
-    COALESCE(qr.quizzes_taken, 0)::bigint AS quizzes_taken,
-    srs.last_active,
-    COALESCE(srs.total_words, 0)::bigint AS words_reviewed
-  FROM public.enrollments e
-  JOIN public.profiles p ON p.id = e.student_id
-  LEFT JOIN LATERAL (
-    SELECT
-      count(DISTINCT sp.word_id) AS total_words,
-      count(DISTINCT CASE WHEN sp.stability > 15 THEN sp.word_id END) AS mastered_words,
-      count(DISTINCT date(sp.last_reviewed_at))
-        FILTER (WHERE sp.last_reviewed_at > (now() - interval '14 days')) AS active_days_14,
-      max(sp.last_reviewed_at) AS last_active
-    FROM public.srs_progress sp
-    JOIN public.words w ON w.id = sp.word_id
-    WHERE sp.user_id = e.student_id
-      AND w.classroom_id = e.classroom_id
-  ) srs ON true
-  LEFT JOIN LATERAL (
-    SELECT
-      avg(q.accuracy) AS avg_quiz_accuracy,
-      count(q.id) AS quizzes_taken
-    FROM public.quiz_results q
-    WHERE q.user_id = e.student_id
-      AND q.classroom_id = e.classroom_id
-  ) qr ON true
+-- 2. Fast LATERAL RPC replacing direct reads of Cartesian public.student_progress view
+DROP FUNCTION IF EXISTS public.get_classroom_student_progress(uuid, uuid);
+
+CREATE OR REPLACE FUNCTION public.get_classroom_student_progress(
+  p_classroom_id uuid,
+  p_student_id uuid DEFAULT NULL
 )
-SELECT
-  student_id,
-  student_name,
-  email,
-  classroom_id,
-  total_words,
-  mastered_words,
-  active_days_14,
-  avg_quiz_accuracy,
-  quizzes_taken,
-  last_active,
-  words_reviewed,
-  CASE
-    WHEN total_words > 0 THEN round((mastered_words::float / total_words::float) * 100)
-    ELSE 0
-  END AS vms,
-  round((active_days_14::float / 14.0) * 100) AS lcs
-FROM stats;
+RETURNS TABLE (
+  student_id uuid,
+  student_name text,
+  email text,
+  classroom_id uuid,
+  total_words bigint,
+  mastered_words bigint,
+  active_days_14 bigint,
+  avg_quiz_accuracy double precision,
+  quizzes_taken bigint,
+  last_active timestamptz,
+  words_reviewed bigint,
+  vms double precision,
+  lcs double precision
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public, pg_catalog
+AS $$
+  WITH stats AS (
+    SELECT
+      p.id AS student_id,
+      p.full_name::text AS student_name,
+      p.email::text AS email,
+      e.classroom_id,
+      COALESCE(srs.total_words, 0)::bigint AS total_words,
+      COALESCE(srs.mastered_words, 0)::bigint AS mastered_words,
+      COALESCE(srs.active_days_14, 0)::bigint AS active_days_14,
+      qr.avg_quiz_accuracy::double precision AS avg_quiz_accuracy,
+      COALESCE(qr.quizzes_taken, 0)::bigint AS quizzes_taken,
+      srs.last_active::timestamptz AS last_active
+    FROM public.enrollments e
+    JOIN public.profiles p ON p.id = e.student_id
+    LEFT JOIN LATERAL (
+      SELECT
+        count(DISTINCT sp.word_id) AS total_words,
+        count(DISTINCT CASE WHEN sp.stability > 15 THEN sp.word_id END) AS mastered_words,
+        count(DISTINCT date(sp.last_reviewed_at))
+          FILTER (WHERE sp.last_reviewed_at > (now() - interval '14 days')) AS active_days_14,
+        max(sp.last_reviewed_at) AS last_active
+      FROM public.srs_progress sp
+      JOIN public.words w ON w.id = sp.word_id
+      WHERE sp.user_id = e.student_id
+        AND w.classroom_id = e.classroom_id
+    ) srs ON true
+    LEFT JOIN LATERAL (
+      SELECT
+        avg(q.accuracy) AS avg_quiz_accuracy,
+        count(q.id) AS quizzes_taken
+      FROM public.quiz_results q
+      WHERE q.user_id = e.student_id
+        AND q.classroom_id = e.classroom_id
+    ) qr ON true
+    WHERE e.classroom_id = p_classroom_id
+      AND (p_student_id IS NULL OR e.student_id = p_student_id)
+  )
+  SELECT
+    s.student_id,
+    s.student_name,
+    s.email,
+    s.classroom_id,
+    s.total_words,
+    s.mastered_words,
+    s.active_days_14,
+    s.avg_quiz_accuracy,
+    s.quizzes_taken,
+    s.last_active,
+    s.total_words AS words_reviewed,
+    CASE
+      WHEN s.total_words > 0 THEN round((s.mastered_words::double precision / s.total_words::double precision) * 100)::double precision
+      ELSE 0::double precision
+    END AS vms,
+    round((s.active_days_14::double precision / 14.0) * 100)::double precision AS lcs
+  FROM stats s
+  ORDER BY s.avg_quiz_accuracy DESC NULLS LAST;
+$$;
 
-COMMENT ON VIEW public.student_progress IS
-  'Teacher analytics aggregate (LATERAL indexed). security_invoker=true — RLS of caller, not owner.';
-
-GRANT SELECT ON public.student_progress TO authenticated, service_role;
-REVOKE ALL ON public.student_progress FROM anon;
+REVOKE ALL ON FUNCTION public.get_classroom_student_progress(uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.get_classroom_student_progress(uuid, uuid) TO service_role;
 
 -- 3. Optimize get_students_activity_summary: eliminate OR-join full scan on public.words
+DROP FUNCTION IF EXISTS public.get_students_activity_summary(uuid[]);
+
 CREATE OR REPLACE FUNCTION public.get_students_activity_summary(
   p_student_ids uuid[]
 )
@@ -271,7 +295,9 @@ $$;
 REVOKE ALL ON FUNCTION public.get_students_activity_summary(uuid[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.get_students_activity_summary(uuid[]) TO authenticated, service_role;
 
--- 4. Fast classroom assigned word progress counts per student (replaces multi-chunk raw SRS scans)
+-- 4. Fast classroom assigned word progress counts per student
+DROP FUNCTION IF EXISTS public.get_classroom_assigned_progress_counts(uuid, uuid[]);
+
 CREATE OR REPLACE FUNCTION public.get_classroom_assigned_progress_counts(
   p_classroom_id uuid,
   p_student_ids uuid[]
@@ -300,6 +326,8 @@ REVOKE ALL ON FUNCTION public.get_classroom_assigned_progress_counts(uuid, uuid[
 GRANT EXECUTE ON FUNCTION public.get_classroom_assigned_progress_counts(uuid, uuid[]) TO service_role;
 
 -- 5. Fast latest quiz per student using DISTINCT ON + idx_quiz_results_user_completed
+DROP FUNCTION IF EXISTS public.get_students_latest_quizzes(uuid[]);
+
 CREATE OR REPLACE FUNCTION public.get_students_latest_quizzes(
   p_student_ids uuid[]
 )
@@ -331,8 +359,3 @@ $$;
 
 REVOKE ALL ON FUNCTION public.get_students_latest_quizzes(uuid[]) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.get_students_latest_quizzes(uuid[]) TO service_role;
-
-ANALYZE public.enrollments;
-ANALYZE public.quiz_results;
-ANALYZE public.words;
-ANALYZE public.srs_progress;

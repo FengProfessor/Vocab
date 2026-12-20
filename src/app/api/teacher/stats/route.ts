@@ -93,13 +93,39 @@ export async function GET(req: Request) {
       if (cachedStudents !== undefined) {
         students = cachedStudents;
       } else {
-        const { data: studentData, error: studentErr } = await supabase
-          .from('student_progress')
-          .select('*')
-          .eq('classroom_id', targetClassroomId)
-          .order('avg_quiz_accuracy', { ascending: false });
+        interface ClassroomStudentProgressRow {
+          student_id: string;
+          student_name?: string | null;
+          email?: string | null;
+          classroom_id: string;
+          total_words?: number | null;
+          mastered_words?: number | null;
+          active_days_14?: number | null;
+          avg_quiz_accuracy?: number | null;
+          quizzes_taken?: number | null;
+          last_active?: string | null;
+          words_reviewed?: number | null;
+          vms?: number | null;
+          lcs?: number | null;
+        }
 
-        if (studentErr) throw studentErr;
+        let studentData: ClassroomStudentProgressRow[] | null = null;
+        const rpcProgressRes = await supabase.rpc('get_classroom_student_progress', {
+          p_classroom_id: targetClassroomId,
+        });
+        if (!rpcProgressRes.error && Array.isArray(rpcProgressRes.data)) {
+          studentData = rpcProgressRes.data as ClassroomStudentProgressRow[];
+        } else if (isMissingRpcError(rpcProgressRes.error)) {
+          const { data: viewRows, error: studentErr } = await supabase
+            .from('student_progress')
+            .select('*')
+            .eq('classroom_id', targetClassroomId)
+            .order('avg_quiz_accuracy', { ascending: false });
+          if (studentErr) throw studentErr;
+          studentData = (viewRows || []) as ClassroomStudentProgressRow[];
+        } else if (rpcProgressRes.error) {
+          throw rpcProgressRes.error;
+        }
 
         const studentIds = (studentData || []).map((s) => s.student_id);
 

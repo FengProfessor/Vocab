@@ -202,7 +202,7 @@ async function runWithClient(cs) {
     const probes = [
       `select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace
        where n.nspname='public' and proname in
-       ('confirm_paid_order','claim_onboarding_xp','claim_teacher_role','award_xp','get_word_level_counts','get_due_words_list','get_new_words_list','get_word_summary','fn_resolve_referral_code','get_classroom_assigned_progress_counts','get_students_latest_quizzes')
+       ('confirm_paid_order','claim_onboarding_xp','claim_teacher_role','award_xp','get_word_level_counts','get_due_words_list','get_new_words_list','get_word_summary','fn_resolve_referral_code','get_classroom_student_progress','get_classroom_assigned_progress_counts','get_students_latest_quizzes')
        order by 1`,
       `select indexname from pg_indexes where schemaname='public' and indexname in
        ('idx_words_added_by_created','idx_srs_user_word','idx_words_classroom_word_lower','idx_words_classroom_created','idx_srs_user_next_review','idx_words_word_lower','idx_enrollments_classroom_student','idx_quiz_results_classroom_user')

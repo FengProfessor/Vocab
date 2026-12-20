@@ -1,6 +1,6 @@
 import { sessionErrorResponse } from '@/lib/session-response';
 import { getAuthUser, unauthorized } from '@/lib/api-security';
-import { createServiceClient } from '@/lib/supabase-server';
+import { createServiceClient, isMissingRpcError } from '@/lib/supabase-server';
 import { NextResponse } from 'next/server';
 import { computeTrueLastActive } from '@/lib/activity/universal-activity';
 import {
@@ -37,15 +37,42 @@ export async function GET(req: Request): Promise<NextResponse> {
       return unauthorized();
     }
 
-    // 1. Fetch current student progress
-    const { data: current, error: curErr } = await supabase
-      .from('student_progress')
-      .select('*')
-      .eq('student_id', studentId)
-      .eq('classroom_id', classroomId)
-      .maybeSingle();
+    // 1. Fetch current student progress via LATERAL RPC (single-student indexed lookup)
+    interface StudentProgressRow {
+      student_id: string;
+      student_name?: string | null;
+      email?: string | null;
+      classroom_id: string;
+      total_words?: number | null;
+      mastered_words?: number | null;
+      active_days_14?: number | null;
+      avg_quiz_accuracy?: number | null;
+      quizzes_taken?: number | null;
+      last_active?: string | null;
+      words_reviewed?: number | null;
+      vms?: number | null;
+      lcs?: number | null;
+    }
 
-    if (curErr) throw curErr;
+    let current: StudentProgressRow | null = null;
+    const rpcCurRes = await supabase.rpc('get_classroom_student_progress', {
+      p_classroom_id: classroomId,
+      p_student_id: studentId,
+    });
+    if (!rpcCurRes.error && Array.isArray(rpcCurRes.data)) {
+      current = (rpcCurRes.data[0] as StudentProgressRow | undefined) ?? null;
+    } else if (isMissingRpcError(rpcCurRes.error)) {
+      const { data: viewCur, error: curErr } = await supabase
+        .from('student_progress')
+        .select('*')
+        .eq('student_id', studentId)
+        .eq('classroom_id', classroomId)
+        .maybeSingle();
+      if (curErr) throw curErr;
+      current = (viewCur as StudentProgressRow | null) ?? null;
+    } else if (rpcCurRes.error) {
+      throw rpcCurRes.error;
+    }
     if (!current) {
       return NextResponse.json({ success: false, error: 'Học sinh không tồn tại trong lớp này' }, { status: 404 });
     }

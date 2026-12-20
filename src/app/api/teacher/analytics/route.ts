@@ -1,6 +1,6 @@
 import { sessionErrorResponse } from '@/lib/session-response';
 import { fetchAllRows } from '@/lib/supabase';
-import { createServiceClient } from '@/lib/supabase-server';
+import { createServiceClient, isMissingRpcError } from '@/lib/supabase-server';
 import { NextResponse } from 'next/server';
 import { getAuthUser, unauthorized, safeErrorResponse } from '@/lib/api-security';
 import { getBatchStudentActivity } from '@/lib/activity/universal-activity';
@@ -58,15 +58,36 @@ export async function GET(req: Request) {
     const sevenDaysAgoISO = sevenDaysAgo.toISOString();
     const todayDate = new Date().toISOString().split('T')[0];
 
-    // 1. Get all student progress for the class
-    const { data: students, error: studErr } = await supabase
-      .from('student_progress')
-      .select('student_id, student_name, email, words_reviewed, total_words, mastered_words, vms, lcs, avg_quiz_accuracy, quizzes_taken, last_active')
-      .eq('classroom_id', classroomId);
-
-    if (studErr) throw studErr;
-
-    const studentList = students || [];
+    // 1. Get all student progress for the class via LATERAL RPC (fallback to view)
+    interface AnalyticsStudentRow {
+      student_id: string;
+      student_name: string | null;
+      email: string | null;
+      words_reviewed: number | null;
+      total_words: number | null;
+      mastered_words: number | null;
+      vms: number | null;
+      lcs: number | null;
+      avg_quiz_accuracy: number | null;
+      quizzes_taken: number | null;
+      last_active: string | null;
+    }
+    let studentList: AnalyticsStudentRow[] = [];
+    const rpcStudRes = await supabase.rpc('get_classroom_student_progress', {
+      p_classroom_id: classroomId,
+    });
+    if (!rpcStudRes.error && Array.isArray(rpcStudRes.data)) {
+      studentList = rpcStudRes.data as AnalyticsStudentRow[];
+    } else if (isMissingRpcError(rpcStudRes.error)) {
+      const { data: students, error: studErr } = await supabase
+        .from('student_progress')
+        .select('*')
+        .eq('classroom_id', classroomId);
+      if (studErr) throw studErr;
+      studentList = (students || []) as AnalyticsStudentRow[];
+    } else if (rpcStudRes.error) {
+      throw rpcStudRes.error;
+    }
     const studentIds = studentList.map(s => s.student_id);
 
     // 2. Class stats
