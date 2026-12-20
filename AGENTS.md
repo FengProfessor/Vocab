@@ -4,7 +4,7 @@
 
 ## Khởi đầu bắt buộc
 
-Trước khi sửa production: đọc `AGENTS.md`, `progress.md`, `docs/operations/production-deploy.md`, `docs/operations/database-migrations.md`, `docs/operations/rollback.md`; sau đó xem workflow/script hiện tại và chạy `git status`. Không dựa riêng vào hội thoại cũ.
+Trước khi sửa production: đọc `AGENTS.md`, `progress.md`, `docs/operations/production-deploy.md`, `docs/operations/database-migrations.md`, `docs/operations/rollback.md`, `docs/operations/performance-troubleshooting.md`; sau đó xem workflow/script hiện tại và chạy `git status`. Không dựa riêng vào hội thoại cũ.
 
 Thứ tự nguồn sự thật khi có mâu thuẫn: workflow đang chạy → script deploy → `AGENTS.md` → `docs/operations/` → `progress.md` → tài liệu cũ. Khi thấy lệch, sửa tài liệu và mã liên quan trước khi tuyên bố hoàn tất.
 
@@ -33,4 +33,4 @@ Với mọi deploy, tuân thủ workflow chuẩn và các preflight/điểm dừ
 - Không triển khai hay dùng đường production khác trước khi cập nhật workflow GitHub Actions chuẩn, script deploy, `AGENTS.md` và tài liệu operations.
 - Không tuyên bố đã kiểm chứng production nếu chưa thực sự chạy trên production.
 
-Các lệnh và điều kiện thực tế: xem `docs/operations/production-deploy.md`, `database-migrations.md`, `rollback.md`. `progress.md` chỉ là checkpoint.
+Các lệnh và điều kiện thực tế: xem `docs/operations/production-deploy.md`, `database-migrations.md`, `rollback.md`, `performance-troubleshooting.md`. `progress.md` chỉ là checkpoint.

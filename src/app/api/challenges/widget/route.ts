@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
-    const authUser = await getAuthUser(req);
+    const authUser = await getAuthUser(req, { allowShortCache: true });
     if (!authUser) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }

@@ -224,7 +224,7 @@ Return JSON array only, no other text.`;
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
     // Auth bắt buộc — service client bypass RLS, không auth = ai cũng đọc được bài của mọi lớp
-    const auth = await getAuthUser(req);
+    const auth = await getAuthUser(req, { allowShortCache: true });
     const { searchParams } = new URL(req.url);
     const classroomId = searchParams.get('classroomId');
     const lessonId = searchParams.get('lessonId');

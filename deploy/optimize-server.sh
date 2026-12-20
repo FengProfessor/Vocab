@@ -140,6 +140,36 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now lingopro-timesync.timer
 sudo systemctl start lingopro-timesync.service || true
 
+# 4.5. Bật local DNS caching qua systemd-resolved (giảm ~45ms DNS mỗi lần lookup xuống <1ms)
+if systemctl list-unit-files systemd-resolved.service 2>/dev/null | grep -q '^systemd-resolved\.service'; then
+  echo "🔎 Cấu hình local DNS cache (systemd-resolved)..."
+  sudo mkdir -p /etc/systemd/resolved.conf.d
+  sudo tee /etc/systemd/resolved.conf.d/lingopro-dns.conf >/dev/null <<'EOF'
+[Resolve]
+DNS=1.1.1.1 8.8.8.8
+FallbackDNS=1.0.0.1 8.8.4.4
+Cache=yes
+EOF
+  sudo systemctl enable --now systemd-resolved
+  if resolvectl query cloudflare.com >/dev/null 2>&1; then
+    if [ ! -L /etc/resolv.conf ] && [ -f /etc/resolv.conf ] && [ ! -f /etc/resolv.conf.pre-lingopro.bak ]; then
+      sudo cp -p /etc/resolv.conf /etc/resolv.conf.pre-lingopro.bak
+    fi
+    sudo ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+    if ! getent hosts cloudflare.com >/dev/null 2>&1; then
+      echo "⚠️ DNS check sau khi chuyển stub-resolv.conf thất bại; khôi phục /etc/resolv.conf cũ..." >&2
+      if [ -f /etc/resolv.conf.pre-lingopro.bak ]; then
+        sudo rm -f /etc/resolv.conf
+        sudo cp -p /etc/resolv.conf.pre-lingopro.bak /etc/resolv.conf
+      fi
+    fi
+  else
+    echo "⚠️ resolvectl query cloudflare.com thất bại; giữ nguyên /etc/resolv.conf hiện tại." >&2
+  fi
+else
+  echo "ℹ️ systemd-resolved chưa được cài; bỏ qua local DNS cache."
+fi
+
 # 5. Giải phóng ~36MB RAM nếu tailscaled đang cài nhưng đã Logged out
 if command -v tailscale >/dev/null 2>&1; then
   if tailscale status 2>&1 | grep -q '^Logged out\.'; then
@@ -158,5 +188,6 @@ echo "Congestion control: $(sysctl -n net.ipv4.tcp_congestion_control 2>/dev/nul
 systemctl show lingopro.service -p ActiveState,SubState,MainPID,MemoryHigh,MemoryMax --no-pager || true
 sudo journalctl --disk-usage 2>/dev/null || true
 systemctl is-active lingopro-timesync.timer 2>/dev/null || true
+echo "DNS cache (systemd-resolved): $(systemctl is-active systemd-resolved 2>/dev/null || echo inactive) -> $(readlink -f /etc/resolv.conf 2>/dev/null || echo unknown)"
 sudo ufw status 2>/dev/null | head -n 10 || true
 echo "✅ [Optimize-Server] Hoàn tất!"

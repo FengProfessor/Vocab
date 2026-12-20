@@ -10,7 +10,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   try {
     const { id } = await params;
     const supabase = createServiceClient();
-    const authUser = await getAuthUser(req);
+    const authUser = await getAuthUser(req, { allowShortCache: true });
     const user = authUser ? { id: authUser.userId } : null;
 
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);

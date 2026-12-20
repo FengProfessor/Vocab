@@ -73,7 +73,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request): Promise<NextResponse> {
   let auth: Awaited<ReturnType<typeof getAuthUser>>;
   try {
-    auth = await getAuthUser(req);
+    auth = await getAuthUser(req, { allowShortCache: true });
   } catch (error: unknown) {
     const sessionFailure = sessionErrorResponse(error);
     if (sessionFailure) return sessionFailure;

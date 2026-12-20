@@ -21,7 +21,7 @@ interface CachedWrongAttempt {
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
     const supabase = createServiceClient();
-    const { data: { user }, error: authError } = await getWebUser(req);
+    const { data: { user }, error: authError } = await getWebUser(req, { allowShortCache: true });
     if (authError || !user) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }

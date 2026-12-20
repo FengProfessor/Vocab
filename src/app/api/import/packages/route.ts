@@ -163,7 +163,7 @@ async function importPack(supabase: ReturnType<typeof createServiceClient>, { us
 /** GET /api/import/packages — cây route→topic→subtopic→pack (chỉ published) + progress của user. */
 export async function GET(req: Request): Promise<NextResponse> {
   try {
-    const auth = await getAuthUser(req);
+    const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth) return unauthorized();
 
     const tree = getCatalogTree();

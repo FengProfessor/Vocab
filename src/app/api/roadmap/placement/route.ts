@@ -7,7 +7,7 @@ import { getPlacement, scorePlacement, levelOrder, ROADMAP_VERSION, type Roadmap
 /** GET /api/roadmap/placement — bộ câu hỏi (KHÔNG kèm đáp án). */
 export async function GET(req: NextRequest) {
   try {
-    const auth = await getAuthUser(req);
+    const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth) return unauthorized();
     const placement = getPlacement();
     return NextResponse.json({

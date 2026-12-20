@@ -2,6 +2,17 @@
 
 # Tiến độ Dự Án
 
+## PERF-VPS-AUTH-DB — Xử lý nghẽn LingoPro, bổ sung `words.status`, cache auth GET & tài liệu chẩn đoán VPS (2026-12-21)
+
+- **Chẩn đoán VPS (`lingopro-vps`)**: Phần cứng VPS rảnh (CPU idle 98–99%, RAM trống >2.1 GiB, ổ đĩa 34%, Next.js local 6–13ms). Nút cổ chai chính nằm ở Supabase origin (`jyhdxhqkftirncbstfpe.supabase.co`, timeout >4s–10s từ cả VPS lẫn mạng ngoài), kết hợp thiếu cache auth ở các route đọc, lỗi SQL `42703: column words.status does not exist`, đồng hồ VPS lệch 27s và chưa bật DNS cache local.
+- **Thay đổi trong repo**:
+  - Thêm migration idempotent `supabase/migrations/20261221_words_status_and_perf_indexes.sql` (cột `public.words.status` + check constraint + partial index `idx_words_classroom_pending`) và đăng ký vào `scripts/apply-p0-migrations.mjs`.
+  - Bật `{ allowShortCache: true }` trên 19 read-only `GET` API handlers (giữ nguyên uncached cho toàn bộ mutation và `/api/auth/data/[...path]` để tuân thủ `phase2c-auth-boundaries.test.mjs`).
+  - Gia cố `src/instrumentation.ts`: evict `healthyIpCache` ngay khi request bị abort/timeout và thêm khóa `warmupInFlight` (chu kỳ 45s) tránh dồn warmup.
+  - Bổ sung cấu hình `systemd-resolved` local DNS cache (có backup & tự rollback `/etc/resolv.conf`) vào `deploy/optimize-server.sh`.
+  - Viết runbook chuẩn `docs/operations/performance-troubleshooting.md` và liên kết từ `AGENTS.md`.
+- **Hành động operator còn lại**: (1) Đăng nhập Supabase plugin / kiểm tra Dashboard `jyhdxhqkftirncbstfpe` (Disk IO Budget / Compute / slow queries); (2) chạy `sudo bash /home/ubuntu/Vocab-build/deploy/optimize-server.sh` trên VPS để áp dụng đồng bộ giờ, DNS cache, BBR và giới hạn systemd.
+
 ## GOAL-READING-LIBRARY-A1-A2 — Bổ Sung Bài Đọc A1-A2, Split-Pane Reader & UI Kho Từ Vựng (2026-10-25)
 
 - **Bổ sung kho bài đọc A1 & A2 đa dạng chủ đề**:

@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
   try {
     const supabase = createServiceClient();
 
-    const { data: { user } } = await getWebUser(req);
+    const { data: { user } } = await getWebUser(req, { allowShortCache: true });
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     // 1. Fetch referral link, logs, ledger transactions, and payout requests concurrently

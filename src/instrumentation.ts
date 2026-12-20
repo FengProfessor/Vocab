@@ -259,6 +259,8 @@ export async function register() {
         settled = true;
         cleanup();
         const reason = signal?.reason ?? new DOMException('The operation was aborted.', 'AbortError');
+        healthyIpCache.delete(url.hostname);
+        void refreshFastestIpv4(url.hostname);
         req.destroy();
         reject(reason);
       };
@@ -348,49 +350,56 @@ export async function register() {
   globalThis.fetch = managedFetch;
 
   // Pre-warm and keep TLS socket pools hot 24/7 with zero DB queries and zero Redis commands
+  let warmupInFlight = false;
   const warmUpstreamPools = async () => {
-    const supaUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '');
-    const supaAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
-    const upstashUrl = (process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
+    if (warmupInFlight) return;
+    warmupInFlight = true;
+    try {
+      const supaUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/$/, '');
+      const supaAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+      const upstashUrl = (process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
 
-    const tasks: Promise<unknown>[] = [];
-    if (supaUrl.startsWith('https://')) {
-      try {
-        const host = new URL(supaUrl).hostname;
-        tasks.push(
-          refreshFastestIpv4(host).then(() =>
-            managedFetch(`${supaUrl}/auth/v1/health`, {
-              method: 'GET',
-              headers: supaAnon ? { apikey: supaAnon } : undefined,
-              signal: AbortSignal.timeout(8_000),
-            }).then((r) => r.arrayBuffer()),
-          ),
-        );
-      } catch {
-        // Ignore background warmup errors
+      const tasks: Promise<unknown>[] = [];
+      if (supaUrl.startsWith('https://')) {
+        try {
+          const host = new URL(supaUrl).hostname;
+          tasks.push(
+            refreshFastestIpv4(host).then(() =>
+              managedFetch(`${supaUrl}/auth/v1/health`, {
+                method: 'GET',
+                headers: supaAnon ? { apikey: supaAnon } : undefined,
+                signal: AbortSignal.timeout(8_000),
+              }).then((r) => r.arrayBuffer()),
+            ),
+          );
+        } catch {
+          // Ignore background warmup errors
+        }
       }
-    }
-    if (upstashUrl.startsWith('https://')) {
-      try {
-        const host = new URL(upstashUrl).hostname;
-        tasks.push(
-          refreshFastestIpv4(host).then(() =>
-            managedFetch(upstashUrl, {
-              method: 'HEAD',
-              signal: AbortSignal.timeout(6_000),
-            }).then((r) => r.arrayBuffer()),
-          ),
-        );
-      } catch {
-        // Ignore background warmup errors
+      if (upstashUrl.startsWith('https://')) {
+        try {
+          const host = new URL(upstashUrl).hostname;
+          tasks.push(
+            refreshFastestIpv4(host).then(() =>
+              managedFetch(upstashUrl, {
+                method: 'HEAD',
+                signal: AbortSignal.timeout(6_000),
+              }).then((r) => r.arrayBuffer()),
+            ),
+          );
+        } catch {
+          // Ignore background warmup errors
+        }
       }
+      await Promise.allSettled(tasks);
+    } finally {
+      warmupInFlight = false;
     }
-    await Promise.allSettled(tasks);
   };
 
   void warmUpstreamPools();
   const warmTimer = setInterval(() => {
     void warmUpstreamPools();
-  }, 30_000);
+  }, 45_000);
   warmTimer.unref?.();
 }

@@ -17,7 +17,7 @@ import type { RoadmapTrack } from '@/lib/roadmap';
  */
 export async function GET(req: NextRequest) {
   try {
-    const auth = await getAuthUser(req);
+    const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth) return unauthorized();
 
     const targetId = req.nextUrl.searchParams.get('targetId');

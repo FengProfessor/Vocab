@@ -60,7 +60,7 @@ async function assertRoomAccess(
  */
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
-    const auth = await getAuthUser(req);
+    const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth) return unauthorized();
 
     const roomId = req.nextUrl.searchParams.get('roomId')?.trim() || 'lobby';
