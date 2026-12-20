@@ -33,6 +33,7 @@ export default function TeacherDashboard() {
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
   const [selectedClass, setSelectedClass] = useState<Classroom | null>(null);
   const [students, setStudents] = useState<StudentProgress[]>([]);
+  const [isLoadingStudents, setIsLoadingStudents] = useState(false);
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [isLoadingAnalytics, setIsLoadingAnalytics] = useState(false);
   const [pendingWords, setPendingWords] = useState<PendingWord[]>([]);
@@ -62,7 +63,9 @@ export default function TeacherDashboard() {
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const authRetryCountRef = useRef(0);
   const authRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const loadDataRef = useRef<(preferClassId?: string) => Promise<void>>(async () => {});
+  const bootstrappedClassIdRef = useRef<string | null>(null);
+  const analyticsLoadedClassRef = useRef<string | null>(null);
+  const loadDataRef = useRef<(preferClassId?: string, forceRefresh?: boolean) => Promise<void>>(async () => {});
   const router = useRouter();
 
   // Close popovers on click/touch outside
@@ -103,12 +106,16 @@ export default function TeacherDashboard() {
     }
   }, []);
 
-  const loadAnalytics = useCallback(async (classroomId: string) => {
+  const loadAnalytics = useCallback(async (classroomId: string, forceRefresh = false) => {
+    if (!forceRefresh && analyticsLoadedClassRef.current === classroomId) return;
     setIsLoadingAnalytics(true);
     try {
-      const res = await authFetch(`/api/teacher/analytics?classroomId=${classroomId}`);
+      const qs = new URLSearchParams({ classroomId });
+      if (forceRefresh) qs.set('refresh', '1');
+      const res = await authFetch(`/api/teacher/analytics?${qs.toString()}`);
       const data = await res.json();
       if (data.error) throw new Error(data.error);
+      analyticsLoadedClassRef.current = classroomId;
       setAnalytics(data as AnalyticsData);
     } catch (err: unknown) {
       console.error('[TeacherDashboard] analytics error:', err);
@@ -128,61 +135,72 @@ export default function TeacherDashboard() {
   }, []);
 
   const loadStudents = useCallback(
-    async (classroomId: string) => {
+    async (classroomId: string, forceRefresh = false) => {
+      setIsLoadingStudents(true);
       try {
-        const res = await authFetch(`/api/teacher/stats?classroomId=${classroomId}&_t=${Date.now()}`, {
+        const qs = new URLSearchParams({ classroomId, _t: String(Date.now()) });
+        if (forceRefresh) qs.set('refresh', '1');
+        const res = await authFetch(`/api/teacher/stats?${qs.toString()}`, {
           cache: 'no-store',
         });
         const data = await res.json();
         setStudents(data.students || []);
-        void loadAnalytics(classroomId);
         void loadPendingWords(classroomId);
+        if (forceRefresh) {
+          analyticsLoadedClassRef.current = null;
+        }
       } catch {
         toast.error('Không tải được danh sách học sinh');
+      } finally {
+        setIsLoadingStudents(false);
       }
     },
-    [loadAnalytics, loadPendingWords]
+    [loadPendingWords]
   );
 
-  const loadData = useCallback(async (preferClassId?: string) => {
+  const loadData = useCallback(async (preferClassId?: string, forceRefresh = false) => {
     if (authRetryTimerRef.current !== null) {
       clearTimeout(authRetryTimerRef.current);
       authRetryTimerRef.current = null;
     }
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-    if (error) {
-      if (authRetryCountRef.current < 2) {
-        const delay = authRetryCountRef.current === 0 ? 1500 : 3500;
-        authRetryCountRef.current += 1;
-        authRetryTimerRef.current = setTimeout(() => {
-          authRetryTimerRef.current = null;
-          void loadDataRef.current(preferClassId);
-        }, delay);
-        return;
-      }
-      setIsLoading(false);
-      toast.error('Không thể kết nối xác thực, vui lòng tải lại trang.');
-      return;
-    }
-    authRetryCountRef.current = 0;
-    if (!user) {
-      router.push('/auth');
-      return;
-    }
-    setUserId(user.id);
 
     try {
-      const res = await authFetch(`/api/teacher/stats?_t=${Date.now()}`, {
+      const qs = new URLSearchParams({ bootstrap: '1', _t: String(Date.now()) });
+      if (preferClassId) qs.set('preferClassId', preferClassId);
+      if (forceRefresh) qs.set('refresh', '1');
+
+      const res = await authFetch(`/api/teacher/stats?${qs.toString()}`, {
         cache: 'no-store',
       });
+
+      if (res.status === 401 || res.status === 403) {
+        router.push('/auth');
+        return;
+      }
+      if (res.status >= 500) {
+        if (authRetryCountRef.current < 2) {
+          const delay = authRetryCountRef.current === 0 ? 1500 : 3500;
+          authRetryCountRef.current += 1;
+          authRetryTimerRef.current = setTimeout(() => {
+            authRetryTimerRef.current = null;
+            void loadDataRef.current(preferClassId, forceRefresh);
+          }, delay);
+          return;
+        }
+        setIsLoading(false);
+        toast.error('Không thể kết nối máy chủ, vui lòng tải lại trang.');
+        return;
+      }
+
+      authRetryCountRef.current = 0;
       const data = await res.json();
       if (data.error) throw new Error(data.error);
 
-      const { data: prof } = await supabase.from('profiles').select('*').eq('id', user.id).single();
-      setProfile(prof ?? ({ id: user.id } as Profile));
+      const prof = (data.profile || null) as Profile | null;
+      if (prof?.id) {
+        setUserId(prof.id);
+        setProfile(prof);
+      }
 
       const loadedClasses = (data.classrooms || []) as Classroom[];
       setClassrooms(loadedClasses);
@@ -192,17 +210,37 @@ export default function TeacherDashboard() {
       });
 
       if (loadedClasses.length > 0) {
-        const preferred = preferClassId ? loadedClasses.find((c) => c.id === preferClassId) : undefined;
-        setSelectedClass(preferred ?? loadedClasses[0]);
+        const resolvedClass =
+          (data.selectedClassroomId
+            ? loadedClasses.find((c) => c.id === data.selectedClassroomId)
+            : undefined) ??
+          (preferClassId ? loadedClasses.find((c) => c.id === preferClassId) : undefined) ??
+          loadedClasses[0];
+
+        bootstrappedClassIdRef.current = resolvedClass.id;
+        setStudents((data.students || []) as StudentProgress[]);
+        setSelectedClass(resolvedClass);
+        void loadPendingWords(resolvedClass.id);
+      } else {
+        setStudents([]);
       }
     } catch (err: unknown) {
+      if (authRetryCountRef.current < 2) {
+        const delay = authRetryCountRef.current === 0 ? 1500 : 3500;
+        authRetryCountRef.current += 1;
+        authRetryTimerRef.current = setTimeout(() => {
+          authRetryTimerRef.current = null;
+          void loadDataRef.current(preferClassId, forceRefresh);
+        }, delay);
+        return;
+      }
       const msg = err instanceof Error ? err.message : String(err);
       console.error('Teacher data load error:', err);
       toast.error('Lỗi khi tải thông tin lớp: ' + msg);
     } finally {
       setIsLoading(false);
     }
-  }, [router]);
+  }, [router, loadPendingWords]);
 
   useEffect(() => {
     loadDataRef.current = loadData;
@@ -228,8 +266,21 @@ export default function TeacherDashboard() {
   }, [loadData]);
 
   useEffect(() => {
-    if (selectedClass) void loadStudents(selectedClass.id);
+    if (!selectedClass) return;
+    if (bootstrappedClassIdRef.current === selectedClass.id) {
+      bootstrappedClassIdRef.current = null;
+      return;
+    }
+    setAnalytics(null);
+    analyticsLoadedClassRef.current = null;
+    void loadStudents(selectedClass.id);
   }, [selectedClass, loadStudents]);
+
+  useEffect(() => {
+    if (activeTab === 'analytics' && selectedClass) {
+      void loadAnalytics(selectedClass.id);
+    }
+  }, [activeTab, selectedClass, loadAnalytics]);
 
   const handleCreateClass = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -828,11 +879,11 @@ export default function TeacherDashboard() {
                 classroomName={selectedClass.name}
                 inviteCode={selectedClass.invite_code}
                 students={students}
+                isLoading={isLoadingStudents}
                 activeFilter={studentFilter}
                 onFilterChange={setStudentFilter}
                 onRefresh={() => {
-                  void loadStudents(selectedClass.id);
-                  void loadData(selectedClass.id);
+                  void loadData(selectedClass.id, true);
                 }}
               />
             )}
@@ -843,7 +894,7 @@ export default function TeacherDashboard() {
                 classroomId={selectedClass.id}
                 userId={userId}
                 onWordsChanged={() => {
-                  void loadStudents(selectedClass.id);
+                  void loadStudents(selectedClass.id, true);
                 }}
               />
             )}

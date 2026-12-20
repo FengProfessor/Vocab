@@ -12,7 +12,7 @@ import type { TimelineItem } from '@/components/teacher/types';
 
 export async function GET(req: Request): Promise<NextResponse> {
   try {
-    const auth = await getAuthUser(req);
+    const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth) return unauthorized();
 
     const { searchParams } = new URL(req.url);
@@ -142,13 +142,25 @@ export async function GET(req: Request): Promise<NextResponse> {
         .limit(30),
       supabase
         .from('words')
-        .select('id, word, translation, ipa, pos, example, created_at, dictionary_data')
+        .select('id, word, translation, ipa, pos, example, created_at, sec:dictionary_data->>section, src:dictionary_data->>source')
         .eq('classroom_id', classroomId)
         .order('created_at', { ascending: false, nullsFirst: false })
         .limit(500),
     ]);
 
-    const classroomWords = (classroomWordsRes?.data || []) as ClassroomWordRowInput[];
+    const rawClassroomWords = (classroomWordsRes?.data || []) as Array<
+      Omit<ClassroomWordRowInput, 'dictionary_data'> & { sec?: string | null; src?: string | null }
+    >;
+    const classroomWords: ClassroomWordRowInput[] = rawClassroomWords.map((w) => ({
+      id: w.id,
+      word: w.word,
+      translation: w.translation,
+      ipa: w.ipa,
+      pos: w.pos,
+      example: w.example,
+      created_at: w.created_at,
+      dictionary_data: w.sec || w.src ? { section: w.sec ?? null, source: w.src ?? null } : null,
+    }));
     const classroomWordIds = classroomWords.map((w) => w.id).filter(Boolean);
     const assignedSrsRows = await fetchClassroomSrsRows(supabase, classroomWordIds, [studentId]);
     const { items: assignedWords, summary: assignedSummary } = buildAssignedWordsOverview(

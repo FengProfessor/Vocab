@@ -100,6 +100,14 @@ export function invalidateUserClassroomScopeCache(userId: string): void {
  * Xóa cache word summary của giáo viên/người thao tác và toàn bộ học sinh đang enrolled
  * trong lớp khi kho từ của lớp có thay đổi.
  */
+export function invalidateTeacherClassroomCache(classroomId?: string | null): void {
+  if (classroomId) {
+    cacheDeletePrefix(`teacher-cls:${classroomId}:`);
+  } else {
+    cacheDeletePrefix('teacher-cls:');
+  }
+}
+
 export async function invalidateClassroomWordSummaryCaches(
   supabase: Pick<SupabaseClient, 'from'>,
   classroomId: string | null | undefined,
@@ -109,6 +117,7 @@ export async function invalidateClassroomWordSummaryCaches(
     invalidateServerWordSummaryCache(actorUserId);
   }
   if (!classroomId) return;
+  invalidateTeacherClassroomCache(classroomId);
 
   try {
     const { data } = await supabase

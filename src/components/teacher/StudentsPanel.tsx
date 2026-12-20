@@ -1,16 +1,19 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import type { StudentProgress } from '@/lib/supabase';
 import {
   Users, UserPlus, Trash2, ChevronRight, AlertCircle,
   Loader2, HelpCircle, X, Search, Filter, Clock, Trophy, BookOpen
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Skeleton } from '@/components/ui/skeleton';
 import { authFetch } from '@/lib/auth-fetch';
 import StudentDetailSheet from './StudentDetailSheet';
 import { prefetchStudent } from './teacher-cache';
 import { calculatePedagogicalStatus } from '@/lib/activity/universal-activity';
+
+const INITIAL_VISIBLE_STUDENTS = 80;
 
 export type StudentFilter = 'all' | 'at_risk' | 'cramming' | 'dormant' | 'rising_star';
 export type StudentStatusKey = 'at_risk' | 'cramming' | 'dormant' | 'rising_star' | 'normal';
@@ -117,6 +120,7 @@ interface StudentsPanelProps {
   classroomName: string;
   inviteCode: string;
   students: StudentProgress[];
+  isLoading?: boolean;
   onRefresh: () => void;
   activeFilter?: StudentFilter;
   onFilterChange?: (filter: StudentFilter) => void;
@@ -139,14 +143,36 @@ export default function StudentsPanel({
   classroomName,
   inviteCode,
   students,
+  isLoading = false,
   onRefresh,
   activeFilter: externalFilter,
   onFilterChange: externalOnFilterChange,
 }: StudentsPanelProps) {
   const [internalFilter, setInternalFilter] = useState<StudentFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleLimit, setVisibleLimit] = useState(INITIAL_VISIBLE_STUDENTS);
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const hoverPrefetchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const schedulePrefetch = useCallback((studentId: string) => {
+    if (hoverPrefetchTimerRef.current !== null) {
+      clearTimeout(hoverPrefetchTimerRef.current);
+    }
+    hoverPrefetchTimerRef.current = setTimeout(() => {
+      hoverPrefetchTimerRef.current = null;
+      void prefetchStudent(studentId, classroomId);
+    }, 220);
+  }, [classroomId]);
+
+  const cancelPrefetch = useCallback(() => {
+    if (hoverPrefetchTimerRef.current !== null) {
+      clearTimeout(hoverPrefetchTimerRef.current);
+      hoverPrefetchTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => cancelPrefetch, [cancelPrefetch]);
 
   // Add / remove student modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -159,6 +185,7 @@ export default function StudentsPanel({
   const currentFilter = externalFilter !== undefined ? externalFilter : internalFilter;
 
   const handleFilterChange = (filter: StudentFilter) => {
+    setVisibleLimit(INITIAL_VISIBLE_STUDENTS);
     if (externalOnFilterChange) {
       externalOnFilterChange(filter);
     } else {
@@ -238,6 +265,11 @@ export default function StudentsPanel({
       return true;
     });
   }, [students, currentFilter, searchQuery]);
+
+  const visibleStudents = useMemo(
+    () => filteredStudents.slice(0, visibleLimit),
+    [filteredStudents, visibleLimit],
+  );
 
   // Current selected student index in filteredStudents for stepper navigation
   const currentIndex = useMemo(() => {
@@ -442,12 +474,18 @@ export default function StudentsPanel({
             type="text"
             placeholder="Tìm theo tên hoặc email..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setVisibleLimit(INITIAL_VISIBLE_STUDENTS);
+              setSearchQuery(e.target.value);
+            }}
             className="w-full bg-background border rounded-lg pl-8 pr-8 py-1.5 text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
           {searchQuery && (
             <button
-              onClick={() => setSearchQuery('')}
+              onClick={() => {
+                setVisibleLimit(INITIAL_VISIBLE_STUDENTS);
+                setSearchQuery('');
+              }}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               <X className="h-3.5 w-3.5" />
@@ -457,7 +495,13 @@ export default function StudentsPanel({
       </div>
 
       {/* Main Student Data Table */}
-      {students.length === 0 ? (
+      {isLoading ? (
+        <div className="p-5 space-y-3">
+          {[0, 1, 2, 3, 4].map((idx) => (
+            <Skeleton key={idx} className="h-16 w-full rounded-xl" />
+          ))}
+        </div>
+      ) : students.length === 0 ? (
         <div className="p-12 text-center">
           <Users className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
           <p className="font-semibold text-foreground text-base">Chưa có học sinh nào trong lớp</p>
@@ -493,7 +537,7 @@ export default function StudentsPanel({
         <>
           {/* Mobile Card View (< md) */}
           <div className="md:hidden divide-y divide-border/60">
-            {filteredStudents.map((s) => {
+            {visibleStudents.map((s) => {
               const st = getStudentStatus(s);
               const lastActiveInfo = formatLastActive(s.true_last_active ?? s.last_active);
               const quizInfo = formatQuizSummary(s);
@@ -512,8 +556,8 @@ export default function StudentsPanel({
                       openSheetForStudent(s.student_id);
                     }
                   }}
-                  onMouseEnter={() => prefetchStudent(s.student_id, classroomId)}
-                  onTouchStart={() => prefetchStudent(s.student_id, classroomId)}
+                  onMouseEnter={() => schedulePrefetch(s.student_id)}
+                  onMouseLeave={cancelPrefetch}
                   className={`p-4 transition-all cursor-pointer touch-manipulation active:bg-muted/60 ${
                     isSelected ? 'bg-primary/5 border-l-4 border-l-primary' : 'hover:bg-muted/30'
                   }`}
@@ -661,7 +705,7 @@ export default function StudentsPanel({
                 </tr>
               </thead>
               <tbody className="divide-y text-sm">
-                {filteredStudents.map((s, i) => {
+                {visibleStudents.map((s, i) => {
                   const st = getStudentStatus(s);
                   const lastActiveInfo = formatLastActive(s.true_last_active ?? s.last_active);
                   const quizInfo = formatQuizSummary(s);
@@ -672,7 +716,8 @@ export default function StudentsPanel({
                     <tr
                       key={s.student_id}
                       onClick={() => openSheetForStudent(s.student_id)}
-                      onMouseEnter={() => prefetchStudent(s.student_id, classroomId)}
+                      onMouseEnter={() => schedulePrefetch(s.student_id)}
+                      onMouseLeave={cancelPrefetch}
                       className={`cursor-pointer transition-colors group ${
                         isSelected
                           ? 'bg-primary/5 border-l-4 border-l-primary font-medium'
@@ -812,6 +857,17 @@ export default function StudentsPanel({
               </tbody>
             </table>
           </div>
+          {filteredStudents.length > visibleLimit && (
+            <div className="p-4 border-t bg-muted/10 text-center">
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((prev) => prev + INITIAL_VISIBLE_STUDENTS)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border bg-background hover:bg-muted text-xs font-semibold transition-colors"
+              >
+                Hiển thị thêm học sinh ({filteredStudents.length - visibleLimit} còn lại)
+              </button>
+            </div>
+          )}
         </>
       )}
 

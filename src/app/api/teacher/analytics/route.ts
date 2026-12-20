@@ -4,6 +4,7 @@ import { createServiceClient } from '@/lib/supabase-server';
 import { NextResponse } from 'next/server';
 import { getAuthUser, unauthorized, safeErrorResponse } from '@/lib/api-security';
 import { getBatchStudentActivity } from '@/lib/activity/universal-activity';
+import { cacheGet, cacheSet } from '@/lib/ttl-cache';
 import type { ActivityItem } from '@/components/teacher/types';
 
 /**
@@ -39,6 +40,17 @@ export async function GET(req: Request) {
     if (classroomErr) throw classroomErr;
     if (!classroom || classroom.teacher_id !== auth.userId) {
       return unauthorized();
+    }
+
+    const forceRefresh = searchParams.get('refresh') === '1';
+    const analyticsCacheKey = `teacher-cls:${classroomId}:analytics:${auth.userId}`;
+    if (!forceRefresh) {
+      const cachedPayload = cacheGet<Record<string, unknown>>(analyticsCacheKey);
+      if (cachedPayload) {
+        return NextResponse.json(cachedPayload, {
+          headers: { 'Cache-Control': 'private, max-age=20, stale-while-revalidate=40' },
+        });
+      }
     }
 
     const sevenDaysAgo = new Date();
@@ -202,33 +214,36 @@ export async function GET(req: Request) {
     };
     let wordDifficulty: WordDifficultyItem[] = [];
 
-    // ── BATCH B: coverage + difficulty đọc chung `words` (50 từ) → 2 truy vấn srs song song ──
-    if (words.length > 0) {
+    // ── BATCH B: coverage + difficulty gộp 1 lần đọc srs_progress cho 50 từ ──
+    if (words.length > 0 && studentIds.length > 0) {
       const wordIds = words.map(w => w.id);
-      const [covResData, diffResData] = await Promise.all([
-        fetchAllRows((f, t) => supabase
-          .from('srs_progress')
-          .select('word_id, user_id')
-          .in('word_id', wordIds)
-          .in('user_id', studentIds)
-          .gt('review_count', 0)
-          .range(f, t)),
-        fetchAllRows((f, t) => supabase
-          .from('srs_progress')
-          .select('word_id, review_count, stability')
-          .in('word_id', wordIds)
-          .in('user_id', studentIds)
-          .gt('review_count', 1)
-          .range(f, t)),
-      ]);
+      const srsData = await fetchAllRows((f, t) => supabase
+        .from('srs_progress')
+        .select('word_id, user_id, review_count, stability')
+        .in('word_id', wordIds)
+        .in('user_id', studentIds)
+        .gt('review_count', 0)
+        .range(f, t));
 
-      const coverage = covResData;
-      if (coverage) {
+      if (srsData) {
         const countMap = new Map<string, Set<string>>();
-        for (const row of coverage) {
+        const wordMap = new Map<string, { totalScore: number; count: number }>();
+
+        for (const row of srsData) {
           if (!countMap.has(row.word_id)) countMap.set(row.word_id, new Set());
           countMap.get(row.word_id)!.add(row.user_id);
+
+          const revCount = (row.review_count as number) ?? 0;
+          if (revCount > 1) {
+            const stability = (row.stability as number) ?? 1;
+            const failScore = stability > 0 ? revCount / stability : revCount;
+            if (!wordMap.has(row.word_id)) wordMap.set(row.word_id, { totalScore: 0, count: 0 });
+            const entry = wordMap.get(row.word_id)!;
+            entry.totalScore += failScore;
+            entry.count += 1;
+          }
         }
+
         wordCoverage = words.map(w => {
           const reviewers = countMap.get(w.id)?.size || 0;
           return {
@@ -238,28 +253,18 @@ export async function GET(req: Request) {
             coverage_pct: enrolledCount > 0 ? Math.round((reviewers / enrolledCount) * 100) : 0,
           };
         });
-      }
 
-      const diffProgress = diffResData;
-      if (diffProgress && diffProgress.length > 0) {
-        const wordMap = new Map<string, { totalScore: number; count: number }>();
-        for (const row of diffProgress) {
-          const stability = row.stability as number ?? 1;
-          const failScore = stability > 0 ? (row.review_count as number) / stability : row.review_count as number;
-          if (!wordMap.has(row.word_id)) wordMap.set(row.word_id, { totalScore: 0, count: 0 });
-          const entry = wordMap.get(row.word_id)!;
-          entry.totalScore += failScore;
-          entry.count += 1;
+        if (wordMap.size > 0) {
+          const wordLookup = new Map(words.map(w => [w.id, w.word]));
+          wordDifficulty = [...wordMap.entries()]
+            .map(([wid, { totalScore, count }]) => ({
+              word_id: wid,
+              word: wordLookup.get(wid) || '',
+              fail_rate: count > 0 ? Math.round((totalScore / count) * 10) / 10 : 0,
+            }))
+            .sort((a, b) => b.fail_rate - a.fail_rate)
+            .slice(0, 10);
         }
-        const wordLookup = new Map(words.map(w => [w.id, w.word]));
-        wordDifficulty = [...wordMap.entries()]
-          .map(([wid, { totalScore, count }]) => ({
-            word_id: wid,
-            word: wordLookup.get(wid) || '',
-            fail_rate: count > 0 ? Math.round((totalScore / count) * 10) / 10 : 0,
-          }))
-          .sort((a, b) => b.fail_rate - a.fail_rate)
-          .slice(0, 10);
       }
     }
 
@@ -341,22 +346,25 @@ export async function GET(req: Request) {
         .slice(0, 15);
     }
 
-    return NextResponse.json(
-      {
-        success: true,
-        classStats: {
-          active_students: activeStudents,
-          total_enrolled: enrolledCount,
-          total_class_words: totalClassWords,
-          avg_accuracy: Math.round(avgAccuracy * 100),
-          words_due_today: wordsDueToday,
-        },
-        topStudents,
-        strugglingStudents,
-        wordCoverage,
-        wordDifficulty,
-        activityFeed,
+    const payload = {
+      success: true,
+      classStats: {
+        active_students: activeStudents,
+        total_enrolled: enrolledCount,
+        total_class_words: totalClassWords,
+        avg_accuracy: Math.round(avgAccuracy * 100),
+        words_due_today: wordsDueToday,
       },
+      topStudents,
+      strugglingStudents,
+      wordCoverage,
+      wordDifficulty,
+      activityFeed,
+    };
+    cacheSet(analyticsCacheKey, payload, 20_000);
+
+    return NextResponse.json(
+      payload,
       { headers: { 'Cache-Control': 'private, max-age=20, stale-while-revalidate=40' } },
     );
   } catch (error: unknown) {

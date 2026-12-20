@@ -17,7 +17,7 @@ export async function GET(req: Request): Promise<NextResponse> {
       return NextResponse.json({ success: false, error: 'Missing studentId or classroomId' }, { status: 400 });
     }
 
-    const auth = await getAuthUser(req);
+    const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth) return unauthorized();
 
     const supabase = createServiceClient();

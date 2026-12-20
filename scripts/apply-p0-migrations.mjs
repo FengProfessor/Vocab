@@ -72,6 +72,7 @@ const MIGRATIONS = [
   'supabase/migrations/20261015_reading_library_articles.sql',
   'supabase/migrations/20261202_feature_usage_events.sql',
   'supabase/migrations/20261218_vocab_perf_rpc_and_index_cleanup.sql',
+  'supabase/migrations/20261219_teacher_dashboard_perf.sql',
 ];
 
 async function main() {

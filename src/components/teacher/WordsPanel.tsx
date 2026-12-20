@@ -33,6 +33,8 @@ import { invalidateClassroomTeacherCache } from '@/components/teacher/teacher-ca
 
 type AddMode = 'presets' | 'file' | 'paste' | 'single';
 
+const INITIAL_VISIBLE_WORDS = 80;
+
 interface TeacherWord extends Word {
   familyWords?: WordFamilyEntry[];
   teacherNote?: string;
@@ -70,6 +72,7 @@ export default function WordsPanel({ classroomId, userId, onWordsChanged }: Word
   const [searchQuery, setSearchQuery] = useState('');
   const [sectionFilter, setSectionFilter] = useState<string>('all');
   const [onlyWithFamily, setOnlyWithFamily] = useState(false);
+  const [visibleLimit, setVisibleLimit] = useState(INITIAL_VISIBLE_WORDS);
 
   // Edit Modal State
   const [editingWord, setEditingWord] = useState<TeacherWord | null>(null);
@@ -331,6 +334,11 @@ export default function WordsPanel({ classroomId, userId, onWordsChanged }: Word
     });
   }, [words, searchQuery, activeSectionFilter, onlyWithFamily]);
 
+  const visibleWords = useMemo(
+    () => filteredWords.slice(0, visibleLimit),
+    [filteredWords, visibleLimit],
+  );
+
   const existingWordKeys = useMemo(
     () => words.map((w) => w.word.trim().toLowerCase()).filter(Boolean),
     [words],
@@ -469,7 +477,10 @@ export default function WordsPanel({ classroomId, userId, onWordsChanged }: Word
                 <input
                   type="search"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setVisibleLimit(INITIAL_VISIBLE_WORDS);
+                    setSearchQuery(e.target.value);
+                  }}
                   placeholder="Tìm từ, nghĩa, họ từ hoặc ghi chú..."
                   className="w-full rounded-xl border bg-muted/20 pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30"
                 />
@@ -478,7 +489,10 @@ export default function WordsPanel({ classroomId, userId, onWordsChanged }: Word
               {availableSections.length > 0 && (
                 <select
                   value={activeSectionFilter}
-                  onChange={(e) => setSectionFilter(e.target.value)}
+                  onChange={(e) => {
+                    setVisibleLimit(INITIAL_VISIBLE_WORDS);
+                    setSectionFilter(e.target.value);
+                  }}
                   className="max-w-[240px] rounded-xl border bg-muted/20 px-3 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/30"
                 >
                   <option value="all">Tất cả phần ({words.length})</option>
@@ -492,7 +506,10 @@ export default function WordsPanel({ classroomId, userId, onWordsChanged }: Word
 
               <button
                 type="button"
-                onClick={() => setOnlyWithFamily((v) => !v)}
+                onClick={() => {
+                  setVisibleLimit(INITIAL_VISIBLE_WORDS);
+                  setOnlyWithFamily((v) => !v);
+                }}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   onlyWithFamily
                     ? 'border-sky-300 bg-sky-50 text-sky-700'
@@ -530,8 +547,9 @@ export default function WordsPanel({ classroomId, userId, onWordsChanged }: Word
             )}
           </div>
         ) : (
+          <>
           <div className="divide-y">
-            {filteredWords.map((w) => (
+            {visibleWords.map((w) => (
               <div
                 key={w.id}
                 className="flex items-start gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 sm:py-4 hover:bg-muted/30 transition-colors group"
@@ -626,6 +644,18 @@ export default function WordsPanel({ classroomId, userId, onWordsChanged }: Word
               </div>
             ))}
           </div>
+          {filteredWords.length > visibleLimit && (
+            <div className="p-4 border-t bg-muted/10 text-center">
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((prev) => prev + INITIAL_VISIBLE_WORDS)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border bg-background hover:bg-muted text-xs font-semibold transition-colors"
+              >
+                Hiển thị thêm từ vựng ({filteredWords.length - visibleLimit} từ còn lại)
+              </button>
+            </div>
+          )}
+          </>
         )}
       </div>
 
