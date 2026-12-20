@@ -16,17 +16,17 @@ export async function POST(req: Request) {
   try {
     assertAppRequest(req);
     const ipDigest = createHash('sha256').update(getClientIp(req)).digest('base64url');
-    const limit = await checkRateLimitAsync(`auth-login:${ipDigest}`, 360, 60_000);
-    if (!limit.allowed) {
-      console.warn('[AuthLogin] rejected: ip_rate_limited', hint);
-      return NextResponse.json({ error: 'Thử lại sau một phút.' }, {
-        status: 429, headers: PRIVATE_SESSION_HEADERS,
-      });
-    }
     const body: unknown = await req.json();
     if (!body || typeof body !== 'object' || !('email' in body) || !('password' in body) ||
         typeof body.email !== 'string' || typeof body.password !== 'string' ||
         body.email.length > 254 || body.password.length > 1024) {
+      const limit = await checkRateLimitAsync(`auth-login:${ipDigest}`, 360, 60_000);
+      if (!limit.allowed) {
+        console.warn('[AuthLogin] rejected: ip_rate_limited', hint);
+        return NextResponse.json({ error: 'Thử lại sau một phút.' }, {
+          status: 429, headers: PRIVATE_SESSION_HEADERS,
+        });
+      }
       return NextResponse.json({ error: 'Email hoặc mật khẩu không hợp lệ.' }, { status: 400, headers: PRIVATE_SESSION_HEADERS });
     }
     const normalizedEmail = body.email.trim().toLowerCase();
@@ -34,7 +34,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Email hoặc mật khẩu không hợp lệ.' }, { status: 400, headers: PRIVATE_SESSION_HEADERS });
     }
     const emailDigest = createHash('sha256').update(normalizedEmail).digest('base64url');
-    const accountLimit = await checkRateLimitAsync(`auth-login-acct:${emailDigest}`, 10, 60_000);
+    const [limit, accountLimit] = await Promise.all([
+      checkRateLimitAsync(`auth-login:${ipDigest}`, 360, 60_000),
+      checkRateLimitAsync(`auth-login-acct:${emailDigest}`, 10, 60_000),
+    ]);
+    if (!limit.allowed) {
+      console.warn('[AuthLogin] rejected: ip_rate_limited', hint);
+      return NextResponse.json({ error: 'Thử lại sau một phút.' }, {
+        status: 429, headers: PRIVATE_SESSION_HEADERS,
+      });
+    }
     if (!accountLimit.allowed) {
       console.warn('[AuthLogin] rejected: acct_rate_limited', hint);
       return NextResponse.json({ error: 'Thử lại sau một phút.' }, {
@@ -45,9 +54,19 @@ export async function POST(req: Request) {
       email: body.email.trim(), password: body.password,
     });
     if (error || !data.session) {
-      console.warn('[AuthLogin] rejected:', error?.status && error.status >= 500 ? 'provider_5xx' : 'invalid_credentials', hint);
+      const isProviderOutage =
+        error !== null &&
+        (error.name === 'AuthRetryableFetchError' ||
+          error.status === 0 ||
+          (typeof error.status === 'number' && error.status >= 500));
+      console.warn('[AuthLogin] rejected:', isProviderOutage ? 'provider_5xx' : 'invalid_credentials', hint);
+      if (isProviderOutage) {
+        return NextResponse.json({ error: 'Authentication temporarily unavailable' }, {
+          status: 503, headers: PRIVATE_SESSION_HEADERS,
+        });
+      }
       return NextResponse.json({ error: 'Email hoặc mật khẩu không đúng, hoặc email chưa xác minh.' }, {
-        status: error?.status && error.status >= 500 ? 503 : 401, headers: PRIVATE_SESSION_HEADERS,
+        status: 401, headers: PRIVATE_SESSION_HEADERS,
       });
     }
     const session = await createVerifiedAppSession(req, data.session);

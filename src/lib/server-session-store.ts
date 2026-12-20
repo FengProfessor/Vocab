@@ -1,4 +1,17 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { setDefaultResultOrder } from 'node:dns';
+import { setDefaultAutoSelectFamily } from 'node:net';
+
+if (typeof window === 'undefined') {
+  try {
+    setDefaultResultOrder('ipv4first');
+    if (typeof setDefaultAutoSelectFamily === 'function') {
+      setDefaultAutoSelectFamily(false);
+    }
+  } catch {
+    // Ignore in restricted test runtimes
+  }
+}
 
 /** This module must never enter a browser import graph. */
 function assertServer() {
@@ -51,7 +64,9 @@ function config() {
 async function redis(command: (string | number)[]): Promise<unknown> {
   const { url, token } = config();
   const isReadOnly = command[0] === 'GET' || command[0] === 'EXISTS';
-  const maxAttempts = isReadOnly ? 2 : 1;
+  const isIdempotentWrite =
+    command[0] === 'DEL' || (command[0] === 'SET' && !command.includes('NX'));
+  const maxAttempts = isReadOnly || isIdempotentWrite ? 2 : 1;
   const timeoutMs = isReadOnly ? 3_500 : 5_000;
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {

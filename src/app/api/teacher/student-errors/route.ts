@@ -1,7 +1,10 @@
-import { sessionErrorResponse } from '@/lib/session-response';
-import { createServiceClient } from '@/lib/supabase-server';
+import { PRIVATE_SESSION_HEADERS, sessionErrorResponse } from '@/lib/session-response';
+import { createServiceClient, isTransientDbError } from '@/lib/supabase-server';
 import { NextResponse } from 'next/server';
 import { getAuthUser, unauthorized } from '@/lib/api-security';
+import { cacheGet, cacheSet } from '@/lib/ttl-cache';
+
+const STUDENT_ERRORS_CACHE_TTL_MS = 20_000;
 
 /**
  * GET /api/teacher/student-errors?studentId=xxx&classroomId=yyy
@@ -20,28 +23,37 @@ export async function GET(req: Request): Promise<NextResponse> {
     const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth) return unauthorized();
 
+    const cacheKey = `teacher-cls:${classroomId}:student-errors:${auth.userId}:${studentId}`;
+    const cachedPayload = cacheGet<Record<string, unknown>>(cacheKey);
+    if (cachedPayload) {
+      return NextResponse.json(cachedPayload, { headers: PRIVATE_SESSION_HEADERS });
+    }
+
     const supabase = createServiceClient();
 
-    // Chỉ giáo viên của lớp mới được xem/giao bài cho học viên lớp đó
-    const { data: cls } = await supabase
-      .from('classrooms')
-      .select('teacher_id')
-      .eq('id', classroomId)
-      .maybeSingle();
+    // Chỉ giáo viên của lớp mới được xem/giao bài cho học viên lớp đó (chạy song song với truy vấn từ khó)
+    const [clsRes, progressRes] = await Promise.all([
+      supabase
+        .from('classrooms')
+        .select('teacher_id')
+        .eq('id', classroomId)
+        .maybeSingle(),
+      supabase
+        .from('srs_progress')
+        .select('difficulty, stability, review_count, last_reviewed_at, next_review_date, words!inner(id, word, translation, pos, example)')
+        .eq('user_id', studentId)
+        .eq('words.classroom_id', classroomId)
+        .order('difficulty', { ascending: false })
+        .order('stability', { ascending: true })
+        .limit(10),
+    ]);
+
+    if (clsRes.error) throw clsRes.error;
+    const cls = clsRes.data;
     if (!cls || cls.teacher_id !== auth.userId) return unauthorized();
 
-    // Query srs_progress for the student, filtering words in the specified classroom
-    const { data: progressList, error } = await supabase
-      .from('srs_progress')
-      .select('difficulty, stability, review_count, last_reviewed_at, next_review_date, words!inner(id, word, translation, pos, example)')
-      .eq('user_id', studentId)
-      .eq('words.classroom_id', classroomId)
-      // High difficulty first, then lower stability, then higher review count
-      .order('difficulty', { ascending: false })
-      .order('stability', { ascending: true })
-      .limit(10);
-
-    if (error) throw error;
+    if (progressRes.error) throw progressRes.error;
+    const progressList = progressRes.data;
 
     interface SRSProgressItem {
       difficulty?: number;
@@ -75,15 +87,26 @@ export async function GET(req: Request): Promise<NextResponse> {
       };
     });
 
-    return NextResponse.json({
+    const payload = {
       success: true,
       data: formattedErrors,
-    });
+    };
+    cacheSet(cacheKey, payload, STUDENT_ERRORS_CACHE_TTL_MS);
+    return NextResponse.json(payload, { headers: PRIVATE_SESSION_HEADERS });
   } catch (error: unknown) {
     const sessionFailure = sessionErrorResponse(error);
     if (sessionFailure) return sessionFailure;
-    const msg = error instanceof Error ? error.message : 'Unknown error';
+    const transient = isTransientDbError(error);
+    const msg =
+      error instanceof Error
+        ? error.message
+        : typeof (error as { message?: unknown })?.message === 'string'
+          ? (error as { message: string }).message
+          : 'Không tải được danh sách từ khó';
     console.error('Student Errors API Error:', msg);
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: transient ? 'Máy chủ dữ liệu đang bận tạm thời, vui lòng thử lại.' : msg },
+      { status: transient ? 503 : 500, headers: PRIVATE_SESSION_HEADERS },
+    );
   }
 }

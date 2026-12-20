@@ -1,3 +1,5 @@
+import { setDefaultResultOrder } from 'node:dns';
+import { setDefaultAutoSelectFamily } from 'node:net';
 import { createClient, type Session, type User } from '@supabase/supabase-js';
 import { createServiceClient } from '@/lib/supabase-server';
 import type { AppSession, AppUser } from '@/lib/app-session-types';
@@ -6,6 +8,17 @@ import {
   replaceSessionVault, revokeSessionVault, SessionStoreUnavailableError,
   SESSION_LIFETIME_MS, type SessionVault,
 } from '@/lib/server-session-store';
+
+if (typeof window === 'undefined') {
+  try {
+    setDefaultResultOrder('ipv4first');
+    if (typeof setDefaultAutoSelectFamily === 'function') {
+      setDefaultAutoSelectFamily(false);
+    }
+  } catch {
+    // Ignore in restricted test runtimes
+  }
+}
 
 export { SessionStoreUnavailableError };
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -139,13 +152,16 @@ export function serverAuthClient(verifier?: string) {
     global: {
       fetch: async (input, init) => {
         const method = (init?.method ?? 'GET').toUpperCase();
+        const targetUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
         const isReadOnly = method === 'GET' || method === 'HEAD';
-        for (let attempt = 0; attempt < (isReadOnly ? 2 : 1); attempt++) {
+        const isPasswordGrant = method === 'POST' && targetUrl.includes('grant_type=password');
+        const canRetry = isReadOnly || isPasswordGrant;
+        for (let attempt = 0; attempt < (canRetry ? 2 : 1); attempt++) {
           const remaining = deadline - Date.now();
           if (remaining <= 0) {
             throw new DOMException('Auth request deadline exceeded', 'TimeoutError');
           }
-          const attemptTimeout = isReadOnly ? (attempt === 0 ? 4_500 : 6_000) : 10_000;
+          const attemptTimeout = isReadOnly ? (attempt === 0 ? 4_500 : 6_000) : isPasswordGrant ? 6_500 : 10_000;
           try {
             return await fetch(input, {
               ...init,
@@ -153,7 +169,7 @@ export function serverAuthClient(verifier?: string) {
               cache: 'no-store',
             });
           } catch (err) {
-            if (!isReadOnly || attempt > 0 || deadline - Date.now() <= 1_000) throw err;
+            if (!canRetry || attempt > 0 || deadline - Date.now() <= 1_000) throw err;
             await new Promise((resolve) => setTimeout(resolve, 150));
           }
         }
@@ -260,9 +276,11 @@ export async function createVerifiedAppSession(req: Request, session: Session): 
   const previous = requestCookie(req, sessionCookieName());
   if (previous) {
     shortVerifiedCache.delete(previous);
-    await revokeSessionVault(previous);
   }
-  const id = await createSessionVault(input);
+  const [, id] = await Promise.all([
+    previous ? revokeSessionVault(previous) : Promise.resolve(),
+    createSessionVault(input),
+  ]);
   const now = Date.now();
   const expiresAt = now + SESSION_LIFETIME_MS;
   const publicSession: AppSession = { user: publicAppUser(user), expires_at: Math.floor(expiresAt / 1000) };

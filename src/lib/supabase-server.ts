@@ -1,5 +1,18 @@
+import { setDefaultResultOrder } from 'node:dns';
+import { setDefaultAutoSelectFamily } from 'node:net';
 import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
+
+if (typeof window === 'undefined') {
+  try {
+    setDefaultResultOrder('ipv4first');
+    if (typeof setDefaultAutoSelectFamily === 'function') {
+      setDefaultAutoSelectFamily(false);
+    }
+  } catch {
+    // Ignore in restricted test runtimes
+  }
+}
 
 export const DEFAULT_SERVICE_FETCH_TIMEOUT_MS = 12_000;
 

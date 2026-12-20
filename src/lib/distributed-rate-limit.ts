@@ -1,3 +1,17 @@
+import { setDefaultResultOrder } from 'node:dns';
+import { setDefaultAutoSelectFamily } from 'node:net';
+
+if (typeof window === 'undefined') {
+  try {
+    setDefaultResultOrder('ipv4first');
+    if (typeof setDefaultAutoSelectFamily === 'function') {
+      setDefaultAutoSelectFamily(false);
+    }
+  } catch {
+    // Ignore in restricted test runtimes
+  }
+}
+
 export interface RateLimitResult {
   allowed: boolean;
   remaining: number;

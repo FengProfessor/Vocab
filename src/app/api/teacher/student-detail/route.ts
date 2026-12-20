@@ -1,14 +1,17 @@
-import { sessionErrorResponse } from '@/lib/session-response';
+import { PRIVATE_SESSION_HEADERS, sessionErrorResponse } from '@/lib/session-response';
 import { getAuthUser, unauthorized } from '@/lib/api-security';
-import { createServiceClient, isMissingRpcError } from '@/lib/supabase-server';
+import { createServiceClient, isMissingRpcError, isTransientDbError } from '@/lib/supabase-server';
 import { NextResponse } from 'next/server';
 import { computeTrueLastActive } from '@/lib/activity/universal-activity';
 import {
   buildAssignedWordsOverview,
-  fetchClassroomSrsRows,
+  type ClassroomSrsRowInput,
   type ClassroomWordRowInput,
 } from '@/lib/teacher-assigned-words';
 import type { TimelineItem } from '@/components/teacher/types';
+import { cacheGet, cacheSet } from '@/lib/ttl-cache';
+
+const STUDENT_DETAIL_CACHE_TTL_MS = 20_000;
 
 export async function GET(req: Request): Promise<NextResponse> {
   try {
@@ -23,21 +26,14 @@ export async function GET(req: Request): Promise<NextResponse> {
       return NextResponse.json({ success: false, error: 'Missing studentId or classroomId' }, { status: 400 });
     }
 
-    const supabase = createServiceClient();
-
-    // Verify classroom ownership first
-    const { data: classroom, error: classroomErr } = await supabase
-      .from('classrooms')
-      .select('teacher_id')
-      .eq('id', classroomId)
-      .maybeSingle();
-
-    if (classroomErr) throw classroomErr;
-    if (!classroom || classroom.teacher_id !== auth.userId) {
-      return unauthorized();
+    const cacheKey = `teacher-cls:${classroomId}:student-detail:${auth.userId}:${studentId}`;
+    const cachedPayload = cacheGet<Record<string, unknown>>(cacheKey);
+    if (cachedPayload) {
+      return NextResponse.json(cachedPayload, { headers: PRIVATE_SESSION_HEADERS });
     }
 
-    // 1. Fetch current student progress via LATERAL RPC (single-student indexed lookup)
+    const supabase = createServiceClient();
+
     interface StudentProgressRow {
       student_id: string;
       student_name?: string | null;
@@ -54,11 +50,26 @@ export async function GET(req: Request): Promise<NextResponse> {
       lcs?: number | null;
     }
 
+    // Verify classroom ownership and fetch student progress concurrently
+    const [classroomRes, rpcCurRes] = await Promise.all([
+      supabase
+        .from('classrooms')
+        .select('teacher_id')
+        .eq('id', classroomId)
+        .maybeSingle(),
+      supabase.rpc('get_classroom_student_progress', {
+        p_classroom_id: classroomId,
+        p_student_id: studentId,
+      }),
+    ]);
+
+    if (classroomRes.error) throw classroomRes.error;
+    const classroom = classroomRes.data;
+    if (!classroom || classroom.teacher_id !== auth.userId) {
+      return unauthorized();
+    }
+
     let current: StudentProgressRow | null = null;
-    const rpcCurRes = await supabase.rpc('get_classroom_student_progress', {
-      p_classroom_id: classroomId,
-      p_student_id: studentId,
-    });
     if (!rpcCurRes.error && Array.isArray(rpcCurRes.data)) {
       current = (rpcCurRes.data[0] as StudentProgressRow | undefined) ?? null;
     } else if (isMissingRpcError(rpcCurRes.error)) {
@@ -77,7 +88,7 @@ export async function GET(req: Request): Promise<NextResponse> {
       return NextResponse.json({ success: false, error: 'Học sinh không tồn tại trong lớp này' }, { status: 404 });
     }
 
-    // 2. Parallel fetch history, quizzes, saved words, vocab packs, assessments, profile, enrollment, srs, grammar, reading, toeic
+    // 2. Fetch activity & classroom word progress in two bounded parallel waves (max 7 concurrent queries)
     const [
       historyRes,
       quizzesRes,
@@ -86,12 +97,6 @@ export async function GET(req: Request): Promise<NextResponse> {
       assessmentsRes,
       profileRes,
       enrollmentRes,
-      srsRes,
-      grammarRes,
-      grammarMicroRes,
-      readingRes,
-      toeicRes,
-      classroomWordsRes,
     ] = await Promise.all([
       supabase
         .from('student_daily_stats')
@@ -135,6 +140,17 @@ export async function GET(req: Request): Promise<NextResponse> {
         .eq('student_id', studentId)
         .eq('classroom_id', classroomId)
         .maybeSingle(),
+    ]);
+
+    const [
+      srsRes,
+      grammarRes,
+      grammarMicroRes,
+      readingRes,
+      toeicRes,
+      classroomWordsRes,
+      assignedSrsRes,
+    ] = await Promise.all([
       supabase
         .from('srs_progress')
         .select('id, word_id, last_reviewed_at, review_count, stability, words(id, word, translation, pos)')
@@ -173,6 +189,12 @@ export async function GET(req: Request): Promise<NextResponse> {
         .eq('classroom_id', classroomId)
         .order('created_at', { ascending: false, nullsFirst: false })
         .limit(500),
+      supabase
+        .from('srs_progress')
+        .select('user_id, word_id, review_count, stability, last_reviewed_at, words!inner(classroom_id)')
+        .eq('user_id', studentId)
+        .eq('words.classroom_id', classroomId)
+        .limit(1000),
     ]);
 
     const rawClassroomWords = (classroomWordsRes?.data || []) as Array<
@@ -188,8 +210,7 @@ export async function GET(req: Request): Promise<NextResponse> {
       created_at: w.created_at,
       dictionary_data: w.sec || w.src ? { section: w.sec ?? null, source: w.src ?? null } : null,
     }));
-    const classroomWordIds = classroomWords.map((w) => w.id).filter(Boolean);
-    const assignedSrsRows = await fetchClassroomSrsRows(supabase, classroomWordIds, [studentId]);
+    const assignedSrsRows = ((assignedSrsRes?.data || []) as Array<ClassroomSrsRowInput>);
     const { items: assignedWords, summary: assignedSummary } = buildAssignedWordsOverview(
       classroomWords,
       assignedSrsRows,
@@ -414,7 +435,7 @@ export async function GET(req: Request): Promise<NextResponse> {
       assigned_words_learned: assignedSummary.learned,
     };
 
-    return NextResponse.json({
+    const payload = {
       success: true,
       current: enrichedCurrent,
       history: historyRes.data || [],
@@ -424,12 +445,23 @@ export async function GET(req: Request): Promise<NextResponse> {
       assignedSummary,
       toeicAssessments: assessments,
       timeline,
-    });
+    };
+    cacheSet(cacheKey, payload, STUDENT_DETAIL_CACHE_TTL_MS);
+    return NextResponse.json(payload, { headers: PRIVATE_SESSION_HEADERS });
   } catch (error: unknown) {
     const sessionFailure = sessionErrorResponse(error);
     if (sessionFailure) return sessionFailure;
-    const msg = error instanceof Error ? error.message : 'Unknown error';
+    const transient = isTransientDbError(error);
+    const msg =
+      error instanceof Error
+        ? error.message
+        : typeof (error as { message?: unknown })?.message === 'string'
+          ? (error as { message: string }).message
+          : 'Không tải được chi tiết học sinh';
     console.error('Student Detail API Error:', msg);
-    return NextResponse.json({ success: false, error: msg }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: transient ? 'Máy chủ dữ liệu đang bận tạm thời, vui lòng thử lại.' : msg },
+      { status: transient ? 503 : 500, headers: PRIVATE_SESSION_HEADERS },
+    );
   }
 }
