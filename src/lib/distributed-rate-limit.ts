@@ -1,11 +1,14 @@
 import { setDefaultResultOrder } from 'node:dns';
-import { setDefaultAutoSelectFamily } from 'node:net';
+import { setDefaultAutoSelectFamily, setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 
 if (typeof window === 'undefined') {
   try {
     setDefaultResultOrder('ipv4first');
     if (typeof setDefaultAutoSelectFamily === 'function') {
-      setDefaultAutoSelectFamily(false);
+      setDefaultAutoSelectFamily(true);
+    }
+    if (typeof setDefaultAutoSelectFamilyAttemptTimeout === 'function') {
+      setDefaultAutoSelectFamilyAttemptTimeout(1500);
     }
   } catch {
     // Ignore in restricted test runtimes
@@ -64,13 +67,20 @@ export async function checkRateLimitAsync(
     throw new RateLimitUnavailableError();
   }
   try {
-    const response = await fetch(url.replace(/\/$/, ''), {
+    const endpoint = url.replace(/\/$/, '');
+    const reqInit: RequestInit = {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(['EVAL', RATE_LIMIT_SCRIPT, '1', `rl:${key}`, String(windowMs)]),
-      signal: AbortSignal.timeout(3500),
       cache: 'no-store',
-    });
+    };
+    let response: Response;
+    try {
+      response = await fetch(endpoint, { ...reqInit, signal: AbortSignal.timeout(6000) });
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      response = await fetch(endpoint, { ...reqInit, signal: AbortSignal.timeout(6000) });
+    }
     if (!response.ok) throw new RateLimitUnavailableError();
     const body: unknown = await response.json();
     if (!body || typeof body !== 'object' || 'error' in body || !('result' in body)) {

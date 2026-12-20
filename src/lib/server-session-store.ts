@@ -1,12 +1,15 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { setDefaultResultOrder } from 'node:dns';
-import { setDefaultAutoSelectFamily } from 'node:net';
+import { setDefaultAutoSelectFamily, setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 
 if (typeof window === 'undefined') {
   try {
     setDefaultResultOrder('ipv4first');
     if (typeof setDefaultAutoSelectFamily === 'function') {
-      setDefaultAutoSelectFamily(false);
+      setDefaultAutoSelectFamily(true);
+    }
+    if (typeof setDefaultAutoSelectFamilyAttemptTimeout === 'function') {
+      setDefaultAutoSelectFamilyAttemptTimeout(1500);
     }
   } catch {
     // Ignore in restricted test runtimes
@@ -67,7 +70,7 @@ async function redis(command: (string | number)[]): Promise<unknown> {
   const isIdempotentWrite =
     command[0] === 'DEL' || (command[0] === 'SET' && !command.includes('NX'));
   const maxAttempts = isReadOnly || isIdempotentWrite ? 2 : 1;
-  const timeoutMs = isReadOnly ? 3_500 : 5_000;
+  const timeoutMs = isReadOnly ? 6_000 : 8_000;
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     let response: Response;

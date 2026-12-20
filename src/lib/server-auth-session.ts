@@ -1,5 +1,5 @@
 import { setDefaultResultOrder } from 'node:dns';
-import { setDefaultAutoSelectFamily } from 'node:net';
+import { setDefaultAutoSelectFamily, setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { createClient, type Session, type User } from '@supabase/supabase-js';
 import { createServiceClient } from '@/lib/supabase-server';
 import type { AppSession, AppUser } from '@/lib/app-session-types';
@@ -13,7 +13,10 @@ if (typeof window === 'undefined') {
   try {
     setDefaultResultOrder('ipv4first');
     if (typeof setDefaultAutoSelectFamily === 'function') {
-      setDefaultAutoSelectFamily(false);
+      setDefaultAutoSelectFamily(true);
+    }
+    if (typeof setDefaultAutoSelectFamilyAttemptTimeout === 'function') {
+      setDefaultAutoSelectFamilyAttemptTimeout(1500);
     }
   } catch {
     // Ignore in restricted test runtimes
@@ -143,7 +146,7 @@ export function serverAuthClient(verifier?: string) {
     setItem: (name: string, value: string) => { if (name.endsWith('-code-verifier')) storedVerifier = value; },
     removeItem: (name: string) => { if (name.endsWith('-code-verifier')) storedVerifier = null; },
   };
-  const deadline = Date.now() + 15_000;
+  const deadline = Date.now() + 20_000;
   const client = createClient(url, key, {
     auth: {
       flowType: 'pkce', persistSession: true, autoRefreshToken: false, detectSessionInUrl: false,
@@ -161,7 +164,7 @@ export function serverAuthClient(verifier?: string) {
           if (remaining <= 0) {
             throw new DOMException('Auth request deadline exceeded', 'TimeoutError');
           }
-          const attemptTimeout = isReadOnly ? (attempt === 0 ? 4_500 : 6_000) : isPasswordGrant ? 6_500 : 10_000;
+          const attemptTimeout = isReadOnly ? (attempt === 0 ? 7_500 : 8_500) : isPasswordGrant ? 9_500 : 12_000;
           try {
             return await fetch(input, {
               ...init,

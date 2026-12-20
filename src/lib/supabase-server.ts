@@ -1,5 +1,5 @@
 import { setDefaultResultOrder } from 'node:dns';
-import { setDefaultAutoSelectFamily } from 'node:net';
+import { setDefaultAutoSelectFamily, setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { createClient } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -7,14 +7,17 @@ if (typeof window === 'undefined') {
   try {
     setDefaultResultOrder('ipv4first');
     if (typeof setDefaultAutoSelectFamily === 'function') {
-      setDefaultAutoSelectFamily(false);
+      setDefaultAutoSelectFamily(true);
+    }
+    if (typeof setDefaultAutoSelectFamilyAttemptTimeout === 'function') {
+      setDefaultAutoSelectFamilyAttemptTimeout(1500);
     }
   } catch {
     // Ignore in restricted test runtimes
   }
 }
 
-export const DEFAULT_SERVICE_FETCH_TIMEOUT_MS = 12_000;
+export const DEFAULT_SERVICE_FETCH_TIMEOUT_MS = 15_000;
 
 /**
  * Returns true only for missing-RPC / schema-cache errors where a SQL fallback is legitimate.
