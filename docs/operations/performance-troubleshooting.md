@@ -86,9 +86,9 @@ WHERE source = 'edge_logs' ORDER BY timestamp DESC LIMIT 15;
 
 ## Lưu ý vận hành VPS & Supabase
 
-- **Chạy OS tuning (cần mật khẩu `sudo` tương tác):**
+- **Quy tắc chạy lệnh quyền `root` trên VPS (bắt buộc với agent sau):** SSH đã tắt đăng nhập bằng mật khẩu (`root@180.93.113.22` sẽ bị `Permission denied (publickey)`), và user `ubuntu` chỉ có `NOPASSWD sudo` cho một số lệnh `systemctl` (không dùng `sudo` mật khẩu). Mọi lệnh cần quyền `root` (như `optimize-server.sh`) luôn hướng dẫn operator chạy qua `ubuntu` + `su - root -c` rồi tự nhập mật khẩu `root` do operator quản lý (tuyệt đối không lưu mật khẩu vào repo/file):
   ```powershell
-  ssh -t -i "$env:USERPROFILE\.ssh\id_ed25519_deploy" ubuntu@180.93.113.22 "sudo bash /home/ubuntu/Vocab-build/deploy/optimize-server.sh"
+  ssh -t -i "$env:USERPROFILE\.ssh\id_ed25519_deploy" ubuntu@180.93.113.22 "su - root -c 'bash /home/ubuntu/Vocab-build/deploy/optimize-server.sh'"
   ```
 - **Lưu ý RAM ban đêm:** Khung `00:00–08:05`, cụm `Xtigervnc + XFCE + Chrome` (`autolearn.mjs`) chiếm `~1.98 GB RSS`. Nếu sau này đưa PostgreSQL/Redis về local ngay trên VPS 4 GB RAM (`deploy/migrate-supabase-to-local.sh`), cần tắt hoặc tách cụm Chrome/VNC.
 - **Khi Supabase origin nghẽn:** Kiểm tra Supabase Dashboard → *Reports → Database / Disk IO Budget / Compute CPU / Query Performance* của project `jyhdxhqkftirncbstfpe` (hoặc dùng Supabase MCP nếu đã kết nối).
@@ -104,6 +104,7 @@ WHERE source = 'edge_logs' ORDER BY timestamp DESC LIMIT 15;
 
 - **NEVER** truy vấn trực tiếp cột văn bản tự do không có index trên hot path (đặc biệt là `public.words.example` trong `src/lib/api/translation.ts`); chỉ dùng bảng cache có index như `public.translations`.
 - **NEVER** chọn cột `id` trên các bảng composite PK (`user_toeic_question_history(user_id, question_id)`, `grammar_micro_progress(user_id, stage)`).
+- **NEVER** hướng dẫn chạy `ssh root@180.93.113.22` hoặc `sudo bash ...` dưới user `ubuntu` (sẽ lỗi auth); luôn dùng `ssh -t -i "$env:USERPROFILE\.ssh\id_ed25519_deploy" ubuntu@180.93.113.22 "su - root -c '...'"` và KHÔNG bao giờ lưu mật khẩu vào repo.
 - **NEVER** bật `{ allowShortCache: true }` trên `POST`/`PATCH`/`PUT`/`DELETE`, `/api/auth/session`, `/api/auth/user`, hoặc `/api/auth/data/[...path]/route.ts` (vi phạm `tests/security/phase2c-auth-boundaries.test.mjs` — yêu cầu fail-closed `503` khi outage).
 - **NEVER** sửa file migration đã được apply vào `app_migrations.applied` (lệch checksum sẽ chặn deploy); luôn tạo file migration idempotent mới và đăng ký vào `scripts/apply-p0-migrations.mjs`.
 - **NEVER** deploy thủ công bằng `git pull` trên VPS hoặc swap `.next` đi vòng `activate-release.sh`.

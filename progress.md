@@ -14,7 +14,11 @@
   - Gia cố `src/instrumentation.ts`: evict `healthyIpCache` ngay khi request bị abort/timeout và thêm khóa `warmupInFlight` (chu kỳ 45s) tránh dồn warmup.
   - Bổ sung cấu hình `systemd-resolved` local DNS cache (có backup & tự rollback `/etc/resolv.conf`) vào `deploy/optimize-server.sh`.
   - Viết runbook chuẩn `docs/operations/performance-troubleshooting.md` (gồm cả snippet ClickHouse `query_logs`) và liên kết từ `AGENTS.md`.
-- **Hành động operator còn lại**: (1) Bấm **Restart project** trên Supabase Dashboard cho `jyhdxhqkftirncbstfpe` (cân nhắc nâng Pro/Micro hoặc tự host Postgres sau khi tắt VNC/Chrome ban đêm); (2) re-run failed jobs trên workflow `Auto Deploy to Ubuntu Server` để apply migration & release; (3) chạy `sudo bash /home/ubuntu/Vocab-build/deploy/optimize-server.sh` trên VPS để áp dụng đồng bộ giờ, DNS cache, BBR và giới hạn systemd.
+- **Kết quả production đã kiểm chứng (2026-12-21 07:34 VN):**
+  - Supabase `jyhdxhqkftirncbstfpe` đã restart sạch (`ACTIVE_HEALTHY`, `db_size=182 MB`, `35,422` từ `status='approved'`).
+  - Workflow `Auto Deploy to Ubuntu Server #50696935951` (SHA `13a72ccd`) PASS cả 3 job; migration `20261221_words_status_and_perf_indexes.sql` đã apply (`idx_words_classroom_pending`, `idx_user_toeic_history_user_answered`).
+  - Đã chạy `optimize-server.sh` qua `ubuntu` + `su - root -c` (quy tắc chuẩn cho VPS: SSH tắt password `root` và `ubuntu` chỉ có NOPASSWD `systemctl` — không lưu mật khẩu vào repo).
+  - Watchdog live: **`Trang thai: HEALTHY`**, `PID=247695`, `local=73ms`, `public=197ms`, `Upstash=133ms`, `Supabase=123–150ms`, `DNS=1.5ms`, `clockDrift=0s`, `bbr / fq`, `5m errors=0`.
 
 ## GOAL-READING-LIBRARY-A1-A2 — Bổ Sung Bài Đọc A1-A2, Split-Pane Reader & UI Kho Từ Vựng (2026-10-25)
 
