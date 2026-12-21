@@ -10,6 +10,23 @@ expected_sha="$1"
 build_dir="$2"
 repo_url='https://github.com/FengProfessor/Vocab.git'
 
+if [[ "${PREBUILT_SOURCE_VERIFIED:-0}" == '1' ]]; then
+  marker_file="$build_dir/.source-commit"
+  if [[ ! -f "$marker_file" ]]; then
+    echo '[Deploy] Verified source commit marker is missing' >&2
+    exit 1
+  fi
+  actual_sha="$(tr -d '\r\n' < "$marker_file")"
+  rm -f -- "$marker_file"
+  echo "[Deploy] Expected commit: $expected_sha"
+  echo "[Deploy] Actual archived commit: $actual_sha"
+  if [[ "$actual_sha" != "$expected_sha" ]]; then
+    echo '[Deploy] Archived source commit differs from expected commit' >&2
+    exit 1
+  fi
+  exit 0
+fi
+
 mkdir -p "$build_dir"
 cd "$build_dir"
 if [[ ! -d .git ]]; then

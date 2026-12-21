@@ -218,8 +218,9 @@ jobs:
           set -Eeuo pipefail
           ssh_key_file="$HOME/.ssh/id_deploy"
           bundle_path="/tmp/lingopro-prebuilt-${EXPECTED_SHA}.tar.gz"
+          source_archive="/tmp/lingopro-source-${EXPECTED_SHA}.tar.gz"
           cleanup_bundle() {
-            rm -f "$ssh_key_file" "$bundle_path" .env.production .env.production.local
+            rm -f "$ssh_key_file" "$bundle_path" "$source_archive" .env.production .env.production.local
           }
           trap cleanup_bundle EXIT
 
@@ -270,6 +271,7 @@ jobs:
             fi
           fi
 
+          git archive --format=tar.gz --output="$source_archive" "$EXPECTED_SHA"
           npm ci
           NODE_OPTIONS='--max-old-space-size=4096' npm run build
           test -f .next/standalone/server.js
@@ -278,7 +280,7 @@ jobs:
           find .next -mindepth 1 -maxdepth 1 ! -name standalone ! -name .release-commit -exec rm -rf -- {} +
 
           tar -czf "$bundle_path" .next
-          scp "${ssh_opts[@]}" "$bundle_path" "${remote_target}:/tmp/lingopro-prebuilt-${EXPECTED_SHA}.tar.gz"
+          scp "${ssh_opts[@]}" "$bundle_path" "$source_archive" "${remote_target}:/tmp/"
 
       - name: Deploy via SSH
         uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
@@ -302,11 +304,22 @@ jobs:
             echo "[CI/CD] Starting deployment on Ubuntu Server..."
             LIVE_DIR="$HOME/Vocab"
             BUILD_DIR="$HOME/Vocab-build"
+            SOURCE_ARCHIVE="/tmp/lingopro-source-${EXPECTED_SHA}.tar.gz"
             printf '%s\n' "$EXPECTED_SHA" | grep -Eq '^[0-9a-f]{40}$'
-            mkdir -p "$LIVE_DIR" "$BUILD_DIR"
-            git -C "$BUILD_DIR" init -q
-            git -C "$BUILD_DIR" remote remove origin 2>/dev/null || true
-            git -C "$BUILD_DIR" remote add origin https://github.com/FengProfessor/Vocab.git
-            git -C "$BUILD_DIR" fetch --no-tags origin "$EXPECTED_SHA"
-            git -C "$BUILD_DIR" checkout --detach --force "$EXPECTED_SHA"
-            PREBUILT_BUNDLE="/tmp/lingopro-prebuilt-${EXPECTED_SHA}.tar.gz" bash "$BUILD_DIR/deploy/run-deploy.sh" "$EXPECTED_SHA" "$BUILD_DIR" "$LIVE_DIR"
+            mkdir -p "$LIVE_DIR"
+            if [ -f "$SOURCE_ARCHIVE" ]; then
+              rm -rf -- "$BUILD_DIR"
+              mkdir -p "$BUILD_DIR"
+              tar -xzf "$SOURCE_ARCHIVE" -C "$BUILD_DIR"
+              rm -f -- "$SOURCE_ARCHIVE"
+              printf '%s\n' "$EXPECTED_SHA" > "$BUILD_DIR/.source-commit"
+              PREBUILT_SOURCE_VERIFIED=1 PREBUILT_BUNDLE="/tmp/lingopro-prebuilt-${EXPECTED_SHA}.tar.gz" bash "$BUILD_DIR/deploy/run-deploy.sh" "$EXPECTED_SHA" "$BUILD_DIR" "$LIVE_DIR"
+            else
+              mkdir -p "$BUILD_DIR"
+              git -C "$BUILD_DIR" init -q
+              git -C "$BUILD_DIR" remote remove origin 2>/dev/null || true
+              git -C "$BUILD_DIR" remote add origin https://github.com/FengProfessor/Vocab.git
+              git -C "$BUILD_DIR" fetch --no-tags origin "$EXPECTED_SHA"
+              git -C "$BUILD_DIR" checkout --detach --force "$EXPECTED_SHA"
+              PREBUILT_BUNDLE="/tmp/lingopro-prebuilt-${EXPECTED_SHA}.tar.gz" bash "$BUILD_DIR/deploy/run-deploy.sh" "$EXPECTED_SHA" "$BUILD_DIR" "$LIVE_DIR"
+            fi

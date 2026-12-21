@@ -65,3 +65,16 @@ status=0
 bash "$repo_root/deploy/prepare-source.sh" '' "$test_root/missing/build" > "$test_root/missing/run.log" 2>&1 || status=$?
 [[ "$status" == 2 && ! -e "$TEST_GIT_LOG" ]]
 printf 'PASS missing-sha\n'
+
+mkdir -p "$test_root/archive-ok/build"
+printf '%s\n' "$expected_sha" > "$test_root/archive-ok/build/.source-commit"
+PREBUILT_SOURCE_VERIFIED=1 bash "$repo_root/deploy/prepare-source.sh" "$expected_sha" "$test_root/archive-ok/build" > "$test_root/archive-ok/run.log" 2>&1
+[[ ! -f "$test_root/archive-ok/build/.source-commit" ]]
+printf 'PASS archive-verified\n'
+
+mkdir -p "$test_root/archive-bad/build"
+printf '%s\n' 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' > "$test_root/archive-bad/build/.source-commit"
+status=0
+PREBUILT_SOURCE_VERIFIED=1 bash "$repo_root/deploy/prepare-source.sh" "$expected_sha" "$test_root/archive-bad/build" > "$test_root/archive-bad/run.log" 2>&1 || status=$?
+[[ "$status" == 1 ]]
+printf 'PASS archive-mismatch\n'
