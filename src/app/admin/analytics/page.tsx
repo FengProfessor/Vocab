@@ -33,6 +33,8 @@ interface FeatureUsageStat {
   uniqueSessions: number;
   lastUsedAt: string | null;
   sharePct: number;
+  startRatePct?: number | null;
+  completionRatePct?: number | null;
 }
 
 interface ReviewModeStat {
@@ -56,6 +58,8 @@ interface HistoricalTableStat {
   totalRows: number;
   recentRows: number;
   recentUsers: number;
+  recentCapped?: boolean;
+  totalEstimated?: boolean;
   ok: boolean;
 }
 
@@ -68,6 +72,7 @@ interface DailySeriesPoint {
 interface FeatureUsageResponse {
   success: boolean;
   days: 7 | 30 | 90;
+  includeInternal?: boolean;
   generatedAt: string;
   cached?: boolean;
   stale?: boolean;
@@ -78,6 +83,11 @@ interface FeatureUsageResponse {
     popupClicks: number;
     uniqueUsers: number;
     uniqueSessions: number;
+    anonymousSessions?: number;
+    realLearnerEvents?: number;
+    anonymousEvents?: number;
+    excludedInternalEvents?: number;
+    excludedAccountsCount?: number;
     activeFeaturesCount: number;
     totalProductFeatures: number;
     unusedProductFeaturesCount: number;
@@ -130,6 +140,7 @@ function formatDateTimeVi(iso: string | null): string {
 export default function AdminFeatureAnalyticsPage() {
   const router = useRouter();
   const [days, setDays] = useState<7 | 30 | 90>(30);
+  const [includeInternal, setIncludeInternal] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<'all' | FeatureCategory>('all');
   const [data, setData] = useState<FeatureUsageResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -137,10 +148,11 @@ export default function AdminFeatureAnalyticsPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadAnalytics = useCallback(
-    async (targetDays: 7 | 30 | 90, forceRefresh = false) => {
+    async (targetDays: 7 | 30 | 90, incInternal: boolean, forceRefresh = false) => {
+      const storageKey = `${CACHE_KEY_PREFIX}${targetDays}:${incInternal ? '1' : '0'}`;
       if (typeof window !== 'undefined' && !forceRefresh) {
         try {
-          const cachedRaw = sessionStorage.getItem(`${CACHE_KEY_PREFIX}${targetDays}`);
+          const cachedRaw = sessionStorage.getItem(storageKey);
           if (cachedRaw) {
             const parsed = JSON.parse(cachedRaw) as FeatureUsageResponse;
             if (parsed?.success) {
@@ -168,7 +180,7 @@ export default function AdminFeatureAnalyticsPage() {
           return;
         }
 
-        const qs = `days=${targetDays}${forceRefresh ? '&refresh=1' : ''}`;
+        const qs = `days=${targetDays}${incInternal ? '&includeInternal=1' : ''}${forceRefresh ? '&refresh=1' : ''}`;
         const res = await authFetch(`/api/admin/feature-usage?${qs}`);
         if (res.status === 401) {
           router.push('/auth');
@@ -187,7 +199,7 @@ export default function AdminFeatureAnalyticsPage() {
           setErrorMsg(null);
           if (typeof window !== 'undefined') {
             try {
-              sessionStorage.setItem(`${CACHE_KEY_PREFIX}${targetDays}`, JSON.stringify(json));
+              sessionStorage.setItem(storageKey, JSON.stringify(json));
             } catch {
               /* ignore */
             }
@@ -204,8 +216,8 @@ export default function AdminFeatureAnalyticsPage() {
   );
 
   useEffect(() => {
-    void loadAnalytics(days, false);
-  }, [days, loadAnalytics]);
+    void loadAnalytics(days, includeInternal, false);
+  }, [days, includeInternal, loadAnalytics]);
 
   const productFeatures = (data?.features ?? []).filter((f) => f.key !== 'popup_action');
   const filteredFeatures =
@@ -231,6 +243,18 @@ export default function AdminFeatureAnalyticsPage() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIncludeInternal((v) => !v)}
+            className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-xl border transition-colors ${
+              !includeInternal
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-background text-muted-foreground hover:text-foreground'
+            }`}
+            title="Mặc định loại trừ tài khoản test, bot, giáo viên và admin để phản ánh hành vi học viên thật"
+          >
+            <span>{!includeInternal ? 'Chỉ học viên thật' : 'Gồm cả test/GV'}</span>
+          </button>
           <div className="inline-flex rounded-xl border bg-background p-0.5 text-xs font-semibold">
             {([7, 30, 90] as const).map((d) => (
               <button
@@ -249,7 +273,7 @@ export default function AdminFeatureAnalyticsPage() {
           </div>
           <button
             type="button"
-            onClick={() => void loadAnalytics(days, true)}
+            onClick={() => void loadAnalytics(days, includeInternal, true)}
             disabled={isRefreshing}
             className="inline-flex items-center gap-1.5 text-xs font-semibold border bg-background hover:bg-muted px-3 py-1.5 rounded-xl transition-colors disabled:opacity-50"
           >
@@ -298,11 +322,11 @@ export default function AdminFeatureAnalyticsPage() {
               <div className="bg-background rounded-2xl border p-4">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Users className="h-4 w-4 text-emerald-600" />
-                  <span>Người dùng & Phiên</span>
+                  <span>Học viên đăng nhập & Phiên</span>
                 </div>
                 <p className="text-2xl font-bold mt-1">{data.summary.uniqueUsers.toLocaleString()}</p>
                 <p className="text-[11px] text-muted-foreground mt-0.5">
-                  {data.summary.uniqueSessions.toLocaleString()} phiên trình duyệt
+                  {data.summary.uniqueSessions.toLocaleString()} phiên ({(data.summary.anonymousSessions ?? 0).toLocaleString()} khách) · lọc {(data.summary.excludedInternalEvents ?? 0).toLocaleString()} lượt nội bộ
                 </p>
               </div>
 
@@ -439,6 +463,7 @@ export default function AdminFeatureAnalyticsPage() {
                           </td>
                           <td className="px-3 py-2.5 text-right tabular-nums text-xs text-muted-foreground">
                             {f.starts}/{f.completes}
+                            {typeof f.completionRatePct === 'number' ? ` (${f.completionRatePct}%)` : ''}
                           </td>
                           <td className="px-4 py-2.5 text-right text-xs text-muted-foreground whitespace-nowrap">
                             {formatDateTimeVi(f.lastUsedAt)}
@@ -553,10 +578,10 @@ export default function AdminFeatureAnalyticsPage() {
                           <div className="text-[11px] text-muted-foreground">{row.table}</div>
                         </td>
                         <td className="px-3 py-2.5 text-right font-semibold tabular-nums">
-                          {row.ok ? row.totalRows.toLocaleString() : '—'}
+                          {row.ok ? `${row.totalEstimated ? '~' : ''}${row.totalRows.toLocaleString()}` : '—'}
                         </td>
                         <td className="px-3 py-2.5 text-right tabular-nums text-emerald-700 font-medium">
-                          {row.ok ? row.recentRows.toLocaleString() : '—'}
+                          {row.ok ? `${row.recentRows.toLocaleString()}${row.recentCapped ? '+' : ''}` : '—'}
                         </td>
                         <td className="px-4 py-2.5 text-right tabular-nums text-muted-foreground">
                           {row.ok ? row.recentUsers.toLocaleString() : '—'}

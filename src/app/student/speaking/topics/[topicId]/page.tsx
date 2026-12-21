@@ -16,6 +16,7 @@ import { getTopicById, allTopicLibraryItems } from '@/data/speaking/topic-librar
 import { createSTTService, type ISTTService, type STTRecognitionResult } from '@/lib/speaking/stt';
 import { useAudioRecorder } from '@/hooks/use-audio-recorder';
 import { speak, silenceSpeech } from '@/lib/study';
+import { trackFeatureEvent } from '@/lib/feature-analytics';
 
 export default function SpeakingTopicDetailPage() {
   const params = useParams();
@@ -34,6 +35,9 @@ export default function SpeakingTopicDetailPage() {
   const [evaluation, setEvaluation] = useState<SpeakingEvaluationFeedback | null>(null);
 
   const sttServiceRef = useRef<ISTTService | null>(null);
+  const attemptSeqRef = useRef(1);
+  const startedAttemptRef = useRef<string | null>(null);
+  const completedAttemptRef = useRef<string | null>(null);
   const {
     startRecording: startMediaRecording,
     stopRecording: stopMediaRecording,
@@ -69,7 +73,9 @@ export default function SpeakingTopicDetailPage() {
       const missed: string[] = [];
 
       allTargetWords.forEach((term) => {
-        if (lower.includes(term)) {
+        const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const boundaryRe = new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`, 'i');
+        if (boundaryRe.test(lower)) {
           matched.push(term);
         } else {
           missed.push(term);
@@ -79,6 +85,17 @@ export default function SpeakingTopicDetailPage() {
       const total = allTargetWords.length;
       const score = total > 0 ? Math.round((matched.length / total) * 100) : 85;
 
+      const attemptKey = `${topic.id}:${attemptSeqRef.current}`;
+      if (completedAttemptRef.current !== attemptKey) {
+        completedAttemptRef.current = attemptKey;
+        trackFeatureEvent({
+          feature: 'speaking',
+          eventType: 'complete',
+          mode: `topic:${topic.id}`.slice(0, 64),
+          meta: { score, matched: matched.length, total },
+        });
+      }
+
       setEvaluation({
         score,
         passed: score >= 60,
@@ -86,10 +103,10 @@ export default function SpeakingTopicDetailPage() {
         missedKeywords: missed,
         feedbackVi:
           score >= 80
-            ? 'Phát âm và áp dụng từ vựng ngữ cảnh rất xuất sắc! Độ trôi chảy đạt yêu cầu.'
+            ? 'Bạn đã vận dụng tốt các từ vựng mục tiêu trong ngữ cảnh hội thoại này!'
             : score >= 60
-            ? 'Khá tốt! Bạn đã sử dụng được một số từ vựng cốt lõi. Hãy thử lắp ghép thêm các cụm hành động gợi ý.'
-            : 'Cần cố gắng thêm. Hãy lắng nghe lại audio mẫu và sử dụng các câu mở đầu (Sentence Starters) ở bên dưới.',
+            ? 'Khá tốt! Bạn đã đưa được các từ khóa chính vào câu nói. Hãy thử ghép thêm các cụm hành động gợi ý.'
+            : 'Hãy nghe lại mẫu câu và thử đặt câu hoàn chỉnh chứa các từ khóa gợi ý bên dưới nhé.',
       });
     },
     [topic]
@@ -103,6 +120,17 @@ export default function SpeakingTopicDetailPage() {
     try {
       await startMediaRecording();
       setIsRecording(true);
+      if (topic) {
+        const attemptKey = `${topic.id}:${attemptSeqRef.current}`;
+        if (startedAttemptRef.current !== attemptKey) {
+          startedAttemptRef.current = attemptKey;
+          trackFeatureEvent({
+            feature: 'speaking',
+            eventType: 'start',
+            mode: `topic:${topic.id}`.slice(0, 64),
+          });
+        }
+      }
 
       const stt = sttServiceRef.current;
       if (stt) {
@@ -148,6 +176,7 @@ export default function SpeakingTopicDetailPage() {
   };
 
   const handleReset = () => {
+    attemptSeqRef.current += 1;
     resetAudioRecorder();
     setInterimTranscript('');
     setFinalTranscript('');
@@ -204,9 +233,11 @@ export default function SpeakingTopicDetailPage() {
     imageAlt: topic.titleEn,
     situationVi: topic.situationVi,
     promptQuestionEn: topic.titleEn,
-    cueCardBullets: topic.sampleDialogue?.map(
-      (turn) => `${turn.speaker}: ${turn.text} (${turn.textVi || ''})`
-    ) || [
+    cueCardBullets: topic.sampleDialogue?.map((turn) => {
+      const rec = turn as Record<string, string | undefined>;
+      const vi = (turn.textVi || rec.translationVi || rec.vi || '').trim();
+      return vi ? `${turn.speaker}: ${turn.text} (${vi})` : `${turn.speaker}: ${turn.text}`;
+    }) || [
       'Gợi ý: Trả lời rõ ràng, phát âm đủ âm đuôi.',
       'Sử dụng các cấu trúc mẫu được gợi ý bên phải.',
     ],

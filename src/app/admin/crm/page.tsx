@@ -13,6 +13,11 @@ import {
 import dynamic from 'next/dynamic';
 import { formatVND } from '@/lib/billing';
 import type { MultiSkillStats } from '@/lib/activity/universal-activity';
+import type {
+  CustomerTruthAnnotation,
+  RealUserTruthReport,
+  TruthSegmentFilter,
+} from '@/lib/real-user-truth';
 
 const CrmSignupChart = dynamic(
   () => import('@/components/charts/CrmSignupChart').then((m) => m.CrmSignupChart),
@@ -56,6 +61,7 @@ interface Customer {
   lastStreakAt?: string | null;
   lastStreakDate?: string | null;
   multiSkill?: MultiSkillStats;
+  truth?: CustomerTruthAnnotation;
 }
 interface CrmData {
   customers: Customer[];
@@ -76,6 +82,7 @@ interface CrmData {
     withDue?: number;
     neverReviewed?: number;
   };
+  realUserTruth?: RealUserTruthReport;
   meta?: {
     cached?: boolean;
     cachedAt?: string;
@@ -165,6 +172,9 @@ export default function CrmDashboard() {
   const [planFilter, setPlanFilter] = useState('');
   const [lifeFilter, setLifeFilter] = useState<Lifecycle | ''>('');
   const [sourceFilter, setSourceFilter] = useState<Source | ''>('');
+  /** Mặc định bật: chỉ hiển thị học viên thật (tự động loại test/bot/GV/admin) */
+  const [realOnly, setRealOnly] = useState(true);
+  const [truthFilter, setTruthFilter] = useState<TruthSegmentFilter>('');
   /** Free ≥150 từ — lead upsell Pro */
   const [upsellHot, setUpsellHot] = useState(false);
   /** Lọc chăm sóc theo ngày ôn SRS */
@@ -234,7 +244,7 @@ export default function CrmDashboard() {
   // Reset visible rows khi filter thay đổi
   useEffect(() => {
     setVisibleCount(TABLE_PAGE);
-  }, [debouncedQuery, planFilter, lifeFilter, sourceFilter, upsellHot, reviewFilter, reviewDate]);
+  }, [debouncedQuery, planFilter, lifeFilter, sourceFilter, upsellHot, reviewFilter, reviewDate, realOnly, truthFilter]);
 
   const filtered = useMemo(() => {
     if (!data) return [];
@@ -245,6 +255,12 @@ export default function CrmDashboard() {
     const staleBefore = shiftDateKey(today, -3); // ôn cuối ≤ 3 ngày trước
 
     let list = data.customers.filter(c => {
+      if (realOnly && c.truth && !c.truth.isRealLearner) return false;
+      if (truthFilter === 'unactivated_zero' && !c.truth?.isUnactivatedZero) return false;
+      if (truthFilter === 'saved_words_never_studied' && !c.truth?.isSavedWordsNeverStudied) return false;
+      if (truthFilter === 'studied_today_vn' && !c.truth?.studiedTodayVN) return false;
+      if (truthFilter === 'studied_last_7d' && !c.truth?.studiedLast7d) return false;
+      if (truthFilter === 'at_risk_due_backlog' && !c.truth?.isAtRiskWithDueBacklog) return false;
       if (planFilter && c.plan !== planFilter) return false;
       if (lifeFilter && c.lifecycle !== lifeFilter) return false;
       if (sourceFilter && c.source !== sourceFilter) return false;
@@ -286,7 +302,7 @@ export default function CrmDashboard() {
       });
     }
     return list;
-  }, [data, debouncedQuery, planFilter, lifeFilter, sourceFilter, upsellHot, reviewFilter, reviewDate]);
+  }, [data, debouncedQuery, planFilter, lifeFilter, sourceFilter, upsellHot, reviewFilter, reviewDate, realOnly, truthFilter]);
 
   const clearFilters = useCallback(() => {
     setPlanFilter('');
@@ -295,6 +311,7 @@ export default function CrmDashboard() {
     setUpsellHot(false);
     setReviewFilter('');
     setReviewDate('');
+    setTruthFilter('');
   }, []);
 
   const exportCsv = useCallback(() => {
@@ -448,6 +465,25 @@ export default function CrmDashboard() {
           </div>
         )}
         <div className="ml-auto flex items-center gap-2">
+          {data.realUserTruth && (
+            <button
+              type="button"
+              onClick={() => setRealOnly((v) => !v)}
+              className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border transition-colors ${
+                realOnly
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                  : 'bg-background text-muted-foreground border-border hover:text-foreground'
+              }`}
+              title={`Tự động loại ${data.realUserTruth.excludedBreakdown.testOrBot} tài khoản test/bot và ${data.realUserTruth.excludedBreakdown.teachersAndAdmins} giáo viên/admin khỏi danh sách bên dưới`}
+            >
+              <span>{realOnly ? 'Chỉ học viên thật' : 'Hiện cả test/GV'}</span>
+              <span className={`px-1.5 py-0.5 rounded-md text-[10px] ${
+                realOnly ? 'bg-white/20 text-white' : 'bg-muted text-muted-foreground'
+              }`}>
+                -{data.realUserTruth.excludedInternalOrTestCount}
+              </span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => loadData(true)}
@@ -468,6 +504,188 @@ export default function CrmDashboard() {
       </header>
 
       <main className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+        {/* Real-User Truth & Mature Cohort Retention Card */}
+        {data.realUserTruth && (
+          <section className="bg-background border-2 border-emerald-500/25 rounded-2xl shadow-sm p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                  <h2 className="font-extrabold text-sm sm:text-base tracking-tight">
+                    Sự Thật Người Học Thật (Đã lọc {data.realUserTruth.excludedInternalOrTestCount} tài khoản test/GV/admin)
+                  </h2>
+                </div>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Chỉ tính hành động học hoàn tất thật (Ôn SRS, Ngữ pháp, 588+ Bài đọc, TOEIC, Quiz, Gói từ) theo múi giờ Việt Nam ({data.realUserTruth.todayVNDate}) — không cộng ảo người mới đăng ký 0 bài.
+                </p>
+              </div>
+              {truthFilter && (
+                <button
+                  type="button"
+                  onClick={() => setTruthFilter('')}
+                  className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
+                >
+                  <X className="h-3.5 w-3.5" /> Bỏ lọc phễu thật
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              <div className="rounded-xl border bg-muted/20 p-3">
+                <div className="text-[11px] text-muted-foreground font-medium">Tổng học viên thật</div>
+                <div className="text-xl font-extrabold mt-0.5 tabular-nums">{data.realUserTruth.realLearnersTotal}</div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">
+                  Loại {data.realUserTruth.excludedBreakdown.testOrBot} test/bot · {data.realUserTruth.excludedBreakdown.teachersAndAdmins} GV/admin
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setRealOnly(true);
+                  setTruthFilter((cur) => (cur === 'studied_today_vn' ? '' : 'studied_today_vn'));
+                }}
+                className={`text-left rounded-xl border p-3 transition ${
+                  truthFilter === 'studied_today_vn'
+                    ? 'ring-2 ring-emerald-600 border-emerald-500 bg-emerald-500/10'
+                    : 'bg-emerald-500/[0.04] border-emerald-500/20 hover:border-emerald-500/50'
+                }`}
+              >
+                <div className="text-[11px] text-emerald-700 font-semibold">Học thật hôm nay</div>
+                <div className="text-xl font-extrabold text-emerald-700 mt-0.5 tabular-nums">
+                  {data.realUserTruth.currentActivityTruth.studiedTodayVN}
+                </div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">
+                  {data.realUserTruth.currentActivityTruth.reviewedSrsTodayVN} ôn SRS · bấm lọc
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setRealOnly(true);
+                  setTruthFilter((cur) => (cur === 'studied_last_7d' ? '' : 'studied_last_7d'));
+                }}
+                className={`text-left rounded-xl border p-3 transition ${
+                  truthFilter === 'studied_last_7d'
+                    ? 'ring-2 ring-primary border-primary bg-primary/10'
+                    : 'bg-background hover:border-primary/40'
+                }`}
+              >
+                <div className="text-[11px] text-muted-foreground font-semibold">Học thật 7 ngày qua</div>
+                <div className="text-xl font-extrabold text-primary mt-0.5 tabular-nums">
+                  {data.realUserTruth.currentActivityTruth.studiedLast7d}
+                </div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">
+                  30 ngày: {data.realUserTruth.currentActivityTruth.studiedLast30d} người · bấm lọc
+                </div>
+              </button>
+
+              <div className="rounded-xl border bg-background p-3">
+                <div className="text-[11px] text-muted-foreground font-medium">Đã kích hoạt học (≥1 bài)</div>
+                <div className="text-xl font-extrabold mt-0.5 tabular-nums">
+                  {data.realUserTruth.activationFunnel.activatedLearners}{' '}
+                  <span className="text-xs font-bold text-emerald-600">
+                    ({data.realUserTruth.activationFunnel.activationRatePct}%)
+                  </span>
+                </div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">Trên tổng học viên thật</div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setRealOnly(true);
+                  setTruthFilter((cur) => (cur === 'saved_words_never_studied' ? '' : 'saved_words_never_studied'));
+                }}
+                className={`text-left rounded-xl border p-3 transition ${
+                  truthFilter === 'saved_words_never_studied'
+                    ? 'ring-2 ring-amber-500 border-amber-500 bg-amber-500/10'
+                    : 'bg-amber-500/[0.04] border-amber-500/20 hover:border-amber-500/50'
+                }`}
+              >
+                <div className="text-[11px] text-amber-700 font-semibold">Có từ · Chưa học bài nào</div>
+                <div className="text-xl font-extrabold text-amber-700 mt-0.5 tabular-nums">
+                  {data.realUserTruth.activationFunnel.savedWordsNeverStudied}
+                </div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">Lưu/được giao từ nhưng 0 ôn</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setRealOnly(true);
+                  setTruthFilter((cur) => (cur === 'unactivated_zero' ? '' : 'unactivated_zero'));
+                }}
+                className={`text-left rounded-xl border p-3 transition ${
+                  truthFilter === 'unactivated_zero'
+                    ? 'ring-2 ring-rose-500 border-rose-500 bg-rose-500/10'
+                    : 'bg-rose-500/[0.03] border-rose-500/20 hover:border-rose-500/50'
+                }`}
+              >
+                <div className="text-[11px] text-rose-700 font-semibold">Đăng ký bỏ trắng (0 từ, 0 bài)</div>
+                <div className="text-xl font-extrabold text-rose-700 mt-0.5 tabular-nums">
+                  {data.realUserTruth.activationFunnel.signedUpZeroWordsZeroStudy}
+                </div>
+                <div className="text-[10px] text-muted-foreground mt-0.5">
+                  Tồn due ≥3d: {data.realUserTruth.currentActivityTruth.atRiskWithDueBacklog}
+                </div>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+              <div className="rounded-xl border bg-muted/20 px-3.5 py-2.5 flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-foreground">Tỷ lệ quay lại D1+ (Cohort trưởng thành)</div>
+                  <div className="text-[11px] text-muted-foreground">
+                    Đăng ký trước {data.realUserTruth.matureCohortRetention.d1Plus.cutoffVNDate} · quay lại học ở ngày tiếp theo
+                  </div>
+                </div>
+                <div className="text-right shrink-0 ml-3">
+                  <div className="text-base font-extrabold text-indigo-600 tabular-nums">
+                    {data.realUserTruth.matureCohortRetention.d1Plus.ratePct}%
+                  </div>
+                  <div className="text-[10px] text-muted-foreground tabular-nums">
+                    {data.realUserTruth.matureCohortRetention.d1Plus.numerator}/{data.realUserTruth.matureCohortRetention.d1Plus.denominator}
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-xl border bg-muted/20 px-3.5 py-2.5 flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-foreground">Giữ chân D7+ / Còn học 7d qua</div>
+                  <div className="text-[11px] text-muted-foreground">
+                    Nhóm đăng ký ≥7 ngày ({data.realUserTruth.matureCohortRetention.d7Plus.denominator} người)
+                  </div>
+                </div>
+                <div className="text-right shrink-0 ml-3">
+                  <div className="text-base font-extrabold text-emerald-600 tabular-nums">
+                    {data.realUserTruth.matureCohortRetention.d7Plus.retainedRatePct}% / {data.realUserTruth.matureCohortRetention.d7Plus.activeInLast7dRatePct}%
+                  </div>
+                  <div className="text-[10px] text-muted-foreground tabular-nums">
+                    D7+: {data.realUserTruth.matureCohortRetention.d7Plus.retainedNumerator} · 7d: {data.realUserTruth.matureCohortRetention.d7Plus.activeInLast7dNumerator}
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-xl border bg-muted/20 px-3.5 py-2.5 flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-foreground">So sánh kênh: Lớp học vs Tự đăng ký</div>
+                  <div className="text-[11px] text-muted-foreground">Kích hoạt / Giữ chân D7+ thực tế</div>
+                </div>
+                <div className="text-right shrink-0 ml-3 tabular-nums">
+                  <div className="text-[11px] font-bold text-primary">
+                    Lớp: {data.realUserTruth.channelComparison.classroomGroup.activationRatePct}% · D7 {data.realUserTruth.channelComparison.classroomGroup.d7RetainedRatePct}%
+                  </div>
+                  <div className="text-[11px] font-semibold text-muted-foreground">
+                    Lẻ: {data.realUserTruth.channelComparison.directSelfServe.activationRatePct}% · D7 {data.realUserTruth.channelComparison.directSelfServe.d7RetainedRatePct}%
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* KPI */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 xl:grid-cols-9 gap-3">
           {kpiCards.map(k => (
@@ -548,7 +766,7 @@ export default function CrmDashboard() {
                   Upsell Free ≥150
                   {typeof kpis.freeHot150 === 'number' ? ` (${kpis.freeHot150})` : ''}
                 </button>
-                {(planFilter || lifeFilter || sourceFilter || upsellHot || reviewFilter || reviewDate) && (
+                {(planFilter || lifeFilter || sourceFilter || upsellHot || reviewFilter || reviewDate || truthFilter) && (
                   <button onClick={clearFilters}
                     className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1">
                     <X className="h-3 w-3" /> Xóa lọc

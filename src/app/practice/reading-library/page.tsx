@@ -9,7 +9,7 @@
  * Web Speech TTS / podcast audio, and collapsible mindmap visualizer.
  */
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -40,6 +40,7 @@ import { useStudentContext } from '@/components/student/StudentProvider';
 import { PACK_THEMES, getPackTheme } from '@/lib/pack-themes';
 import { authFetch } from '@/lib/auth-fetch';
 import { playWordAudio } from '@/lib/audio';
+import { trackFeatureEvent } from '@/lib/feature-analytics';
 import { ExamInteractiveText, type CoreVocabularyItem } from '@/components/exam/ExamInteractiveText';
 import { InteractiveHighlightedText } from '@/components/vocab';
 import {
@@ -269,6 +270,8 @@ function ReadingLibraryContent() {
 
   // Bookmarks State
   const [bookmarks, setBookmarks] = useState<Set<string>>(() => readLocalBookmarks());
+  const startedArticleRef = useRef<string | null>(null);
+  const completedArticleRef = useRef<string | null>(null);
 
   // Cached initial snapshot for 0ms perceived latency
   const initialCached = useMemo(() => {
@@ -375,6 +378,14 @@ function ReadingLibraryContent() {
       // Check if already in loaded articles
       const match = articles.find((a) => a.id === idOrSlug || a.slug === idOrSlug);
       if (match) {
+        if (startedArticleRef.current !== match.id) {
+          startedArticleRef.current = match.id;
+          trackFeatureEvent({
+            feature: 'reading_library',
+            eventType: 'start',
+            mode: match.cefr_level,
+          });
+        }
         setActiveArticle(match);
         return;
       }
@@ -384,8 +395,16 @@ function ReadingLibraryContent() {
           `/api/reading/articles?id=${encodeURIComponent(idOrSlug)}&slug=${encodeURIComponent(idOrSlug)}`
         );
         if (res.ok) {
-          const json = await res.json();
+          const json = await res.json() as { article?: ReadingArticle };
           if (!cancelled && json.article) {
+            if (startedArticleRef.current !== json.article.id) {
+              startedArticleRef.current = json.article.id;
+              trackFeatureEvent({
+                feature: 'reading_library',
+                eventType: 'start',
+                mode: json.article.cefr_level,
+              });
+            }
             setActiveArticle(json.article);
             setActiveTranslation(json.article.translation || null);
           }
@@ -443,6 +462,14 @@ function ReadingLibraryContent() {
   const handleSelectArticle = (art: ReadingArticle) => {
     stopSpeech();
     setIsPlayingAudio(false);
+    if (startedArticleRef.current !== art.id) {
+      startedArticleRef.current = art.id;
+      trackFeatureEvent({
+        feature: 'reading_library',
+        eventType: 'start',
+        mode: art.cefr_level,
+      });
+    }
     setActiveArticle(art);
     setExerciseTab(
       art.questions && art.questions.length > 0
@@ -640,6 +667,17 @@ function ReadingLibraryContent() {
       const expected = getExpectedMcqIndex(q);
       if (userChoice !== undefined && userChoice === expected) correct++;
     });
+
+    const completeKey = `${activeArticle.id}:mcq`;
+    if (completedArticleRef.current !== completeKey) {
+      completedArticleRef.current = completeKey;
+      trackFeatureEvent({
+        feature: 'reading_library',
+        eventType: 'complete',
+        mode: `${activeArticle.cefr_level}:mcq`,
+        meta: { correct, total: questions.length },
+      });
+    }
 
     void authFetch('/api/reading/progress', {
       method: 'POST',
@@ -1580,7 +1618,21 @@ function ReadingLibraryContent() {
                       ) : (
                         <button
                           type="button"
-                          onClick={() => setClozeRevealed(true)}
+                          onClick={() => {
+                            setClozeRevealed(true);
+                            if (activeArticle) {
+                              const completeKey = `${activeArticle.id}:cloze`;
+                              if (completedArticleRef.current !== completeKey) {
+                                completedArticleRef.current = completeKey;
+                                trackFeatureEvent({
+                                  feature: 'reading_library',
+                                  eventType: 'complete',
+                                  mode: `${activeArticle.cefr_level}:cloze`,
+                                  meta: { total: clozeBlanksList.length },
+                                });
+                              }
+                            }
+                          }}
                           className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 text-xs shadow-xs transition-all cursor-pointer"
                         >
                           <Check className="h-3.5 w-3.5" />

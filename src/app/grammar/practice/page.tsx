@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { track } from '@/lib/analytics';
+import { trackFeatureEvent } from '@/lib/feature-analytics';
 import { speak } from '@/lib/study';
 import {
   sanitizeDrillExercises,
@@ -508,6 +509,9 @@ function PracticeHubContent() {
 
   const rawExercises = useRef<GrammarExercise[]>([]);
   const answering = useRef(false);
+  const attemptSeqRef = useRef(1);
+  const startedAttemptRef = useRef<string | null>(null);
+  const completedAttemptRef = useRef<string | null>(null);
 
   const activeTopicSlug = topicSlug || current?.topic || '';
   const activeTopicMeta = topicMeta || (current?.topic ? getTopicBySlug(current.topic) : null);
@@ -741,6 +745,7 @@ function PracticeHubContent() {
   ]);
 
   const startSession = (source: GrammarExercise[]) => {
+    attemptSeqRef.current += 1;
     const cleaned = sanitizeDrillExercises(source);
     const shuffled = [...cleaned].sort(() => Math.random() - 0.5);
     setExercises(shuffled);
@@ -782,6 +787,16 @@ function PracticeHubContent() {
   const handleSelectOption = (opt: string) => {
     if (!current || selected || answering.current) return;
     answering.current = true;
+    const grammarMode = topicSlug ? `topic:${topicSlug}` : isReviewMode ? 'review' : 'classroom';
+    const attemptKey = `${grammarMode}:${attemptSeqRef.current}`;
+    if (startedAttemptRef.current !== attemptKey) {
+      startedAttemptRef.current = attemptKey;
+      trackFeatureEvent({
+        feature: 'grammar',
+        eventType: 'start',
+        mode: grammarMode.slice(0, 64),
+      });
+    }
     setSelected(opt);
 
     const isCorrect = isGrammarAnswerCorrect(opt, current.correct_answer, current.options);
@@ -828,6 +843,17 @@ function PracticeHubContent() {
 
       const accuracyRatio = exercises.length > 0 ? score.correct / exercises.length : 0;
       const accuracyPct = Math.round(accuracyRatio * 100);
+      const grammarMode = topicSlug ? `topic:${topicSlug}` : isReviewMode ? 'review' : 'classroom';
+      const attemptKey = `${grammarMode}:${attemptSeqRef.current}`;
+      if (completedAttemptRef.current !== attemptKey) {
+        completedAttemptRef.current = attemptKey;
+        trackFeatureEvent({
+          feature: 'grammar',
+          eventType: 'complete',
+          mode: grammarMode.slice(0, 64),
+          meta: { total: exercises.length, accuracy: accuracyPct },
+        });
+      }
 
       track('grammar_quiz_completed', {
         correct: score.correct,

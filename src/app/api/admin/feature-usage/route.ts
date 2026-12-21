@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { authorizeWebAdmin } from '@/lib/admin-auth';
-import { safeErrorResponse } from '@/lib/api-security';
+import { getAdminEmails, safeErrorResponse } from '@/lib/api-security';
 import { sessionErrorResponse } from '@/lib/session-response';
 import { CANONICAL_FEATURES, type FeatureCategory, type FeatureKey } from '@/lib/feature-analytics';
+import { classifyAccountAuthenticity } from '@/lib/real-user-truth';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +36,8 @@ export interface FeatureUsageStat {
   uniqueSessions: number;
   lastUsedAt: string | null;
   sharePct: number;
+  startRatePct: number | null;
+  completionRatePct: number | null;
 }
 
 export interface ReviewModeStat {
@@ -58,6 +61,8 @@ export interface HistoricalTableStat {
   totalRows: number;
   recentRows: number;
   recentUsers: number;
+  recentCapped?: boolean;
+  totalEstimated?: boolean;
   ok: boolean;
 }
 
@@ -70,6 +75,7 @@ export interface DailySeriesPoint {
 export interface FeatureUsagePayload {
   success: true;
   days: 7 | 30 | 90;
+  includeInternal: boolean;
   generatedAt: string;
   cached: boolean;
   stale: boolean;
@@ -80,6 +86,11 @@ export interface FeatureUsagePayload {
     popupClicks: number;
     uniqueUsers: number;
     uniqueSessions: number;
+    anonymousSessions: number;
+    realLearnerEvents: number;
+    anonymousEvents: number;
+    excludedInternalEvents: number;
+    excludedAccountsCount: number;
     activeFeaturesCount: number;
     totalProductFeatures: number;
     unusedProductFeaturesCount: number;
@@ -100,10 +111,10 @@ export interface FeatureUsagePayload {
 interface CacheEntry {
   data: FeatureUsagePayload;
   updatedAt: number;
-  refreshing?: Promise<FeatureUsagePayload>;
 }
 
-const cacheByDays = new Map<number, CacheEntry>();
+const cacheByKey = new Map<string, CacheEntry>();
+const inFlightByKey = new Map<string, Promise<FeatureUsagePayload>>();
 
 function parseDays(raw: string | null): 7 | 30 | 90 {
   if (raw === '7') return 7;
@@ -113,35 +124,118 @@ function parseDays(raw: string | null): 7 | 30 | 90 {
 
 type AdminSupabase = NonNullable<Awaited<ReturnType<typeof authorizeWebAdmin>>['supabase']>;
 
+async function fetchInternalUserIds(supabase: AdminSupabase): Promise<Set<string>> {
+  const internalIds = new Set<string>();
+  const adminEmailsSet = new Set(getAdminEmails().map((e) => e.toLowerCase().trim()));
+  const PAGE = 1000;
+  let from = 0;
+
+  for (;;) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, email, full_name, role')
+      .range(from, from + PAGE - 1);
+
+    if (error || !Array.isArray(data)) break;
+
+    for (const row of data as Array<{
+      id: string;
+      email: string | null;
+      full_name: string | null;
+      role: string | null;
+    }>) {
+      const check = classifyAccountAuthenticity(
+        { email: row.email, fullName: row.full_name, role: row.role },
+        adminEmailsSet,
+      );
+      if (!check.isRealLearner) {
+        internalIds.add(row.id);
+      }
+    }
+
+    if (data.length < PAGE) break;
+    from += PAGE;
+  }
+
+  return internalIds;
+}
+
 async function fetchHistoricalAdoption(
   supabase: AdminSupabase,
   sinceIso: string,
+  internalUserIds: ReadonlySet<string>,
+  includeInternal: boolean,
 ): Promise<HistoricalTableStat[]> {
   const defs = [
     { key: 'srs', label: 'Ôn tập từ vựng (FSRS)', table: 'srs_progress', dateCol: 'last_reviewed_at', userCol: 'user_id' },
-    { key: 'words', label: 'Kho từ vựng đã lưu', table: 'words', dateCol: 'created_at', userCol: null },
+    { key: 'words', label: 'Kho từ vựng cá nhân đã lưu', table: 'words', dateCol: 'created_at', userCol: 'added_by' },
     { key: 'grammar', label: 'Kết quả luyện Ngữ pháp', table: 'grammar_results', dateCol: 'completed_at', userCol: 'user_id' },
-    { key: 'reading_library', label: 'Tiến độ Thư viện 619 bài đọc', table: 'user_reading_library_progress', dateCol: 'updated_at', userCol: 'user_id' },
+    { key: 'reading_library', label: 'Tiến độ Thư viện 588+ bài đọc', table: 'user_reading_library_progress', dateCol: 'updated_at', userCol: 'user_id' },
     { key: 'daily_reading', label: 'Hoàn thành Bài đọc hàng ngày', table: 'daily_reading_completions', dateCol: 'completed_at', userCol: 'user_id' },
-    { key: 'toeic', label: 'Lịch sử câu hỏi TOEIC', table: 'user_toeic_question_history', dateCol: 'updated_at', userCol: 'user_id' },
+    { key: 'toeic', label: 'Lịch sử câu hỏi TOEIC', table: 'user_toeic_question_history', dateCol: 'last_answered_at', userCol: 'user_id' },
     { key: 'roadmap', label: 'Tiến độ Lộ trình TOEIC/Học tập', table: 'user_roadmap_steps', dateCol: 'updated_at', userCol: 'user_id' },
     { key: 'quiz', label: 'Kết quả Quiz (legacy)', table: 'quiz_results', dateCol: 'completed_at', userCol: 'user_id' },
   ] as const;
 
-  return Promise.all(
-    defs.map(async (def) => {
-      try {
-        const selectCols = def.userCol ? def.userCol : 'id';
-        const [totalRes, recentRes] = await Promise.all([
-          supabase.from(def.table).select(selectCols, { count: 'exact', head: true }),
-          supabase
-            .from(def.table)
-            .select(selectCols, { count: 'exact' })
-            .gte(def.dateCol, sinceIso)
-            .range(0, 999),
-        ]);
+  const WAVE_SIZE = 3; // Max 6 concurrent PostgREST queries per wave (strictly <= 7 Nano-DB cap)
+  const results: HistoricalTableStat[] = [];
 
-        if (totalRes.error && recentRes.error) {
+  for (let i = 0; i < defs.length; i += WAVE_SIZE) {
+    const wave = defs.slice(i, i + WAVE_SIZE);
+    const waveStats = await Promise.all(
+      wave.map(async (def): Promise<HistoricalTableStat> => {
+        try {
+          const [totalRes, recentRes] = await Promise.all([
+            supabase.from(def.table).select(def.userCol, { count: 'estimated', head: true }),
+            supabase
+              .from(def.table)
+              .select(def.userCol)
+              .gte(def.dateCol, sinceIso)
+              .range(0, 1000),
+          ]);
+
+          if (totalRes.error && recentRes.error) {
+            return {
+              key: def.key,
+              label: def.label,
+              table: def.table,
+              totalRows: 0,
+              recentRows: 0,
+              recentUsers: 0,
+              ok: false,
+            };
+          }
+
+          const rawRows = Array.isArray(recentRes.data)
+            ? (recentRes.data as unknown as Array<Record<string, unknown>>)
+            : [];
+          const recentCapped = rawRows.length > 1000;
+          const boundedRows = recentCapped ? rawRows.slice(0, 1000) : rawRows;
+
+          const recentUserSet = new Set<string>();
+          let filteredRowCount = 0;
+
+          for (const row of boundedRows) {
+            const uid = row[def.userCol];
+            if (typeof uid !== 'string' || uid === '') continue;
+            if (!includeInternal && internalUserIds.has(uid)) continue;
+            filteredRowCount += 1;
+            recentUserSet.add(uid);
+          }
+
+          const totalRows = totalRes.count ?? 0;
+          return {
+            key: def.key,
+            label: def.label,
+            table: def.table,
+            totalRows,
+            recentRows: filteredRowCount,
+            recentUsers: recentUserSet.size,
+            recentCapped,
+            totalEstimated: totalRows >= 1000,
+            ok: true,
+          };
+        } catch {
           return {
             key: def.key,
             label: def.label,
@@ -152,37 +246,12 @@ async function fetchHistoricalAdoption(
             ok: false,
           };
         }
+      }),
+    );
+    results.push(...waveStats);
+  }
 
-        const recentUserSet = new Set<string>();
-        if (def.userCol && Array.isArray(recentRes.data)) {
-          for (const row of recentRes.data as unknown as Array<Record<string, unknown>>) {
-            const uid = row[def.userCol];
-            if (typeof uid === 'string' && uid) recentUserSet.add(uid);
-          }
-        }
-
-        return {
-          key: def.key,
-          label: def.label,
-          table: def.table,
-          totalRows: totalRes.count ?? 0,
-          recentRows: recentRes.count ?? (Array.isArray(recentRes.data) ? recentRes.data.length : 0),
-          recentUsers: recentUserSet.size,
-          ok: true,
-        };
-      } catch {
-        return {
-          key: def.key,
-          label: def.label,
-          table: def.table,
-          totalRows: 0,
-          recentRows: 0,
-          recentUsers: 0,
-          ok: false,
-        };
-      }
-    }),
-  );
+  return results;
 }
 
 async function fetchRecentUsageEvents(
@@ -214,16 +283,42 @@ async function fetchRecentUsageEvents(
 async function computeFeatureUsage(
   supabase: AdminSupabase,
   days: 7 | 30 | 90,
+  includeInternal: boolean,
 ): Promise<FeatureUsagePayload> {
   const sinceIso = new Date(Date.now() - days * DAY_MS).toISOString();
 
-  const [eventRes, historicalAdoption] = await Promise.all([
+  const [eventRes, internalUserIds] = await Promise.all([
     fetchRecentUsageEvents(supabase, sinceIso),
-    fetchHistoricalAdoption(supabase, sinceIso),
+    fetchInternalUserIds(supabase),
   ]);
 
+  const historicalAdoption = await fetchHistoricalAdoption(
+    supabase,
+    sinceIso,
+    internalUserIds,
+    includeInternal,
+  );
+
   const eventsTableAvailable = eventRes.available;
-  const events = eventRes.rows;
+  let realLearnerEvents = 0;
+  let anonymousEvents = 0;
+  let excludedInternalEvents = 0;
+  const events: UsageEventRow[] = [];
+
+  for (const ev of eventRes.rows) {
+    if (ev.user_id === null) {
+      anonymousEvents += 1;
+      events.push(ev);
+    } else if (internalUserIds.has(ev.user_id)) {
+      excludedInternalEvents += 1;
+      if (includeInternal) {
+        events.push(ev);
+      }
+    } else {
+      realLearnerEvents += 1;
+      events.push(ev);
+    }
+  }
 
   const featureAcc = new Map<
     FeatureKey,
@@ -254,6 +349,7 @@ async function computeFeatureUsage(
 
   const allUsers = new Set<string>();
   const allSessions = new Set<string>();
+  const anonymousSessions = new Set<string>();
   const reviewModeAcc = new Map<
     string,
     { events: number; starts: number; completes: number; users: Set<string> }
@@ -266,6 +362,7 @@ async function computeFeatureUsage(
 
   for (const ev of events) {
     if (ev.user_id) allUsers.add(ev.user_id);
+    else if (ev.session_id) anonymousSessions.add(ev.session_id);
     if (ev.session_id) allSessions.add(ev.session_id);
 
     const dayKey = ev.created_at.slice(0, 10);
@@ -328,6 +425,10 @@ async function computeFeatureUsage(
       def.key === 'popup_action'
         ? 0
         : Math.round((bucket.events / shareDenom) * 1000) / 10;
+    const startRatePct =
+      bucket.views > 0 ? Math.round((bucket.starts / bucket.views) * 1000) / 10 : null;
+    const completionRatePct =
+      bucket.starts > 0 ? Math.round((bucket.completes / bucket.starts) * 1000) / 10 : null;
     return {
       key: def.key,
       label: def.label,
@@ -342,6 +443,8 @@ async function computeFeatureUsage(
       uniqueSessions: bucket.sessions.size,
       lastUsedAt: bucket.lastUsedAt,
       sharePct,
+      startRatePct,
+      completionRatePct,
       _order: idx,
     };
   })
@@ -387,6 +490,7 @@ async function computeFeatureUsage(
   return {
     success: true,
     days,
+    includeInternal,
     generatedAt: new Date().toISOString(),
     cached: false,
     stale: false,
@@ -397,6 +501,11 @@ async function computeFeatureUsage(
       popupClicks,
       uniqueUsers: allUsers.size,
       uniqueSessions: allSessions.size,
+      anonymousSessions: anonymousSessions.size,
+      realLearnerEvents,
+      anonymousEvents,
+      excludedInternalEvents,
+      excludedAccountsCount: internalUserIds.size,
       activeFeaturesCount: productFeatureDefs.length - unusedFeatures.length,
       totalProductFeatures: productFeatureDefs.length,
       unusedProductFeaturesCount: unusedFeatures.length,
@@ -413,26 +522,25 @@ async function computeFeatureUsage(
 async function refreshCache(
   supabase: AdminSupabase,
   days: 7 | 30 | 90,
+  includeInternal: boolean,
 ): Promise<FeatureUsagePayload> {
-  const existing = cacheByDays.get(days);
-  if (existing?.refreshing) return existing.refreshing;
+  const cacheKey = `${days}:${includeInternal ? '1' : '0'}`;
+  const existingFlight = inFlightByKey.get(cacheKey);
+  if (existingFlight) return existingFlight;
 
-  const promise = computeFeatureUsage(supabase, days)
+  const promise = computeFeatureUsage(supabase, days, includeInternal)
     .then((payload) => {
-      cacheByDays.set(days, {
+      cacheByKey.set(cacheKey, {
         data: payload,
         updatedAt: Date.now(),
       });
       return payload;
     })
     .finally(() => {
-      const entry = cacheByDays.get(days);
-      if (entry) delete entry.refreshing;
+      inFlightByKey.delete(cacheKey);
     });
 
-  if (existing) {
-    existing.refreshing = promise;
-  }
+  inFlightByKey.set(cacheKey, promise);
   return promise;
 }
 
@@ -443,10 +551,12 @@ export async function GET(req: Request): Promise<NextResponse> {
 
     const url = new URL(req.url);
     const days = parseDays(url.searchParams.get('days'));
+    const includeInternal = url.searchParams.get('includeInternal') === '1';
     const forceRefresh = url.searchParams.get('refresh') === '1';
+    const cacheKey = `${days}:${includeInternal ? '1' : '0'}`;
 
     const now = Date.now();
-    const cached = cacheByDays.get(days);
+    const cached = cacheByKey.get(cacheKey);
 
     if (!forceRefresh && cached) {
       const age = now - cached.updatedAt;
@@ -458,7 +568,7 @@ export async function GET(req: Request): Promise<NextResponse> {
         });
       }
       if (age < CACHE_STALE_MS) {
-        void refreshCache(auth.supabase!, days).catch(() => {});
+        void refreshCache(auth.supabase!, days, includeInternal).catch(() => {});
         return NextResponse.json({
           ...cached.data,
           cached: true,
@@ -467,7 +577,7 @@ export async function GET(req: Request): Promise<NextResponse> {
       }
     }
 
-    const fresh = await refreshCache(auth.supabase!, days);
+    const fresh = await refreshCache(auth.supabase!, days, includeInternal);
     return NextResponse.json(fresh);
   } catch (error: unknown) {
     const sr = sessionErrorResponse(error);

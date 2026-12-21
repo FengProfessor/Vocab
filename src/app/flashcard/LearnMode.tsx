@@ -25,6 +25,7 @@ import { resolveImageSrc } from '@/lib/media-url';
 import { saveSrsReview } from '@/lib/save-srs-review';
 import { getOfflineStudyQueue } from '@/lib/offline/study-queue';
 import { readLastProfileCache } from '@/lib/dashboard-snapshot-cache';
+import { trackFeatureEvent } from '@/lib/feature-analytics';
 
 interface WordItem {
   id: string;
@@ -86,6 +87,9 @@ export function LearnMode({ classroomId: initialClassroomId }: { classroomId: st
   const canSkipRef = useRef(false);
   const submittedWordIdRef = useRef<string | null>(null);
   const lastSubmitAtRef = useRef<number>(0);
+  const activeSessionKeyRef = useRef<string | null>(null);
+  const startedSessionKeyRef = useRef<string | null>(null);
+  const completedSessionKeyRef = useRef<string | null>(null);
 
   // Hướng dẫn cơ chế — tự hiện lần đầu (dùng chung key với /flashcard ôn), mở lại qua nút "?"
   const [showGuide, setShowGuide] = useState(false);
@@ -404,6 +408,17 @@ export function LearnMode({ classroomId: initialClassroomId }: { classroomId: st
   }, [batch, activeMediaIndex]);
 
   const startSession = () => {
+    const sessionKey = `${batch[0]?.id ?? 'learn'}:${batch.length}:${Date.now()}`;
+    activeSessionKeyRef.current = sessionKey;
+    if (startedSessionKeyRef.current !== sessionKey) {
+      startedSessionKeyRef.current = sessionKey;
+      trackFeatureEvent({
+        feature: 'flashcard_learn',
+        eventType: 'start',
+        mode: roadmapStepParam ? 'roadmap' : 'learn',
+        meta: { batchSize: batch.length },
+      });
+    }
     setPhase('introduce');
     setIntroIndex(0);
   };
@@ -455,6 +470,16 @@ export function LearnMode({ classroomId: initialClassroomId }: { classroomId: st
     // Chặn tiếng từ vừa chấm phát trễ khi UI đã sang từ mới
     stopWordAudio();
     if (recallIndex + 1 >= batch.length) {
+      const sessionKey = activeSessionKeyRef.current ?? `${batch[0]?.id ?? 'learn'}:${batch.length}`;
+      if (completedSessionKeyRef.current !== sessionKey) {
+        completedSessionKeyRef.current = sessionKey;
+        trackFeatureEvent({
+          feature: 'flashcard_learn',
+          eventType: 'complete',
+          mode: roadmapStepParam ? 'roadmap' : 'learn',
+          meta: { batchSize: batch.length },
+        });
+      }
       setPhase('done');
     } else {
       setRecallIndex((i) => i + 1);

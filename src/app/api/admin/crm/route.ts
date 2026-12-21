@@ -3,6 +3,12 @@ import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
 import { getAuthUser, unauthorized, safeErrorResponse, getAdminEmails } from '@/lib/api-security';
 import type { MultiSkillStats } from '@/lib/activity/universal-activity';
+import {
+  computeRealUserTruthReport,
+  type CrmCustomerTruthInput,
+  type CustomerTruthAnnotation,
+  type RealUserTruthReport,
+} from '@/lib/real-user-truth';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,6 +95,8 @@ export interface CrmCustomer {
   lastGrammarAt?: string | null;
   readingCount?: number;
   lastReadingAt?: string | null;
+  readingLibraryCount?: number;
+  lastReadingLibraryAt?: string | null;
   toeicCount?: number;
   toeicCorrectCount?: number;
   lastToeicAt?: string | null;
@@ -101,6 +109,7 @@ export interface CrmCustomer {
   lastStreakAt?: string | null;
   lastStreakDate?: string | null;
   multiSkill?: MultiSkillStats;
+  truth?: CustomerTruthAnnotation;
 }
 
 export interface CrmResponseData {
@@ -128,6 +137,7 @@ export interface CrmResponseData {
     withDue: number;
     neverReviewed: number;
   };
+  realUserTruth?: RealUserTruthReport;
   meta: {
     cached: boolean;
     cachedAt: string;
@@ -237,6 +247,8 @@ function buildCrmPayload(params: {
   lastGrammarByUser?: Map<string, string>;
   readingCountByUser?: Map<string, number>;
   lastReadingByUser?: Map<string, string>;
+  readingLibCountByUser?: Map<string, number>;
+  lastReadingLibByUser?: Map<string, string>;
   toeicCountByUser?: Map<string, number>;
   toeicCorrectByUser?: Map<string, number>;
   lastToeicByUser?: Map<string, string>;
@@ -246,6 +258,7 @@ function buildCrmPayload(params: {
   lastVocabPackByUser?: Map<string, string>;
   streakByUser?: Map<string, number>;
   lastStreakByUser?: Map<string, string>;
+  adminEmailsSet?: ReadonlySet<string>;
   engine: 'rpc' | 'rest_parallel';
   tookMs: number;
 }): CrmResponseData {
@@ -254,9 +267,11 @@ function buildCrmPayload(params: {
     statsMap, wordCountByUser, lastWordByUser, lastActiveByUser, learnedByUser,
     reviewTotalByUser, lapsesByUser, lastReviewedByUser, dueCountByUser,
     quizCountByUser, grammarCountByUser, lastGrammarByUser,
-    readingCountByUser, lastReadingByUser, toeicCountByUser, toeicCorrectByUser,
+    readingCountByUser, lastReadingByUser, readingLibCountByUser, lastReadingLibByUser,
+    toeicCountByUser, toeicCorrectByUser,
     lastToeicByUser, assessmentCountByUser, lastAssessmentByUser,
     vocabPackCountByUser, lastVocabPackByUser, streakByUser, lastStreakByUser,
+    adminEmailsSet,
     engine, tookMs,
   } = params;
 
@@ -299,12 +314,15 @@ function buildCrmPayload(params: {
     let lastReviewedAt: string | null = null;
     let dueCount = 0;
     let quizCount = 0;
+    let lastQuizAt: string | null = null;
     let lastActiveTs = 0;
 
     let grammarCount = 0;
     let lastGrammarAt: string | null = null;
     let readingCount = 0;
     let lastReadingAt: string | null = null;
+    const readingLibraryCount = readingLibCountByUser?.get(p.id) ?? 0;
+    const lastReadingLibraryAt = lastReadingLibByUser?.get(p.id) ?? null;
     let toeicCount = 0;
     let toeicCorrectCount = 0;
     let lastToeicAt: string | null = null;
@@ -329,12 +347,16 @@ function buildCrmPayload(params: {
         lastReviewedAt = s.last_reviewed_at ?? null;
         dueCount = Number(s.due_count || 0);
         quizCount = Number(s.quiz_count || 0);
+        lastQuizAt = s.last_quiz_at ?? null;
 
         grammarCount = Number(s.grammar_count || 0);
         lastGrammarAt = s.last_grammar_at ?? null;
 
-        readingCount = Number(s.reading_count || 0);
-        lastReadingAt = s.last_reading_at ?? null;
+        readingCount = Number(s.reading_count || 0) + readingLibraryCount;
+        const dailyReadingMs = s.last_reading_at ? new Date(s.last_reading_at).getTime() : 0;
+        const libReadingMs = lastReadingLibraryAt ? new Date(lastReadingLibraryAt).getTime() : 0;
+        lastReadingAt =
+          libReadingMs > dailyReadingMs ? lastReadingLibraryAt : (s.last_reading_at ?? lastReadingLibraryAt);
 
         toeicCount = Number(s.toeic_count || 0);
         toeicCorrectCount = Number(s.toeic_correct_count || 0);
@@ -364,11 +386,17 @@ function buildCrmPayload(params: {
         const trueActiveIso = s.true_last_active_at || s.true_last_active;
         const tsTrue = trueActiveIso ? new Date(trueActiveIso).getTime() : 0;
 
+        const tsReadingLib = lastReadingLibraryAt ? new Date(lastReadingLibraryAt).getTime() : 0;
         lastActiveTs = Math.max(
           tsTrue, tsWord, tsQuiz, tsReview, tsGrammar,
-          tsReading, tsToeic, tsAssessment, tsVocabPack, tsStreak
+          tsReading, tsReadingLib, tsToeic, tsAssessment, tsVocabPack, tsStreak
         );
         if (!Number.isFinite(lastActiveTs)) lastActiveTs = 0;
+      } else if (lastReadingLibraryAt) {
+        readingCount = readingLibraryCount;
+        lastReadingAt = lastReadingLibraryAt;
+        const tsReadingLib = new Date(lastReadingLibraryAt).getTime();
+        if (Number.isFinite(tsReadingLib)) lastActiveTs = tsReadingLib;
       }
     } else {
       wordCount = wordCountByUser?.get(p.id) ?? 0;
@@ -385,8 +413,11 @@ function buildCrmPayload(params: {
       grammarCount = grammarCountByUser?.get(p.id) ?? 0;
       lastGrammarAt = lastGrammarByUser?.get(p.id) ?? null;
 
-      readingCount = readingCountByUser?.get(p.id) ?? 0;
-      lastReadingAt = lastReadingByUser?.get(p.id) ?? null;
+      readingCount = (readingCountByUser?.get(p.id) ?? 0) + readingLibraryCount;
+      const dailyReadIso = readingCountByUser ? (lastReadingByUser?.get(p.id) ?? null) : null;
+      const dailyReadMs = dailyReadIso ? new Date(dailyReadIso).getTime() : 0;
+      const libReadMs = lastReadingLibraryAt ? new Date(lastReadingLibraryAt).getTime() : 0;
+      lastReadingAt = libReadMs > dailyReadMs ? lastReadingLibraryAt : (dailyReadIso ?? lastReadingLibraryAt);
 
       toeicCount = toeicCountByUser?.get(p.id) ?? 0;
       toeicCorrectCount = toeicCorrectByUser?.get(p.id) ?? 0;
@@ -403,7 +434,8 @@ function buildCrmPayload(params: {
       lastStreakDate = lastStreakByUser?.get(p.id) ?? null;
       lastStreakAt = lastStreakDate ? `${lastStreakDate}T00:00:00.000Z` : null;
 
-      lastActiveTs = lastActiveByUser?.get(p.id) ?? 0;
+      const tsReadingLib = lastReadingLibraryAt ? new Date(lastReadingLibraryAt).getTime() : 0;
+      lastActiveTs = Math.max(lastActiveByUser?.get(p.id) ?? 0, Number.isFinite(tsReadingLib) ? tsReadingLib : 0);
       if (!Number.isFinite(lastActiveTs)) lastActiveTs = 0;
     }
 
@@ -475,6 +507,8 @@ function buildCrmPayload(params: {
       lastGrammarAt,
       readingCount,
       lastReadingAt,
+      readingLibraryCount,
+      lastReadingLibraryAt,
       toeicCount,
       toeicCorrectCount,
       lastToeicAt,
@@ -487,7 +521,60 @@ function buildCrmPayload(params: {
       lastStreakAt,
       lastStreakDate,
       multiSkill,
+      _lastWordAt: lastWordAt,
+      _lastQuizAt: lastQuizAt,
     };
+  });
+
+  const truthInputs: CrmCustomerTruthInput[] = customers.map((c) => {
+    const ext = c as CrmCustomer & { _lastWordAt?: string | null; _lastQuizAt?: string | null };
+    return {
+      id: c.id,
+      email: c.email,
+      fullName: c.full_name,
+      role: c.role,
+      createdAt: c.created_at,
+      source: c.source,
+      wordCount: c.wordCount,
+      lastWordAt: ext._lastWordAt ?? null,
+      learnedCount: c.learnedCount,
+      reviewTotal: c.reviewTotal,
+      lapsesTotal: c.lapsesTotal,
+      lastReviewedAt: c.lastReviewedAt,
+      dueCount: c.dueCount,
+      quizCount: c.quizCount,
+      lastQuizAt: ext._lastQuizAt ?? null,
+      grammarCount: c.grammarCount ?? 0,
+      lastGrammarAt: c.lastGrammarAt ?? null,
+      readingCount: Math.max(0, (c.readingCount ?? 0) - (c.readingLibraryCount ?? 0)),
+      lastReadingAt: c.lastReadingAt ?? null,
+      readingLibraryCount: c.readingLibraryCount ?? 0,
+      lastReadingLibraryAt: c.lastReadingLibraryAt ?? null,
+      toeicCount: c.toeicCount ?? 0,
+      toeicCorrectCount: c.toeicCorrectCount ?? 0,
+      lastToeicAt: c.lastToeicAt ?? null,
+      assessmentCount: c.assessmentCount ?? 0,
+      lastAssessmentAt: c.lastAssessmentAt ?? null,
+      vocabPackCount: c.vocabPackCount ?? 0,
+      lastVocabPackAt: c.lastVocabPackAt ?? null,
+      currentStreak: c.currentStreak ?? 0,
+      lastStreakAt: c.lastStreakAt ?? null,
+      trueLastActive: c.trueLastActive ?? null,
+    };
+  });
+
+  const { report: realUserTruth, annotationsById } = computeRealUserTruthReport(
+    truthInputs,
+    now,
+    adminEmailsSet ?? new Set(),
+  );
+
+  const enrichedCustomers: CrmCustomer[] = customers.map((c) => {
+    const copy = { ...(c as CrmCustomer & { _lastWordAt?: string | null; _lastQuizAt?: string | null }) };
+    delete copy._lastWordAt;
+    delete copy._lastQuizAt;
+    copy.truth = annotationsById[c.id];
+    return copy;
   });
 
   // Funnel: signup theo ngày (90 ngày gần nhất)
@@ -554,10 +641,11 @@ function buildCrmPayload(params: {
 
   return {
     success: true,
-    customers,
+    customers: enrichedCustomers,
     funnel,
     segments: { byPlan, byRole, byLifecycle, bySource },
     kpis,
+    realUserTruth,
     meta: {
       cached: false,
       cachedAt: new Date().toISOString(),
@@ -574,7 +662,9 @@ async function fetchFreshCrmData(supabase: ServiceClient): Promise<CrmResponseDa
   const t0 = Date.now();
   const nowIso = new Date().toISOString();
 
-  // 1. Chạy song song Engine A (RPC) và các bảng siêu nhẹ (profiles, orders, groups...)
+  const adminEmailsSet = new Set(getAdminEmails().map((e) => e.toLowerCase().trim()));
+
+  // 1. Chạy song song Engine A (RPC) và các bảng siêu nhẹ (<= 7 truy vấn đồng thời bảo vệ Nano 500MB)
   const [
     rpcResult,
     profileRows,
@@ -582,6 +672,7 @@ async function fetchFreshCrmData(supabase: ServiceClient): Promise<CrmResponseDa
     groupRows,
     memberRows,
     enrollRows,
+    readingLibraryRows,
   ] = await Promise.all([
     Promise.resolve(supabase.rpc('get_crm_customer_stats', { p_now: nowIso })).catch((err: unknown) => ({ data: null, error: err })),
     fetchDirectOrPages<ProfileRow>(supabase, 'profiles', 'id, email, full_name, role, created_at, plan, plan_expires_at', { col: 'created_at', asc: false }),
@@ -589,7 +680,25 @@ async function fetchFreshCrmData(supabase: ServiceClient): Promise<CrmResponseDa
     fetchDirectOrPages<GroupRow>(supabase, 'groups', 'id, owner_id, status', { col: 'id', asc: true }),
     fetchDirectOrPages<MemberRow>(supabase, 'group_members', 'group_id, user_id', { col: 'group_id', asc: true }),
     fetchDirectOrPages<EnrollRow>(supabase, 'enrollments', 'student_id', { col: 'student_id', asc: true }),
+    fetchDirectOrPages<{ user_id: string; updated_at: string | null }>(
+      supabase,
+      'user_reading_library_progress',
+      'user_id, updated_at',
+      { col: 'user_id', asc: true },
+    ).catch(() => []),
   ]);
+
+  const readingLibCountByUser = new Map<string, number>();
+  const lastReadingLibByUser = new Map<string, string>();
+  for (const rl of readingLibraryRows) {
+    readingLibCountByUser.set(rl.user_id, (readingLibCountByUser.get(rl.user_id) ?? 0) + 1);
+    if (rl.updated_at) {
+      const cur = lastReadingLibByUser.get(rl.user_id);
+      if (!cur || new Date(rl.updated_at).getTime() > new Date(cur).getTime()) {
+        lastReadingLibByUser.set(rl.user_id, rl.updated_at);
+      }
+    }
+  }
 
   const rpcData = rpcResult && !rpcResult.error && Array.isArray(rpcResult.data)
     ? (rpcResult.data as RpcCustomerStats[])
@@ -608,6 +717,9 @@ async function fetchFreshCrmData(supabase: ServiceClient): Promise<CrmResponseDa
       memberRows,
       enrollRows,
       statsMap,
+      readingLibCountByUser,
+      lastReadingLibByUser,
+      adminEmailsSet,
       engine: 'rpc',
       tookMs: Date.now() - t0,
     });
@@ -820,6 +932,8 @@ async function fetchFreshCrmData(supabase: ServiceClient): Promise<CrmResponseDa
     lastGrammarByUser,
     readingCountByUser,
     lastReadingByUser,
+    readingLibCountByUser,
+    lastReadingLibByUser,
     toeicCountByUser,
     toeicCorrectByUser,
     lastToeicByUser,
@@ -829,6 +943,7 @@ async function fetchFreshCrmData(supabase: ServiceClient): Promise<CrmResponseDa
     lastVocabPackByUser,
     streakByUser,
     lastStreakByUser,
+    adminEmailsSet,
     engine: 'rest_parallel',
     tookMs: Date.now() - t0,
   });
