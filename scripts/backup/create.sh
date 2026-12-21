@@ -32,9 +32,24 @@ cleanup() {
 trap cleanup EXIT
 "${PYTHON_BIN:-python3}" scripts/backup/connection.py "$env_file"
 # Credentials chỉ nằm trong env-file riêng; không truyền URI/password trên argv/log.
-if ! docker run --rm --env-file "$env_file" \
-  postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24 \
-  pg_dump --no-owner --no-privileges > "$sql_file" 2> "$error_file"; then
+max_attempts="${BACKUP_PG_MAX_ATTEMPTS:-3}"
+retry_delay="${BACKUP_PG_RETRY_DELAY_SEC:-2}"
+dump_ok=false
+for (( attempt=1; attempt<=max_attempts; attempt++ )); do
+  : > "$sql_file"
+  : > "$error_file"
+  if docker run --rm --env-file "$env_file" \
+    postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24 \
+    pg_dump --no-owner --no-privileges > "$sql_file" 2> "$error_file"; then
+    dump_ok=true
+    break
+  fi
+  if (( attempt < max_attempts )); then
+    echo "[Backup] pg_dump attempt ${attempt}/${max_attempts} failed; retrying in ${retry_delay}s (stderr suppressed)" >&2
+    sleep "$retry_delay"
+  fi
+done
+if [[ "$dump_ok" != true ]]; then
   echo '[Backup] pg_dump failed; private stderr suppressed' >&2
   exit 1
 fi

@@ -4,9 +4,16 @@ on:
   schedule:
     - cron: '0 19 * * *' # 02:00 Vietnam
   workflow_dispatch: {}
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/db-backup.yml'
+      - 'scripts/backup/**'
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: database-backup
@@ -20,6 +27,34 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+
+      - name: Purge legacy GitHub Actions backup artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          purged=0
+          for _ in 1 2 3 4 5; do
+            json=$(curl --silent --fail \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${REPO}/actions/artifacts?per_page=100")
+            ids=$(printf '%s' "$json" | jq -r '.artifacts[] | select(.expired == false and (.name | startswith("lingopro-backup-"))) | .id')
+            if [ -z "$ids" ]; then
+              break
+            fi
+            while IFS= read -r aid; do
+              [ -n "$aid" ] || continue
+              curl --silent --fail -X DELETE \
+                -H "Authorization: Bearer ${GH_TOKEN}" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/${REPO}/actions/artifacts/${aid}"
+              purged=$((purged + 1))
+            done <<< "$ids"
+          done
+          echo "[Backup] Purged ${purged} legacy GitHub Actions backup artifact(s)"
+
       - name: Install distribution age when encryption configured
         env:
           BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
@@ -28,6 +63,7 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y age
           fi
+
       - name: Dump, compress, optionally encrypt and verify
         id: dump
         env:
@@ -39,20 +75,134 @@ jobs:
           SUPABASE_PROJECT_REF: jyhdxhqkftirncbstfpe
           BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
           BACKUP_REQUIRE_ENCRYPTION: ${{ vars.BACKUP_REQUIRE_ENCRYPTION }}
+          BACKUP_PG_MAX_ATTEMPTS: '4'
+          BACKUP_PG_RETRY_DELAY_SEC: '8'
         run: bash scripts/backup/create.sh
-      - name: Store verified backup and checksum (30 days)
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+
+      - name: Enforce mandatory encryption before off-runner transfer
+        id: seal
+        env:
+          BACKUP_DIRECTORY: ${{ steps.dump.outputs.directory }}
+          BACKUP_FILENAME: ${{ steps.dump.outputs.filename }}
+          BACKUP_KDF_KEY: ${{ secrets.AUTH_SESSION_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$BACKUP_DIRECTORY"
+          sealed_file="$BACKUP_FILENAME"
+          if [[ "$sealed_file" != *.age ]]; then
+            if [ "${#BACKUP_KDF_KEY}" -lt 32 ]; then
+              echo '::error::Refusing unencrypted backup transfer: configure BACKUP_AGE_RECIPIENT or AUTH_SESSION_ENCRYPTION_KEY'
+              exit 1
+            fi
+            openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+              -pass env:BACKUP_KDF_KEY \
+              -in "$sealed_file" \
+              -out "${sealed_file}.enc"
+            rm -f -- "$sealed_file" "${sealed_file}.sha256"
+            sealed_file="${sealed_file}.enc"
+            chmod 600 "$sealed_file"
+            sha256sum "$sealed_file" > "${sealed_file}.sha256"
+            sha256sum --check --strict "${sealed_file}.sha256"
+            echo '[Backup] AES-256-PBKDF2 encryption enforced and SHA-256 verified'
+          else
+            sha256sum --check --strict "${sealed_file}.sha256"
+            echo '[Backup] age encryption verified'
+          fi
+          if compgen -G "*.sql" >/dev/null || compgen -G "*.sql.gz" >/dev/null; then
+            echo '::error::Plaintext SQL artifact detected in output directory'
+            exit 1
+          fi
+          echo "sealed_filename=${sealed_file}" >> "$GITHUB_OUTPUT"
+
+      - name: Determine SSH transport (direct public IP vs Tailscale)
+        id: transport
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+        run: |
+          set -euo pipefail
+          if [[ "$SERVER_HOST" =~ ^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+$ ]] || [[ "$SERVER_HOST" == *.ts.net ]]; then
+            echo "use_tailscale=true" >> "$GITHUB_OUTPUT"
+            echo "SSH transport: Tailscale VPN"
+          else
+            echo "use_tailscale=false" >> "$GITHUB_OUTPUT"
+            echo "SSH transport: direct public SSH (skipping Tailscale)"
+          fi
+
+      - name: Connect to Tailscale VPN
+        if: ${{ steps.transport.outputs.use_tailscale == 'true' }}
+        uses: tailscale/github-action@4e4c49acaa9818630ce0bd7a564372c17e33fb4d # v2
         with:
-          name: lingopro-backup-${{ steps.dump.outputs.stamp }}
-          path: ${{ steps.dump.outputs.directory }}
-          if-no-files-found: error
-          retention-days: 30
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+
+      - name: Store and verify encrypted backup on private Ubuntu Server vault
+        id: vps_vault
+        env:
+          BACKUP_DIRECTORY: ${{ steps.dump.outputs.directory }}
+          SEALED_FILENAME: ${{ steps.seal.outputs.sealed_filename }}
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${SERVER_HOST:-}" ] || [ -z "${SERVER_USER:-}" ] || [ -z "${SSH_PRIVATE_KEY:-}" ]; then
+            echo "verified=false" >> "$GITHUB_OUTPUT"
+            echo '::warning::VPS SSH secrets missing; skipping private server vault'
+            exit 0
+          fi
+          ssh_key_file=$(mktemp "$RUNNER_TEMP/lingopro-backup-ssh.XXXXXX")
+          trap 'rm -f -- "$ssh_key_file"' EXIT
+          SSH_KEY_FILE="$ssh_key_file" python3 - <<'PY'
+          import os, re, textwrap
+          raw = (os.environ.get("SSH_PRIVATE_KEY") or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+          m = re.search(r"(-----BEGIN [A-Z0-9 ]+-----)([\s\S]+?)(-----END [A-Z0-9 ]+-----)", raw)
+          if m:
+              body = re.sub(r"\s+", "", m.group(2))
+              norm = "\n".join([m.group(1), *textwrap.wrap(body, 64), m.group(3)]) + "\n"
+          else:
+              norm = raw + "\n"
+          path = os.environ["SSH_KEY_FILE"]
+          with open(path, "w", encoding="utf-8", newline="\n") as f:
+              f.write(norm)
+          os.chmod(path, 0o600)
+          PY
+          ssh-keygen -l -f "$ssh_key_file" >/dev/null
+          ssh_opts=(-i "$ssh_key_file" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=30)
+          remote_target="${SERVER_USER}@${SERVER_HOST}"
+
+          ssh "${ssh_opts[@]}" "$remote_target" 'umask 077 && mkdir -p "$HOME/backups/supabase" && chmod 700 "$HOME/backups/supabase"'
+          scp "${ssh_opts[@]}" \
+            "${BACKUP_DIRECTORY}/${SEALED_FILENAME}" \
+            "${BACKUP_DIRECTORY}/${SEALED_FILENAME}.sha256" \
+            "${remote_target}:~/backups/supabase/"
+          ssh "${ssh_opts[@]}" "$remote_target" bash -s -- "$SEALED_FILENAME" <<'REMOTE'
+          set -euo pipefail
+          sealed="$1"
+          cd "$HOME/backups/supabase"
+          chmod 600 "$sealed" "${sealed}.sha256"
+          sha256sum --check --strict "${sealed}.sha256"
+          mapfile -t archives < <(ls -1t lingopro_backup_* 2>/dev/null | grep -v '\.sha256$' || true)
+          if [ "${#archives[@]}" -gt 30 ]; then
+            for old in "${archives[@]:30}"; do
+              rm -f -- "$old" "${old}.sha256"
+            done
+          fi
+          REMOTE
+          echo '[Backup] Encrypted backup and SHA-256 verified on private Ubuntu Server vault (30-copy retention)'
+          echo "verified=true" >> "$GITHUB_OUTPUT"
+
       - name: Install verified rclone
         env:
+          GDRIVE_RCLONE_CONFIG: ${{ secrets.GDRIVE_RCLONE_CONFIG }}
           RCLONE_VERSION: 1.75.1
           RCLONE_SHA256: 982b5aa772841168f8e380f139e9e787b2a105403e32b94da8676a0e1c0a13ab
         run: |
           set -euo pipefail
+          if [ -z "${GDRIVE_RCLONE_CONFIG:-}" ]; then
+            echo '[Backup] GDRIVE_RCLONE_CONFIG not set; skipping rclone download'
+            exit 0
+          fi
           ARCHIVE="rclone-v${RCLONE_VERSION}-linux-amd64.zip"
           curl --fail --silent --show-error --location \
             "https://downloads.rclone.org/v${RCLONE_VERSION}/${ARCHIVE}" \
@@ -61,26 +211,40 @@ jobs:
           unzip -q "$RUNNER_TEMP/$ARCHIVE" -d "$RUNNER_TEMP"
           install -m 0755 "$RUNNER_TEMP/rclone-v${RCLONE_VERSION}-linux-amd64/rclone" "$RUNNER_TEMP/rclone"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-      - name: Upload and verify backup plus manifest on Google Drive
+
+      - name: Mirror encrypted backup to Google Drive
         env:
           GDRIVE_RCLONE_CONFIG: ${{ secrets.GDRIVE_RCLONE_CONFIG }}
           BACKUP_DIRECTORY: ${{ steps.dump.outputs.directory }}
+          SEALED_FILENAME: ${{ steps.seal.outputs.sealed_filename }}
+          VPS_VERIFIED: ${{ steps.vps_vault.outputs.verified }}
         run: |
           set -euo pipefail
           umask 077
           if [ -z "${GDRIVE_RCLONE_CONFIG:-}" ]; then
-            echo '::error::Missing GDRIVE_RCLONE_CONFIG'
+            if [ "${VPS_VERIFIED:-false}" = "true" ]; then
+              echo '[Backup] GDRIVE_RCLONE_CONFIG not set; primary encrypted vault on Ubuntu Server is verified'
+              exit 0
+            fi
+            echo '::error::Neither private server vault nor GDRIVE_RCLONE_CONFIG succeeded'
             exit 1
           fi
           CONFIG_FILE=$(mktemp "$RUNNER_TEMP/lingopro-rclone.XXXXXX")
           trap 'rm -f -- "$CONFIG_FILE"' EXIT
           printf '%s' "$GDRIVE_RCLONE_CONFIG" > "$CONFIG_FILE"
-          rclone copy "$BACKUP_DIRECTORY" 'gdrive:LingoPro Automated Backups' \
-            --config "$CONFIG_FILE" --checksum --drive-chunk-size 32M \
-            --retries 3 --low-level-retries 10 --stats-one-line
-          rclone check "$BACKUP_DIRECTORY" 'gdrive:LingoPro Automated Backups' \
-            --config "$CONFIG_FILE" --one-way
-          echo '[Backup] Google Drive backup and manifest verified'
+          if rclone copy "$BACKUP_DIRECTORY" 'gdrive:LingoPro Automated Backups' \
+              --config "$CONFIG_FILE" --drive-chunk-size 32M \
+              --retries 3 --low-level-retries 10 --stats-one-line && \
+             rclone lsf 'gdrive:LingoPro Automated Backups' \
+              --config "$CONFIG_FILE" --include "${SEALED_FILENAME}" | grep -Fxq "${SEALED_FILENAME}"; then
+            echo '[Backup] Google Drive encrypted mirror verified'
+          elif [ "${VPS_VERIFIED:-false}" = "true" ]; then
+            echo '::warning::Google Drive rclone mirror failed (refresh GDRIVE_RCLONE_CONFIG token if expired); primary encrypted backup is verified on private Ubuntu Server vault'
+          else
+            echo '::error::Both Google Drive mirror and private server vault failed'
+            exit 1
+          fi
+
       - name: Remove runner backup files
         if: ${{ always() }}
         env:

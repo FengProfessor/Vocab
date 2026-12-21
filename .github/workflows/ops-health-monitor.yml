@@ -10,6 +10,11 @@ on:
   schedule:
     - cron: '30 0 * * *'
   workflow_dispatch: {}
+  workflow_run:
+    workflows:
+      - Daily Supabase Backup
+    types:
+      - completed
 
 permissions:
   contents: read

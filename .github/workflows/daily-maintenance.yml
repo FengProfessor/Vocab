@@ -2,12 +2,17 @@ name: Daily Subscription & DB Maintenance
 
 # Schedule chạy check-expired (hạ gói hết hạn, snapshot analytics, dọn telemetry & token cũ)
 # vào 02:15 sáng VN (19:15 UTC — lệch khỏi VPS cron 02:05 và db-backup 02:00 để tránh tranh chấp lock DB);
-# workflow_dispatch chỉ kiểm tra auth bằng auth-check.
+# workflow_dispatch hoặc push kiểm tra auth bằng auth-check không tạo side effect.
 
 on:
   schedule:
     - cron: '15 19 * * *'
   workflow_dispatch: {}
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/daily-maintenance.yml'
 
 permissions:
   contents: read
@@ -25,41 +30,55 @@ jobs:
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
+          set -euo pipefail
           endpoint='/api/cron/check-expired'
           if [ -z "$CRON_SECRET" ]; then
             echo '::error::Missing CRON_SECRET repo secret'
             exit 1
           fi
-          code=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
-            --max-time 90 \
-            -H "Authorization: Bearer $CRON_SECRET" \
-            "https://lingopro.online/api/cron/check-expired")
-          echo "endpoint=$endpoint"
-          echo "HTTP $code"
-          if [ "$code" != "200" ]; then
-            echo "::error::scheduled check-expired failed HTTP $code"
-            exit 1
-          fi
-          echo 'PASS'
+          code='000'
+          for attempt in 1 2 3; do
+            code=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+              --max-time 90 \
+              -H "Authorization: Bearer $CRON_SECRET" \
+              "https://lingopro.online/api/cron/check-expired" || echo '000')
+            echo "attempt=${attempt} endpoint=${endpoint} HTTP=${code}"
+            if [ "$code" = "200" ]; then
+              echo 'PASS'
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep 10
+            fi
+          done
+          echo "::error::scheduled check-expired failed HTTP $code after 3 attempts"
+          exit 1
 
       - name: Verify cron auth without business side effects
-        if: ${{ github.event_name == 'workflow_dispatch' }}
+        if: ${{ github.event_name != 'schedule' }}
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
+          set -euo pipefail
           endpoint='/api/cron/auth-check'
           if [ -z "$CRON_SECRET" ]; then
             echo '::error::Missing CRON_SECRET repo secret'
             exit 1
           fi
-          code=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
-            --max-time 30 \
-            -H "Authorization: Bearer $CRON_SECRET" \
-            "https://lingopro.online/api/cron/auth-check")
-          echo "endpoint=$endpoint"
-          echo "HTTP $code"
-          if [ "$code" != "204" ]; then
-            echo "::error::cron auth probe failed HTTP $code"
-            exit 1
-          fi
-          echo 'PASS'
+          code='000'
+          for attempt in 1 2 3; do
+            code=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+              --max-time 30 \
+              -H "Authorization: Bearer $CRON_SECRET" \
+              "https://lingopro.online/api/cron/auth-check" || echo '000')
+            echo "attempt=${attempt} endpoint=${endpoint} HTTP=${code}"
+            if [ "$code" = "204" ]; then
+              echo 'PASS'
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep 5
+            fi
+          done
+          echo "::error::cron auth probe failed HTTP $code"
+          exit 1
