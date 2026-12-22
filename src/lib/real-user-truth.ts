@@ -71,6 +71,11 @@ export interface CrmCustomerTruthInput {
   vocabPackCount: number;
   lastVocabPackAt?: string | null;
 
+  arenaCount?: number;
+  lastArenaAt?: string | null;
+  telemetryCompleteCount?: number;
+  lastTelemetryCompleteAt?: string | null;
+
   currentStreak?: number;
   lastStreakAt?: string | null;
   trueLastActive?: string | null;
@@ -251,6 +256,8 @@ export function computeRealLearningLastActive(customer: CrmCustomerTruthInput): 
     customer.lastToeicAt,
     customer.lastAssessmentAt,
     customer.lastVocabPackAt,
+    customer.lastArenaAt,
+    customer.lastTelemetryCompleteAt,
   ];
 
   let bestMs: number | null = null;
@@ -352,7 +359,9 @@ export function annotateCustomerTruth(
     (customer.readingLibraryCount || 0) +
     (customer.toeicCount || 0) +
     (customer.assessmentCount || 0) +
-    (customer.vocabPackCount || 0);
+    (customer.vocabPackCount || 0) +
+    (customer.arenaCount || 0) +
+    (customer.telemetryCompleteCount || 0);
 
   const isActivated = totalStudyActions > 0 || lastStudyMs !== null;
   const wordCount = customer.wordCount || 0;

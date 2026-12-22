@@ -18,6 +18,7 @@ import type {
   RealUserTruthReport,
   TruthSegmentFilter,
 } from '@/lib/real-user-truth';
+import type { StudyFunnelReport } from '@/lib/study-funnel-truth';
 
 const CrmSignupChart = dynamic(
   () => import('@/components/charts/CrmSignupChart').then((m) => m.CrmSignupChart),
@@ -83,6 +84,7 @@ interface CrmData {
     neverReviewed?: number;
   };
   realUserTruth?: RealUserTruthReport;
+  studyFunnel7d?: StudyFunnelReport;
   meta?: {
     cached?: boolean;
     cachedAt?: string;
@@ -516,7 +518,7 @@ export default function CrmDashboard() {
                   </h2>
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Chỉ tính hành động học hoàn tất thật (Ôn SRS, Ngữ pháp, 588+ Bài đọc, TOEIC, Quiz, Gói từ) theo múi giờ Việt Nam ({data.realUserTruth.todayVNDate}) — không cộng ảo người mới đăng ký 0 bài.
+                  Chỉ tính hành động học hoàn tất thật (Ôn SRS, Flashcard Learn, Ngữ pháp, Bài đọc, Luyện nói AI, Đấu trường Arena, TOEIC) theo múi giờ Việt Nam ({data.realUserTruth.todayVNDate}) — không cộng ảo người mới đăng ký 0 bài.
                 </p>
               </div>
               {truthFilter && (
@@ -683,6 +685,47 @@ export default function CrmDashboard() {
                 </div>
               </div>
             </div>
+
+            {data.studyFunnel7d && (
+              <div className="rounded-xl border border-indigo-500/25 bg-indigo-500/[0.03] px-3.5 py-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-1.5 font-bold text-indigo-800 dark:text-indigo-300">
+                    <TrendingUp className="h-3.5 w-3.5 text-indigo-600" />
+                    <span>
+                      Phễu Hoàn Thành Bài Học 7 Ngày Qua: Mở bài{' '}
+                      <strong>{data.studyFunnel7d.totalViewActors}</strong> → Bắt đầu{' '}
+                      <strong>{data.studyFunnel7d.totalStartActors}</strong> → Học xong{' '}
+                      <strong className="text-emerald-700">{data.studyFunnel7d.totalCompleteActors}</strong>
+                      {data.studyFunnel7d.overallStartToCompletePct !== null &&
+                        ` (${data.studyFunnel7d.overallStartToCompletePct}%)`}
+                      {data.studyFunnel7d.totalDropOffActors > 0 &&
+                        ` · Bỏ dở ${data.studyFunnel7d.totalDropOffActors}`}
+                    </span>
+                  </div>
+                  <Link
+                    href="/admin/analytics"
+                    className="text-[11px] font-bold text-indigo-600 hover:underline"
+                  >
+                    Xem chi tiết 10 module trên Analytics →
+                  </Link>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-[11px]">
+                  {data.studyFunnel7d.modules.slice(0, 6).map((m) => (
+                    <div
+                      key={m.key}
+                      className="rounded-lg border bg-background px-2.5 py-1.5 flex items-center justify-between gap-1.5 tabular-nums"
+                    >
+                      <span className="truncate font-medium" title={m.label}>
+                        {m.emoji} {m.label.split(' (')[0]}
+                      </span>
+                      <span className="shrink-0 font-bold text-muted-foreground">
+                        {m.startActors}→<span className="text-emerald-700">{m.completeActors}</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
         )}
 

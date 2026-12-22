@@ -1,13 +1,19 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
-import { supabase } from '@/lib/supabase';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, Trophy, Flame, BookOpen, Loader2, Crown } from 'lucide-react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { BookOpen, Crown, Flame, Loader2, School, Swords, Trophy } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
 import { StudentShell } from '@/components/student/StudentShell';
+import { ArenaLeaderboardPanel } from '@/components/arena/ArenaLeaderboardPanel';
 
-interface LeaderboardEntry {
+interface ClassroomOption {
+  id: string;
+  name: string;
+}
+
+interface ClassroomXpEntry {
   rank: number;
   userId: string;
   name: string;
@@ -18,212 +24,321 @@ interface LeaderboardEntry {
   accuracy: number;
 }
 
-interface Classroom {
-  id: string;
-  name: string;
-}
-
-type Period = 'week' | 'month' | 'all';
+type XpPeriod = 'week' | 'month' | 'all';
+type LeaderboardBoardTab = 'arena' | 'classroom_xp';
 
 function hashColor(userId: string): string {
   const colors = [
-    '#6366f1', '#8b5cf6', '#ec4899', '#f59e0b',
-    '#10b981', '#3b82f6', '#ef4444', '#14b8a6',
+    '#6366f1',
+    '#8b5cf6',
+    '#ec4899',
+    '#f59e0b',
+    '#10b981',
+    '#3b82f6',
+    '#ef4444',
+    '#14b8a6',
   ];
   let hash = 0;
   for (let i = 0; i < userId.length; i++) hash = userId.charCodeAt(i) + ((hash << 5) - hash);
-  return colors[Math.abs(hash) % colors.length];
+  return colors[Math.abs(hash) % colors.length]!;
 }
 
 function LeaderboardContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const preselectedClass = searchParams.get('class') ?? '';
-  const [classrooms, setClassrooms] = useState<Classroom[]>([]);
+  const [boardTab, setBoardTab] = useState<LeaderboardBoardTab>(
+    preselectedClass ? 'classroom_xp' : 'arena',
+  );
+  const [classrooms, setClassrooms] = useState<ClassroomOption[]>([]);
   const [selectedClassId, setSelectedClassId] = useState<string>(preselectedClass);
-  const [period, setPeriod] = useState<Period>('week');
-  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
+  const [xpPeriod, setXpPeriod] = useState<XpPeriod>('week');
+  const [xpEntries, setXpEntries] = useState<ClassroomXpEntry[]>([]);
   const [classroomName, setClassroomName] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [xpLoading, setXpLoading] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string>('');
 
   useEffect(() => {
-    const init = async () => {
-      const { data: { user }, error } = await supabase.auth.getUser();
-      if (error) return;
-      if (!user) { router.replace('/auth'); return; }
+    const load = async () => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
       setCurrentUserId(user.id);
-
       const { data: enrollments } = await supabase
         .from('enrollments')
         .select('classroom:classrooms(id, name)')
         .eq('student_id', user.id);
 
-      const classes: Classroom[] = [];
+      const list: ClassroomOption[] = [];
       for (const e of enrollments ?? []) {
         const cls = e.classroom as unknown as { id: string; name: string } | null;
-        if (cls) classes.push(cls);
+        if (cls) list.push(cls);
       }
-      setClassrooms(classes);
-      if (classes.length > 0 && !preselectedClass) setSelectedClassId(classes[0].id);
+      setClassrooms(list);
+      if (list.length > 0 && !preselectedClass) {
+        setSelectedClassId(list[0]!.id);
+      }
     };
-    void init();
-  }, [router]);
+    void load();
+  }, [preselectedClass]);
 
-  useEffect(() => {
+  const loadClassroomXp = useCallback(async () => {
     if (!selectedClassId) return;
-    void loadLeaderboard();
-  }, [selectedClassId, period]);
-
-  const loadLeaderboard = async () => {
-    setIsLoading(true);
+    setXpLoading(true);
     try {
       const res = await fetch(
-        `/api/classrooms/${selectedClassId}/leaderboard?period=${period}`,
-        { headers: { 'X-LingoPro-Request': '1' } }
+        `/api/classrooms/${selectedClassId}/leaderboard?period=${xpPeriod}`,
+        { headers: { 'X-LingoPro-Request': '1' } },
       );
-      const data = await res.json() as { success: boolean; data?: LeaderboardEntry[]; classroomName?: string };
+      const data = (await res.json()) as {
+        success: boolean;
+        data?: ClassroomXpEntry[];
+        classroomName?: string;
+      };
       if (data.success) {
-        setEntries(data.data ?? []);
+        setXpEntries(data.data ?? []);
         setClassroomName(data.classroomName ?? '');
       }
     } catch {
       // non-fatal
     } finally {
-      setIsLoading(false);
+      setXpLoading(false);
     }
+  }, [selectedClassId, xpPeriod]);
+
+  useEffect(() => {
+    if (boardTab === 'classroom_xp' && selectedClassId) {
+      void loadClassroomXp();
+    }
+  }, [boardTab, selectedClassId, loadClassroomXp]);
+
+  const top3 = xpEntries.slice(0, 3);
+  const rest = xpEntries.slice(3);
+  const podiumOrder = top3.length >= 3 ? [top3[1], top3[0], top3[2]] : top3;
+  const periodLabels: Record<XpPeriod, string> = {
+    week: 'Tuần này',
+    month: 'Tháng này',
+    all: 'Tất cả',
   };
 
-  const top3 = entries.slice(0, 3);
-  const rest = entries.slice(3);
-  const podiumOrder = top3.length >= 3
-    ? [top3[1], top3[0], top3[2]] // 2nd | 1st | 3rd
-    : top3;
-
-  const periodLabels: Record<Period, string> = { week: 'Tuần này', month: 'Tháng này', all: 'Tất cả' };
-
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 p-4">
-      <div className="max-w-lg mx-auto space-y-4">
-        {/* Header */}
-        <div className="flex items-center justify-between pt-2">
-          <div>
-            <h1 className="text-white font-bold text-xl flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-amber-400" /> Bảng Xếp Hạng
-            </h1>
-            {classroomName && <p className="text-slate-400 text-xs mt-0.5">{classroomName}</p>}
-          </div>
-        </div>
-
-        {/* Classroom + period selectors */}
-        <div className="flex gap-2 flex-wrap">
-          {classrooms.length > 1 && (
-            <select
-              value={selectedClassId}
-              onChange={e => setSelectedClassId(e.target.value)}
-              className="flex-1 min-w-0 bg-white/5 border border-white/10 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500"
+    <div className="min-h-dvh bg-slate-50 px-3 py-4 pb-24 dark:bg-slate-950 sm:px-6">
+      <div className="mx-auto max-w-4xl space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <button
+              type="button"
+              onClick={() => setBoardTab('arena')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                boardTab === 'arena'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+              }`}
             >
-              {classrooms.map(c => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-          )}
-          <div className="flex bg-white/5 border border-white/10 rounded-xl overflow-hidden">
-            {(['week', 'month', 'all'] as Period[]).map(p => (
+              <Trophy className="h-3.5 w-3.5" /> BXH Đấu Trường Online
+            </button>
+            {classrooms.length > 0 && (
               <button
-                key={p}
-                onClick={() => setPeriod(p)}
-                className={`px-3 py-2 text-xs font-bold transition-colors ${period === p ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`}
+                type="button"
+                onClick={() => setBoardTab('classroom_xp')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                  boardTab === 'classroom_xp'
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                }`}
               >
-                {periodLabels[p]}
+                <School className="h-3.5 w-3.5" /> BXH XP Lớp Học
               </button>
-            ))}
+            )}
           </div>
+
+          <Link
+            href="/practice/games"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300"
+          >
+            <Swords className="h-3.5 w-3.5" /> Vào Đấu Trường & Sân Chơi (10 Trò)
+          </Link>
         </div>
 
-        {isLoading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="h-8 w-8 text-indigo-400 animate-spin" />
-          </div>
-        ) : entries.length === 0 ? (
-          <div className="bg-white/5 border border-white/10 rounded-2xl p-12 text-center">
-            <Trophy className="h-12 w-12 text-slate-600 mx-auto mb-3" />
-            <p className="text-slate-400 text-sm">Chưa có dữ liệu xếp hạng</p>
-          </div>
+        {boardTab === 'arena' ? (
+          <ArenaLeaderboardPanel classrooms={classrooms} defaultPeriod="week" />
         ) : (
-          <>
-            {/* Podium — top 3 */}
-            {top3.length >= 2 && (
-              <div className="flex items-end justify-center gap-3 py-4">
-                {podiumOrder.map((entry, podiumIdx) => {
-                  if (!entry) return null;
-                  const isFirst = entry.rank === 1;
-                  const podiumHeight = isFirst ? 'h-24' : 'h-16';
-                  const avatarSize = isFirst ? 'w-14 h-14 text-lg' : 'w-11 h-11 text-sm';
-                  const isMe = entry.userId === currentUserId;
-                  return (
-                    <div key={entry.userId} className={`flex flex-col items-center gap-1 ${podiumIdx === 1 ? 'order-2' : podiumIdx === 0 ? 'order-1' : 'order-3'}`}>
-                      {isFirst && <Crown className="h-5 w-5 text-amber-400 mb-0.5" />}
-                      <div
-                        className={`${avatarSize} rounded-2xl flex items-center justify-center font-black text-white border-2 ${isMe ? 'border-indigo-400' : 'border-white/10'} shadow-lg`}
-                        style={{ backgroundColor: hashColor(entry.userId) }}
-                      >
-                        {entry.avatarInitials}
-                      </div>
-                      <p className={`text-xs font-bold text-center max-w-16 truncate ${isMe ? 'text-indigo-300' : 'text-white'}`}>{entry.name.split(' ')[0]}</p>
-                      <p className="text-[10px] text-amber-400 font-bold">{entry.xp.toLocaleString()} XP</p>
-                      <div
-                        className={`${podiumHeight} w-14 rounded-t-xl flex items-start justify-center pt-2`}
-                        style={{ backgroundColor: entry.rank === 1 ? '#f59e0b33' : entry.rank === 2 ? '#94a3b833' : '#b45c2033' }}
-                      >
-                        <span className={`text-sm font-black ${entry.rank === 1 ? 'text-amber-400' : entry.rank === 2 ? 'text-slate-300' : 'text-amber-700'}`}>
-                          #{entry.rank}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
+          <div className="rounded-2xl border border-slate-800 bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 p-4 text-white sm:p-6">
+            <div className="mx-auto max-w-lg space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="flex items-center gap-2 text-lg font-bold text-white">
+                    <Trophy className="h-5 w-5 text-amber-400" /> Bảng Xếp Hạng XP Lớp Học
+                  </h2>
+                  {classroomName && <p className="mt-0.5 text-xs text-slate-400">{classroomName}</p>}
+                </div>
               </div>
-            )}
 
-            {/* Rank 4+ list */}
-            {rest.length > 0 && (
-              <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
-                {rest.map(entry => {
-                  const isMe = entry.userId === currentUserId;
-                  return (
-                    <div
-                      key={entry.userId}
-                      className={`flex items-center gap-3 px-4 py-3 border-b border-white/5 last:border-0 ${isMe ? 'bg-indigo-500/10 border-indigo-500/20' : ''}`}
+              <div className="flex flex-wrap gap-2">
+                {classrooms.length > 1 && (
+                  <select
+                    value={selectedClassId}
+                    onChange={(e) => setSelectedClassId(e.target.value)}
+                    className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                  >
+                    {classrooms.map((c) => (
+                      <option key={c.id} value={c.id} className="bg-slate-900 text-white">
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <div className="flex overflow-hidden rounded-xl border border-white/10 bg-white/5">
+                  {(['week', 'month', 'all'] as XpPeriod[]).map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setXpPeriod(p)}
+                      className={`px-3 py-2 text-xs font-bold transition-colors ${
+                        xpPeriod === p
+                          ? 'bg-indigo-600 text-white'
+                          : 'text-slate-400 hover:text-white'
+                      }`}
                     >
-                      <span className="w-6 text-center text-xs font-black text-slate-500">#{entry.rank}</span>
-                      <div
-                        className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-white text-xs shrink-0"
-                        style={{ backgroundColor: hashColor(entry.userId) }}
-                      >
-                        {entry.avatarInitials}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className={`text-sm font-bold truncate ${isMe ? 'text-indigo-300' : 'text-white'}`}>
-                          {entry.name}{isMe && <span className="ml-1 text-[10px] text-indigo-400">(bạn)</span>}
-                        </p>
-                        <div className="flex items-center gap-2 text-[10px] text-slate-500">
-                          <span><BookOpen className="h-2.5 w-2.5 inline" /> {entry.wordsLearned} từ</span>
-                          {entry.streak > 0 && <span><Flame className="h-2.5 w-2.5 inline text-orange-400" /> {entry.streak}</span>}
-                        </div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <p className="text-sm font-black text-amber-400">{entry.xp.toLocaleString()}</p>
-                        <p className="text-[10px] text-slate-500">XP</p>
-                      </div>
-                    </div>
-                  );
-                })}
+                      {periodLabels[p]}
+                    </button>
+                  ))}
+                </div>
               </div>
-            )}
 
-            <p className="text-center text-[10px] text-slate-600">Cập nhật mỗi ngày</p>
-          </>
+              {xpLoading ? (
+                <div className="flex justify-center py-12">
+                  <Loader2 className="h-8 w-8 animate-spin text-indigo-400" />
+                </div>
+              ) : xpEntries.length === 0 ? (
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-10 text-center">
+                  <Trophy className="mx-auto mb-3 h-10 w-10 text-slate-500" />
+                  <p className="text-sm text-slate-300">Chưa có dữ liệu xếp hạng trong kỳ này</p>
+                </div>
+              ) : (
+                <>
+                  {top3.length >= 2 && (
+                    <div className="flex items-end justify-center gap-3 py-3">
+                      {podiumOrder.map((entry, podiumIdx) => {
+                        if (!entry) return null;
+                        const isFirst = entry.rank === 1;
+                        const podiumHeight = isFirst ? 'h-24' : 'h-16';
+                        const avatarSize = isFirst ? 'w-14 h-14 text-lg' : 'w-11 h-11 text-sm';
+                        const isMe = entry.userId === currentUserId;
+                        return (
+                          <div
+                            key={entry.userId}
+                            className={`flex flex-col items-center gap-1 ${
+                              podiumIdx === 1 ? 'order-2' : podiumIdx === 0 ? 'order-1' : 'order-3'
+                            }`}
+                          >
+                            {isFirst && <Crown className="mb-0.5 h-5 w-5 text-amber-400" />}
+                            <div
+                              className={`${avatarSize} flex items-center justify-center rounded-2xl border-2 font-black text-white shadow-lg ${
+                                isMe ? 'border-indigo-400' : 'border-white/10'
+                              }`}
+                              style={{ backgroundColor: hashColor(entry.userId) }}
+                            >
+                              {entry.avatarInitials}
+                            </div>
+                            <p
+                              className={`max-w-16 truncate text-center text-xs font-bold ${
+                                isMe ? 'text-indigo-300' : 'text-white'
+                              }`}
+                            >
+                              {entry.name.split(' ')[0]}
+                            </p>
+                            <p className="text-[10px] font-bold text-amber-400">
+                              {entry.xp.toLocaleString()} XP
+                            </p>
+                            <div
+                              className={`${podiumHeight} flex w-14 items-start justify-center rounded-t-xl pt-2`}
+                              style={{
+                                backgroundColor:
+                                  entry.rank === 1
+                                    ? '#f59e0b33'
+                                    : entry.rank === 2
+                                      ? '#94a3b833'
+                                      : '#b45c2033',
+                              }}
+                            >
+                              <span
+                                className={`text-sm font-black ${
+                                  entry.rank === 1
+                                    ? 'text-amber-400'
+                                    : entry.rank === 2
+                                      ? 'text-slate-300'
+                                      : 'text-amber-700'
+                                }`}
+                              >
+                                #{entry.rank}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {rest.length > 0 && (
+                    <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+                      {rest.map((entry) => {
+                        const isMe = entry.userId === currentUserId;
+                        return (
+                          <div
+                            key={entry.userId}
+                            className={`flex items-center gap-3 border-b border-white/5 px-4 py-3 last:border-0 ${
+                              isMe ? 'border-indigo-500/20 bg-indigo-500/10' : ''
+                            }`}
+                          >
+                            <span className="w-6 text-center text-xs font-black text-slate-400">
+                              #{entry.rank}
+                            </span>
+                            <div
+                              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-black text-white"
+                              style={{ backgroundColor: hashColor(entry.userId) }}
+                            >
+                              {entry.avatarInitials}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p
+                                className={`truncate text-sm font-bold ${
+                                  isMe ? 'text-indigo-300' : 'text-white'
+                                }`}
+                              >
+                                {entry.name}
+                                {isMe && (
+                                  <span className="ml-1 text-[10px] text-indigo-400">(bạn)</span>
+                                )}
+                              </p>
+                              <div className="flex items-center gap-2 text-[10px] text-slate-400">
+                                <span>
+                                  <BookOpen className="inline h-2.5 w-2.5" /> {entry.wordsLearned}{' '}
+                                  từ
+                                </span>
+                                {entry.streak > 0 && (
+                                  <span>
+                                    <Flame className="inline h-2.5 w-2.5 text-orange-400" />{' '}
+                                    {entry.streak}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="shrink-0 text-right">
+                              <p className="text-sm font-black text-amber-400">
+                                {entry.xp.toLocaleString()}
+                              </p>
+                              <p className="text-[10px] text-slate-400">XP</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
         )}
       </div>
     </div>
@@ -232,12 +347,14 @@ function LeaderboardContent() {
 
 export default function LeaderboardPage() {
   return (
-    <StudentShell title="Bảng xếp hạng" contentClassName="p-0">
-      <Suspense fallback={
-        <div className="min-h-[calc(100dvh-var(--header-h)-var(--safe-top))] flex items-center justify-center bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950">
-          <Loader2 className="h-8 w-8 animate-spin text-indigo-400" />
-        </div>
-      }>
+    <StudentShell title="Bảng xếp hạng Online" requireAuth={false} contentClassName="p-0">
+      <Suspense
+        fallback={
+          <div className="flex min-h-[calc(100dvh-var(--header-h)-var(--safe-top))] items-center justify-center bg-slate-950">
+            <Loader2 className="h-8 w-8 animate-spin text-indigo-400" />
+          </div>
+        }
+      >
         <LeaderboardContent />
       </Suspense>
     </StudentShell>

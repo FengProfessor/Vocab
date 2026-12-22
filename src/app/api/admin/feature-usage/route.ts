@@ -4,6 +4,7 @@ import { getAdminEmails, safeErrorResponse } from '@/lib/api-security';
 import { sessionErrorResponse } from '@/lib/session-response';
 import { CANONICAL_FEATURES, type FeatureCategory, type FeatureKey } from '@/lib/feature-analytics';
 import { classifyAccountAuthenticity } from '@/lib/real-user-truth';
+import { computeStudyFunnelTruth, type StudyFunnelReport } from '@/lib/study-funnel-truth';
 
 export const dynamic = 'force-dynamic';
 
@@ -106,6 +107,7 @@ export interface FeatureUsagePayload {
   popupActions: PopupActionStat[];
   dailySeries: DailySeriesPoint[];
   historicalAdoption: HistoricalTableStat[];
+  studyFunnel: StudyFunnelReport;
 }
 
 interface CacheEntry {
@@ -173,6 +175,7 @@ async function fetchHistoricalAdoption(
     { key: 'reading_library', label: 'Tiến độ Thư viện 588+ bài đọc', table: 'user_reading_library_progress', dateCol: 'updated_at', userCol: 'user_id' },
     { key: 'daily_reading', label: 'Hoàn thành Bài đọc hàng ngày', table: 'daily_reading_completions', dateCol: 'completed_at', userCol: 'user_id' },
     { key: 'toeic', label: 'Lịch sử câu hỏi TOEIC', table: 'user_toeic_question_history', dateCol: 'last_answered_at', userCol: 'user_id' },
+    { key: 'arena', label: 'Đấu trường & Sân chơi Arena', table: 'arena_score_events', dateCol: 'created_at', userCol: 'user_id' },
     { key: 'roadmap', label: 'Tiến độ Lộ trình TOEIC/Học tập', table: 'user_roadmap_steps', dateCol: 'updated_at', userCol: 'user_id' },
     { key: 'quiz', label: 'Kết quả Quiz (legacy)', table: 'quiz_results', dateCol: 'completed_at', userCol: 'user_id' },
   ] as const;
@@ -487,6 +490,8 @@ async function computeFeatureUsage(
     });
   }
 
+  const studyFunnel = computeStudyFunnelTruth(events);
+
   return {
     success: true,
     days,
@@ -516,6 +521,7 @@ async function computeFeatureUsage(
     popupActions,
     dailySeries,
     historicalAdoption,
+    studyFunnel,
   };
 }
 

@@ -4,11 +4,17 @@ import { createServiceClient } from '@/lib/supabase-server';
 import { getAuthUser, unauthorized, safeErrorResponse, getAdminEmails } from '@/lib/api-security';
 import type { MultiSkillStats } from '@/lib/activity/universal-activity';
 import {
+  classifyAccountAuthenticity,
   computeRealUserTruthReport,
   type CrmCustomerTruthInput,
   type CustomerTruthAnnotation,
   type RealUserTruthReport,
 } from '@/lib/real-user-truth';
+import {
+  computeStudyFunnelTruth,
+  type FunnelEventInput,
+  type StudyFunnelReport,
+} from '@/lib/study-funnel-truth';
 
 export const dynamic = 'force-dynamic';
 
@@ -105,6 +111,8 @@ export interface CrmCustomer {
   lastAssessmentAt?: string | null;
   vocabPackCount?: number;
   lastVocabPackAt?: string | null;
+  arenaCount?: number;
+  lastArenaAt?: string | null;
   currentStreak?: number;
   lastStreakAt?: string | null;
   lastStreakDate?: string | null;
@@ -138,6 +146,7 @@ export interface CrmResponseData {
     neverReviewed: number;
   };
   realUserTruth?: RealUserTruthReport;
+  studyFunnel7d?: StudyFunnelReport;
   meta: {
     cached: boolean;
     cachedAt: string;
@@ -256,6 +265,11 @@ function buildCrmPayload(params: {
   lastAssessmentByUser?: Map<string, string>;
   vocabPackCountByUser?: Map<string, number>;
   lastVocabPackByUser?: Map<string, string>;
+  arenaCountByUser?: Map<string, number>;
+  lastArenaByUser?: Map<string, string>;
+  telemetryCompleteCountByUser?: Map<string, number>;
+  lastTelemetryCompleteByUser?: Map<string, string>;
+  studyFunnel7d?: StudyFunnelReport;
   streakByUser?: Map<string, number>;
   lastStreakByUser?: Map<string, string>;
   adminEmailsSet?: ReadonlySet<string>;
@@ -270,7 +284,11 @@ function buildCrmPayload(params: {
     readingCountByUser, lastReadingByUser, readingLibCountByUser, lastReadingLibByUser,
     toeicCountByUser, toeicCorrectByUser,
     lastToeicByUser, assessmentCountByUser, lastAssessmentByUser,
-    vocabPackCountByUser, lastVocabPackByUser, streakByUser, lastStreakByUser,
+    vocabPackCountByUser, lastVocabPackByUser,
+    arenaCountByUser, lastArenaByUser,
+    telemetryCompleteCountByUser, lastTelemetryCompleteByUser,
+    studyFunnel7d,
+    streakByUser, lastStreakByUser,
     adminEmailsSet,
     engine, tookMs,
   } = params;
@@ -331,6 +349,8 @@ function buildCrmPayload(params: {
     let lastAssessmentAt: string | null = null;
     let vocabPackCount = 0;
     let lastVocabPackAt: string | null = null;
+    const arenaCount = arenaCountByUser?.get(p.id) ?? 0;
+    const lastArenaAt = lastArenaByUser?.get(p.id) ?? null;
     let currentStreak = 0;
     let lastStreakAt: string | null = null;
     let lastStreakDate: string | null = null;
@@ -517,6 +537,8 @@ function buildCrmPayload(params: {
       lastAssessmentAt,
       vocabPackCount,
       lastVocabPackAt,
+      arenaCount,
+      lastArenaAt,
       currentStreak,
       lastStreakAt,
       lastStreakDate,
@@ -557,6 +579,10 @@ function buildCrmPayload(params: {
       lastAssessmentAt: c.lastAssessmentAt ?? null,
       vocabPackCount: c.vocabPackCount ?? 0,
       lastVocabPackAt: c.lastVocabPackAt ?? null,
+      arenaCount: c.arenaCount ?? 0,
+      lastArenaAt: c.lastArenaAt ?? null,
+      telemetryCompleteCount: telemetryCompleteCountByUser?.get(c.id) ?? 0,
+      lastTelemetryCompleteAt: lastTelemetryCompleteByUser?.get(c.id) ?? null,
       currentStreak: c.currentStreak ?? 0,
       lastStreakAt: c.lastStreakAt ?? null,
       trueLastActive: c.trueLastActive ?? null,
@@ -646,6 +672,7 @@ function buildCrmPayload(params: {
     segments: { byPlan, byRole, byLifecycle, bySource },
     kpis,
     realUserTruth,
+    studyFunnel7d,
     meta: {
       cached: false,
       cachedAt: new Date().toISOString(),
@@ -688,6 +715,23 @@ async function fetchFreshCrmData(supabase: ServiceClient): Promise<CrmResponseDa
     ).catch(() => []),
   ]);
 
+  const since7dIso = new Date(t0 - 7 * DAY).toISOString();
+  const [arenaRows, recentUsageEvents] = await Promise.all([
+    fetchDirectOrPages<{ user_id: string; created_at: string | null }>(
+      supabase,
+      'arena_score_events',
+      'user_id, created_at',
+      { col: 'created_at', asc: false },
+    ).catch(() => []),
+    fetchDirectOrPages<FunnelEventInput>(
+      supabase,
+      'feature_usage_events',
+      'user_id, session_id, feature, event_type, mode, created_at',
+      { col: 'created_at', asc: false },
+      (q) => q.gte('created_at', since7dIso),
+    ).catch(() => []),
+  ]);
+
   const readingLibCountByUser = new Map<string, number>();
   const lastReadingLibByUser = new Map<string, string>();
   for (const rl of readingLibraryRows) {
@@ -699,6 +743,49 @@ async function fetchFreshCrmData(supabase: ServiceClient): Promise<CrmResponseDa
       }
     }
   }
+
+  const arenaCountByUser = new Map<string, number>();
+  const lastArenaByUser = new Map<string, string>();
+  for (const ar of arenaRows) {
+    arenaCountByUser.set(ar.user_id, (arenaCountByUser.get(ar.user_id) ?? 0) + 1);
+    if (ar.created_at) {
+      const cur = lastArenaByUser.get(ar.user_id);
+      if (!cur || new Date(ar.created_at).getTime() > new Date(cur).getTime()) {
+        lastArenaByUser.set(ar.user_id, ar.created_at);
+      }
+    }
+  }
+
+  const internalIds = new Set<string>();
+  for (const p of profileRows) {
+    if (
+      !classifyAccountAuthenticity(
+        { email: p.email, fullName: p.full_name, role: p.role },
+        adminEmailsSet,
+      ).isRealLearner
+    ) {
+      internalIds.add(p.id);
+    }
+  }
+
+  const telemetryCompleteCountByUser = new Map<string, number>();
+  const lastTelemetryCompleteByUser = new Map<string, string>();
+  const filteredFunnelEvents: FunnelEventInput[] = [];
+  for (const ev of recentUsageEvents) {
+    if (ev.user_id && internalIds.has(ev.user_id)) continue;
+    filteredFunnelEvents.push(ev);
+    if (ev.user_id && ev.event_type === 'complete') {
+      telemetryCompleteCountByUser.set(
+        ev.user_id,
+        (telemetryCompleteCountByUser.get(ev.user_id) ?? 0) + 1,
+      );
+      const cur = lastTelemetryCompleteByUser.get(ev.user_id);
+      if (!cur || ev.created_at > cur) {
+        lastTelemetryCompleteByUser.set(ev.user_id, ev.created_at);
+      }
+    }
+  }
+  const studyFunnel7d = computeStudyFunnelTruth(filteredFunnelEvents);
 
   const rpcData = rpcResult && !rpcResult.error && Array.isArray(rpcResult.data)
     ? (rpcResult.data as RpcCustomerStats[])
@@ -719,6 +806,11 @@ async function fetchFreshCrmData(supabase: ServiceClient): Promise<CrmResponseDa
       statsMap,
       readingLibCountByUser,
       lastReadingLibByUser,
+      arenaCountByUser,
+      lastArenaByUser,
+      telemetryCompleteCountByUser,
+      lastTelemetryCompleteByUser,
+      studyFunnel7d,
       adminEmailsSet,
       engine: 'rpc',
       tookMs: Date.now() - t0,
@@ -941,6 +1033,11 @@ async function fetchFreshCrmData(supabase: ServiceClient): Promise<CrmResponseDa
     lastAssessmentByUser,
     vocabPackCountByUser,
     lastVocabPackByUser,
+    arenaCountByUser,
+    lastArenaByUser,
+    telemetryCompleteCountByUser,
+    lastTelemetryCompleteByUser,
+    studyFunnel7d,
     streakByUser,
     lastStreakByUser,
     adminEmailsSet,

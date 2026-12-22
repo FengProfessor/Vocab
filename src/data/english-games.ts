@@ -5,16 +5,111 @@ export interface GameWord {
   example?: string;
 }
 
-export type GameMode = 'memory' | 'sprint' | 'scramble' | 'sentence' | 'grammar' | 'detective';
+export type GameMode =
+  | 'wordcrush_solo'
+  | 'memory'
+  | 'sprint'
+  | 'scramble'
+  | 'word_chain'
+  | 'synonym_clash'
+  | 'audio_blitz'
+  | 'detective'
+  | 'grammar'
+  | 'sentence';
+
 export type GameTopic = 'daily' | 'travel' | 'work' | 'academic';
 
 export const GAME_MODES = [
-  { id: 'memory', title: 'Ghép Cặp Collocation', emoji: '🔗', category: 'vocab', label: 'Cụm Từ ETS/IELTS', description: 'Lật và ghép các cặp Collocation, cụm động từ & giới từ học thuật thường gặp trong đề thi.', color: 'from-slate-700 to-indigo-700' },
-  { id: 'sprint', title: 'Đường Đua Phản Xạ 60s', emoji: '⚡', category: 'vocab', label: 'Tốc Độ & Combo', description: 'Rèn phản xạ dưới 2 giây cho từ vựng thương mại & học thuật. Tối ưu thời gian làm bài Part 5 & 7.', color: 'from-blue-600 to-indigo-800' },
-  { id: 'scramble', title: 'Giải Mã Thuật Ngữ AWL', emoji: '🧩', category: 'vocab', label: 'Chính Tả Học Thuật', description: 'Giải mã các thuật ngữ học thuật cốt lõi (Academic Word List) theo ngữ cảnh học thuật và định nghĩa.', color: 'from-teal-600 to-cyan-800' },
-  { id: 'detective', title: 'Săn Bẫy Đề Thi Part 5', emoji: '🎯', category: 'grammar', label: 'Bắt Lỗi Sai & Sửa', description: 'Phát hiện bẫy kinh điển: Thể giả định, Đảo ngữ, Từ loại trước phân từ, Giới từ cố định.', color: 'from-rose-600 to-red-800' },
-  { id: 'grammar', title: 'Điền Khuyết Cấu Trúc Khó', emoji: '📐', category: 'grammar', label: 'Mục Tiêu 750–900+', description: 'Chinh phục các cấu trúc ăn điểm: Mệnh đề phân từ, Liên từ tương quan, Câu điều kiện hỗn hợp.', color: 'from-indigo-600 to-violet-800' },
-  { id: 'sentence', title: 'Lắp Ráp Cấu Trúc Nâng Cao', emoji: '🏛️', category: 'grammar', label: 'Trật Tự Câu Phức', description: 'Ghép các mảnh mệnh đề thành câu đảo ngữ, câu điều kiện lược bỏ và mệnh đề phân từ hoàn chỉnh.', color: 'from-emerald-600 to-teal-800' },
+  {
+    id: 'wordcrush_solo',
+    title: 'WordCrush Tự Luyện',
+    emoji: '💎',
+    category: 'wordcrush',
+    label: 'Xếp & Nối Chữ 5 Tầng',
+    description: 'Vuốt nối chữ cái theo manh mối, kích nổ ô Sét/Vàng, phá Ô Băng (C1) và gỡ Ô Bom (C2).',
+    color: 'from-fuchsia-600 via-purple-600 to-indigo-700',
+  },
+  {
+    id: 'word_chain',
+    title: 'Nối Chuỗi Từ Vựng',
+    emoji: '⛓️',
+    category: 'vocab',
+    label: 'Word Chain · Từ Điển Thật',
+    description: 'Nối chữ cái cuối thành chữ đầu của từ tiếp theo trước khi dây cháy hết. Tầng cao gài bẫy từ dài!',
+    color: 'from-cyan-600 to-blue-700',
+  },
+  {
+    id: 'synonym_clash',
+    title: 'Đồng - Trái Nghĩa & Bẫy Từ',
+    emoji: '⚔️',
+    category: 'audio_syn',
+    label: 'Synonym & False Friends',
+    description: 'Phân biệt nhanh cặp Đồng nghĩa, Trái nghĩa và các từ "bạn giả" (False Friends) dễ mất điểm.',
+    color: 'from-amber-500 to-rose-600',
+  },
+  {
+    id: 'audio_blitz',
+    title: 'Nghe & Phản Xạ Tốc Độ',
+    emoji: '🎧',
+    category: 'audio_syn',
+    label: 'Audio Blitz · Nghe-Chép',
+    description: 'Tầng 1–3 nghe chọn từ; Tầng 4–5 tăng tốc 1.25× và nghe-gõ chính tả (Dictation) chuẩn xác.',
+    color: 'from-sky-500 to-indigo-700',
+  },
+  {
+    id: 'memory',
+    title: 'Ghép Cặp Trí Nhớ',
+    emoji: '🔗',
+    category: 'vocab',
+    label: '4→10 Cặp · Anh-Việt / C1',
+    description: 'Lật và ghép cặp từ theo 5 tầng: số cặp tăng dần, Tầng 4–5 ghép từ với ngữ cảnh tiếng Anh.',
+    color: 'from-slate-700 to-indigo-700',
+  },
+  {
+    id: 'sprint',
+    title: 'Đường Đua Phản Xạ',
+    emoji: '⚡',
+    category: 'vocab',
+    label: 'Tốc Độ & Nhiễu Tầng',
+    description: 'Thời gian rút từ 90s xuống 50s, đáp án nhiễu gần hình thái ở Tầng 4–5, Tầng 5 giới hạn 3 mạng.',
+    color: 'from-blue-600 to-indigo-800',
+  },
+  {
+    id: 'scramble',
+    title: 'Giải Mã Thuật Ngữ',
+    emoji: '🧩',
+    category: 'vocab',
+    label: 'Chính Tả & Chữ Nhiễu',
+    description: 'Ghép chữ cái tạo từ đúng; Tầng 3–5 chèn thêm 1–3 ký tự mồi nhử và ẩn nghĩa tiếng Việt.',
+    color: 'from-teal-600 to-cyan-800',
+  },
+  {
+    id: 'detective',
+    title: 'Săn Bẫy Ngữ Pháp',
+    emoji: '🎯',
+    category: 'grammar',
+    label: 'Bắt Lỗi Sai Theo Tầng',
+    description: 'Phát hiện lỗi sai kinh điển từ A1–A2 (chia thì) đến C2 (đảo ngữ, giả định thức, collocation).',
+    color: 'from-rose-600 to-red-800',
+  },
+  {
+    id: 'grammar',
+    title: 'Điền Khuyết Cấu Trúc',
+    emoji: '📐',
+    category: 'grammar',
+    label: 'A1 → C2 Grammar',
+    description: 'Chinh phục cấu trúc ngữ pháp phân tầng rõ rệt: thì cơ bản, câu điều kiện, phân từ và đảo ngữ C2.',
+    color: 'from-indigo-600 to-violet-800',
+  },
+  {
+    id: 'sentence',
+    title: 'Lắp Ráp Câu Phức',
+    emoji: '🏛️',
+    category: 'grammar',
+    label: 'Trật Tự Câu & Mảnh Nhiễu',
+    description: 'Sắp xếp mệnh đề thành câu hoàn chỉnh; Tầng 5 chèn thêm mảnh ghép nhiễu đánh lừa.',
+    color: 'from-emerald-600 to-teal-800',
+  },
 ] as const satisfies ReadonlyArray<{ id: GameMode; title: string; emoji: string; category: string; label: string; description: string; color: string }>;
 
 export const GAME_TOPICS: Record<GameTopic, { title: string; emoji: string; words: GameWord[] }> = {

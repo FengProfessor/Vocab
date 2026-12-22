@@ -18,6 +18,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { authFetch } from '@/lib/auth-fetch';
 import type { FeatureCategory } from '@/lib/feature-analytics';
+import type { StudyFunnelReport } from '@/lib/study-funnel-truth';
 
 interface FeatureUsageStat {
   key: string;
@@ -103,6 +104,7 @@ interface FeatureUsageResponse {
   popupActions: PopupActionStat[];
   dailySeries: DailySeriesPoint[];
   historicalAdoption: HistoricalTableStat[];
+  studyFunnel?: StudyFunnelReport;
 }
 
 const CACHE_KEY_PREFIX = 'lp:admin:feature-usage:v1:';
@@ -386,6 +388,137 @@ export default function AdminFeatureAnalyticsPage() {
                 })}
               </div>
             </div>
+
+            {/* Study Completion Funnel Card (View -> Start -> Complete) */}
+            {data.studyFunnel && (
+              <div className="bg-background rounded-2xl border-2 border-indigo-500/20 p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex h-2.5 w-2.5 rounded-full bg-indigo-600" />
+                      <h2 className="font-extrabold text-sm sm:text-base tracking-tight">
+                        Phễu Hoàn Thành Bài Học Thật (Mở trang → Bắt đầu → Học xong · {data.days}d)
+                      </h2>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Đo tỷ lệ chuyển đổi theo từng người học/phiên duy nhất trên 10 module học tập chính — bóc tách rõ bao nhiêu người vào làm bài thật sự đi tới đích và bao nhiêu người bỏ dở giữa chừng.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    {data.studyFunnel.highestCompletionModule && (
+                      <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-700">
+                        Hoàn thành cao nhất: {data.studyFunnel.highestCompletionModule.emoji} {data.studyFunnel.highestCompletionModule.label} ({data.studyFunnel.highestCompletionModule.startToCompletePct}%)
+                      </span>
+                    )}
+                    {data.studyFunnel.biggestDropOffModule && (
+                      <span className="rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 font-semibold text-rose-700">
+                        Bỏ dở nhiều nhất: {data.studyFunnel.biggestDropOffModule.emoji} {data.studyFunnel.biggestDropOffModule.label} ({data.studyFunnel.biggestDropOffModule.dropOffActors} người · {data.studyFunnel.biggestDropOffModule.dropOffRatePct}%)
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                  <div className="rounded-xl border bg-muted/20 p-3">
+                    <div className="text-[11px] text-muted-foreground font-medium">1. Người mở bài học</div>
+                    <div className="text-xl font-extrabold mt-0.5 tabular-nums">
+                      {data.studyFunnel.totalViewActors.toLocaleString()}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">Unique học viên & phiên khách</div>
+                  </div>
+                  <div className="rounded-xl border bg-indigo-500/[0.04] border-indigo-500/20 p-3">
+                    <div className="text-[11px] text-indigo-700 font-semibold">2. Người bắt đầu làm bài</div>
+                    <div className="text-xl font-extrabold text-indigo-700 mt-0.5 tabular-nums">
+                      {data.studyFunnel.totalStartActors.toLocaleString()}{' '}
+                      {data.studyFunnel.overallViewToStartPct !== null && (
+                        <span className="text-xs font-bold">({data.studyFunnel.overallViewToStartPct}%)</span>
+                      )}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">
+                      {data.studyFunnel.totalStarts.toLocaleString()} phiên bắt đầu
+                    </div>
+                  </div>
+                  <div className="rounded-xl border bg-emerald-500/[0.05] border-emerald-500/25 p-3">
+                    <div className="text-[11px] text-emerald-700 font-semibold">3. Người học xong trọn bài</div>
+                    <div className="text-xl font-extrabold text-emerald-700 mt-0.5 tabular-nums">
+                      {data.studyFunnel.totalCompleteActors.toLocaleString()}{' '}
+                      {data.studyFunnel.overallStartToCompletePct !== null && (
+                        <span className="text-xs font-bold">({data.studyFunnel.overallStartToCompletePct}%)</span>
+                      )}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">
+                      {data.studyFunnel.totalLoggedInCompleters} học viên ĐN · {data.studyFunnel.totalGuestCompleters} khách ({data.studyFunnel.totalCompletes} bài xong)
+                    </div>
+                  </div>
+                  <div className="rounded-xl border bg-amber-500/[0.05] border-amber-500/25 p-3">
+                    <div className="text-[11px] text-amber-700 font-semibold">Bỏ dở giữa bài (Start → 0 Xong)</div>
+                    <div className="text-xl font-extrabold text-amber-700 mt-0.5 tabular-nums">
+                      {data.studyFunnel.totalDropOffActors.toLocaleString()}{' '}
+                      {data.studyFunnel.overallDropOffRatePct !== null && (
+                        <span className="text-xs font-bold">({data.studyFunnel.overallDropOffRatePct}%)</span>
+                      )}
+                    </div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5">Điểm nghẽn UX cần rút ngắn bài</div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {data.studyFunnel.modules.map((m) => {
+                    const denom = Math.max(1, m.viewActors);
+                    const startWidth = m.viewActors > 0 ? Math.max(4, Math.round((m.startActors / denom) * 100)) : 0;
+                    const completeWidth = m.viewActors > 0 ? Math.max(m.completeActors > 0 ? 4 : 0, Math.round((m.completeActors / denom) * 100)) : 0;
+                    const highDropOff = (m.dropOffRatePct ?? 0) >= 45 && m.startActors >= 2;
+                    return (
+                      <div key={m.key} className="rounded-xl border bg-muted/10 px-3.5 py-2.5 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-semibold truncate">
+                            <span className="mr-1.5">{m.emoji}</span>
+                            {m.label}
+                          </span>
+                          <div className="flex items-center gap-1.5 shrink-0 tabular-nums">
+                            {m.startToCompletePct !== null ? (
+                              <span
+                                className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${
+                                  highDropOff
+                                    ? 'bg-rose-500/10 text-rose-700'
+                                    : 'bg-emerald-500/10 text-emerald-700'
+                                }`}
+                              >
+                                Xong {m.startToCompletePct}%
+                              </span>
+                            ) : (
+                              <span className="text-[11px] text-muted-foreground">Chưa có lượt start</span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="relative h-2 w-full rounded-full bg-muted overflow-hidden">
+                          <div
+                            className="absolute inset-y-0 left-0 rounded-full bg-indigo-400/50"
+                            style={{ width: `${startWidth}%` }}
+                            title={`Bắt đầu: ${m.startActors}/${m.viewActors} người`}
+                          />
+                          <div
+                            className="absolute inset-y-0 left-0 rounded-full bg-emerald-600"
+                            style={{ width: `${completeWidth}%` }}
+                            title={`Hoàn thành: ${m.completeActors}/${m.startActors} người`}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+                          <span>
+                            Mở <strong className="text-foreground">{m.viewActors}</strong> → Start{' '}
+                            <strong className="text-indigo-700">{m.startActors}</strong> → Xong{' '}
+                            <strong className="text-emerald-700">{m.completeActors}</strong>
+                          </span>
+                          <span>
+                            {m.dropOffActors > 0 ? `Bỏ dở ${m.dropOffActors}` : `${m.completes} bài hoàn tất`}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Feature Usage Ranking Table */}
             <div className="bg-background rounded-2xl border overflow-hidden">
