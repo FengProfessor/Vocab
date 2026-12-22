@@ -2,6 +2,17 @@
 
 # Tiến độ Dự Án
 
+## PERF-40H-AUDIT — Kiểm toán 40h sau sự cố, vá lỗi `PGRST205` `/api/challenges`, dọn 2 index trùng & chốt playbook 8 bước (2026-12-22)
+
+- **Kiểm toán 40h thực tế (`2026-12-21 07:36` → `2026-12-22 23:04` VN):**
+  - Watchdog `HEALTHY` trên `1,185` mẫu (`localFail=0`, `publicFail=0`, `redisFail=0`, `supaFail=1/1185` = **99.92% uptime**, `storeUnavailSamples=0`, `supabaseMs p50=213ms / p95=382ms`, `clockDrift p50=1s / max=3s`).
+  - GitHub Actions: `12/12` run gần nhất (`Auto Deploy`, `Daily Backup`, `Daily Maintenance`, `Ops Monitor`, `Push Cron`) = `SUCCESS`.
+  - Supabase `postgres_logs` & `edge_logs`: `0` lỗi Postgres, `0` HTTP 5xx (`Warp server error: Thread killed by timeout manager` ở `:00:59/:15:59/:30:59/:45:59` là idle reap sau cron `push-due` 200).
+- **Lỗi thật còn lại đã sửa:**
+  - `src/app/api/challenges/route.ts` (`GET` only, giữ nguyên `POST`) & `src/app/api/challenges/widget/route.ts`: thêm backoff 1h cho `PGRST205` (`public.challenges` chưa tồn tại), chấm dứt `44x` HTTP 500 trên `lingopro.service` & `404` lên Supabase.
+  - Thêm migration `supabase/migrations/20261222_drop_redundant_indexes.sql` xóa 2 index trùng hoàn toàn (`idx_srs_progress_user_review_due_sorted`, `idx_global_dictionary_word`) và đăng ký vào `scripts/apply-p0-migrations.mjs` (giữ `idx_srs_user_word` vì test đang assert).
+  - Hoàn thiện quy trình chuẩn đầu-cuối 8 bước (kết hợp `AGENTS.md` + `docs/AUTO_PUSH.md` + `su - root -c` + ClickHouse/`pg_stat_statements`) trong `docs/operations/performance-troubleshooting.md`.
+
 ## PERF-VPS-AUTH-DB — Xử lý nghẽn LingoPro, bổ sung `words.status`, cache auth GET & tài liệu chẩn đoán VPS (2026-12-21)
 
 - **Chẩn đoán VPS (`lingopro-vps`)**: Phần cứng VPS rảnh (CPU idle 98–99%, RAM trống >2.1 GiB, ổ đĩa 34%, Next.js local 6–13ms). Nút cổ chai chính nằm ở Supabase origin (`jyhdxhqkftirncbstfpe.supabase.co`, timeout >4s–10s từ cả VPS lẫn mạng ngoài), kết hợp thiếu cache auth ở các route đọc, lỗi SQL `42703: column words.status does not exist`, đồng hồ VPS lệch 27s và chưa bật DNS cache local.

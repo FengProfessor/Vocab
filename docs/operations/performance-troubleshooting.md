@@ -72,17 +72,45 @@ SELECT timestamp, event_message FROM logs
 WHERE source = 'edge_logs' ORDER BY timestamp DESC LIMIT 15;
 ```
 
+> **Phân biệt cảnh báo thật vs nhiễu:** Dòng `Warp server error: Thread killed by timeout manager` xuất hiện đều ở `:00:59 / :15:59 / :30:59 / :45:59` trong `postgrest_logs` là cơ chế dọn socket idle 59s của PostgREST sau cron `push-due` (vô hại nếu `edge_logs` không có 5xx và cron trả `HTTP 200`).
+
+Kiểm tra nhanh top query chậm & index thừa khi Postgres đang sống (qua `execute_sql`):
+
+```sql
+-- Top query tốn tổng thời gian nhất
+SELECT round(total_exec_time::numeric, 1) AS total_ms, calls,
+       round(mean_exec_time::numeric, 1) AS mean_ms,
+       left(regexp_replace(query, '\s+', ' ', 'g'), 140) AS query_snippet
+FROM extensions.pg_stat_statements
+WHERE calls >= 5 AND query NOT ILIKE '%pg_stat_statements%'
+ORDER BY total_exec_time DESC LIMIT 15;
+
+-- Liệt kê index thực tế trên các bảng nóng để phát hiện index trùng
+SELECT tablename, indexname, indexdef FROM pg_indexes
+WHERE schemaname = 'public'
+  AND tablename IN ('srs_progress', 'words', 'global_dictionary', 'user_vocab_pack_words')
+ORDER BY tablename, indexname;
+```
+
 ## Các tối ưu chuẩn đã áp dụng
 
 | Thành phần | Thay đổi | Lý do / Kết quả |
 |---|---|---|
+| `src/app/api/challenges/route.ts` & `src/app/api/challenges/widget/route.ts` | Thêm backoff 1h khi gặp `PGRST205` (bảng `public.challenges` chưa tồn tại) | Dứt điểm `44x` lỗi HTTP 500 trên `lingopro.service` & spam `404` lên Supabase (giữ nguyên `POST` cho security test) |
+| `supabase/migrations/20261222_drop_redundant_indexes.sql` | Xóa 2 index trùng hoàn toàn (`idx_srs_progress_user_review_due_sorted` là tập con của `idx_srs_progress_due_covering`; `idx_global_dictionary_word` trùng `global_dictionary_word_key`) | Giảm chi phí ghi & IO trên Nano/Micro Postgres (giữ nguyên `idx_srs_user_word` vì `tests/review-save-perf.test.ts` đang assert) |
 | `src/lib/api/translation.ts` | Xóa truy vấn fallback `.from('words').select('example_vi').eq('example', trimmed)` | Dứt điểm full-table scan không index lên `public.words.example` gây bão `57014 statement timeout` (102 lần/23h, 44 lần ngay giờ trước khi DB treo) và đốt Disk IO Budget |
 | `src/app/api/teacher/analytics/route.ts` & `src/app/api/teacher/student-detail/route.ts` | Bỏ cột `id` không tồn tại trên bảng composite-PK (`user_toeic_question_history`, `grammar_micro_progress`) | Dứt điểm lỗi SQL `42703` (8 lần/ngày) trên Teacher Dashboard |
 | `supabase/migrations/20261221_words_status_and_perf_indexes.sql` | Bổ sung cột `public.words.status` (`approved` / `pending` / `rejected`), partial index `idx_words_classroom_pending` và `idx_user_toeic_history_user_answered` | Dứt điểm lỗi SQL `42703: column words.status does not exist` & tăng tốc sắp xếp lịch sử TOEIC |
 | `scripts/apply-p0-migrations.mjs` | Bổ sung `EAUTHQUERY` / `connection to database not available` vào danh sách lỗi pooler transient để tự retry | Giảm deploy fail oan khi Supavisor chập chờn |
 | `src/app/api/**/route.ts` (19 read-only `GET` routes) | Bật `{ allowShortCache: true }` (TTL 30s) cho `getAuthUser` / `getWebUser` | Tránh nhân bản vòng gọi Upstash + Supabase `auth.getUser()` + RPC trên mỗi request đọc |
 | `src/instrumentation.ts` | Evict `healthyIpCache` ngay khi request bị abort/timeout + khóa `warmupInFlight` (chu kỳ 45s) | Tránh ghim IP upstream đang treo suốt 90s và tránh chồng chéo warmup khi Supabase chậm |
-| `deploy/optimize-server.sh` | Bổ sung `systemd-resolved` local DNS cache (có backup & tự rollback `/etc/resolv.conf`) bên cạnh BBR, `lingopro-timesync.timer`, `tuning.conf`, `journald` 200M | Cắt ~45ms DNS mỗi lần lookup, kéo đồng hồ VPS lệch `27–28s` về `<3s` |
+| `deploy/optimize-server.sh` | Bổ sung `systemd-resolved` local DNS cache (có backup & tự rollback `/etc/resolv.conf`) bên cạnh BBR, `lingopro-timesync.timer`, `tuning.conf`, `journald` 200M | Cắt ~45ms DNS mỗi lần lookup, kéo đồng hồ VPS lệch `27–28s` về `0–3s` |
+
+### Baseline kiểm chứng sau 40 giờ chạy thực tế (`2026-12-21 07:36` → `2026-12-22 23:04` VN)
+
+- `1,185` mẫu watchdog: **`localFail=0`**, **`publicFail=0`**, **`redisFail=0`**, **`supaFail=1/1185` (99.92% uptime)**, **`storeUnavailSamples=0`**.
+- Độ trễ: `localMs p50=98ms`, `publicMs p50=320ms / p95=432ms`, `redisMs p50=142ms`, `supabaseMs p50=213ms / p95=382ms`, `clockDrift p50=1s / max=3s`.
+- GitHub Actions: `12/12` run gần nhất (`Auto Deploy`, `Daily Backup`, `Daily Maintenance`, `Ops Monitor`, `Push Cron`) = `SUCCESS`.
 
 ## Lưu ý vận hành VPS & Supabase
 
@@ -94,11 +122,16 @@ WHERE source = 'edge_logs' ORDER BY timestamp DESC LIMIT 15;
 - **Khi Supabase origin nghẽn:** Kiểm tra Supabase Dashboard → *Reports → Database / Disk IO Budget / Compute CPU / Query Performance* của project `jyhdxhqkftirncbstfpe` (hoặc dùng Supabase MCP nếu đã kết nối).
 - **Tối ưu đường vòng Cloudflare Tunnel (tùy chọn):** Cân nhắc chuyển sang `deploy/Caddyfile` (HTTPS trực tiếp tới IP VPS) hoặc bật Cloudflare Cache Rule cho HTML tĩnh để cắt `+300–400ms`.
 
-## Quy trình sửa & deploy chuẩn (cho agent sau)
+## Quy trình chuẩn đầu-cuối cho Agent (8 bước)
 
-- Repo production duy nhất: `https://github.com/FengProfessor/Vocab.git` nhánh `main`.
-- Nếu thư mục làm việc chính có file bẩn không liên quan, dùng git worktree sạch (ví dụ `D:\Vibe\Vocab\web-app\.worktrees\perf-vocab-supabase`).
-- Mọi thay đổi code, migration, docs phải qua `.github/workflows/deploy-server.yml` (push `main` → quality gate → migration → build bundle → `activate-release.sh` → restart `lingopro.service` → health check).
+1. **Đọc nguồn sự thật trước khi sửa:** `AGENTS.md` (gồm quy trình 4 vai trò cuốn chiếu), `docs/AUTO_PUSH.md`, `docs/operations/production-deploy.md`, `docs/operations/performance-troubleshooting.md`.
+2. **Chẩn đoán đa tầng bằng bằng chứng:** Watchdog (`--status` + `metrics.jsonl`), `journalctl -u lingopro.service`, Supabase ClickHouse `query_logs`, và `pg_stat_statements` + `pg_indexes`.
+3. **Phân biệt lỗi thật vs nhiễu:** Loại trừ `Warp server error: Thread killed by timeout manager` ở `:00:59/:15:59/:30:59/:45:59` nếu `edge_logs` không có 5xx và cron `push-due` trả `200`; tập trung sửa các lỗi lặp thật (`PGRST205`, `42703`, `57014`, `TimeoutError`, `store_unavailable`).
+4. **Sửa đúng scope trên worktree sạch:** Luôn làm việc trên worktree sạch (ví dụ `D:\Vibe\Vocab\web-app\.worktrees\perf-vocab-supabase`), đồng bộ `origin/main` trước khi sửa, stage tường minh từng file (không dùng `git add -A` nếu có thư mục untracked như `agent/`).
+5. **Kiểm chứng local bắt buộc trước khi commit:** `node --check`, `bash -n`, `npx eslint <changed-files>` (0 lỗi), các test liên quan (`tests/security/phase3a-low.test.mjs`, `phase2c-auth-boundaries.test.mjs`, ...), `npm run typecheck` (khớp chính xác `tests/security/typecheck-baseline.txt`), `git diff --check`.
+6. **Commit & theo dõi auto-push (`docs/AUTO_PUSH.md`):** Dùng conventional commit message (`[skip ci]` nếu chỉ sửa `docs/*.md`); sau `git commit` chờ **15–45s** để kiểm tra commit đã lên `origin/main` (chỉ push tay khi auto-push chưa đẩy hoặc báo lỗi).
+7. **Theo dõi workflow chuẩn:** Giám sát `.github/workflows/deploy-server.yml` tới khi cả 3 job (`quality` → `migrate` → `deploy`) đều `PASS`.
+8. **Nghiệm thu `[LIVE]` trên production:** Kiểm tra `https://lingopro.online/api/health`, endpoint vừa sửa, `node /home/ubuntu/lingopro-watchdog/lingopro-watchdog.mjs --status`, `journalctl` 5m errors = 0, và Supabase MCP `execute_sql` nếu có migration. Mọi lệnh quyền `root` trên VPS phải đi qua `ubuntu` + `su - root -c '...'` (không lưu mật khẩu).
 
 ## NEVER
 

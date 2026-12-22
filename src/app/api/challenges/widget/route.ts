@@ -7,6 +7,14 @@ import { dateKeyInTimeZone, APP_TIMEZONE } from '@/lib/gamification';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const CHALLENGE_MISSING_BACKOFF_MS = 60 * 60 * 1000;
+let challengeTableMissingUntil = 0;
+
+function isMissingChallengeTableError(error: { code?: string | null; message?: string | null } | null): boolean {
+  if (!error) return false;
+  return error.code === 'PGRST205' || /Could not find the table/i.test(error.message ?? '');
+}
+
 /**
  * GET /api/challenges/widget — Lightweight endpoint for the student dashboard widget.
  * Returns:
@@ -19,13 +27,16 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     if (!authUser) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
+    if (Date.now() < challengeTableMissingUntil) {
+      return NextResponse.json({ success: true });
+    }
     const user = { id: authUser.userId };
 
     const supabase = createServiceClient();
     const today = dateKeyInTimeZone(new Date(), APP_TIMEZONE);
 
     // Check if user is actively participating in any challenge
-    const { data: participation } = await supabase
+    const { data: participation, error: partError } = await supabase
       .from('challenge_participants')
       .select(`
         id, status, current_streak, total_active_days,
@@ -37,6 +48,15 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       .eq('status', 'active')
       .limit(1)
       .maybeSingle();
+
+    if (partError) {
+      if (isMissingChallengeTableError(partError)) {
+        challengeTableMissingUntil = Date.now() + CHALLENGE_MISSING_BACKOFF_MS;
+        console.info('[ChallengesWidget] challenge tables absent; suppressing lookup for 1h');
+        return NextResponse.json({ success: true });
+      }
+      throw partError;
+    }
 
     if (participation && participation.challenge) {
       const challenge = Array.isArray(participation.challenge)
@@ -81,12 +101,21 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }
 
     // Not participating — check for open challenges to promote
-    const { data: openChallenges } = await supabase
+    const { data: openChallenges, error: openError } = await supabase
       .from('challenges')
       .select('id, name, slug, description, duration_days, deposit_amount')
       .eq('status', 'open')
       .order('created_at', { ascending: false })
       .limit(1);
+
+    if (openError) {
+      if (isMissingChallengeTableError(openError)) {
+        challengeTableMissingUntil = Date.now() + CHALLENGE_MISSING_BACKOFF_MS;
+        console.info('[ChallengesWidget] challenge tables absent; suppressing lookup for 1h');
+        return NextResponse.json({ success: true });
+      }
+      throw openError;
+    }
 
     if (openChallenges && openChallenges.length > 0) {
       return NextResponse.json({

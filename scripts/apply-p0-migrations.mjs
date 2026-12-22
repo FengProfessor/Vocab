@@ -104,6 +104,7 @@ const MIGRATIONS = [
   'supabase/migrations/20261218_vocab_perf_rpc_and_index_cleanup.sql',
   'supabase/migrations/20261219_teacher_dashboard_perf.sql',
   'supabase/migrations/20261221_words_status_and_perf_indexes.sql',
+  'supabase/migrations/20261222_drop_redundant_indexes.sql',
 ];
 
 async function runWithClient(cs) {

@@ -7,8 +7,19 @@ import { slugify } from '@/lib/challenge';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const CHALLENGE_MISSING_BACKOFF_MS = 60 * 60 * 1000;
+let challengeTableMissingUntil = 0;
+
+function isMissingChallengeTableError(error: { code?: string | null; message?: string | null } | null): boolean {
+  if (!error) return false;
+  return error.code === 'PGRST205' || /Could not find the table/i.test(error.message ?? '');
+}
+
 export async function GET(req: NextRequest) {
   try {
+    if (Date.now() < challengeTableMissingUntil) {
+      return NextResponse.json({ success: true, challenges: [] });
+    }
     const supabase = createServiceClient();
     const url = new URL(req.url);
     const status = url.searchParams.get('status');
@@ -22,7 +33,14 @@ export async function GET(req: NextRequest) {
     }
 
     const { data, error } = await query.order('created_at', { ascending: false });
-    if (error) throw error;
+    if (error) {
+      if (isMissingChallengeTableError(error)) {
+        challengeTableMissingUntil = Date.now() + CHALLENGE_MISSING_BACKOFF_MS;
+        console.info('[Challenges] challenge tables absent; suppressing lookup for 1h');
+        return NextResponse.json({ success: true, challenges: [] });
+      }
+      throw error;
+    }
 
     // Transform participant count for frontend
     const challenges = (data || []).map((c: Record<string, unknown> & { challenge_participants?: { count?: number }[] }) => ({
