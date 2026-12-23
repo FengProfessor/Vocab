@@ -924,6 +924,39 @@ export function loadEtsProTest(testNumber: number): ToeicUnifiedQuestion[] {
 }
 
 /**
+ * Loads an ETS-990 Master Reading Battle Test ('ets-990-01', 'ETS-990-01', 'ets-990-rc-01').
+ */
+export function loadEts990Test(testNumber: number = 1): ToeicUnifiedQuestion[] {
+  const pad = String(testNumber).padStart(2, '0');
+  const cacheKey = `ets-990-${pad}`;
+  if (testCache.has(cacheKey)) {
+    return cloneUnifiedQuestions(testCache.get(cacheKey)!);
+  }
+
+  const fullPath = getCrawlerDataPath('ets_990', `ets_990_rc_${pad}.json`);
+  if (!fullPath) {
+    return [];
+  }
+
+  const fsModule = getNodeFs();
+  if (!fsModule) return [];
+
+  try {
+    const content = fsModule.readFileSync(fullPath, 'utf8');
+    const data = JSON.parse(content);
+    const questions: ToeicUnifiedQuestion[] = Array.isArray(data.questions) ? data.questions : [];
+    if (questions.length > 0) {
+      testCache.set(cacheKey, questions);
+      return cloneUnifiedQuestions(questions);
+    }
+  } catch (err) {
+    console.error(`Error loading ETS-990 test ${cacheKey}:`, err);
+  }
+
+  return [];
+}
+
+/**
  * Universal dynamic loader for any TOEIC test or practice set.
  * Supports:
  * - Authentic ETS 2024 & ETS 2026 full tests: 'ets-2024-01' to '10', 'ets-2026-01' to '10', 'ETS-2024-01', etc.
@@ -948,6 +981,16 @@ export function loadAnyToeicTest(testId?: unknown): ToeicUnifiedQuestion[] {
   const legacy = convertLegacyMiniTest(rawStr);
   if (legacy.length > 0) {
     return legacy;
+  }
+
+  // 1.35. ETS-990 Master Reading Packs (ets-990-01, ETS-990-01, ets-990-rc-01)
+  const ets990Match = rawStr.match(/^ets[-_]?990[-_]?(?:rc[-_]?|test[-_]?)?(\d{1,2})$/i);
+  if (ets990Match) {
+    const num = parseInt(ets990Match[1], 10);
+    const loaded990 = loadEts990Test(num);
+    if (loaded990.length > 0) {
+      return loaded990;
+    }
   }
 
   // 1.4. ETS-PRO Full Tests (ETS-PRO-01 to 20, ets-pro-01 to 20, ets_pro_test_01 to 20)
@@ -1497,6 +1540,12 @@ function loadPartStimulusGroups(part: ToeicPart, cleanId: string): ToeicStimulus
       const filtered = loaded.filter((q) => q.part === part);
       allGroups.push(...groupQuestionsIntoStimulusGroups(filtered));
     }
+    if (part === 5 || part === 6 || part === 7) {
+      const elite990Qs = loadEts990Test(1).filter((q) => q.part === part);
+      if (elite990Qs.length > 0) {
+        allGroups.push(...groupQuestionsIntoStimulusGroups(elite990Qs));
+      }
+    }
     if (allGroups.length === 0) {
       const fallback = loadFullToeicTest('6852').filter((q) => q.part === part);
       allGroups.push(...groupQuestionsIntoStimulusGroups(fallback));
@@ -1728,11 +1777,11 @@ export function loadToeicQuestionsByIds(questionIds: string[]): ToeicUnifiedQues
     let found = globalMasterQuestionIndex.get(id);
 
     if (!found) {
-      // Check ID pattern: ets-pro-XX-qYYY
-      if (id.startsWith('ets-pro-')) {
+      // Check ID pattern: ets-pro-XX-qYYY or ets-990-XX-qYYY
+      if (id.startsWith('ets-pro-') || id.startsWith('ets-990-')) {
         const parts = id.split('-');
         if (parts.length >= 4) {
-          const candidateTestId = `ets-pro-${parts[2]}`;
+          const candidateTestId = `${parts[0]}-${parts[1]}-${parts[2]}`;
           try {
             const loaded = loadAnyToeicTest(candidateTestId);
             for (const q of loaded) {

@@ -1,0 +1,2885 @@
+{
+  "testId": "ets-990-01",
+  "displayId": "ETS-990-01",
+  "title": "Đề Thực Chiến Reading 990 Master — Vol. 01 (100 Câu RC Tuyển Chọn)",
+  "series": "Series Chiến Đấu TOEIC 990 Master (Crawled & C1 Triangulation)",
+  "testNumber": 1,
+  "questionCount": 100,
+  "durationMinutes": 75,
+  "listeningDurationMinutes": 0,
+  "readingDurationMinutes": 75,
+  "source": "ets2026",
+  "badge": "990 MASTER · 100Q RC",
+  "questions": [
+    {
+      "id": "ets-990-01-q101",
+      "testId": "ets-990-01",
+      "questionNumber": 101,
+      "part": 5,
+      "section": "reading",
+      "prompt": "The keynote speaker, _____ presentation on sustainable packaging drew the largest crowd of the conference, has been invited back next year.",
+      "options": [
+        {
+          "key": "A",
+          "text": "who"
+        },
+        {
+          "key": "B",
+          "text": "whom"
+        },
+        {
+          "key": "C",
+          "text": "which"
+        },
+        {
+          "key": "D",
+          "text": "whose"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Sau﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​​​​‌‌​​​‌﻿ chỗ trống là danh từ \"presentation\" thuộc sở hữu của \"speaker\", bắt buộc dùng đại từ quan hệ sở hữu \"whose\"."
+    },
+    {
+      "id": "ets-990-01-q102",
+      "testId": "ets-990-01",
+      "questionNumber": 102,
+      "part": 5,
+      "section": "reading",
+      "prompt": "_____ the fabric shipment arrived two days late, the boutique was still able to launch its autumn collection on schedule.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Because"
+        },
+        {
+          "key": "B",
+          "text": "Unless"
+        },
+        {
+          "key": "C",
+          "text": "Until"
+        },
+        {
+          "key": "D",
+          "text": "Although"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Hai﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​​​​‌‌​​‌​﻿ mệnh đề tương phản (\"arrived two days late\" vs \"launch... on schedule\") nên cần liên từ nhượng bộ \"Although\"."
+    },
+    {
+      "id": "ets-990-01-q103",
+      "testId": "ets-990-01",
+      "questionNumber": 103,
+      "part": 5,
+      "section": "reading",
+      "prompt": "Passengers were _____ to learn that the new express rail service would reduce their travel time by almost half.",
+      "options": [
+        {
+          "key": "A",
+          "text": "pleased"
+        },
+        {
+          "key": "B",
+          "text": "pleasing"
+        },
+        {
+          "key": "C",
+          "text": "please"
+        },
+        {
+          "key": "D",
+          "text": "pleasure"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Tính﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​​​​‌‌​​‌‌﻿ từ phân từ đuôi -ed \"pleased\" diễn tả cảm xúc của chủ ngữ chỉ người (\"Passengers\")."
+    },
+    {
+      "id": "ets-990-01-q104",
+      "testId": "ets-990-01",
+      "questionNumber": 104,
+      "part": 5,
+      "section": "reading",
+      "prompt": "Ms. Okafor has asked the design team to _____ the brochure layout before it is sent to the printer on Thursday.",
+      "options": [
+        {
+          "key": "A",
+          "text": "finalize"
+        },
+        {
+          "key": "B",
+          "text": "final"
+        },
+        {
+          "key": "C",
+          "text": "finally"
+        },
+        {
+          "key": "D",
+          "text": "finality"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Cấu﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​​​​‌‌​‌​​﻿ trúc \"ask + O + to + V-inf\" có tân ngữ \"the brochure layout\" phía sau -> cần ngoại động từ nguyên mẫu \"finalize\"."
+    },
+    {
+      "id": "ets-990-01-q105",
+      "testId": "ets-990-01",
+      "questionNumber": 105,
+      "part": 5,
+      "section": "reading",
+      "prompt": "Visitors may pay for parking at the machine next to the main entrance _____ through the Harbor Mall mobile application.",
+      "options": [
+        {
+          "key": "A",
+          "text": "nor"
+        },
+        {
+          "key": "B",
+          "text": "so"
+        },
+        {
+          "key": "C",
+          "text": "or"
+        },
+        {
+          "key": "D",
+          "text": "but"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Nối﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​​​​‌‌​‌​‌﻿ hai phương thức thanh toán thay thế nhau bằng liên từ đẳng lập \"or\"."
+    },
+    {
+      "id": "ets-990-01-q106",
+      "testId": "ets-990-01",
+      "questionNumber": 106,
+      "part": 5,
+      "section": "reading",
+      "prompt": "The list of approved suppliers _____ updated every quarter by the purchasing department and posted on the company intranet.",
+      "options": [
+        {
+          "key": "A",
+          "text": "are"
+        },
+        {
+          "key": "B",
+          "text": "is"
+        },
+        {
+          "key": "C",
+          "text": "be"
+        },
+        {
+          "key": "D",
+          "text": "being"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Chủ﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​​​​‌‌​‌‌​﻿ ngữ chính là danh từ số ít \"The list\" (bỏ qua cụm giới từ \"of approved suppliers\") -> động từ to be bị động số ít là \"is\"."
+    },
+    {
+      "id": "ets-990-01-q107",
+      "testId": "ets-990-01",
+      "questionNumber": 107,
+      "part": 5,
+      "section": "reading",
+      "prompt": "Applicants for the regional sales manager position must submit _____ a cover letter and two letters of reference by March 15.",
+      "options": [
+        {
+          "key": "A",
+          "text": "either"
+        },
+        {
+          "key": "B",
+          "text": "neither"
+        },
+        {
+          "key": "C",
+          "text": "whether"
+        },
+        {
+          "key": "D",
+          "text": "both"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Liên﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​​​​‌‌​‌‌‌﻿ từ tương quan đi cặp với \"and\" phía sau là \"both... and\"."
+    },
+    {
+      "id": "ets-990-01-q108",
+      "testId": "ets-990-01",
+      "questionNumber": 108,
+      "part": 5,
+      "section": "reading",
+      "prompt": "All safety inspections at the Dunmore Bridge construction site must _____ by a certified structural engineer.",
+      "options": [
+        {
+          "key": "A",
+          "text": "conduct"
+        },
+        {
+          "key": "B",
+          "text": "conducting"
+        },
+        {
+          "key": "C",
+          "text": "have conducted"
+        },
+        {
+          "key": "D",
+          "text": "be conducted"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Chủ﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​​​​‌‌‌​​​﻿ ngữ \"inspections\" chịu tác động kèm tác nhân \"by a certified structural engineer\" -> bị động sau động từ khuyết thiếu: \"be conducted\"."
+    },
+    {
+      "id": "ets-990-01-q109",
+      "testId": "ets-990-01",
+      "questionNumber": 109,
+      "part": 5,
+      "section": "reading",
+      "prompt": "The latest software update is expected to significantly _____ the time needed to process customer refund requests.",
+      "options": [
+        {
+          "key": "A",
+          "text": "shorten"
+        },
+        {
+          "key": "B",
+          "text": "short"
+        },
+        {
+          "key": "C",
+          "text": "shortly"
+        },
+        {
+          "key": "D",
+          "text": "shortness"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Sau﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​​​​‌‌‌​​‌﻿ \"to + trạng từ (significantly)\" và trước tân ngữ \"the time\" cần ngoại động từ nguyên mẫu \"shorten\"."
+    },
+    {
+      "id": "ets-990-01-q110",
+      "testId": "ets-990-01",
+      "questionNumber": 110,
+      "part": 5,
+      "section": "reading",
+      "prompt": "Mr. Delgado usually prefers to book _____ own flights rather than use the travel agency recommended by the company.",
+      "options": [
+        {
+          "key": "A",
+          "text": "him"
+        },
+        {
+          "key": "B",
+          "text": "he"
+        },
+        {
+          "key": "C",
+          "text": "his"
+        },
+        {
+          "key": "D",
+          "text": "himself"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Trước﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​‌​​‌‌​​​​﻿ \"own + Danh từ\" bắt buộc dùng tính từ sở hữu \"his\"."
+    },
+    {
+      "id": "ets-990-01-q111",
+      "testId": "ets-990-01",
+      "questionNumber": 111,
+      "part": 5,
+      "section": "reading",
+      "prompt": "The hotel manager agreed _____ the conference room rental fee for groups of more than fifty guests.",
+      "options": [
+        {
+          "key": "A",
+          "text": "to reduce"
+        },
+        {
+          "key": "B",
+          "text": "reducing"
+        },
+        {
+          "key": "C",
+          "text": "reduce"
+        },
+        {
+          "key": "D",
+          "text": "reduced"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Động﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​‌​​‌‌​​​‌﻿ từ \"agree\" đi với động từ nguyên mẫu có to: \"agreed to reduce\"."
+    },
+    {
+      "id": "ets-990-01-q112",
+      "testId": "ets-990-01",
+      "questionNumber": 112,
+      "part": 5,
+      "section": "reading",
+      "prompt": "_____ employee who attends Friday's data security workshop will receive a certificate of completion from the IT department.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Every"
+        },
+        {
+          "key": "B",
+          "text": "All"
+        },
+        {
+          "key": "C",
+          "text": "Most"
+        },
+        {
+          "key": "D",
+          "text": "Several"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Danh﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​‌​​‌‌​​‌​﻿ từ đếm được số ít \"employee\" đi với động từ số ít \"attends\" -> chỉ \"Every\" thỏa mãn."
+    },
+    {
+      "id": "ets-990-01-q113",
+      "testId": "ets-990-01",
+      "questionNumber": 113,
+      "part": 5,
+      "section": "reading",
+      "prompt": "Varentis Pharmaceuticals has received _____ from national regulators to begin selling its new allergy medication next spring.",
+      "options": [
+        {
+          "key": "A",
+          "text": "attendance"
+        },
+        {
+          "key": "B",
+          "text": "approach"
+        },
+        {
+          "key": "C",
+          "text": "apology"
+        },
+        {
+          "key": "D",
+          "text": "approval"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Collocation﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​‌​​‌‌​​‌‌﻿ chuẩn pháp lý: \"receive approval from regulators\" (nhận phê duyệt từ cơ quan quản lý)."
+    },
+    {
+      "id": "ets-990-01-q114",
+      "testId": "ets-990-01",
+      "questionNumber": 114,
+      "part": 5,
+      "section": "reading",
+      "prompt": "The marketing director praised the event team for its careful _____ to detail during the product launch in Seoul.",
+      "options": [
+        {
+          "key": "A",
+          "text": "attentive"
+        },
+        {
+          "key": "B",
+          "text": "attention"
+        },
+        {
+          "key": "C",
+          "text": "attentively"
+        },
+        {
+          "key": "D",
+          "text": "attend"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Sau﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌​​﻿ tính từ \"careful\" cần danh từ; cụm cố định \"attention to detail\" (sự chú trọng tiểu tiết)."
+    },
+    {
+      "id": "ets-990-01-q115",
+      "testId": "ets-990-01",
+      "questionNumber": 115,
+      "part": 5,
+      "section": "reading",
+      "prompt": "Tickets for the Milan Designers' Showcase sold out _____ after they became available on the event's Web site.",
+      "options": [
+        {
+          "key": "A",
+          "text": "closely"
+        },
+        {
+          "key": "B",
+          "text": "highly"
+        },
+        {
+          "key": "C",
+          "text": "shortly"
+        },
+        {
+          "key": "D",
+          "text": "nearly"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Cụm﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌​‌﻿ trạng từ thời gian cố định \"shortly after\" (= ngay sau khi)."
+    },
+    {
+      "id": "ets-990-01-q116",
+      "testId": "ets-990-01",
+      "questionNumber": 116,
+      "part": 5,
+      "section": "reading",
+      "prompt": "The new staff lounge is located _____ the cafeteria and the mail room on the second floor of the building.",
+      "options": [
+        {
+          "key": "A",
+          "text": "among"
+        },
+        {
+          "key": "B",
+          "text": "between"
+        },
+        {
+          "key": "C",
+          "text": "across"
+        },
+        {
+          "key": "D",
+          "text": "along"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Xác﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​﻿ định vị trí kẹp giữa hai đối tượng nối bằng \"and\" -> dùng \"between A and B\"."
+    },
+    {
+      "id": "ets-990-01-q117",
+      "testId": "ets-990-01",
+      "questionNumber": 117,
+      "part": 5,
+      "section": "reading",
+      "prompt": "If the contractor _____ the flooring materials by Friday, the renovation of the showroom will be completed on time.",
+      "options": [
+        {
+          "key": "A",
+          "text": "delivered"
+        },
+        {
+          "key": "B",
+          "text": "delivers"
+        },
+        {
+          "key": "C",
+          "text": "would deliver"
+        },
+        {
+          "key": "D",
+          "text": "had delivered"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Câu﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​‌​​‌‌​‌‌‌﻿ điều kiện loại 1 (mệnh đề chính \"will be completed\") -> mệnh đề If chia hiện tại đơn số ít \"delivers\"."
+    },
+    {
+      "id": "ets-990-01-q118",
+      "testId": "ets-990-01",
+      "questionNumber": 118,
+      "part": 5,
+      "section": "reading",
+      "prompt": "Ms. Petrova's proposal to open a second warehouse was received _____ by the board, which approved it without changes.",
+      "options": [
+        {
+          "key": "A",
+          "text": "enthusiastic"
+        },
+        {
+          "key": "B",
+          "text": "enthusiastically"
+        },
+        {
+          "key": "C",
+          "text": "enthusiasm"
+        },
+        {
+          "key": "D",
+          "text": "enthusiast"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Cần﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​‌​​‌‌‌​​​﻿ trạng từ \"enthusiastically\" bổ nghĩa cho cụm động từ bị động \"was received\"."
+    },
+    {
+      "id": "ets-990-01-q119",
+      "testId": "ets-990-01",
+      "questionNumber": 119,
+      "part": 5,
+      "section": "reading",
+      "prompt": "Since joining Carrow Engineering in 2019, Mr. Tanaka _____ three major bridge projects in the region.",
+      "options": [
+        {
+          "key": "A",
+          "text": "manages"
+        },
+        {
+          "key": "B",
+          "text": "will manage"
+        },
+        {
+          "key": "C",
+          "text": "is managing"
+        },
+        {
+          "key": "D",
+          "text": "has managed"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Trạng﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​​‌​​‌‌‌​​‌﻿ ngữ \"Since joining... in 2019\" kéo dài tới hiện tại -> chia hiện tại hoàn thành \"has managed\"."
+    },
+    {
+      "id": "ets-990-01-q120",
+      "testId": "ets-990-01",
+      "questionNumber": 120,
+      "part": 5,
+      "section": "reading",
+      "prompt": "_____ heavy snowfall, all afternoon flights from Oslo to Helsinki have been delayed by at least two hours.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Due to"
+        },
+        {
+          "key": "B",
+          "text": "In addition to"
+        },
+        {
+          "key": "C",
+          "text": "Instead of"
+        },
+        {
+          "key": "D",
+          "text": "In spite of"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Cụm﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌​​​‌‌​​​​﻿ giới từ chỉ nguyên nhân đi trước cụm danh từ \"heavy snowfall\" -> \"Due to\"."
+    },
+    {
+      "id": "ets-990-01-q121",
+      "testId": "ets-990-01",
+      "questionNumber": 121,
+      "part": 5,
+      "section": "reading",
+      "prompt": "The newly renovated Harbor Hotel offers _____ more spacious guest rooms than any other hotel in the downtown area.",
+      "options": [
+        {
+          "key": "A",
+          "text": "very"
+        },
+        {
+          "key": "B",
+          "text": "too"
+        },
+        {
+          "key": "C",
+          "text": "considerably"
+        },
+        {
+          "key": "D",
+          "text": "such"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Trạng﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌​​​‌‌​​​‌﻿ từ nhấn mạnh mức độ đứng trước cấu trúc so sánh hơn \"more spacious\" là \"considerably\" (very/too không đi với so sánh hơn)."
+    },
+    {
+      "id": "ets-990-01-q122",
+      "testId": "ets-990-01",
+      "questionNumber": 122,
+      "part": 5,
+      "section": "reading",
+      "prompt": "Please _____ the attached invoice carefully and let us know if you have any questions about the charges.",
+      "options": [
+        {
+          "key": "A",
+          "text": "notify"
+        },
+        {
+          "key": "B",
+          "text": "review"
+        },
+        {
+          "key": "C",
+          "text": "reply"
+        },
+        {
+          "key": "D",
+          "text": "respond"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Ngoại﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌​​​‌‌​​‌​﻿ động từ \"review\" đi trực tiếp với tân ngữ chỉ vật \"the attached invoice\" (reply/respond cần giới từ to; notify cần tân ngữ chỉ người)."
+    },
+    {
+      "id": "ets-990-01-q123",
+      "testId": "ets-990-01",
+      "questionNumber": 123,
+      "part": 5,
+      "section": "reading",
+      "prompt": "By the time the new factory in Monterrey opens next spring, the company _____ more than two hundred workers.",
+      "options": [
+        {
+          "key": "A",
+          "text": "has hired"
+        },
+        {
+          "key": "B",
+          "text": "had hired"
+        },
+        {
+          "key": "C",
+          "text": "hires"
+        },
+        {
+          "key": "D",
+          "text": "will have hired"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "\"By﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌​​​‌‌​​‌‌﻿ the time + hiện tại đơn chỉ tương lai (opens next spring)\" -> mệnh đề chính chia tương lai hoàn thành \"will have hired\"."
+    },
+    {
+      "id": "ets-990-01-q124",
+      "testId": "ets-990-01",
+      "questionNumber": 124,
+      "part": 5,
+      "section": "reading",
+      "prompt": "The quarterly sales figures _____ to all regional managers yesterday afternoon, along with the new targets.",
+      "options": [
+        {
+          "key": "A",
+          "text": "were sent"
+        },
+        {
+          "key": "B",
+          "text": "sent"
+        },
+        {
+          "key": "C",
+          "text": "have sent"
+        },
+        {
+          "key": "D",
+          "text": "are sending"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Trạng﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌​​​‌‌​‌​​﻿ từ quá khứ \"yesterday afternoon\" + chủ ngữ vật \"figures\" chịu tác động -> bị động quá khứ đơn \"were sent\"."
+    },
+    {
+      "id": "ets-990-01-q125",
+      "testId": "ets-990-01",
+      "questionNumber": 125,
+      "part": 5,
+      "section": "reading",
+      "prompt": "The museum's special exhibition on maritime trade will remain open _____ the end of October.",
+      "options": [
+        {
+          "key": "A",
+          "text": "by"
+        },
+        {
+          "key": "B",
+          "text": "until"
+        },
+        {
+          "key": "C",
+          "text": "within"
+        },
+        {
+          "key": "D",
+          "text": "for"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Động﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌​​​‌‌​‌​‌﻿ từ duy trì trạng thái liên tục \"remain open\" đi với giới từ mốc kết thúc \"until\" (by chỉ hạn chót của hành động đơn lẻ)."
+    },
+    {
+      "id": "ets-990-01-q126",
+      "testId": "ets-990-01",
+      "questionNumber": 126,
+      "part": 5,
+      "section": "reading",
+      "prompt": "The organizing committee is considering _____ the annual logistics conference to a larger venue in Singapore.",
+      "options": [
+        {
+          "key": "A",
+          "text": "moving"
+        },
+        {
+          "key": "B",
+          "text": "to move"
+        },
+        {
+          "key": "C",
+          "text": "move"
+        },
+        {
+          "key": "D",
+          "text": "moved"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Động﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌​​​‌‌​‌‌​﻿ từ \"consider\" bắt buộc đi với danh động từ V-ing: \"considering moving\"."
+    },
+    {
+      "id": "ets-990-01-q127",
+      "testId": "ets-990-01",
+      "questionNumber": 127,
+      "part": 5,
+      "section": "reading",
+      "prompt": "Assembly Line 2 has been running _____ since the technicians replaced its faulty sensors last week.",
+      "options": [
+        {
+          "key": "A",
+          "text": "reluctantly"
+        },
+        {
+          "key": "B",
+          "text": "tightly"
+        },
+        {
+          "key": "C",
+          "text": "flawlessly"
+        },
+        {
+          "key": "D",
+          "text": "considerably"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dây﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌​​​‌‌​‌‌‌﻿ chuyền sau khi thay cảm biến lỗi vận hành trơn tru hoàn hảo -> \"running flawlessly\"."
+    },
+    {
+      "id": "ets-990-01-q128",
+      "testId": "ets-990-01",
+      "questionNumber": 128,
+      "part": 5,
+      "section": "reading",
+      "prompt": "Online orders placed before noon are _____ for same-day delivery to addresses within the city limits.",
+      "options": [
+        {
+          "key": "A",
+          "text": "capable"
+        },
+        {
+          "key": "B",
+          "text": "responsible"
+        },
+        {
+          "key": "C",
+          "text": "eligible"
+        },
+        {
+          "key": "D",
+          "text": "reliable"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Collocation﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌​​​‌‌‌​​​﻿ tính từ + giới từ: \"be eligible for\" (đủ điều kiện được hưởng)."
+    },
+    {
+      "id": "ets-990-01-q129",
+      "testId": "ets-990-01",
+      "questionNumber": 129,
+      "part": 5,
+      "section": "reading",
+      "prompt": "The client requested several changes to the floor plan; _____, the architects revised the drawings within a week.",
+      "options": [
+        {
+          "key": "A",
+          "text": "nevertheless"
+        },
+        {
+          "key": "B",
+          "text": "otherwise"
+        },
+        {
+          "key": "C",
+          "text": "accordingly"
+        },
+        {
+          "key": "D",
+          "text": "instead"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Trạng﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌​​​‌‌‌​​‌﻿ từ liên kết chỉ hệ quả tương ứng: khách yêu cầu sửa -> kiến trúc sư chỉnh bản vẽ theo đó (\"accordingly\")."
+    },
+    {
+      "id": "ets-990-01-q130",
+      "testId": "ets-990-01",
+      "questionNumber": 130,
+      "part": 5,
+      "section": "reading",
+      "prompt": "The survey results show that most customers find the new online checkout process much more _____ than the old one.",
+      "options": [
+        {
+          "key": "A",
+          "text": "exhaustive"
+        },
+        {
+          "key": "B",
+          "text": "intuitive"
+        },
+        {
+          "key": "C",
+          "text": "cooperative"
+        },
+        {
+          "key": "D",
+          "text": "tentative"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Quy﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌‌​​‌‌​​​​﻿ trình thanh toán trực tuyến dễ hiểu, dễ thao tác ngay khi nhìn -> \"intuitive\" (trực quan)."
+    },
+    {
+      "id": "ets-990-01-q131",
+      "testId": "ets-990-01",
+      "questionNumber": 131,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best word for blank [31].",
+      "passage": "INSTRUCTIONS: Expo-Lite Portable Display Stand Setup Guide\nThank you for purchasing the Expo-Lite Portable Display Stand. Before you begin, check that all of the parts shown on the enclosed parts sheet are in the carrying case. [31] _____ any pieces are missing, please contact our customer care team at 1-800-555-0143 before attempting to assemble the stand.\nFirst, unfold the aluminum frame and lock each of the four hinges into place. Next, attach the printed fabric panel [32] _____ it firmly against the hook-and-loop strips that run along the top and side bars. Then slide the two lighting arms into the slots at the top of the frame. The lights [33] _____ by the rechargeable battery pack included with the stand, so no electrical outlet is needed at your event.\nThe entire stand can be set up by one person in less than ten minutes. [34] _____",
+      "options": [
+        {
+          "key": "A",
+          "text": "If"
+        },
+        {
+          "key": "B",
+          "text": "Unless"
+        },
+        {
+          "key": "C",
+          "text": "Although"
+        },
+        {
+          "key": "D",
+          "text": "Whether"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Nêu﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌‌​​‌‌​​​‌﻿ điều kiện nếu thiếu linh kiện nào (\"If any pieces are missing\") thì liên hệ bộ phận chăm sóc khách hàng."
+    },
+    {
+      "id": "ets-990-01-q132",
+      "testId": "ets-990-01",
+      "questionNumber": 132,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best phrase for blank [32].",
+      "passage": "INSTRUCTIONS: Expo-Lite Portable Display Stand Setup Guide\nThank you for purchasing the Expo-Lite Portable Display Stand. Before you begin, check that all of the parts shown on the enclosed parts sheet are in the carrying case. [31] _____ any pieces are missing, please contact our customer care team at 1-800-555-0143 before attempting to assemble the stand.\nFirst, unfold the aluminum frame and lock each of the four hinges into place. Next, attach the printed fabric panel [32] _____ it firmly against the hook-and-loop strips that run along the top and side bars. Then slide the two lighting arms into the slots at the top of the frame. The lights [33] _____ by the rechargeable battery pack included with the stand, so no electrical outlet is needed at your event.\nThe entire stand can be set up by one person in less than ten minutes. [34] _____",
+      "options": [
+        {
+          "key": "A",
+          "text": "press"
+        },
+        {
+          "key": "B",
+          "text": "pressed"
+        },
+        {
+          "key": "C",
+          "text": "by pressing"
+        },
+        {
+          "key": "D",
+          "text": "to be pressed"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Cấu﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌‌​​‌‌​​‌​﻿ trúc \"by + V-ing\" (\"by pressing it firmly\") chỉ phương thức gắn tấm vải vào khung."
+    },
+    {
+      "id": "ets-990-01-q133",
+      "testId": "ets-990-01",
+      "questionNumber": 133,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best verb form for blank [33].",
+      "passage": "INSTRUCTIONS: Expo-Lite Portable Display Stand Setup Guide\nThank you for purchasing the Expo-Lite Portable Display Stand. Before you begin, check that all of the parts shown on the enclosed parts sheet are in the carrying case. [31] _____ any pieces are missing, please contact our customer care team at 1-800-555-0143 before attempting to assemble the stand.\nFirst, unfold the aluminum frame and lock each of the four hinges into place. Next, attach the printed fabric panel [32] _____ it firmly against the hook-and-loop strips that run along the top and side bars. Then slide the two lighting arms into the slots at the top of the frame. The lights [33] _____ by the rechargeable battery pack included with the stand, so no electrical outlet is needed at your event.\nThe entire stand can be set up by one person in less than ten minutes. [34] _____",
+      "options": [
+        {
+          "key": "A",
+          "text": "powered"
+        },
+        {
+          "key": "B",
+          "text": "will power"
+        },
+        {
+          "key": "C",
+          "text": "are powered"
+        },
+        {
+          "key": "D",
+          "text": "have powered"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Chủ﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌‌​​‌‌​​‌‌﻿ ngữ \"The lights\" chịu tác động kèm \"by the rechargeable battery pack\" ở hiện tại đơn hướng dẫn sử dụng -> \"are powered\"."
+    },
+    {
+      "id": "ets-990-01-q134",
+      "testId": "ets-990-01",
+      "questionNumber": 134,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best sentence for blank [34].",
+      "passage": "INSTRUCTIONS: Expo-Lite Portable Display Stand Setup Guide\nThank you for purchasing the Expo-Lite Portable Display Stand. Before you begin, check that all of the parts shown on the enclosed parts sheet are in the carrying case. [31] _____ any pieces are missing, please contact our customer care team at 1-800-555-0143 before attempting to assemble the stand.\nFirst, unfold the aluminum frame and lock each of the four hinges into place. Next, attach the printed fabric panel [32] _____ it firmly against the hook-and-loop strips that run along the top and side bars. Then slide the two lighting arms into the slots at the top of the frame. The lights [33] _____ by the rechargeable battery pack included with the stand, so no electrical outlet is needed at your event.\nThe entire stand can be set up by one person in less than ten minutes. [34] _____",
+      "options": [
+        {
+          "key": "A",
+          "text": "An electrician will need to connect the lights to an outlet."
+        },
+        {
+          "key": "B",
+          "text": "Two or more people are required to lift the frame safely."
+        },
+        {
+          "key": "C",
+          "text": "The fabric panel should be attached before the frame is unfolded."
+        },
+        {
+          "key": "D",
+          "text": "To take it down, simply follow these steps in reverse order."
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Sau﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌‌​​‌‌​‌​​﻿ khi hướng dẫn lắp xong kệ trưng bày, câu kết tự nhiên nhất là cách tháo dỡ theo thứ tự ngược lại. A, B, C đều mâu thuẫn trực tiếp với bài."
+    },
+    {
+      "id": "ets-990-01-q135",
+      "testId": "ets-990-01",
+      "questionNumber": 135,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best word for blank [35].",
+      "passage": "E-MAIL: Custom Suit Order Update\nDear Ms. Suzuki,\nThank you for choosing Threadworks Tailoring for your custom suit. I am writing to let you know that the charcoal wool fabric you selected is [35] _____ out of stock at our supplier in Leeds. The supplier expects to receive a new shipment in about three weeks. [36] _____, your suit would be ready for collection on 20 June instead of 1 June as originally planned.\nIf this delay is inconvenient, we would be happy to make your suit from a similar fabric produced by another mill. [37] _____ Each of them has the same weight and finish as your original choice, and there would be no change in price.\nPlease let me know which option you [38] _____ by Friday so that we can proceed with your order.",
+      "options": [
+        {
+          "key": "A",
+          "text": "temporarily"
+        },
+        {
+          "key": "B",
+          "text": "temporary"
+        },
+        {
+          "key": "C",
+          "text": "temporal"
+        },
+        {
+          "key": "D",
+          "text": "temporariness"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Cần﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌‌​​‌‌​‌​‌﻿ trạng từ \"temporarily\" bổ nghĩa cho cụm giới từ tính từ \"out of stock\" (tạm hết hàng trong 3 tuần)."
+    },
+    {
+      "id": "ets-990-01-q136",
+      "testId": "ets-990-01",
+      "questionNumber": 136,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best transition for blank [36].",
+      "passage": "E-MAIL: Custom Suit Order Update\nDear Ms. Suzuki,\nThank you for choosing Threadworks Tailoring for your custom suit. I am writing to let you know that the charcoal wool fabric you selected is [35] _____ out of stock at our supplier in Leeds. The supplier expects to receive a new shipment in about three weeks. [36] _____, your suit would be ready for collection on 20 June instead of 1 June as originally planned.\nIf this delay is inconvenient, we would be happy to make your suit from a similar fabric produced by another mill. [37] _____ Each of them has the same weight and finish as your original choice, and there would be no change in price.\nPlease let me know which option you [38] _____ by Friday so that we can proceed with your order.",
+      "options": [
+        {
+          "key": "A",
+          "text": "As a result"
+        },
+        {
+          "key": "B",
+          "text": "In contrast"
+        },
+        {
+          "key": "C",
+          "text": "For instance"
+        },
+        {
+          "key": "D",
+          "text": "Even so"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Việc﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌‌​​‌‌​‌‌​﻿ lùi ngày nhận vest từ 1/6 sang 20/6 là hệ quả trực tiếp của việc chờ vải mới 3 tuần -> \"As a result\"."
+    },
+    {
+      "id": "ets-990-01-q137",
+      "testId": "ets-990-01",
+      "questionNumber": 137,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best sentence for blank [37].",
+      "passage": "E-MAIL: Custom Suit Order Update\nDear Ms. Suzuki,\nThank you for choosing Threadworks Tailoring for your custom suit. I am writing to let you know that the charcoal wool fabric you selected is [35] _____ out of stock at our supplier in Leeds. The supplier expects to receive a new shipment in about three weeks. [36] _____, your suit would be ready for collection on 20 June instead of 1 June as originally planned.\nIf this delay is inconvenient, we would be happy to make your suit from a similar fabric produced by another mill. [37] _____ Each of them has the same weight and finish as your original choice, and there would be no change in price.\nPlease let me know which option you [38] _____ by Friday so that we can proceed with your order.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Unfortunately, no similar fabrics are available at this time."
+        },
+        {
+          "key": "B",
+          "text": "I have attached photographs of three fabrics in the same shade."
+        },
+        {
+          "key": "C",
+          "text": "Many customers prefer lighter fabrics for summer events."
+        },
+        {
+          "key": "D",
+          "text": "Your measurements were taken by our senior tailor."
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Câu﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌‌​​‌‌​‌‌‌﻿ liền sau mở đầu bằng \"Each of them\" -> bắt buộc câu điền vào phải giới thiệu danh từ số nhiều cụ thể (\"three fabrics in the same shade\")."
+    },
+    {
+      "id": "ets-990-01-q138",
+      "testId": "ets-990-01",
+      "questionNumber": 138,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best verb form for blank [38].",
+      "passage": "E-MAIL: Custom Suit Order Update\nDear Ms. Suzuki,\nThank you for choosing Threadworks Tailoring for your custom suit. I am writing to let you know that the charcoal wool fabric you selected is [35] _____ out of stock at our supplier in Leeds. The supplier expects to receive a new shipment in about three weeks. [36] _____, your suit would be ready for collection on 20 June instead of 1 June as originally planned.\nIf this delay is inconvenient, we would be happy to make your suit from a similar fabric produced by another mill. [37] _____ Each of them has the same weight and finish as your original choice, and there would be no change in price.\nPlease let me know which option you [38] _____ by Friday so that we can proceed with your order.",
+      "options": [
+        {
+          "key": "A",
+          "text": "prefers"
+        },
+        {
+          "key": "B",
+          "text": "preferring"
+        },
+        {
+          "key": "C",
+          "text": "preference"
+        },
+        {
+          "key": "D",
+          "text": "prefer"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Chủ﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌‌​​‌‌‌​​​﻿ ngữ mệnh đề danh từ là \"you\" -> cần động từ chia hiện tại đơn nguyên mẫu \"prefer\"."
+    },
+    {
+      "id": "ets-990-01-q139",
+      "testId": "ets-990-01",
+      "questionNumber": 139,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best verb form for blank [39].",
+      "passage": "NOTICE: Wexford Business Tower Elevator Outage\nPlease be advised that both passenger elevators in the Wexford Business Tower will be out of service from 7:00 A.M. on Saturday, 8 June, until 6:00 P.M. on Sunday, 9 June. During this time, technicians [39] _____ new digital control systems in both elevator cars. The upgrade will reduce waiting times and make the elevators more energy efficient.\nWe understand that this work may cause some [40] _____ for tenants who plan to work in the building over the weekend. The stairways will remain open at all times, and the freight elevator at the rear of the building will remain [41] _____ for tenants who need to move heavy equipment or deliveries. [42] _____",
+      "options": [
+        {
+          "key": "A",
+          "text": "installed"
+        },
+        {
+          "key": "B",
+          "text": "have installed"
+        },
+        {
+          "key": "C",
+          "text": "will install"
+        },
+        {
+          "key": "D",
+          "text": "had installed"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Sự﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​​‌‌​​‌‌‌​​‌﻿ việc bảo trì diễn ra vào cuối tuần tới (\"will be out of service\") -> chia tương lai đơn \"will install\"."
+    },
+    {
+      "id": "ets-990-01-q140",
+      "testId": "ets-990-01",
+      "questionNumber": 140,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best noun for blank [40].",
+      "passage": "NOTICE: Wexford Business Tower Elevator Outage\nPlease be advised that both passenger elevators in the Wexford Business Tower will be out of service from 7:00 A.M. on Saturday, 8 June, until 6:00 P.M. on Sunday, 9 June. During this time, technicians [39] _____ new digital control systems in both elevator cars. The upgrade will reduce waiting times and make the elevators more energy efficient.\nWe understand that this work may cause some [40] _____ for tenants who plan to work in the building over the weekend. The stairways will remain open at all times, and the freight elevator at the rear of the building will remain [41] _____ for tenants who need to move heavy equipment or deliveries. [42] _____",
+      "options": [
+        {
+          "key": "A",
+          "text": "inconvenient"
+        },
+        {
+          "key": "B",
+          "text": "inconveniently"
+        },
+        {
+          "key": "C",
+          "text": "inconvenience"
+        },
+        {
+          "key": "D",
+          "text": "inconvenienced"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Sau﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​​​​‌‌​​​​﻿ lượng từ \"some\" làm tân ngữ của \"cause\" cần danh từ không đếm được \"inconvenience\"."
+    },
+    {
+      "id": "ets-990-01-q141",
+      "testId": "ets-990-01",
+      "questionNumber": 141,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best adjective for blank [41].",
+      "passage": "NOTICE: Wexford Business Tower Elevator Outage\nPlease be advised that both passenger elevators in the Wexford Business Tower will be out of service from 7:00 A.M. on Saturday, 8 June, until 6:00 P.M. on Sunday, 9 June. During this time, technicians [39] _____ new digital control systems in both elevator cars. The upgrade will reduce waiting times and make the elevators more energy efficient.\nWe understand that this work may cause some [40] _____ for tenants who plan to work in the building over the weekend. The stairways will remain open at all times, and the freight elevator at the rear of the building will remain [41] _____ for tenants who need to move heavy equipment or deliveries. [42] _____",
+      "options": [
+        {
+          "key": "A",
+          "text": "absent"
+        },
+        {
+          "key": "B",
+          "text": "available"
+        },
+        {
+          "key": "C",
+          "text": "potential"
+        },
+        {
+          "key": "D",
+          "text": "former"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Thang﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​​​​‌‌​​​‌﻿ máy chở hàng vẫn mở phục vụ cư dân -> \"remain available\"."
+    },
+    {
+      "id": "ets-990-01-q142",
+      "testId": "ets-990-01",
+      "questionNumber": 142,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best sentence for blank [42].",
+      "passage": "NOTICE: Wexford Business Tower Elevator Outage\nPlease be advised that both passenger elevators in the Wexford Business Tower will be out of service from 7:00 A.M. on Saturday, 8 June, until 6:00 P.M. on Sunday, 9 June. During this time, technicians [39] _____ new digital control systems in both elevator cars. The upgrade will reduce waiting times and make the elevators more energy efficient.\nWe understand that this work may cause some [40] _____ for tenants who plan to work in the building over the weekend. The stairways will remain open at all times, and the freight elevator at the rear of the building will remain [41] _____ for tenants who need to move heavy equipment or deliveries. [42] _____",
+      "options": [
+        {
+          "key": "A",
+          "text": "The new control systems were installed last weekend."
+        },
+        {
+          "key": "B",
+          "text": "The tower was completed more than thirty years ago."
+        },
+        {
+          "key": "C",
+          "text": "Tenants are reminded that smoking is not permitted in the lobby."
+        },
+        {
+          "key": "D",
+          "text": "However, it must be reserved in advance through the management office."
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Đại﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​​​​‌‌​​‌​﻿ từ \"it\" quy chiếu chính xác về \"the freight elevator\" vừa nêu ở câu trước, kèm điều kiện đặt lịch trước."
+    },
+    {
+      "id": "ets-990-01-q143",
+      "testId": "ets-990-01",
+      "questionNumber": 143,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best verb form for blank [43].",
+      "passage": "MEMO: New Visitor Security Procedures\nBeginning Monday, 10 February, all visitors to the Halvorsen Pharmaceuticals research campus must be [43] _____ by an employee at all times. Visitors will also be required to sign in at the main reception desk and to wear a visitor badge [44] _____ their stay. Badges must be returned to reception when visitors leave the campus.\nThese measures are being introduced to protect the confidential research data stored in our laboratories. [45] _____ Similar procedures have already been adopted at our production site in Rotterdam, and contractors who work on campus regularly will be issued long-term passes.\nIf you are expecting a guest, please notify reception at least one working day in advance so that a badge can be prepared. [46] _____ you have any questions about the new procedures, contact the Facilities Office at extension 4410.",
+      "options": [
+        {
+          "key": "A",
+          "text": "accompany"
+        },
+        {
+          "key": "B",
+          "text": "accompanying"
+        },
+        {
+          "key": "C",
+          "text": "accompaniment"
+        },
+        {
+          "key": "D",
+          "text": "accompanied"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Cấu﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​​​​‌‌​​‌‌﻿ trúc bị động \"must be accompanied by an employee\" (phải có nhân viên đi kèm)."
+    },
+    {
+      "id": "ets-990-01-q144",
+      "testId": "ets-990-01",
+      "questionNumber": 144,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best preposition for blank [44].",
+      "passage": "MEMO: New Visitor Security Procedures\nBeginning Monday, 10 February, all visitors to the Halvorsen Pharmaceuticals research campus must be [43] _____ by an employee at all times. Visitors will also be required to sign in at the main reception desk and to wear a visitor badge [44] _____ their stay. Badges must be returned to reception when visitors leave the campus.\nThese measures are being introduced to protect the confidential research data stored in our laboratories. [45] _____ Similar procedures have already been adopted at our production site in Rotterdam, and contractors who work on campus regularly will be issued long-term passes.\nIf you are expecting a guest, please notify reception at least one working day in advance so that a badge can be prepared. [46] _____ you have any questions about the new procedures, contact the Facilities Office at extension 4410.",
+      "options": [
+        {
+          "key": "A",
+          "text": "among"
+        },
+        {
+          "key": "B",
+          "text": "throughout"
+        },
+        {
+          "key": "C",
+          "text": "beside"
+        },
+        {
+          "key": "D",
+          "text": "onto"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Giới﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​​​​‌‌​‌​​﻿ từ \"throughout their stay\" = trong suốt thời gian lưu lại khuôn viên."
+    },
+    {
+      "id": "ets-990-01-q145",
+      "testId": "ets-990-01",
+      "questionNumber": 145,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best sentence for blank [45].",
+      "passage": "MEMO: New Visitor Security Procedures\nBeginning Monday, 10 February, all visitors to the Halvorsen Pharmaceuticals research campus must be [43] _____ by an employee at all times. Visitors will also be required to sign in at the main reception desk and to wear a visitor badge [44] _____ their stay. Badges must be returned to reception when visitors leave the campus.\nThese measures are being introduced to protect the confidential research data stored in our laboratories. [45] _____ Similar procedures have already been adopted at our production site in Rotterdam, and contractors who work on campus regularly will be issued long-term passes.\nIf you are expecting a guest, please notify reception at least one working day in advance so that a badge can be prepared. [46] _____ you have any questions about the new procedures, contact the Facilities Office at extension 4410.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Our cafeteria menu will change next month."
+        },
+        {
+          "key": "B",
+          "text": "Visitors were welcome to tour the laboratories freely."
+        },
+        {
+          "key": "C",
+          "text": "Research data can be downloaded from our public Web site."
+        },
+        {
+          "key": "D",
+          "text": "They will also bring us in line with the latest industry standards."
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Đại﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​​​​‌‌​‌​‌﻿ từ \"They\" quy chiếu \"These measures\", bổ sung mục tiêu thứ hai là đồng bộ với tiêu chuẩn ngành mới nhất."
+    },
+    {
+      "id": "ets-990-01-q146",
+      "testId": "ets-990-01",
+      "questionNumber": 146,
+      "part": 6,
+      "section": "reading",
+      "prompt": "Select the best inversion auxiliary for blank [46].",
+      "passage": "MEMO: New Visitor Security Procedures\nBeginning Monday, 10 February, all visitors to the Halvorsen Pharmaceuticals research campus must be [43] _____ by an employee at all times. Visitors will also be required to sign in at the main reception desk and to wear a visitor badge [44] _____ their stay. Badges must be returned to reception when visitors leave the campus.\nThese measures are being introduced to protect the confidential research data stored in our laboratories. [45] _____ Similar procedures have already been adopted at our production site in Rotterdam, and contractors who work on campus regularly will be issued long-term passes.\nIf you are expecting a guest, please notify reception at least one working day in advance so that a badge can be prepared. [46] _____ you have any questions about the new procedures, contact the Facilities Office at extension 4410.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Were"
+        },
+        {
+          "key": "B",
+          "text": "Should"
+        },
+        {
+          "key": "C",
+          "text": "Unless"
+        },
+        {
+          "key": "D",
+          "text": "Had"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Đảo﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​​​​‌‌​‌‌​﻿ ngữ câu điều kiện loại 1 trong văn bản hành chính: \"Should you have any questions...\" (= If you have any questions)."
+    },
+    {
+      "id": "ets-990-01-q147",
+      "testId": "ets-990-01",
+      "questionNumber": 147,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What is the primary purpose of Lydia Park's email?",
+      "passage": "EMAIL\nTO: All department heads\nFROM: Lydia Park, Human Resources\nDATE: October 1\nIn light of recent concerns about the efficiency of inter-departmental communications, we are introducing a new software system that aims to streamline correspondence and improve team collaboration. The software, \"ComLink,\" will be implemented next month and training sessions will be conducted for all team leaders. It is imperative that all departments participate actively in this initiative. Feedback about the software will be collected after three months to ensure that it meets our organizational needs. Kindly schedule your teams accordingly and inform your members about the upcoming change.",
+      "options": [
+        {
+          "key": "A",
+          "text": "To inform staff about a new taxi reimbursement service"
+        },
+        {
+          "key": "B",
+          "text": "To summarize old inter-departmental disputes"
+        },
+        {
+          "key": "C",
+          "text": "To announce the implementation of a new communication software system"
+        },
+        {
+          "key": "D",
+          "text": "To collect feedback on completed client projects"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Câu﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​​​​‌‌​‌‌‌﻿ mở đầu nêu rõ \"we are introducing a new software system... ComLink\" nhằm thông báo triển khai hệ thống phần mềm giao tiếp nội bộ mới."
+    },
+    {
+      "id": "ets-990-01-q148",
+      "testId": "ets-990-01",
+      "questionNumber": 148,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Which of the following is NOT mentioned about \"ComLink\"?",
+      "passage": "EMAIL\nTO: All department heads\nFROM: Lydia Park, Human Resources\nDATE: October 1\nIn light of recent concerns about the efficiency of inter-departmental communications, we are introducing a new software system that aims to streamline correspondence and improve team collaboration. The software, \"ComLink,\" will be implemented next month and training sessions will be conducted for all team leaders. It is imperative that all departments participate actively in this initiative. Feedback about the software will be collected after three months to ensure that it meets our organizational needs. Kindly schedule your teams accordingly and inform your members about the upcoming change.",
+      "options": [
+        {
+          "key": "A",
+          "text": "It is designed to improve team collaboration."
+        },
+        {
+          "key": "B",
+          "text": "Training sessions will be conducted for team leaders."
+        },
+        {
+          "key": "C",
+          "text": "It will automatically delete messages older than ninety days."
+        },
+        {
+          "key": "D",
+          "text": "User feedback will be gathered after three months."
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Đối﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​​​​‌‌‌​​​﻿ chiếu văn bản: A, B, D đều được nêu trực tiếp; hoàn toàn không có chi tiết tự động xóa tin nhắn cũ sau 90 ngày (C)."
+    },
+    {
+      "id": "ets-990-01-q149",
+      "testId": "ets-990-01",
+      "questionNumber": 149,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What are department heads instructed to do?",
+      "passage": "EMAIL\nTO: All department heads\nFROM: Lydia Park, Human Resources\nDATE: October 1\nIn light of recent concerns about the efficiency of inter-departmental communications, we are introducing a new software system that aims to streamline correspondence and improve team collaboration. The software, \"ComLink,\" will be implemented next month and training sessions will be conducted for all team leaders. It is imperative that all departments participate actively in this initiative. Feedback about the software will be collected after three months to ensure that it meets our organizational needs. Kindly schedule your teams accordingly and inform your members about the upcoming change.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Begin using ComLink immediately today"
+        },
+        {
+          "key": "B",
+          "text": "Collect three-month survey forms themselves today"
+        },
+        {
+          "key": "C",
+          "text": "Schedule their teams and inform members about the upcoming rollout"
+        },
+        {
+          "key": "D",
+          "text": "Redesign the software interface for their units"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Câu﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​​​​‌‌‌​​‌﻿ cuối hướng dẫn rõ: \"Kindly schedule your teams accordingly and inform your members about the upcoming change.\""
+    },
+    {
+      "id": "ets-990-01-q150",
+      "testId": "ets-990-01",
+      "questionNumber": 150,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Why did Alexandra Stenton write to OneTech Gadgets Ltd.?",
+      "passage": "LETTER\nAlexandra Stenton — 92 Parkview Terrace, Cobham, Surrey, KT11 1HX\nOneTech Gadgets Ltd. — 45 Technology Way, Liverpool, L1 8JK\nSeptember 28\nDear Customer Service,\nI recently purchased a SmartVista Tablet, model number SVT-1209, from your online store. However, upon its arrival, I noticed that the screen had a small crack on the top right corner. I would appreciate a replacement unit or a full refund. I have attached a photo of the damaged item and the purchase receipt for your reference. Kindly guide me through the next steps in the returns process.\nBest regards,\nAlexandra Stenton",
+      "options": [
+        {
+          "key": "A",
+          "text": "To inquire about an upcoming tablet release"
+        },
+        {
+          "key": "B",
+          "text": "To praise the durability of SVT-1209"
+        },
+        {
+          "key": "C",
+          "text": "To request a replacement unit or full refund for a cracked tablet"
+        },
+        {
+          "key": "D",
+          "text": "To apply for a customer service position in Liverpool"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Bà﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​‌​​‌‌​​​​﻿ viết rõ màn hình máy tính bảng bị nứt góc trên bên phải khi nhận hàng và yêu cầu \"a replacement unit or a full refund\"."
+    },
+    {
+      "id": "ets-990-01-q151",
+      "testId": "ets-990-01",
+      "questionNumber": 151,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What is NOT mentioned in Ms. Stenton's letter?",
+      "passage": "LETTER\nAlexandra Stenton — 92 Parkview Terrace, Cobham, Surrey, KT11 1HX\nOneTech Gadgets Ltd. — 45 Technology Way, Liverpool, L1 8JK\nSeptember 28\nDear Customer Service,\nI recently purchased a SmartVista Tablet, model number SVT-1209, from your online store. However, upon its arrival, I noticed that the screen had a small crack on the top right corner. I would appreciate a replacement unit or a full refund. I have attached a photo of the damaged item and the purchase receipt for your reference. Kindly guide me through the next steps in the returns process.\nBest regards,\nAlexandra Stenton",
+      "options": [
+        {
+          "key": "A",
+          "text": "She bought the tablet from an online store."
+        },
+        {
+          "key": "B",
+          "text": "The tablet screen arrived with a small crack."
+        },
+        {
+          "key": "C",
+          "text": "She wants to purchase a second tablet at half price."
+        },
+        {
+          "key": "D",
+          "text": "She attached a photograph of the damaged device."
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Bẫy﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​‌​​‌‌​​​‌﻿ đánh tráo khái niệm: bà yêu cầu đổi máy bảo hành (\"replacement unit\") chứ không hỏi mua thêm chiếc thứ hai giảm nửa giá (C)."
+    },
+    {
+      "id": "ets-990-01-q152",
+      "testId": "ets-990-01",
+      "questionNumber": 152,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What does Ms. Stenton ask OneTech Gadgets to provide next?",
+      "passage": "LETTER\nAlexandra Stenton — 92 Parkview Terrace, Cobham, Surrey, KT11 1HX\nOneTech Gadgets Ltd. — 45 Technology Way, Liverpool, L1 8JK\nSeptember 28\nDear Customer Service,\nI recently purchased a SmartVista Tablet, model number SVT-1209, from your online store. However, upon its arrival, I noticed that the screen had a small crack on the top right corner. I would appreciate a replacement unit or a full refund. I have attached a photo of the damaged item and the purchase receipt for your reference. Kindly guide me through the next steps in the returns process.\nBest regards,\nAlexandra Stenton",
+      "options": [
+        {
+          "key": "A",
+          "text": "Instructions on how to proceed with the return process"
+        },
+        {
+          "key": "B",
+          "text": "A physical catalog of Liverpool retail branches"
+        },
+        {
+          "key": "C",
+          "text": "Free software upgrades for her laptop"
+        },
+        {
+          "key": "D",
+          "text": "The home address of the courier driver"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Câu﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​‌​​‌‌​​‌​﻿ kết \"Kindly guide me through the next steps in the returns process\" yêu cầu hướng dẫn quy trình đổi trả hàng."
+    },
+    {
+      "id": "ets-990-01-q153",
+      "testId": "ets-990-01",
+      "questionNumber": 153,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What prompted Rebecca Thompson to send this letter?",
+      "passage": "LETTER\nElena Martinez, TechDynamics Inc., 2555 Silicon Lane, Floor 5, GreenTech, CA 94025\nDear Ms. Martinez:\nFollowing our recent conversation at the GreenTech Networking Event last week, I am writing to express my interest in the role of Product Manager at TechDynamics Inc. I hold a Bachelor's degree in Engineering from Stanford University and recently completed my MBA at MIT. Before pursuing my post-graduate studies, I worked for three years at InnovateTech, where I led a team that launched two successful products.\nMy passion lies in merging technology with business strategies to drive growth and innovation. I have followed TechDynamics closely and am particularly excited about the advancements you are making in AI-driven products. Please find attached my CV and a recommendation from my previous supervisor at InnovateTech.\nWarm regards,\nRebecca Thompson",
+      "options": [
+        {
+          "key": "A",
+          "text": "A newspaper classified advertisement"
+        },
+        {
+          "key": "B",
+          "text": "A referral from an MIT classmate"
+        },
+        {
+          "key": "C",
+          "text": "A recent conversation at the GreenTech Networking Event"
+        },
+        {
+          "key": "D",
+          "text": "A cold call from a recruiting agency"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Mở﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​‌​​‌‌​​‌‌﻿ đầu thư nêu rõ: \"Following our recent conversation at the GreenTech Networking Event last week...\"."
+    },
+    {
+      "id": "ets-990-01-q154",
+      "testId": "ets-990-01",
+      "questionNumber": 154,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Which credential or experience has Ms. Thompson NOT mentioned?",
+      "passage": "LETTER\nElena Martinez, TechDynamics Inc., 2555 Silicon Lane, Floor 5, GreenTech, CA 94025\nDear Ms. Martinez:\nFollowing our recent conversation at the GreenTech Networking Event last week, I am writing to express my interest in the role of Product Manager at TechDynamics Inc. I hold a Bachelor's degree in Engineering from Stanford University and recently completed my MBA at MIT. Before pursuing my post-graduate studies, I worked for three years at InnovateTech, where I led a team that launched two successful products.\nMy passion lies in merging technology with business strategies to drive growth and innovation. I have followed TechDynamics closely and am particularly excited about the advancements you are making in AI-driven products. Please find attached my CV and a recommendation from my previous supervisor at InnovateTech.\nWarm regards,\nRebecca Thompson",
+      "options": [
+        {
+          "key": "A",
+          "text": "Working at Weston and Smith Consulting"
+        },
+        {
+          "key": "B",
+          "text": "Earning an Engineering degree from Stanford University"
+        },
+        {
+          "key": "C",
+          "text": "Leading a product launch team at InnovateTech"
+        },
+        {
+          "key": "D",
+          "text": "Completing an MBA at MIT"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Stanford,﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​‌​​‌‌​‌​​﻿ InnovateTech và MBA tại MIT đều có trong đoạn 1; công ty Weston and Smith Consulting (A) không hề xuất hiện."
+    },
+    {
+      "id": "ets-990-01-q155",
+      "testId": "ets-990-01",
+      "questionNumber": 155,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What particularly attracts Ms. Thompson to TechDynamics Inc.?",
+      "passage": "LETTER\nElena Martinez, TechDynamics Inc., 2555 Silicon Lane, Floor 5, GreenTech, CA 94025\nDear Ms. Martinez:\nFollowing our recent conversation at the GreenTech Networking Event last week, I am writing to express my interest in the role of Product Manager at TechDynamics Inc. I hold a Bachelor's degree in Engineering from Stanford University and recently completed my MBA at MIT. Before pursuing my post-graduate studies, I worked for three years at InnovateTech, where I led a team that launched two successful products.\nMy passion lies in merging technology with business strategies to drive growth and innovation. I have followed TechDynamics closely and am particularly excited about the advancements you are making in AI-driven products. Please find attached my CV and a recommendation from my previous supervisor at InnovateTech.\nWarm regards,\nRebecca Thompson",
+      "options": [
+        {
+          "key": "A",
+          "text": "Its generous relocation allowance"
+        },
+        {
+          "key": "B",
+          "text": "Its advancements in AI-driven products"
+        },
+        {
+          "key": "C",
+          "text": "Its proximity to her home in Boston"
+        },
+        {
+          "key": "D",
+          "text": "Its four-day workweek policy"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Đoạn﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​‌​​‌‌​‌​‌﻿ 2 viết \"particularly excited about the advancements you are making in AI-driven products\"."
+    },
+    {
+      "id": "ets-990-01-q156",
+      "testId": "ets-990-01",
+      "questionNumber": 156,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What did Ms. Thompson enclose with her letter?",
+      "passage": "LETTER\nElena Martinez, TechDynamics Inc., 2555 Silicon Lane, Floor 5, GreenTech, CA 94025\nDear Ms. Martinez:\nFollowing our recent conversation at the GreenTech Networking Event last week, I am writing to express my interest in the role of Product Manager at TechDynamics Inc. I hold a Bachelor's degree in Engineering from Stanford University and recently completed my MBA at MIT. Before pursuing my post-graduate studies, I worked for three years at InnovateTech, where I led a team that launched two successful products.\nMy passion lies in merging technology with business strategies to drive growth and innovation. I have followed TechDynamics closely and am particularly excited about the advancements you are making in AI-driven products. Please find attached my CV and a recommendation from my previous supervisor at InnovateTech.\nWarm regards,\nRebecca Thompson",
+      "options": [
+        {
+          "key": "A",
+          "text": "Two product prototypes from InnovateTech"
+        },
+        {
+          "key": "B",
+          "text": "Her Stanford academic transcript only"
+        },
+        {
+          "key": "C",
+          "text": "Her CV and a recommendation from a former supervisor"
+        },
+        {
+          "key": "D",
+          "text": "A signed employment contract"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Đoạn﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​‌​​‌‌​‌‌​﻿ cuối ghi rõ: \"Please find attached my CV and a recommendation from my previous supervisor at InnovateTech.\""
+    },
+    {
+      "id": "ets-990-01-q157",
+      "testId": "ets-990-01",
+      "questionNumber": 157,
+      "part": 7,
+      "section": "reading",
+      "prompt": "When is Jack Dawson scheduled to depart from Denver by train?",
+      "passage": "[DOCUMENT 1 — ITINERARY: Eco Adventure Trek for Mr. Jack Dawson]\n• March 2 (7:30 A.M.): Depart from Denver by train, complimentary breakfast onboard -> Arrive Rocky Mountain Base Camp at 11:45 A.M.\n• March 2 – March 4: Stay at Alpine Lodge, Rocky Mountain\n• March 5 (8:00 A.M.): Guided trek to Eagle's Peak -> 6:30 P.M. Reach campsite, bonfire & dinner\n• March 6 (12:30 P.M.): Descend to Base Camp -> 4:45 P.M. Train to Denver -> 8:00 P.M. Arrive back in Denver\n\n[DOCUMENT 2 — E-MAIL]\nTo: Sarah Walker | From: Jack Dawson | Subject: Trek Adjustments\nHey Sarah, Thanks for the detailed trek plan! Alpine Lodge has always been on my bucket list; I am thrilled you managed to get reservations there. My colleague Mike has shown interest in joining this trek, so please add him to the itinerary. As for the guided trek to Eagle's Peak, I have done that route before. I am more keen on exploring the northern trails toward Whispering Falls instead. Additionally, I will be catching an early morning flight on March 7, so I need to be back in Denver by late evening on March 6—can we verify the train timings? Also, could you arrange for a car to pick me up from the Denver station to the airport?",
+      "options": [
+        {
+          "key": "A",
+          "text": "March 1"
+        },
+        {
+          "key": "B",
+          "text": "March 2"
+        },
+        {
+          "key": "C",
+          "text": "March 4"
+        },
+        {
+          "key": "D",
+          "text": "March 5"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Lịch﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​‌​​‌‌​‌‌‌﻿ trình Doc 1 ghi rõ ngày khởi hành từ Denver bằng tàu hỏa là 7:30 sáng ngày 2 tháng 3 (March 2)."
+    },
+    {
+      "id": "ets-990-01-q158",
+      "testId": "ets-990-01",
+      "questionNumber": 158,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Where is Mr. Dawson booked to stay from March 2 to March 4?",
+      "passage": "[DOCUMENT 1 — ITINERARY: Eco Adventure Trek for Mr. Jack Dawson]\n• March 2 (7:30 A.M.): Depart from Denver by train, complimentary breakfast onboard -> Arrive Rocky Mountain Base Camp at 11:45 A.M.\n• March 2 – March 4: Stay at Alpine Lodge, Rocky Mountain\n• March 5 (8:00 A.M.): Guided trek to Eagle's Peak -> 6:30 P.M. Reach campsite, bonfire & dinner\n• March 6 (12:30 P.M.): Descend to Base Camp -> 4:45 P.M. Train to Denver -> 8:00 P.M. Arrive back in Denver\n\n[DOCUMENT 2 — E-MAIL]\nTo: Sarah Walker | From: Jack Dawson | Subject: Trek Adjustments\nHey Sarah, Thanks for the detailed trek plan! Alpine Lodge has always been on my bucket list; I am thrilled you managed to get reservations there. My colleague Mike has shown interest in joining this trek, so please add him to the itinerary. As for the guided trek to Eagle's Peak, I have done that route before. I am more keen on exploring the northern trails toward Whispering Falls instead. Additionally, I will be catching an early morning flight on March 7, so I need to be back in Denver by late evening on March 6—can we verify the train timings? Also, could you arrange for a car to pick me up from the Denver station to the airport?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Rocky Mountain Base Camp tents"
+        },
+        {
+          "key": "B",
+          "text": "Eagle's Peak summit hut"
+        },
+        {
+          "key": "C",
+          "text": "Alpine Lodge"
+        },
+        {
+          "key": "D",
+          "text": "Whispering Falls cabin"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Mục﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​‌​​‌‌‌​​​﻿ March 2 – March 4 trên lịch trình và lời khen trong email đều xác nhận nơi lưu trú là Alpine Lodge."
+    },
+    {
+      "id": "ets-990-01-q159",
+      "testId": "ets-990-01",
+      "questionNumber": 159,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What route adjustment does Mr. Dawson request in his email?",
+      "passage": "[DOCUMENT 1 — ITINERARY: Eco Adventure Trek for Mr. Jack Dawson]\n• March 2 (7:30 A.M.): Depart from Denver by train, complimentary breakfast onboard -> Arrive Rocky Mountain Base Camp at 11:45 A.M.\n• March 2 – March 4: Stay at Alpine Lodge, Rocky Mountain\n• March 5 (8:00 A.M.): Guided trek to Eagle's Peak -> 6:30 P.M. Reach campsite, bonfire & dinner\n• March 6 (12:30 P.M.): Descend to Base Camp -> 4:45 P.M. Train to Denver -> 8:00 P.M. Arrive back in Denver\n\n[DOCUMENT 2 — E-MAIL]\nTo: Sarah Walker | From: Jack Dawson | Subject: Trek Adjustments\nHey Sarah, Thanks for the detailed trek plan! Alpine Lodge has always been on my bucket list; I am thrilled you managed to get reservations there. My colleague Mike has shown interest in joining this trek, so please add him to the itinerary. As for the guided trek to Eagle's Peak, I have done that route before. I am more keen on exploring the northern trails toward Whispering Falls instead. Additionally, I will be catching an early morning flight on March 7, so I need to be back in Denver by late evening on March 6—can we verify the train timings? Also, could you arrange for a car to pick me up from the Denver station to the airport?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Extending the Eagle's Peak climb to two days"
+        },
+        {
+          "key": "B",
+          "text": "Exploring northern trails toward Whispering Falls instead of Eagle's Peak"
+        },
+        {
+          "key": "C",
+          "text": "Canceling his reservation at Alpine Lodge"
+        },
+        {
+          "key": "D",
+          "text": "Traveling from Denver by bus instead of train"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Ông﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌​‌​​‌‌‌​​‌﻿ viết trong Doc 2 rằng đã đi Eagle's Peak rồi và muốn đổi sang cung đường phía bắc hướng tới Whispering Falls."
+    },
+    {
+      "id": "ets-990-01-q160",
+      "testId": "ets-990-01",
+      "questionNumber": 160,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What additional ground transport does Mr. Dawson ask Sarah Walker to arrange?",
+      "passage": "[DOCUMENT 1 — ITINERARY: Eco Adventure Trek for Mr. Jack Dawson]\n• March 2 (7:30 A.M.): Depart from Denver by train, complimentary breakfast onboard -> Arrive Rocky Mountain Base Camp at 11:45 A.M.\n• March 2 – March 4: Stay at Alpine Lodge, Rocky Mountain\n• March 5 (8:00 A.M.): Guided trek to Eagle's Peak -> 6:30 P.M. Reach campsite, bonfire & dinner\n• March 6 (12:30 P.M.): Descend to Base Camp -> 4:45 P.M. Train to Denver -> 8:00 P.M. Arrive back in Denver\n\n[DOCUMENT 2 — E-MAIL]\nTo: Sarah Walker | From: Jack Dawson | Subject: Trek Adjustments\nHey Sarah, Thanks for the detailed trek plan! Alpine Lodge has always been on my bucket list; I am thrilled you managed to get reservations there. My colleague Mike has shown interest in joining this trek, so please add him to the itinerary. As for the guided trek to Eagle's Peak, I have done that route before. I am more keen on exploring the northern trails toward Whispering Falls instead. Additionally, I will be catching an early morning flight on March 7, so I need to be back in Denver by late evening on March 6—can we verify the train timings? Also, could you arrange for a car to pick me up from the Denver station to the airport?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A shuttle bus to Rocky Mountain Base Camp"
+        },
+        {
+          "key": "B",
+          "text": "A rental bicycle at Alpine Lodge"
+        },
+        {
+          "key": "C",
+          "text": "A car pickup from the Denver train station to the airport"
+        },
+        {
+          "key": "D",
+          "text": "A helicopter tour over Whispering Falls"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Câu﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌​​​​﻿ cuối email hỏi: \"could you arrange for a car to pick me up from the Denver station to the airport?\""
+    },
+    {
+      "id": "ets-990-01-q161",
+      "testId": "ets-990-01",
+      "questionNumber": 161,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What is the core mission of Green Earth Foundation?",
+      "passage": "[DOCUMENT 1 — ANNOUNCEMENT: Green Earth Foundation]\nGreen Earth Foundation is a nonprofit organization dedicated to promoting sustainable practices across communities. We are seeking a Program Manager for our newly launched \"Urban Greening\" initiative to supervise urban gardening projects, collaborate with local communities, and establish business sponsorships. A background in environmental science or urban planning is essential, and prior experience in project management is preferred. The position offers a stipend, travel allowances, and health benefits. Interested candidates should send their CVs to Laura Mitchell, Hiring Coordinator, at P.O. Box 879, Selville, TX 78550 by October 15.\n\n[DOCUMENT 2 — COVER LETTER (September 29)]\nDear Ms. Mitchell,\nI am writing to express my interest in the Program Manager position for the \"Urban Greening\" initiative at Green Earth Foundation. With a Master's degree in Urban Planning and three years of experience as a Project Coordinator at CityScape Innovations, I have overseen multiple green infrastructure projects in urban areas. I have attached my resume and a recommendation letter from CityScape's Director for your review.\nWarm regards,\nJacob Thornton",
+      "options": [
+        {
+          "key": "A",
+          "text": "Manufacturing solar panels for export"
+        },
+        {
+          "key": "B",
+          "text": "Promoting sustainable practices across communities"
+        },
+        {
+          "key": "C",
+          "text": "Operating commercial real-estate trusts"
+        },
+        {
+          "key": "D",
+          "text": "Publishing fashion magazines"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Câu﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌​​​‌﻿ đầu tiên của Doc 1 nêu rõ tổ chức phi lợi nhuận này chuyên thúc đẩy các thực hành bền vững trong cộng đồng."
+    },
+    {
+      "id": "ets-990-01-q162",
+      "testId": "ets-990-01",
+      "questionNumber": 162,
+      "part": 7,
+      "section": "reading",
+      "prompt": "To whom must applicants address their application materials?",
+      "passage": "[DOCUMENT 1 — ANNOUNCEMENT: Green Earth Foundation]\nGreen Earth Foundation is a nonprofit organization dedicated to promoting sustainable practices across communities. We are seeking a Program Manager for our newly launched \"Urban Greening\" initiative to supervise urban gardening projects, collaborate with local communities, and establish business sponsorships. A background in environmental science or urban planning is essential, and prior experience in project management is preferred. The position offers a stipend, travel allowances, and health benefits. Interested candidates should send their CVs to Laura Mitchell, Hiring Coordinator, at P.O. Box 879, Selville, TX 78550 by October 15.\n\n[DOCUMENT 2 — COVER LETTER (September 29)]\nDear Ms. Mitchell,\nI am writing to express my interest in the Program Manager position for the \"Urban Greening\" initiative at Green Earth Foundation. With a Master's degree in Urban Planning and three years of experience as a Project Coordinator at CityScape Innovations, I have overseen multiple green infrastructure projects in urban areas. I have attached my resume and a recommendation letter from CityScape's Director for your review.\nWarm regards,\nJacob Thornton",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jacob Thornton"
+        },
+        {
+          "key": "B",
+          "text": "Laura Mitchell"
+        },
+        {
+          "key": "C",
+          "text": "CityScape's Director"
+        },
+        {
+          "key": "D",
+          "text": "The Mayor of Selville"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Cả﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌​​‌​﻿ cuối Doc 1 lẫn phần người nhận ở Doc 2 đều ghi Laura Mitchell, Hiring Coordinator."
+    },
+    {
+      "id": "ets-990-01-q163",
+      "testId": "ets-990-01",
+      "questionNumber": 163,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What is the deadline for submitting CVs for the Program Manager opening?",
+      "passage": "[DOCUMENT 1 — ANNOUNCEMENT: Green Earth Foundation]\nGreen Earth Foundation is a nonprofit organization dedicated to promoting sustainable practices across communities. We are seeking a Program Manager for our newly launched \"Urban Greening\" initiative to supervise urban gardening projects, collaborate with local communities, and establish business sponsorships. A background in environmental science or urban planning is essential, and prior experience in project management is preferred. The position offers a stipend, travel allowances, and health benefits. Interested candidates should send their CVs to Laura Mitchell, Hiring Coordinator, at P.O. Box 879, Selville, TX 78550 by October 15.\n\n[DOCUMENT 2 — COVER LETTER (September 29)]\nDear Ms. Mitchell,\nI am writing to express my interest in the Program Manager position for the \"Urban Greening\" initiative at Green Earth Foundation. With a Master's degree in Urban Planning and three years of experience as a Project Coordinator at CityScape Innovations, I have overseen multiple green infrastructure projects in urban areas. I have attached my resume and a recommendation letter from CityScape's Director for your review.\nWarm regards,\nJacob Thornton",
+      "options": [
+        {
+          "key": "A",
+          "text": "September 29"
+        },
+        {
+          "key": "B",
+          "text": "October 1"
+        },
+        {
+          "key": "C",
+          "text": "October 15"
+        },
+        {
+          "key": "D",
+          "text": "November 1"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Cuối﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌​​‌‌﻿ Doc 1 quy định hạn nộp trước ngày 15 tháng 10 (\"by October 15\"); September 29 là bẫy ngày viết thư của ứng viên."
+    },
+    {
+      "id": "ets-990-01-q164",
+      "testId": "ets-990-01",
+      "questionNumber": 164,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What position did Jacob Thornton previously hold at CityScape Innovations?",
+      "passage": "[DOCUMENT 1 — ANNOUNCEMENT: Green Earth Foundation]\nGreen Earth Foundation is a nonprofit organization dedicated to promoting sustainable practices across communities. We are seeking a Program Manager for our newly launched \"Urban Greening\" initiative to supervise urban gardening projects, collaborate with local communities, and establish business sponsorships. A background in environmental science or urban planning is essential, and prior experience in project management is preferred. The position offers a stipend, travel allowances, and health benefits. Interested candidates should send their CVs to Laura Mitchell, Hiring Coordinator, at P.O. Box 879, Selville, TX 78550 by October 15.\n\n[DOCUMENT 2 — COVER LETTER (September 29)]\nDear Ms. Mitchell,\nI am writing to express my interest in the Program Manager position for the \"Urban Greening\" initiative at Green Earth Foundation. With a Master's degree in Urban Planning and three years of experience as a Project Coordinator at CityScape Innovations, I have overseen multiple green infrastructure projects in urban areas. I have attached my resume and a recommendation letter from CityScape's Director for your review.\nWarm regards,\nJacob Thornton",
+      "options": [
+        {
+          "key": "A",
+          "text": "Hiring Coordinator"
+        },
+        {
+          "key": "B",
+          "text": "Chief Architect"
+        },
+        {
+          "key": "C",
+          "text": "Program Manager"
+        },
+        {
+          "key": "D",
+          "text": "Project Coordinator"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Trong﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌​‌​​﻿ thư ứng tuyển, Jacob nêu ông có 3 năm làm \"Project Coordinator at CityScape Innovations\" (Program Manager là vị trí đang ứng tuyển)."
+    },
+    {
+      "id": "ets-990-01-q165",
+      "testId": "ets-990-01",
+      "questionNumber": 165,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What does the Orion Research Portal primarily offer subscribers?",
+      "passage": "PRODUCT SPECIFICATION: The Orion Research Portal\nOrion Research Portal provides unparalleled digital access to global market insights with high-speed search functionality:\n• Featuring over 50,000 articles written by industry experts\n• Inclusion of 2,500 publishing houses from around the globe\n• Hosting upwards of 40,000 references in English and an additional 7,000 in Spanish, Italian, or Portuguese\n• Detailed analyses across 1,500 unique keywords and 2,500 related terms in 350 domains\n• Organized into 15 primary research categories, 350 specific topics, and 3,500 precise research phrases",
+      "options": [
+        {
+          "key": "A",
+          "text": "Computer hardware repair services"
+        },
+        {
+          "key": "B",
+          "text": "Digital access to an extensive global market research database"
+        },
+        {
+          "key": "C",
+          "text": "Print-on-demand textbook binding"
+        },
+        {
+          "key": "D",
+          "text": "Office leasing across 350 cities"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Đoạn﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌​‌​‌﻿ mở đầu xác nhận cổng thông tin cung cấp quyền truy cập số vào cơ sở dữ liệu nghiên cứu thị trường toàn cầu."
+    },
+    {
+      "id": "ets-990-01-q166",
+      "testId": "ets-990-01",
+      "questionNumber": 166,
+      "part": 7,
+      "section": "reading",
+      "prompt": "How many expert-written articles are hosted on the Orion Research Portal?",
+      "passage": "PRODUCT SPECIFICATION: The Orion Research Portal\nOrion Research Portal provides unparalleled digital access to global market insights with high-speed search functionality:\n• Featuring over 50,000 articles written by industry experts\n• Inclusion of 2,500 publishing houses from around the globe\n• Hosting upwards of 40,000 references in English and an additional 7,000 in Spanish, Italian, or Portuguese\n• Detailed analyses across 1,500 unique keywords and 2,500 related terms in 350 domains\n• Organized into 15 primary research categories, 350 specific topics, and 3,500 precise research phrases",
+      "options": [
+        {
+          "key": "A",
+          "text": "Over 50,000"
+        },
+        {
+          "key": "B",
+          "text": "40,000"
+        },
+        {
+          "key": "C",
+          "text": "7,000"
+        },
+        {
+          "key": "D",
+          "text": "2,500"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Gạch﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌​‌‌​﻿ đầu dòng thứ nhất ghi rõ: \"Featuring over 50,000 articles written by industry experts\"."
+    },
+    {
+      "id": "ets-990-01-q167",
+      "testId": "ets-990-01",
+      "questionNumber": 167,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Besides English, which language is explicitly listed among the portal's reference holdings?",
+      "passage": "PRODUCT SPECIFICATION: The Orion Research Portal\nOrion Research Portal provides unparalleled digital access to global market insights with high-speed search functionality:\n• Featuring over 50,000 articles written by industry experts\n• Inclusion of 2,500 publishing houses from around the globe\n• Hosting upwards of 40,000 references in English and an additional 7,000 in Spanish, Italian, or Portuguese\n• Detailed analyses across 1,500 unique keywords and 2,500 related terms in 350 domains\n• Organized into 15 primary research categories, 350 specific topics, and 3,500 precise research phrases",
+      "options": [
+        {
+          "key": "A",
+          "text": "French"
+        },
+        {
+          "key": "B",
+          "text": "German"
+        },
+        {
+          "key": "C",
+          "text": "Spanish"
+        },
+        {
+          "key": "D",
+          "text": "Dutch"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Gạch﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌​‌‌‌﻿ đầu dòng thứ ba liệt kê \"Spanish, Italian, or Portuguese\"; ba phương án A, B, D hoàn toàn không xuất hiện."
+    },
+    {
+      "id": "ets-990-01-q168",
+      "testId": "ets-990-01",
+      "questionNumber": 168,
+      "part": 7,
+      "section": "reading",
+      "prompt": "According to Martha Stevens's memo, which open-source licenses are generally safe for commercial products?",
+      "passage": "[DOCUMENT 1 — MEMO (May 20)]\nTo: All Software Development Teams | From: Martha Stevens | Re: Use of Open-Source Libraries\nGiven the rise in legal issues surrounding open-source libraries without proper licensing, all developers must ensure compatibility with our commercial products. Libraries licensed under MIT, BSD, and Apache licenses are generally safe. However, libraries under GPL, AGPL, and other copyleft licenses pose legal risks and require mandatory prior approval from the Legal Department. Failing to obtain clearance may result in disciplinary action and severe legal consequences.\n\n[DOCUMENT 2 — MEMO (May 21)]\nTo: Martha Stevens | From: Jacob Holt | Re: Open-Source Library Guidelines\nThank you for yesterday's comprehensive guidelines. To support compliance, first, it would be beneficial to maintain an internal repository of pre-approved open-source libraries to save evaluation time. Second, periodic workshops on open-source licensing nuances would help prevent unintentional violations, as I recall another firm facing a costly lawsuit due to licensing misunderstandings.",
+      "options": [
+        {
+          "key": "A",
+          "text": "GPL and AGPL"
+        },
+        {
+          "key": "B",
+          "text": "MIT, BSD, and Apache"
+        },
+        {
+          "key": "C",
+          "text": "Copyleft licenses only"
+        },
+        {
+          "key": "D",
+          "text": "Proprietary trial licenses"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Doc﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​​﻿ 1 nêu rõ: \"Libraries licensed under MIT, BSD, and Apache licenses are generally safe.\""
+    },
+    {
+      "id": "ets-990-01-q169",
+      "testId": "ets-990-01",
+      "questionNumber": 169,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Whose prior approval is mandatory before a developer uses a copyleft-licensed library?",
+      "passage": "[DOCUMENT 1 — MEMO (May 20)]\nTo: All Software Development Teams | From: Martha Stevens | Re: Use of Open-Source Libraries\nGiven the rise in legal issues surrounding open-source libraries without proper licensing, all developers must ensure compatibility with our commercial products. Libraries licensed under MIT, BSD, and Apache licenses are generally safe. However, libraries under GPL, AGPL, and other copyleft licenses pose legal risks and require mandatory prior approval from the Legal Department. Failing to obtain clearance may result in disciplinary action and severe legal consequences.\n\n[DOCUMENT 2 — MEMO (May 21)]\nTo: Martha Stevens | From: Jacob Holt | Re: Open-Source Library Guidelines\nThank you for yesterday's comprehensive guidelines. To support compliance, first, it would be beneficial to maintain an internal repository of pre-approved open-source libraries to save evaluation time. Second, periodic workshops on open-source licensing nuances would help prevent unintentional violations, as I recall another firm facing a costly lawsuit due to licensing misunderstandings.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Jacob Holt"
+        },
+        {
+          "key": "B",
+          "text": "An external software vendor"
+        },
+        {
+          "key": "C",
+          "text": "The Legal Department"
+        },
+        {
+          "key": "D",
+          "text": "Any peer developer on the team"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Đoạn﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌​​​‌‌‌​​‌﻿ cuối Doc 1 quy định bắt buộc: \"prior approval from the Legal Department is mandatory.\""
+    },
+    {
+      "id": "ets-990-01-q170",
+      "testId": "ets-990-01",
+      "questionNumber": 170,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What is the first improvement Jacob Holt proposes in his reply memo?",
+      "passage": "[DOCUMENT 1 — MEMO (May 20)]\nTo: All Software Development Teams | From: Martha Stevens | Re: Use of Open-Source Libraries\nGiven the rise in legal issues surrounding open-source libraries without proper licensing, all developers must ensure compatibility with our commercial products. Libraries licensed under MIT, BSD, and Apache licenses are generally safe. However, libraries under GPL, AGPL, and other copyleft licenses pose legal risks and require mandatory prior approval from the Legal Department. Failing to obtain clearance may result in disciplinary action and severe legal consequences.\n\n[DOCUMENT 2 — MEMO (May 21)]\nTo: Martha Stevens | From: Jacob Holt | Re: Open-Source Library Guidelines\nThank you for yesterday's comprehensive guidelines. To support compliance, first, it would be beneficial to maintain an internal repository of pre-approved open-source libraries to save evaluation time. Second, periodic workshops on open-source licensing nuances would help prevent unintentional violations, as I recall another firm facing a costly lawsuit due to licensing misunderstandings.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Prohibiting all open-source code company-wide"
+        },
+        {
+          "key": "B",
+          "text": "Building an internal repository of pre-approved open-source libraries"
+        },
+        {
+          "key": "C",
+          "text": "Switching every product to AGPL licensing"
+        },
+        {
+          "key": "D",
+          "text": "Outsourcing software audits to overseas contractors"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Ý﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌‌​​‌‌​​​​﻿ \"first\" trong Doc 2 đề xuất lập kho lưu trữ nội bộ các thư viện mã nguồn mở đã được duyệt sẵn."
+    },
+    {
+      "id": "ets-990-01-q171",
+      "testId": "ets-990-01",
+      "questionNumber": 171,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Why does Mr. Holt recommend periodic licensing workshops?",
+      "passage": "[DOCUMENT 1 — MEMO (May 20)]\nTo: All Software Development Teams | From: Martha Stevens | Re: Use of Open-Source Libraries\nGiven the rise in legal issues surrounding open-source libraries without proper licensing, all developers must ensure compatibility with our commercial products. Libraries licensed under MIT, BSD, and Apache licenses are generally safe. However, libraries under GPL, AGPL, and other copyleft licenses pose legal risks and require mandatory prior approval from the Legal Department. Failing to obtain clearance may result in disciplinary action and severe legal consequences.\n\n[DOCUMENT 2 — MEMO (May 21)]\nTo: Martha Stevens | From: Jacob Holt | Re: Open-Source Library Guidelines\nThank you for yesterday's comprehensive guidelines. To support compliance, first, it would be beneficial to maintain an internal repository of pre-approved open-source libraries to save evaluation time. Second, periodic workshops on open-source licensing nuances would help prevent unintentional violations, as I recall another firm facing a costly lawsuit due to licensing misunderstandings.",
+      "options": [
+        {
+          "key": "A",
+          "text": "To train staff in graphic design"
+        },
+        {
+          "key": "B",
+          "text": "To help developers avoid unintentional license violations and lawsuits"
+        },
+        {
+          "key": "C",
+          "text": "To replace all full-time legal counsel"
+        },
+        {
+          "key": "D",
+          "text": "To sell training courses to the public"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Ý﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌‌​​‌‌​​​‌﻿ \"Second\" trong Doc 2 giải thích việc đào tạo định kỳ giúp ngăn ngừa vi phạm vô ý dẫn tới kiện tụng tốn kém."
+    },
+    {
+      "id": "ets-990-01-q172",
+      "testId": "ets-990-01",
+      "questionNumber": 172,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What warning is emphasized at the end of the first memo?",
+      "passage": "[DOCUMENT 1 — MEMO (May 20)]\nTo: All Software Development Teams | From: Martha Stevens | Re: Use of Open-Source Libraries\nGiven the rise in legal issues surrounding open-source libraries without proper licensing, all developers must ensure compatibility with our commercial products. Libraries licensed under MIT, BSD, and Apache licenses are generally safe. However, libraries under GPL, AGPL, and other copyleft licenses pose legal risks and require mandatory prior approval from the Legal Department. Failing to obtain clearance may result in disciplinary action and severe legal consequences.\n\n[DOCUMENT 2 — MEMO (May 21)]\nTo: Martha Stevens | From: Jacob Holt | Re: Open-Source Library Guidelines\nThank you for yesterday's comprehensive guidelines. To support compliance, first, it would be beneficial to maintain an internal repository of pre-approved open-source libraries to save evaluation time. Second, periodic workshops on open-source licensing nuances would help prevent unintentional violations, as I recall another firm facing a costly lawsuit due to licensing misunderstandings.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Server maintenance will occur tonight."
+        },
+        {
+          "key": "B",
+          "text": "Improper open-source usage can result in disciplinary action and legal consequences."
+        },
+        {
+          "key": "C",
+          "text": "Project budgets will be cut by 20 percent."
+        },
+        {
+          "key": "D",
+          "text": "Developers must work from the office five days a week."
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Cuối﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌‌​​‌‌​​‌​﻿ Doc 1 cảnh báo rõ việc dùng sai giấy phép có thể dẫn tới kỷ luật và hậu quả pháp lý nghiêm trọng."
+    },
+    {
+      "id": "ets-990-01-q173",
+      "testId": "ets-990-01",
+      "questionNumber": 173,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Where most likely is Kenji Sato at 09:36?",
+      "passage": "INTERNAL SLACK CHANNEL — #ops-launch-tokyo\n• Kenji Sato [09:15]: Morning team. I am heading down to Loading Bay 3 to verify whether the four demonstration kiosks from Munich cleared customs.\n• Elena Vance [09:17]: Thanks, Kenji. Ask Supervisor Ito to sign the freight release if all seals are intact.\n• Maya Lin [09:22]: Quick heads-up—page 6 of the printed Tokyo keynote booklet lists our booth as Hall C-14 instead of Hall C-40!\n• Elena Vance [09:23]: Good catch, Maya! Can you call Minato Printworks right away to order corrected sticker overlays?\n• Maya Lin [09:24]: I am tied up on the investor rehearsal call until 10:30.\n• Marcus Bell [09:25]: Consider it done—I already have Minato Printworks on speed dial and will ask for noon courier delivery.\n• Kenji Sato [09:36]: Update from Bay 3: three kiosks are here undamaged, but Crate #4 was rerouted via Osaka and arrives at 4:00 P.M.",
+      "options": [
+        {
+          "key": "A",
+          "text": "In Munich"
+        },
+        {
+          "key": "B",
+          "text": "In Osaka"
+        },
+        {
+          "key": "C",
+          "text": "At Loading Bay 3"
+        },
+        {
+          "key": "D",
+          "text": "Inside Minato Printworks"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Lúc﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌‌​​‌‌​​‌‌﻿ 09:15 Kenji báo đi xuống Loading Bay 3; lúc 09:36 anh cập nhật \"Update from Bay 3: three kiosks are here undamaged\" -> anh đang có mặt tại Loading Bay 3."
+    },
+    {
+      "id": "ets-990-01-q174",
+      "testId": "ets-990-01",
+      "questionNumber": 174,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What error did Maya Lin discover at 09:22?",
+      "passage": "INTERNAL SLACK CHANNEL — #ops-launch-tokyo\n• Kenji Sato [09:15]: Morning team. I am heading down to Loading Bay 3 to verify whether the four demonstration kiosks from Munich cleared customs.\n• Elena Vance [09:17]: Thanks, Kenji. Ask Supervisor Ito to sign the freight release if all seals are intact.\n• Maya Lin [09:22]: Quick heads-up—page 6 of the printed Tokyo keynote booklet lists our booth as Hall C-14 instead of Hall C-40!\n• Elena Vance [09:23]: Good catch, Maya! Can you call Minato Printworks right away to order corrected sticker overlays?\n• Maya Lin [09:24]: I am tied up on the investor rehearsal call until 10:30.\n• Marcus Bell [09:25]: Consider it done—I already have Minato Printworks on speed dial and will ask for noon courier delivery.\n• Kenji Sato [09:36]: Update from Bay 3: three kiosks are here undamaged, but Crate #4 was rerouted via Osaka and arrives at 4:00 P.M.",
+      "options": [
+        {
+          "key": "A",
+          "text": "One demonstration kiosk was damaged during flight."
+        },
+        {
+          "key": "B",
+          "text": "The keynote booklet printed an incorrect booth number."
+        },
+        {
+          "key": "C",
+          "text": "The investor rehearsal call was canceled."
+        },
+        {
+          "key": "D",
+          "text": "Minato Printworks closed for a holiday."
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Tin﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌‌​​‌‌​‌​​﻿ 09:22 của Maya báo trang 6 cuốn sổ tay in nhầm gian hàng thành Hall C-14 thay vì Hall C-40."
+    },
+    {
+      "id": "ets-990-01-q175",
+      "testId": "ets-990-01",
+      "questionNumber": 175,
+      "part": 7,
+      "section": "reading",
+      "prompt": "At 09:23, what does Elena Vance mean when she writes, \"Good catch, Maya\"?",
+      "passage": "INTERNAL SLACK CHANNEL — #ops-launch-tokyo\n• Kenji Sato [09:15]: Morning team. I am heading down to Loading Bay 3 to verify whether the four demonstration kiosks from Munich cleared customs.\n• Elena Vance [09:17]: Thanks, Kenji. Ask Supervisor Ito to sign the freight release if all seals are intact.\n• Maya Lin [09:22]: Quick heads-up—page 6 of the printed Tokyo keynote booklet lists our booth as Hall C-14 instead of Hall C-40!\n• Elena Vance [09:23]: Good catch, Maya! Can you call Minato Printworks right away to order corrected sticker overlays?\n• Maya Lin [09:24]: I am tied up on the investor rehearsal call until 10:30.\n• Marcus Bell [09:25]: Consider it done—I already have Minato Printworks on speed dial and will ask for noon courier delivery.\n• Kenji Sato [09:36]: Update from Bay 3: three kiosks are here undamaged, but Crate #4 was rerouted via Osaka and arrives at 4:00 P.M.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Maya caught a falling display monitor."
+        },
+        {
+          "key": "B",
+          "text": "She is grateful that Maya spotted the printing mistake early."
+        },
+        {
+          "key": "C",
+          "text": "Maya booked a fast train to Tokyo."
+        },
+        {
+          "key": "D",
+          "text": "She wants Maya to greet Supervisor Ito at the bay."
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Kẹp﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌‌​​‌‌​‌​‌﻿ giữa tin báo lỗi in số gian hàng (09:22) và yêu cầu gọi nhà in đặt nhãn dán đè sửa lỗi (09:23) -> lời khen vì phát hiện lỗi kịp thời."
+    },
+    {
+      "id": "ets-990-01-q176",
+      "testId": "ets-990-01",
+      "questionNumber": 176,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Who will contact Minato Printworks to order the corrected sticker overlays?",
+      "passage": "INTERNAL SLACK CHANNEL — #ops-launch-tokyo\n• Kenji Sato [09:15]: Morning team. I am heading down to Loading Bay 3 to verify whether the four demonstration kiosks from Munich cleared customs.\n• Elena Vance [09:17]: Thanks, Kenji. Ask Supervisor Ito to sign the freight release if all seals are intact.\n• Maya Lin [09:22]: Quick heads-up—page 6 of the printed Tokyo keynote booklet lists our booth as Hall C-14 instead of Hall C-40!\n• Elena Vance [09:23]: Good catch, Maya! Can you call Minato Printworks right away to order corrected sticker overlays?\n• Maya Lin [09:24]: I am tied up on the investor rehearsal call until 10:30.\n• Marcus Bell [09:25]: Consider it done—I already have Minato Printworks on speed dial and will ask for noon courier delivery.\n• Kenji Sato [09:36]: Update from Bay 3: three kiosks are here undamaged, but Crate #4 was rerouted via Osaka and arrives at 4:00 P.M.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Maya Lin"
+        },
+        {
+          "key": "B",
+          "text": "Kenji Sato"
+        },
+        {
+          "key": "C",
+          "text": "Supervisor Ito"
+        },
+        {
+          "key": "D",
+          "text": "Marcus Bell"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Elena﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌‌​​‌‌​‌‌​﻿ nhờ Maya, nhưng Maya báo bận kẹt cuộc gọi tổng duyệt nhà đầu tư tới 10:30 (\"tied up\"), và Marcus Bell nhận việc lúc 09:25 (\"Consider it done...\")."
+    },
+    {
+      "id": "ets-990-01-q177",
+      "testId": "ets-990-01",
+      "questionNumber": 177,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What is indicated about the fourth demonstration kiosk?",
+      "passage": "INTERNAL SLACK CHANNEL — #ops-launch-tokyo\n• Kenji Sato [09:15]: Morning team. I am heading down to Loading Bay 3 to verify whether the four demonstration kiosks from Munich cleared customs.\n• Elena Vance [09:17]: Thanks, Kenji. Ask Supervisor Ito to sign the freight release if all seals are intact.\n• Maya Lin [09:22]: Quick heads-up—page 6 of the printed Tokyo keynote booklet lists our booth as Hall C-14 instead of Hall C-40!\n• Elena Vance [09:23]: Good catch, Maya! Can you call Minato Printworks right away to order corrected sticker overlays?\n• Maya Lin [09:24]: I am tied up on the investor rehearsal call until 10:30.\n• Marcus Bell [09:25]: Consider it done—I already have Minato Printworks on speed dial and will ask for noon courier delivery.\n• Kenji Sato [09:36]: Update from Bay 3: three kiosks are here undamaged, but Crate #4 was rerouted via Osaka and arrives at 4:00 P.M.",
+      "options": [
+        {
+          "key": "A",
+          "text": "It will be delivered later in the afternoon via Osaka."
+        },
+        {
+          "key": "B",
+          "text": "It was confiscated permanently by customs."
+        },
+        {
+          "key": "C",
+          "text": "It arrived at Bay 3 before the other three kiosks."
+        },
+        {
+          "key": "D",
+          "text": "It was manufactured by Minato Printworks."
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Tin﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌‌​​‌‌​‌‌‌﻿ 09:36 báo kiện hàng số 4 bị chuyển hướng qua Osaka và sẽ tới lúc 4 giờ chiều."
+    },
+    {
+      "id": "ets-990-01-q178",
+      "testId": "ets-990-01",
+      "questionNumber": 178,
+      "part": 7,
+      "section": "reading",
+      "prompt": "How often does the International Clean-Grid Symposium take place?",
+      "passage": "PRESS RELEASE — NORDIC CLEAN-GRID SYMPOSIUM\nHELSINKI (April 14) — The International Clean-Grid Symposium, a biennial energy forum rotating among Nordic capitals, will convene at the Helsinki Waterfront Center from September 16 to 18. [1] Over 1,200 utility engineers and policy regulators from thirty countries are expected to attend.\nThis year's program introduces a hands-on microgrid simulation lab on Day 2. [2] Because workstation capacity is capped at eighty participants per session, advance seat reservations are mandatory through the delegate portal. [3] Doctoral researchers from accredited universities who submit technical abstracts prior to June 1 will have their registration fee waived in full. [4] Should outdoor harbour tours on September 18 be canceled due to inclement weather, ticketholders will receive admission vouchers to the Nordic Maritime Museum in lieu of a cash refund.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Twice a year"
+        },
+        {
+          "key": "B",
+          "text": "Every year in Helsinki"
+        },
+        {
+          "key": "C",
+          "text": "Once every two years"
+        },
+        {
+          "key": "D",
+          "text": "Every four years"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Từ﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌‌​​‌‌‌​​​﻿ khóa C1 \"a biennial energy forum\" nghĩa là tổ chức 2 năm 1 lần (\"once every two years\"); bẫy (A) là biannual."
+    },
+    {
+      "id": "ets-990-01-q179",
+      "testId": "ets-990-01",
+      "questionNumber": 179,
+      "part": 7,
+      "section": "reading",
+      "prompt": "In which position—[1], [2], [3], or [4]—does this sentence best belong? \"Participants will test live battery-dispatch algorithms during these two-hour lab blocks.\"",
+      "passage": "PRESS RELEASE — NORDIC CLEAN-GRID SYMPOSIUM\nHELSINKI (April 14) — The International Clean-Grid Symposium, a biennial energy forum rotating among Nordic capitals, will convene at the Helsinki Waterfront Center from September 16 to 18. [1] Over 1,200 utility engineers and policy regulators from thirty countries are expected to attend.\nThis year's program introduces a hands-on microgrid simulation lab on Day 2. [2] Because workstation capacity is capped at eighty participants per session, advance seat reservations are mandatory through the delegate portal. [3] Doctoral researchers from accredited universities who submit technical abstracts prior to June 1 will have their registration fee waived in full. [4] Should outdoor harbour tours on September 18 be canceled due to inclement weather, ticketholders will receive admission vouchers to the Nordic Maritime Museum in lieu of a cash refund.",
+      "options": [
+        {
+          "key": "A",
+          "text": "[1]"
+        },
+        {
+          "key": "B",
+          "text": "[2]"
+        },
+        {
+          "key": "C",
+          "text": "[3]"
+        },
+        {
+          "key": "D",
+          "text": "[4]"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Câu﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌​‌‌‌​​‌‌‌​​‌﻿ trước [2] vừa giới thiệu \"a hands-on microgrid simulation lab on Day 2\"; cụm \"these two-hour lab blocks\" quy chiếu trực tiếp về phòng lab này trước khi câu sau nêu giới hạn 80 chỗ mỗi ca."
+    },
+    {
+      "id": "ets-990-01-q180",
+      "testId": "ets-990-01",
+      "questionNumber": 180,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Who qualifies to attend the symposium at no charge?",
+      "passage": "PRESS RELEASE — NORDIC CLEAN-GRID SYMPOSIUM\nHELSINKI (April 14) — The International Clean-Grid Symposium, a biennial energy forum rotating among Nordic capitals, will convene at the Helsinki Waterfront Center from September 16 to 18. [1] Over 1,200 utility engineers and policy regulators from thirty countries are expected to attend.\nThis year's program introduces a hands-on microgrid simulation lab on Day 2. [2] Because workstation capacity is capped at eighty participants per session, advance seat reservations are mandatory through the delegate portal. [3] Doctoral researchers from accredited universities who submit technical abstracts prior to June 1 will have their registration fee waived in full. [4] Should outdoor harbour tours on September 18 be canceled due to inclement weather, ticketholders will receive admission vouchers to the Nordic Maritime Museum in lieu of a cash refund.",
+      "options": [
+        {
+          "key": "A",
+          "text": "All utility engineers from Nordic countries"
+        },
+        {
+          "key": "B",
+          "text": "Walk-in guests who register after September 16"
+        },
+        {
+          "key": "C",
+          "text": "Accredited doctoral researchers submitting abstracts before June 1"
+        },
+        {
+          "key": "D",
+          "text": "Nordic Maritime Museum staff members"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Paraphrase﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​​​​‌‌​​​​﻿ kép: \"have their registration fee waived in full\" <-> \"attend at no charge\", áp dụng cho nghiên cứu sinh tiến sĩ nộp tóm tắt trước 1/6."
+    },
+    {
+      "id": "ets-990-01-q181",
+      "testId": "ets-990-01",
+      "questionNumber": 181,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What will happen if a severe storm forces cancellation of the September 18 harbour tours?",
+      "passage": "PRESS RELEASE — NORDIC CLEAN-GRID SYMPOSIUM\nHELSINKI (April 14) — The International Clean-Grid Symposium, a biennial energy forum rotating among Nordic capitals, will convene at the Helsinki Waterfront Center from September 16 to 18. [1] Over 1,200 utility engineers and policy regulators from thirty countries are expected to attend.\nThis year's program introduces a hands-on microgrid simulation lab on Day 2. [2] Because workstation capacity is capped at eighty participants per session, advance seat reservations are mandatory through the delegate portal. [3] Doctoral researchers from accredited universities who submit technical abstracts prior to June 1 will have their registration fee waived in full. [4] Should outdoor harbour tours on September 18 be canceled due to inclement weather, ticketholders will receive admission vouchers to the Nordic Maritime Museum in lieu of a cash refund.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Delegates will receive museum passes instead of a cash refund."
+        },
+        {
+          "key": "B",
+          "text": "The entire three-day symposium will move to Stockholm."
+        },
+        {
+          "key": "C",
+          "text": "Ticketholders will receive a 100% cash refund plus free hotel nights."
+        },
+        {
+          "key": "D",
+          "text": "The microgrid simulation lab will be canceled."
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Paraphrase﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​​​​‌‌​​​‌﻿ kép 3 lớp: \"inclement weather\" <-> \"severe storm\"; \"admission vouchers to the Nordic Maritime Museum in lieu of a cash refund\" <-> \"museum passes instead of a cash refund\"."
+    },
+    {
+      "id": "ets-990-01-q182",
+      "testId": "ets-990-01",
+      "questionNumber": 182,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Why must delegates reserve seats in advance for the Day 2 simulation lab?",
+      "passage": "PRESS RELEASE — NORDIC CLEAN-GRID SYMPOSIUM\nHELSINKI (April 14) — The International Clean-Grid Symposium, a biennial energy forum rotating among Nordic capitals, will convene at the Helsinki Waterfront Center from September 16 to 18. [1] Over 1,200 utility engineers and policy regulators from thirty countries are expected to attend.\nThis year's program introduces a hands-on microgrid simulation lab on Day 2. [2] Because workstation capacity is capped at eighty participants per session, advance seat reservations are mandatory through the delegate portal. [3] Doctoral researchers from accredited universities who submit technical abstracts prior to June 1 will have their registration fee waived in full. [4] Should outdoor harbour tours on September 18 be canceled due to inclement weather, ticketholders will receive admission vouchers to the Nordic Maritime Museum in lieu of a cash refund.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Each session can accommodate at most eighty people."
+        },
+        {
+          "key": "B",
+          "text": "Laptops must be shipped from thirty countries."
+        },
+        {
+          "key": "C",
+          "text": "The museum charges an extra security deposit."
+        },
+        {
+          "key": "D",
+          "text": "Only doctoral students are allowed inside the lab."
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Văn﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​​​​‌‌​​‌​﻿ bản nêu rõ: \"Because workstation capacity is capped at eighty participants per session, advance seat reservations are mandatory\"."
+    },
+    {
+      "id": "ets-990-01-q183",
+      "testId": "ets-990-01",
+      "questionNumber": 183,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Why did CleanWaters Alliance select the Coral Suite rather than the Pearl Room?",
+      "passage": "[DOCUMENT 1 — HARBORVIEW CONVENTION CENTER: CORPORATE HALL RATES]\n• Pearl Room (max 40 guests): $450 / day — Standard projector included\n• Coral Suite (max 90 guests): $800 / day — Dual laser projectors + stage lighting\n• Grand Atrium (max 220 guests): $1,600 / day — Full concert acoustics\n*Footnote: Registered nonprofit organizations booking Monday through Thursday receive a 20% discount off room rates and complimentary wireless lapel microphones (normally $75). Catering orders under $500 incur a $40 delivery fee.\n\n[DOCUMENT 2 — E-MAIL (October 8)]\nTo: events@harborviewcenter.com | From: d.nguyen@cleanwaters.org | Subject: November Symposium Booking\nHello, Our registered environmental nonprofit, CleanWaters Alliance, would like to host a regional donor briefing for 72 attendees on Wednesday, November 18. We also need wireless lapel microphones and will order the $620 Deluxe Coffee & Pastry package from your in-house kitchen.\n\n[DOCUMENT 3 — BILLING SUMMARY #HV-8841 (October 9)]\nClient: CleanWaters Alliance (Event Date: Wednesday, Nov 18 — Assigned Space: Coral Suite)\n• Room Rental (Nonprofit Weekday Rate Applied): $640\n• Wireless Lapel Microphones: $0 (Waived per weekday nonprofit policy)\n• In-House Catering (Deluxe Coffee & Pastry Package): $620\n• Catering Delivery Fee: $0\nTOTAL DUE BY NOVEMBER 4: $1,260",
+      "options": [
+        {
+          "key": "A",
+          "text": "The Pearl Room lacks a standard projector."
+        },
+        {
+          "key": "B",
+          "text": "Its expected attendance of 72 exceeds the Pearl Room's capacity of 40."
+        },
+        {
+          "key": "C",
+          "text": "The Coral Suite is the only room open on Wednesdays."
+        },
+        {
+          "key": "D",
+          "text": "The Grand Atrium was under renovation."
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Bắc﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​​​​‌‌​​‌‌﻿ cầu Doc 2 (72 khách tham dự) với Doc 1 (Pearl Room tối đa 40 khách, Coral Suite tối đa 90 khách)."
+    },
+    {
+      "id": "ets-990-01-q184",
+      "testId": "ets-990-01",
+      "questionNumber": 184,
+      "part": 7,
+      "section": "reading",
+      "prompt": "How much discount did CleanWaters Alliance save on the Coral Suite room rate?",
+      "passage": "[DOCUMENT 1 — HARBORVIEW CONVENTION CENTER: CORPORATE HALL RATES]\n• Pearl Room (max 40 guests): $450 / day — Standard projector included\n• Coral Suite (max 90 guests): $800 / day — Dual laser projectors + stage lighting\n• Grand Atrium (max 220 guests): $1,600 / day — Full concert acoustics\n*Footnote: Registered nonprofit organizations booking Monday through Thursday receive a 20% discount off room rates and complimentary wireless lapel microphones (normally $75). Catering orders under $500 incur a $40 delivery fee.\n\n[DOCUMENT 2 — E-MAIL (October 8)]\nTo: events@harborviewcenter.com | From: d.nguyen@cleanwaters.org | Subject: November Symposium Booking\nHello, Our registered environmental nonprofit, CleanWaters Alliance, would like to host a regional donor briefing for 72 attendees on Wednesday, November 18. We also need wireless lapel microphones and will order the $620 Deluxe Coffee & Pastry package from your in-house kitchen.\n\n[DOCUMENT 3 — BILLING SUMMARY #HV-8841 (October 9)]\nClient: CleanWaters Alliance (Event Date: Wednesday, Nov 18 — Assigned Space: Coral Suite)\n• Room Rental (Nonprofit Weekday Rate Applied): $640\n• Wireless Lapel Microphones: $0 (Waived per weekday nonprofit policy)\n• In-House Catering (Deluxe Coffee & Pastry Package): $620\n• Catering Delivery Fee: $0\nTOTAL DUE BY NOVEMBER 4: $1,260",
+      "options": [
+        {
+          "key": "A",
+          "text": "$40"
+        },
+        {
+          "key": "B",
+          "text": "$75"
+        },
+        {
+          "key": "C",
+          "text": "$160"
+        },
+        {
+          "key": "D",
+          "text": "$320"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Giá﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​​​​‌‌​‌​​﻿ gốc Coral Suite ở Doc 1 là $800/ngày; tổ chức phi lợi nhuận đặt Thứ Tư được giảm 20% xuống còn $640 ở Doc 3 -> số tiền tiết kiệm được trên tiền phòng là $800 - $640 = $160."
+    },
+    {
+      "id": "ets-990-01-q185",
+      "testId": "ets-990-01",
+      "questionNumber": 185,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Why was CleanWaters Alliance charged $0 for wireless lapel microphones?",
+      "passage": "[DOCUMENT 1 — HARBORVIEW CONVENTION CENTER: CORPORATE HALL RATES]\n• Pearl Room (max 40 guests): $450 / day — Standard projector included\n• Coral Suite (max 90 guests): $800 / day — Dual laser projectors + stage lighting\n• Grand Atrium (max 220 guests): $1,600 / day — Full concert acoustics\n*Footnote: Registered nonprofit organizations booking Monday through Thursday receive a 20% discount off room rates and complimentary wireless lapel microphones (normally $75). Catering orders under $500 incur a $40 delivery fee.\n\n[DOCUMENT 2 — E-MAIL (October 8)]\nTo: events@harborviewcenter.com | From: d.nguyen@cleanwaters.org | Subject: November Symposium Booking\nHello, Our registered environmental nonprofit, CleanWaters Alliance, would like to host a regional donor briefing for 72 attendees on Wednesday, November 18. We also need wireless lapel microphones and will order the $620 Deluxe Coffee & Pastry package from your in-house kitchen.\n\n[DOCUMENT 3 — BILLING SUMMARY #HV-8841 (October 9)]\nClient: CleanWaters Alliance (Event Date: Wednesday, Nov 18 — Assigned Space: Coral Suite)\n• Room Rental (Nonprofit Weekday Rate Applied): $640\n• Wireless Lapel Microphones: $0 (Waived per weekday nonprofit policy)\n• In-House Catering (Deluxe Coffee & Pastry Package): $620\n• Catering Delivery Fee: $0\nTOTAL DUE BY NOVEMBER 4: $1,260",
+      "options": [
+        {
+          "key": "A",
+          "text": "Coral Suite always includes free microphones for weekend weddings."
+        },
+        {
+          "key": "B",
+          "text": "Nonprofit organizations booking Monday–Thursday receive them free per the footnote."
+        },
+        {
+          "key": "C",
+          "text": "Mr. Nguyen brought his own microphones."
+        },
+        {
+          "key": "D",
+          "text": "The catering package includes audio gear."
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dòng﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​​​​‌‌​‌​‌﻿ *Footnote đáy bảng Doc 1 quy định tổ chức phi lợi nhuận đặt Thứ Hai–Thứ Năm được tặng kèm micro cài áo không dây miễn phí (giá gốc $75)."
+    },
+    {
+      "id": "ets-990-01-q186",
+      "testId": "ets-990-01",
+      "questionNumber": 186,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Why was no $40 catering delivery fee added to Billing Summary #HV-8841?",
+      "passage": "[DOCUMENT 1 — HARBORVIEW CONVENTION CENTER: CORPORATE HALL RATES]\n• Pearl Room (max 40 guests): $450 / day — Standard projector included\n• Coral Suite (max 90 guests): $800 / day — Dual laser projectors + stage lighting\n• Grand Atrium (max 220 guests): $1,600 / day — Full concert acoustics\n*Footnote: Registered nonprofit organizations booking Monday through Thursday receive a 20% discount off room rates and complimentary wireless lapel microphones (normally $75). Catering orders under $500 incur a $40 delivery fee.\n\n[DOCUMENT 2 — E-MAIL (October 8)]\nTo: events@harborviewcenter.com | From: d.nguyen@cleanwaters.org | Subject: November Symposium Booking\nHello, Our registered environmental nonprofit, CleanWaters Alliance, would like to host a regional donor briefing for 72 attendees on Wednesday, November 18. We also need wireless lapel microphones and will order the $620 Deluxe Coffee & Pastry package from your in-house kitchen.\n\n[DOCUMENT 3 — BILLING SUMMARY #HV-8841 (October 9)]\nClient: CleanWaters Alliance (Event Date: Wednesday, Nov 18 — Assigned Space: Coral Suite)\n• Room Rental (Nonprofit Weekday Rate Applied): $640\n• Wireless Lapel Microphones: $0 (Waived per weekday nonprofit policy)\n• In-House Catering (Deluxe Coffee & Pastry Package): $620\n• Catering Delivery Fee: $0\nTOTAL DUE BY NOVEMBER 4: $1,260",
+      "options": [
+        {
+          "key": "A",
+          "text": "In-house catering delivery is free on Wednesdays for all orders."
+        },
+        {
+          "key": "B",
+          "text": "The $620 catering order exceeded the $500 minimum threshold."
+        },
+        {
+          "key": "C",
+          "text": "CleanWaters Alliance picked up the pastries themselves."
+        },
+        {
+          "key": "D",
+          "text": "The fee was postponed until November 18."
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Footnote﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​​​​‌‌​‌‌​﻿ Doc 1 ghi rõ chỉ các đơn tiệc DƯỚI $500 mới chịu phí giao $40; đơn tiệc của khách là $620 (> $500) nên phí bằng $0."
+    },
+    {
+      "id": "ets-990-01-q187",
+      "testId": "ets-990-01",
+      "questionNumber": 187,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What visual feature is included with the Coral Suite according to Document 1?",
+      "passage": "[DOCUMENT 1 — HARBORVIEW CONVENTION CENTER: CORPORATE HALL RATES]\n• Pearl Room (max 40 guests): $450 / day — Standard projector included\n• Coral Suite (max 90 guests): $800 / day — Dual laser projectors + stage lighting\n• Grand Atrium (max 220 guests): $1,600 / day — Full concert acoustics\n*Footnote: Registered nonprofit organizations booking Monday through Thursday receive a 20% discount off room rates and complimentary wireless lapel microphones (normally $75). Catering orders under $500 incur a $40 delivery fee.\n\n[DOCUMENT 2 — E-MAIL (October 8)]\nTo: events@harborviewcenter.com | From: d.nguyen@cleanwaters.org | Subject: November Symposium Booking\nHello, Our registered environmental nonprofit, CleanWaters Alliance, would like to host a regional donor briefing for 72 attendees on Wednesday, November 18. We also need wireless lapel microphones and will order the $620 Deluxe Coffee & Pastry package from your in-house kitchen.\n\n[DOCUMENT 3 — BILLING SUMMARY #HV-8841 (October 9)]\nClient: CleanWaters Alliance (Event Date: Wednesday, Nov 18 — Assigned Space: Coral Suite)\n• Room Rental (Nonprofit Weekday Rate Applied): $640\n• Wireless Lapel Microphones: $0 (Waived per weekday nonprofit policy)\n• In-House Catering (Deluxe Coffee & Pastry Package): $620\n• Catering Delivery Fee: $0\nTOTAL DUE BY NOVEMBER 4: $1,260",
+      "options": [
+        {
+          "key": "A",
+          "text": "Full concert acoustics"
+        },
+        {
+          "key": "B",
+          "text": "Dual laser projectors and stage lighting"
+        },
+        {
+          "key": "C",
+          "text": "Complimentary airport limousine transfers"
+        },
+        {
+          "key": "D",
+          "text": "Outdoor tent seating"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dòng﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​​​​‌‌​‌‌‌﻿ Coral Suite ở Doc 1 ghi rõ: \"Dual laser projectors + stage lighting\"."
+    },
+    {
+      "id": "ets-990-01-q188",
+      "testId": "ets-990-01",
+      "questionNumber": 188,
+      "part": 7,
+      "section": "reading",
+      "prompt": "By what date must CleanWaters Alliance settle the $1,260 invoice?",
+      "passage": "[DOCUMENT 1 — HARBORVIEW CONVENTION CENTER: CORPORATE HALL RATES]\n• Pearl Room (max 40 guests): $450 / day — Standard projector included\n• Coral Suite (max 90 guests): $800 / day — Dual laser projectors + stage lighting\n• Grand Atrium (max 220 guests): $1,600 / day — Full concert acoustics\n*Footnote: Registered nonprofit organizations booking Monday through Thursday receive a 20% discount off room rates and complimentary wireless lapel microphones (normally $75). Catering orders under $500 incur a $40 delivery fee.\n\n[DOCUMENT 2 — E-MAIL (October 8)]\nTo: events@harborviewcenter.com | From: d.nguyen@cleanwaters.org | Subject: November Symposium Booking\nHello, Our registered environmental nonprofit, CleanWaters Alliance, would like to host a regional donor briefing for 72 attendees on Wednesday, November 18. We also need wireless lapel microphones and will order the $620 Deluxe Coffee & Pastry package from your in-house kitchen.\n\n[DOCUMENT 3 — BILLING SUMMARY #HV-8841 (October 9)]\nClient: CleanWaters Alliance (Event Date: Wednesday, Nov 18 — Assigned Space: Coral Suite)\n• Room Rental (Nonprofit Weekday Rate Applied): $640\n• Wireless Lapel Microphones: $0 (Waived per weekday nonprofit policy)\n• In-House Catering (Deluxe Coffee & Pastry Package): $620\n• Catering Delivery Fee: $0\nTOTAL DUE BY NOVEMBER 4: $1,260",
+      "options": [
+        {
+          "key": "A",
+          "text": "October 8"
+        },
+        {
+          "key": "B",
+          "text": "October 9"
+        },
+        {
+          "key": "C",
+          "text": "November 4"
+        },
+        {
+          "key": "D",
+          "text": "November 18"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dòng﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​​​​‌‌‌​​​﻿ cuối Doc 3 ghi rõ hạn thanh toán: \"TOTAL DUE BY NOVEMBER 4: $1,260\" (November 18 là bẫy ngày diễn ra sự kiện)."
+    },
+    {
+      "id": "ets-990-01-q189",
+      "testId": "ets-990-01",
+      "questionNumber": 189,
+      "part": 7,
+      "section": "reading",
+      "prompt": "How many total pallets of diagnostic reagents were shipped under Manifest #ACF-309?",
+      "passage": "[DOCUMENT 1 — APEX CLOUD FREIGHT: SERVICE LEVEL AGREEMENT (SLA)]\n• Express Air Tier: Guaranteed delivery within 24 hours ($240 per pallet). Full 100% shipping credit issued if delayed by more than 2 hours, EXCEPT during government customs holds or severe weather alerts.\n• Priority Rail Tier: Delivery within 48 hours ($135 per pallet). 50% credit issued if delayed past 52 hours.\n• Temperature Telemetry Add-On: $30 flat fee per shipment (waived automatically for contracts exceeding 10 pallets per month).\n\n[DOCUMENT 2 — SHIPMENT MANIFEST #ACF-309]\nClient: BioVanguard Labs (Monthly Contract Volume: 14 pallets/month)\nShipment: 3 pallets of diagnostic reagents — Route: Frankfurt -> Milan\nSelected Tier: Express Air Tier + Temperature Telemetry Add-On\nDispatched: Tuesday, 08:00 | Actual Arrival: Wednesday, 13:30 (Total elapsed: 29.5 hours)\nDelay Cause Code: Internal sorting hub conveyor malfunction in Zurich (0 weather or customs holds).\n\n[DOCUMENT 3 — ACCOUNT MANAGER E-MAIL]\nDear Dr. Rossi, We sincerely apologize for the five-and-a-half-hour delay on Manifest #ACF-309 caused by an equipment fault at our Zurich hub. Pursuant to our SLA, our billing team has processed the full eligible shipping credit to your November statement, and your telemetry add-on remained free under your monthly volume tier.",
+      "options": [
+        {
+          "key": "A",
+          "text": "2 pallets"
+        },
+        {
+          "key": "B",
+          "text": "3 pallets"
+        },
+        {
+          "key": "C",
+          "text": "10 pallets"
+        },
+        {
+          "key": "D",
+          "text": "14 pallets"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Doc﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​​​​‌‌‌​​‌﻿ 2 ghi rõ lô hàng gồm \"3 pallets of diagnostic reagents\" (14 pallets là tổng sản lượng hợp đồng hằng tháng)."
+    },
+    {
+      "id": "ets-990-01-q190",
+      "testId": "ets-990-01",
+      "questionNumber": 190,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Why did Manifest #ACF-309 qualify for a 100% Express Air shipping credit?",
+      "passage": "[DOCUMENT 1 — APEX CLOUD FREIGHT: SERVICE LEVEL AGREEMENT (SLA)]\n• Express Air Tier: Guaranteed delivery within 24 hours ($240 per pallet). Full 100% shipping credit issued if delayed by more than 2 hours, EXCEPT during government customs holds or severe weather alerts.\n• Priority Rail Tier: Delivery within 48 hours ($135 per pallet). 50% credit issued if delayed past 52 hours.\n• Temperature Telemetry Add-On: $30 flat fee per shipment (waived automatically for contracts exceeding 10 pallets per month).\n\n[DOCUMENT 2 — SHIPMENT MANIFEST #ACF-309]\nClient: BioVanguard Labs (Monthly Contract Volume: 14 pallets/month)\nShipment: 3 pallets of diagnostic reagents — Route: Frankfurt -> Milan\nSelected Tier: Express Air Tier + Temperature Telemetry Add-On\nDispatched: Tuesday, 08:00 | Actual Arrival: Wednesday, 13:30 (Total elapsed: 29.5 hours)\nDelay Cause Code: Internal sorting hub conveyor malfunction in Zurich (0 weather or customs holds).\n\n[DOCUMENT 3 — ACCOUNT MANAGER E-MAIL]\nDear Dr. Rossi, We sincerely apologize for the five-and-a-half-hour delay on Manifest #ACF-309 caused by an equipment fault at our Zurich hub. Pursuant to our SLA, our billing team has processed the full eligible shipping credit to your November statement, and your telemetry add-on remained free under your monthly volume tier.",
+      "options": [
+        {
+          "key": "A",
+          "text": "It arrived 5.5 hours past the 24-hour guarantee due to an internal hub fault, not weather or customs."
+        },
+        {
+          "key": "B",
+          "text": "It was shipped via Priority Rail and arrived after 52 hours."
+        },
+        {
+          "key": "C",
+          "text": "Customs officials in Milan detained the cargo."
+        },
+        {
+          "key": "D",
+          "text": "A snowstorm closed Frankfurt Airport."
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Bắc﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​​﻿ cầu 3 văn bản: Gói Express Air cam kết 24h nhưng thực đi mất 29.5h (trễ 5.5h > ngưỡng 2h), nguyên nhân do lỗi băng chuyền nội bộ tại Zurich (không rơi vào ngoại lệ hải quan hay thời tiết)."
+    },
+    {
+      "id": "ets-990-01-q191",
+      "testId": "ets-990-01",
+      "questionNumber": 191,
+      "part": 7,
+      "section": "reading",
+      "prompt": "How much shipping credit was issued to BioVanguard Labs for Manifest #ACF-309?",
+      "passage": "[DOCUMENT 1 — APEX CLOUD FREIGHT: SERVICE LEVEL AGREEMENT (SLA)]\n• Express Air Tier: Guaranteed delivery within 24 hours ($240 per pallet). Full 100% shipping credit issued if delayed by more than 2 hours, EXCEPT during government customs holds or severe weather alerts.\n• Priority Rail Tier: Delivery within 48 hours ($135 per pallet). 50% credit issued if delayed past 52 hours.\n• Temperature Telemetry Add-On: $30 flat fee per shipment (waived automatically for contracts exceeding 10 pallets per month).\n\n[DOCUMENT 2 — SHIPMENT MANIFEST #ACF-309]\nClient: BioVanguard Labs (Monthly Contract Volume: 14 pallets/month)\nShipment: 3 pallets of diagnostic reagents — Route: Frankfurt -> Milan\nSelected Tier: Express Air Tier + Temperature Telemetry Add-On\nDispatched: Tuesday, 08:00 | Actual Arrival: Wednesday, 13:30 (Total elapsed: 29.5 hours)\nDelay Cause Code: Internal sorting hub conveyor malfunction in Zurich (0 weather or customs holds).\n\n[DOCUMENT 3 — ACCOUNT MANAGER E-MAIL]\nDear Dr. Rossi, We sincerely apologize for the five-and-a-half-hour delay on Manifest #ACF-309 caused by an equipment fault at our Zurich hub. Pursuant to our SLA, our billing team has processed the full eligible shipping credit to your November statement, and your telemetry add-on remained free under your monthly volume tier.",
+      "options": [
+        {
+          "key": "A",
+          "text": "$135"
+        },
+        {
+          "key": "B",
+          "text": "$240"
+        },
+        {
+          "key": "C",
+          "text": "$405"
+        },
+        {
+          "key": "D",
+          "text": "$720"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Tính﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​​‌﻿ toán bắc cầu: Gói Express Air có giá $240 mỗi pallet (Doc 1) × 3 pallets trong lô #ACF-309 (Doc 2) × hoàn 100% (Doc 1 & 3) = $720."
+    },
+    {
+      "id": "ets-990-01-q192",
+      "testId": "ets-990-01",
+      "questionNumber": 192,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Why was BioVanguard Labs not billed the $30 Temperature Telemetry Add-On fee?",
+      "passage": "[DOCUMENT 1 — APEX CLOUD FREIGHT: SERVICE LEVEL AGREEMENT (SLA)]\n• Express Air Tier: Guaranteed delivery within 24 hours ($240 per pallet). Full 100% shipping credit issued if delayed by more than 2 hours, EXCEPT during government customs holds or severe weather alerts.\n• Priority Rail Tier: Delivery within 48 hours ($135 per pallet). 50% credit issued if delayed past 52 hours.\n• Temperature Telemetry Add-On: $30 flat fee per shipment (waived automatically for contracts exceeding 10 pallets per month).\n\n[DOCUMENT 2 — SHIPMENT MANIFEST #ACF-309]\nClient: BioVanguard Labs (Monthly Contract Volume: 14 pallets/month)\nShipment: 3 pallets of diagnostic reagents — Route: Frankfurt -> Milan\nSelected Tier: Express Air Tier + Temperature Telemetry Add-On\nDispatched: Tuesday, 08:00 | Actual Arrival: Wednesday, 13:30 (Total elapsed: 29.5 hours)\nDelay Cause Code: Internal sorting hub conveyor malfunction in Zurich (0 weather or customs holds).\n\n[DOCUMENT 3 — ACCOUNT MANAGER E-MAIL]\nDear Dr. Rossi, We sincerely apologize for the five-and-a-half-hour delay on Manifest #ACF-309 caused by an equipment fault at our Zurich hub. Pursuant to our SLA, our billing team has processed the full eligible shipping credit to your November statement, and your telemetry add-on remained free under your monthly volume tier.",
+      "options": [
+        {
+          "key": "A",
+          "text": "The telemetry sensors malfunctioned during transit."
+        },
+        {
+          "key": "B",
+          "text": "Its monthly contract volume of 14 pallets exceeds the 10-pallet waiver threshold."
+        },
+        {
+          "key": "C",
+          "text": "Telemetry is free for all single-pallet trial orders."
+        },
+        {
+          "key": "D",
+          "text": "Dr. Rossi declined temperature monitoring."
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Doc﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​‌​﻿ 1 quy định phí $30 được miễn tự động cho hợp đồng trên 10 pallet/tháng; Doc 2 ghi sản lượng hợp đồng của BioVanguard là 14 pallets/tháng."
+    },
+    {
+      "id": "ets-990-01-q193",
+      "testId": "ets-990-01",
+      "questionNumber": 193,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Where did the sorting equipment malfunction take place?",
+      "passage": "[DOCUMENT 1 — APEX CLOUD FREIGHT: SERVICE LEVEL AGREEMENT (SLA)]\n• Express Air Tier: Guaranteed delivery within 24 hours ($240 per pallet). Full 100% shipping credit issued if delayed by more than 2 hours, EXCEPT during government customs holds or severe weather alerts.\n• Priority Rail Tier: Delivery within 48 hours ($135 per pallet). 50% credit issued if delayed past 52 hours.\n• Temperature Telemetry Add-On: $30 flat fee per shipment (waived automatically for contracts exceeding 10 pallets per month).\n\n[DOCUMENT 2 — SHIPMENT MANIFEST #ACF-309]\nClient: BioVanguard Labs (Monthly Contract Volume: 14 pallets/month)\nShipment: 3 pallets of diagnostic reagents — Route: Frankfurt -> Milan\nSelected Tier: Express Air Tier + Temperature Telemetry Add-On\nDispatched: Tuesday, 08:00 | Actual Arrival: Wednesday, 13:30 (Total elapsed: 29.5 hours)\nDelay Cause Code: Internal sorting hub conveyor malfunction in Zurich (0 weather or customs holds).\n\n[DOCUMENT 3 — ACCOUNT MANAGER E-MAIL]\nDear Dr. Rossi, We sincerely apologize for the five-and-a-half-hour delay on Manifest #ACF-309 caused by an equipment fault at our Zurich hub. Pursuant to our SLA, our billing team has processed the full eligible shipping credit to your November statement, and your telemetry add-on remained free under your monthly volume tier.",
+      "options": [
+        {
+          "key": "A",
+          "text": "In Frankfurt"
+        },
+        {
+          "key": "B",
+          "text": "In Milan"
+        },
+        {
+          "key": "C",
+          "text": "In Zurich"
+        },
+        {
+          "key": "D",
+          "text": "In Munich"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Cả﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​‌​​‌‌​​‌‌﻿ Doc 2 và Doc 3 đều xác nhận sự cố băng chuyền xảy ra tại trạm trung chuyển Zurich."
+    },
+    {
+      "id": "ets-990-01-q194",
+      "testId": "ets-990-01",
+      "questionNumber": 194,
+      "part": 7,
+      "section": "reading",
+      "prompt": "In Document 3, the phrase \"Pursuant to\" is closest in meaning to",
+      "passage": "[DOCUMENT 1 — APEX CLOUD FREIGHT: SERVICE LEVEL AGREEMENT (SLA)]\n• Express Air Tier: Guaranteed delivery within 24 hours ($240 per pallet). Full 100% shipping credit issued if delayed by more than 2 hours, EXCEPT during government customs holds or severe weather alerts.\n• Priority Rail Tier: Delivery within 48 hours ($135 per pallet). 50% credit issued if delayed past 52 hours.\n• Temperature Telemetry Add-On: $30 flat fee per shipment (waived automatically for contracts exceeding 10 pallets per month).\n\n[DOCUMENT 2 — SHIPMENT MANIFEST #ACF-309]\nClient: BioVanguard Labs (Monthly Contract Volume: 14 pallets/month)\nShipment: 3 pallets of diagnostic reagents — Route: Frankfurt -> Milan\nSelected Tier: Express Air Tier + Temperature Telemetry Add-On\nDispatched: Tuesday, 08:00 | Actual Arrival: Wednesday, 13:30 (Total elapsed: 29.5 hours)\nDelay Cause Code: Internal sorting hub conveyor malfunction in Zurich (0 weather or customs holds).\n\n[DOCUMENT 3 — ACCOUNT MANAGER E-MAIL]\nDear Dr. Rossi, We sincerely apologize for the five-and-a-half-hour delay on Manifest #ACF-309 caused by an equipment fault at our Zurich hub. Pursuant to our SLA, our billing team has processed the full eligible shipping credit to your November statement, and your telemetry add-on remained free under your monthly volume tier.",
+      "options": [
+        {
+          "key": "A",
+          "text": "In accordance with"
+        },
+        {
+          "key": "B",
+          "text": "In opposition to"
+        },
+        {
+          "key": "C",
+          "text": "Prior to"
+        },
+        {
+          "key": "D",
+          "text": "Regardless of"
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Giới﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​‌​​‌‌​‌​​﻿ từ pháp lý C1 \"Pursuant to our SLA\" đồng nghĩa hoàn toàn với \"In accordance with\" (chiếu theo, đúng theo thỏa thuận SLA)."
+    },
+    {
+      "id": "ets-990-01-q195",
+      "testId": "ets-990-01",
+      "questionNumber": 195,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What type of submission does Meridian Architecture Journal explicitly refuse to review?",
+      "passage": "[DOCUMENT 1 — MERIDIAN ARCHITECTURE JOURNAL: CALL FOR PAPERS]\nWe invite original case studies on low-carbon commercial retrofits for our Winter Special Issue. Unsolicited book reviews will not be considered. Manuscripts (4,000–6,000 words) must include metric structural load tables and be uploaded by August 20. Experience leading LEED-Platinum projects is preferred among lead authors.\n\n[DOCUMENT 2 — EDITORIAL REVIEW MEMO (August 24)]\nManuscript #MAJ-112 (\"Timber Curtain Walls in High-Wind Zones\") — Lead Author: Ar. Sofia Lindholm (Uploaded August 18; 5,200 words).\nReviewer Verdict: Timely and insightful empirical findings! Before final acceptance can be granted, however, Table 3 currently reports wind-load figures only in imperial pounds per square foot and must be converted. Note that Ar. Lindholm holds three LEED-Gold retrofit awards rather than LEED-Platinum, which is completely fine since that criterion was not mandatory.\n\n[DOCUMENT 3 — AUTHOR RESPONSE E-MAIL (August 26)]\nDear Editorial Board, Thank you for the constructive review of #MAJ-112. My structural engineer has updated Table 3 with kilopascal metric equivalents and double-checked all annex equations. The revised PDF has just been uploaded to the portal ahead of your September 1 revision cutoff.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Case studies on commercial retrofits"
+        },
+        {
+          "key": "B",
+          "text": "Articles between 4,000 and 6,000 words"
+        },
+        {
+          "key": "C",
+          "text": "Unsolicited book reviews"
+        },
+        {
+          "key": "D",
+          "text": "Papers co-authored by structural engineers"
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Doc﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​‌​​‌‌​‌​‌﻿ 1 nêu trực tiếp: \"Unsolicited book reviews will not be considered\" (bài điểm sách tự gửi không được mời sẽ không được xét duyệt)."
+    },
+    {
+      "id": "ets-990-01-q196",
+      "testId": "ets-990-01",
+      "questionNumber": 196,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Why did the editorial board withhold immediate final acceptance of Manuscript #MAJ-112 on August 24?",
+      "passage": "[DOCUMENT 1 — MERIDIAN ARCHITECTURE JOURNAL: CALL FOR PAPERS]\nWe invite original case studies on low-carbon commercial retrofits for our Winter Special Issue. Unsolicited book reviews will not be considered. Manuscripts (4,000–6,000 words) must include metric structural load tables and be uploaded by August 20. Experience leading LEED-Platinum projects is preferred among lead authors.\n\n[DOCUMENT 2 — EDITORIAL REVIEW MEMO (August 24)]\nManuscript #MAJ-112 (\"Timber Curtain Walls in High-Wind Zones\") — Lead Author: Ar. Sofia Lindholm (Uploaded August 18; 5,200 words).\nReviewer Verdict: Timely and insightful empirical findings! Before final acceptance can be granted, however, Table 3 currently reports wind-load figures only in imperial pounds per square foot and must be converted. Note that Ar. Lindholm holds three LEED-Gold retrofit awards rather than LEED-Platinum, which is completely fine since that criterion was not mandatory.\n\n[DOCUMENT 3 — AUTHOR RESPONSE E-MAIL (August 26)]\nDear Editorial Board, Thank you for the constructive review of #MAJ-112. My structural engineer has updated Table 3 with kilopascal metric equivalents and double-checked all annex equations. The revised PDF has just been uploaded to the portal ahead of your September 1 revision cutoff.",
+      "options": [
+        {
+          "key": "A",
+          "text": "It was uploaded after the August 20 deadline."
+        },
+        {
+          "key": "B",
+          "text": "It exceeded the 6,000-word maximum length."
+        },
+        {
+          "key": "C",
+          "text": "Table 3 lacked metric unit conversions for wind-load figures."
+        },
+        {
+          "key": "D",
+          "text": "Ar. Lindholm lacked LEED-Platinum certification."
+        }
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Doc﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​‌​​‌‌​‌‌​﻿ 2 nêu bài nộp ngày 18/8 (đúng hạn), dài 5,200 từ (đúng chuẩn), nhưng Bảng 3 mới chỉ ghi đơn vị hệ Anh mà thiếu đơn vị hệ mét bắt buộc ở Doc 1."
+    },
+    {
+      "id": "ets-990-01-q197",
+      "testId": "ets-990-01",
+      "questionNumber": 197,
+      "part": 7,
+      "section": "reading",
+      "prompt": "Why was Ar. Lindholm's lack of LEED-Platinum project awards NOT a problem?",
+      "passage": "[DOCUMENT 1 — MERIDIAN ARCHITECTURE JOURNAL: CALL FOR PAPERS]\nWe invite original case studies on low-carbon commercial retrofits for our Winter Special Issue. Unsolicited book reviews will not be considered. Manuscripts (4,000–6,000 words) must include metric structural load tables and be uploaded by August 20. Experience leading LEED-Platinum projects is preferred among lead authors.\n\n[DOCUMENT 2 — EDITORIAL REVIEW MEMO (August 24)]\nManuscript #MAJ-112 (\"Timber Curtain Walls in High-Wind Zones\") — Lead Author: Ar. Sofia Lindholm (Uploaded August 18; 5,200 words).\nReviewer Verdict: Timely and insightful empirical findings! Before final acceptance can be granted, however, Table 3 currently reports wind-load figures only in imperial pounds per square foot and must be converted. Note that Ar. Lindholm holds three LEED-Gold retrofit awards rather than LEED-Platinum, which is completely fine since that criterion was not mandatory.\n\n[DOCUMENT 3 — AUTHOR RESPONSE E-MAIL (August 26)]\nDear Editorial Board, Thank you for the constructive review of #MAJ-112. My structural engineer has updated Table 3 with kilopascal metric equivalents and double-checked all annex equations. The revised PDF has just been uploaded to the portal ahead of your September 1 revision cutoff.",
+      "options": [
+        {
+          "key": "A",
+          "text": "LEED-Platinum experience was only preferred, not mandatory."
+        },
+        {
+          "key": "B",
+          "text": "She promised to earn LEED-Platinum certification by September 1."
+        },
+        {
+          "key": "C",
+          "text": "The journal abolished all environmental criteria."
+        },
+        {
+          "key": "D",
+          "text": "Her co-author sits on the editorial board."
+        }
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Bắc﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​‌​​‌‌​‌‌‌﻿ cầu Doc 1 (\"LEED-Platinum projects is preferred\") và Doc 2 (\"completely fine since that criterion was not mandatory\"): phân biệt chuẩn Preferred vs Mandatory."
+    },
+    {
+      "id": "ets-990-01-q198",
+      "testId": "ets-990-01",
+      "questionNumber": 198,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What change did Ar. Lindholm's structural engineer make before August 26?",
+      "passage": "[DOCUMENT 1 — MERIDIAN ARCHITECTURE JOURNAL: CALL FOR PAPERS]\nWe invite original case studies on low-carbon commercial retrofits for our Winter Special Issue. Unsolicited book reviews will not be considered. Manuscripts (4,000–6,000 words) must include metric structural load tables and be uploaded by August 20. Experience leading LEED-Platinum projects is preferred among lead authors.\n\n[DOCUMENT 2 — EDITORIAL REVIEW MEMO (August 24)]\nManuscript #MAJ-112 (\"Timber Curtain Walls in High-Wind Zones\") — Lead Author: Ar. Sofia Lindholm (Uploaded August 18; 5,200 words).\nReviewer Verdict: Timely and insightful empirical findings! Before final acceptance can be granted, however, Table 3 currently reports wind-load figures only in imperial pounds per square foot and must be converted. Note that Ar. Lindholm holds three LEED-Gold retrofit awards rather than LEED-Platinum, which is completely fine since that criterion was not mandatory.\n\n[DOCUMENT 3 — AUTHOR RESPONSE E-MAIL (August 26)]\nDear Editorial Board, Thank you for the constructive review of #MAJ-112. My structural engineer has updated Table 3 with kilopascal metric equivalents and double-checked all annex equations. The revised PDF has just been uploaded to the portal ahead of your September 1 revision cutoff.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Shortened the paper to 3,500 words"
+        },
+        {
+          "key": "B",
+          "text": "Added kilopascal metric equivalents to Table 3"
+        },
+        {
+          "key": "C",
+          "text": "Translated the entire article into Swedish"
+        },
+        {
+          "key": "D",
+          "text": "Replaced all timber curtain wall photographs"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Doc﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​‌​​‌‌‌​​​﻿ 3 xác nhận kỹ sư kết cấu đã cập nhật Bảng 3 với các giá trị tương đương theo đơn vị kilopascal hệ mét."
+    },
+    {
+      "id": "ets-990-01-q199",
+      "testId": "ets-990-01",
+      "questionNumber": 199,
+      "part": 7,
+      "section": "reading",
+      "prompt": "What deadline was given to Ar. Lindholm for uploading her revised manuscript?",
+      "passage": "[DOCUMENT 1 — MERIDIAN ARCHITECTURE JOURNAL: CALL FOR PAPERS]\nWe invite original case studies on low-carbon commercial retrofits for our Winter Special Issue. Unsolicited book reviews will not be considered. Manuscripts (4,000–6,000 words) must include metric structural load tables and be uploaded by August 20. Experience leading LEED-Platinum projects is preferred among lead authors.\n\n[DOCUMENT 2 — EDITORIAL REVIEW MEMO (August 24)]\nManuscript #MAJ-112 (\"Timber Curtain Walls in High-Wind Zones\") — Lead Author: Ar. Sofia Lindholm (Uploaded August 18; 5,200 words).\nReviewer Verdict: Timely and insightful empirical findings! Before final acceptance can be granted, however, Table 3 currently reports wind-load figures only in imperial pounds per square foot and must be converted. Note that Ar. Lindholm holds three LEED-Gold retrofit awards rather than LEED-Platinum, which is completely fine since that criterion was not mandatory.\n\n[DOCUMENT 3 — AUTHOR RESPONSE E-MAIL (August 26)]\nDear Editorial Board, Thank you for the constructive review of #MAJ-112. My structural engineer has updated Table 3 with kilopascal metric equivalents and double-checked all annex equations. The revised PDF has just been uploaded to the portal ahead of your September 1 revision cutoff.",
+      "options": [
+        {
+          "key": "A",
+          "text": "August 18"
+        },
+        {
+          "key": "B",
+          "text": "August 20"
+        },
+        {
+          "key": "C",
+          "text": "August 24"
+        },
+        {
+          "key": "D",
+          "text": "September 1"
+        }
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Câu﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​​‌​​‌‌‌​​‌​​‌‌‌​​‌﻿ cuối Doc 3 nêu rõ bản sửa đã được tải lên trước hạn chót chỉnh sửa ngày 1 tháng 9 (\"your September 1 revision cutoff\"). August 20 là hạn nộp bản thảo lần đầu."
+    },
+    {
+      "id": "ets-990-01-q200",
+      "testId": "ets-990-01",
+      "questionNumber": 200,
+      "part": 7,
+      "section": "reading",
+      "prompt": "In Document 2, the word \"timely\" is closest in meaning to",
+      "passage": "[DOCUMENT 1 — MERIDIAN ARCHITECTURE JOURNAL: CALL FOR PAPERS]\nWe invite original case studies on low-carbon commercial retrofits for our Winter Special Issue. Unsolicited book reviews will not be considered. Manuscripts (4,000–6,000 words) must include metric structural load tables and be uploaded by August 20. Experience leading LEED-Platinum projects is preferred among lead authors.\n\n[DOCUMENT 2 — EDITORIAL REVIEW MEMO (August 24)]\nManuscript #MAJ-112 (\"Timber Curtain Walls in High-Wind Zones\") — Lead Author: Ar. Sofia Lindholm (Uploaded August 18; 5,200 words).\nReviewer Verdict: Timely and insightful empirical findings! Before final acceptance can be granted, however, Table 3 currently reports wind-load figures only in imperial pounds per square foot and must be converted. Note that Ar. Lindholm holds three LEED-Gold retrofit awards rather than LEED-Platinum, which is completely fine since that criterion was not mandatory.\n\n[DOCUMENT 3 — AUTHOR RESPONSE E-MAIL (August 26)]\nDear Editorial Board, Thank you for the constructive review of #MAJ-112. My structural engineer has updated Table 3 with kilopascal metric equivalents and double-checked all annex equations. The revised PDF has just been uploaded to the portal ahead of your September 1 revision cutoff.",
+      "options": [
+        {
+          "key": "A",
+          "text": "punctual every morning"
+        },
+        {
+          "key": "B",
+          "text": "well-suited to current industry needs"
+        },
+        {
+          "key": "C",
+          "text": "extremely brief"
+        },
+        {
+          "key": "D",
+          "text": "temporary"
+        }
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Tính﻿​‌​​‌‌​​​‌​​‌​​‌​‌​​‌‌‌​​‌​​​‌‌‌​‌​​‌‌‌‌​‌​‌​​​​​‌​‌​​‌​​‌​​‌‌‌‌​‌​‌‌‌‌‌​‌​​​‌​‌​‌​‌​‌​​​‌​‌​​‌‌​​‌‌‌​​‌​​‌‌‌​​‌​​‌‌​​​​​‌​‌‌‌‌‌​​‌‌​​​​​​‌‌​​​‌​‌​‌‌‌‌‌​‌​‌​​​‌​​‌‌​​‌​​​‌‌​​​​​​‌‌​​​​﻿ từ \"timely\" trong nhận xét học thuật (\"Timely and insightful empirical findings\") nghĩa là hợp thời, đáp ứng đúng vấn đề nóng của ngành hiện tại."
+    }
+  ]
+}

@@ -476,9 +476,9 @@ export async function runTheoryCurriculumTests(runner: TestRunner): Promise<void
       expect(stats.lessonsCovered).toBeGreaterThanOrEqual(10);
     });
 
-    runner.it('TC-6.4: Cheat Sheets cover all 16 lessons with non-empty core rules and speed tricks', () => {
+    runner.it('TC-6.4: Cheat Sheets cover all lessons with non-empty core rules and speed tricks', () => {
       const allSheets = getAllCheatSheets();
-      expect(allSheets.length).toBe(16);
+      expect(allSheets.length).toBe(allLessons.length);
 
       for (const sheet of allSheets) {
         expect(sheet.lessonId.trim().length).toBeGreaterThan(0);

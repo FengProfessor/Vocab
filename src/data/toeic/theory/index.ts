@@ -14,17 +14,42 @@ import {
   TheoryModule,
   TheoryModuleId,
 } from './types';
-import { grammarFoundationModule } from './modules/grammar-foundation';
-import { listeningTacticsModule } from './modules/listening-tactics';
-import { readingMasteryModule } from './modules/reading-mastery';
+import { grammarFoundationModule as baseGrammarModule } from './modules/grammar-foundation';
+import { listeningTacticsModule as baseListeningModule } from './modules/listening-tactics';
+import { readingMasteryModule as baseReadingModule } from './modules/reading-mastery';
+import { elite990GrammarLessons } from './modules/elite-990-grammar';
+import { elite990ListeningLessons } from './modules/elite-990-listening';
+import { elite990ReadingLessons } from './modules/elite-990-reading';
+
+export const grammarFoundationModule: TheoryModule = {
+  ...baseGrammarModule,
+  title: 'Khối Ngữ Pháp Cốt Lõi, Từ Đa Nghĩa C1 & Điền Từ 990 (Part 5 & 6)',
+  lessons: [...baseGrammarModule.lessons, ...elite990GrammarLessons],
+};
+
+export const listeningTacticsModule: TheoryModule = {
+  ...baseListeningModule,
+  title: 'Chiến Thuật Nghe Phản Xạ, Đa Giọng & Bẫy Ngữ Dụng 495/495 (Part 1 - 4)',
+  lessons: [...baseListeningModule.lessons, ...elite990ListeningLessons],
+};
+
+export const readingMasteryModule: TheoryModule = {
+  ...baseReadingModule,
+  title: 'Kỹ Thuật Đọc Hiểu Đa Văn Bản, Paraphrase & Marathon 495/495 (Part 7)',
+  lessons: [...baseReadingModule.lessons, ...elite990ReadingLessons],
+};
 
 export * from './types';
-export { grammarFoundationModule, listeningTacticsModule, readingMasteryModule };
+export {
+  elite990GrammarLessons,
+  elite990ListeningLessons,
+  elite990ReadingLessons,
+};
 export * from './flashcards';
 export * from './cheatsheets';
 
 export const toeicTheoryCurriculum: TheoryCurriculumIndex = {
-  version: '1.0.0',
+  version: '2.0.0',
   totalLessons:
     grammarFoundationModule.lessons.length +
     listeningTacticsModule.lessons.length +

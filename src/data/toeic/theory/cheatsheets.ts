@@ -1,10 +1,11 @@
 import type { LessonCheatSheet } from './types';
+import { elite990CheatSheets, resolveTheoryLessonShortCode } from './elite-990-study-aids';
 
 /**
- * Tóm tắt 60 giây (Cheat Sheets) cho 16 Chuyên Đề TOEIC
+ * Tóm tắt 60 giây (Cheat Sheets) cho 32 Chuyên Đề TOEIC (450–990 Master)
  * Tài liệu ôn tập cấp tốc trước khi bước vào phòng thi thật ETS
  */
-export const toeicLessonCheatSheets: LessonCheatSheet[] = [
+const foundationLessonCheatSheets: LessonCheatSheet[] = [
   {
     lessonId: 'G01',
     title: 'Từ Loại & Trật Tự Từ Cơ Bản',
@@ -383,11 +384,19 @@ export const toeicLessonCheatSheets: LessonCheatSheet[] = [
   },
 ];
 
+export const toeicLessonCheatSheets: LessonCheatSheet[] = [
+  ...foundationLessonCheatSheets,
+  ...elite990CheatSheets,
+];
+
 /**
- * Query Helper: Lấy Cheat Sheet theo ID bài học
+ * Query Helper: Lấy Cheat Sheet theo ID bài học (hỗ trợ cả ID dài và mã G01/L01/R01)
  */
 export function getCheatSheetByLessonId(lessonId: string): LessonCheatSheet | undefined {
-  return toeicLessonCheatSheets.find((cs) => cs.lessonId === lessonId);
+  const code = resolveTheoryLessonShortCode(lessonId);
+  return toeicLessonCheatSheets.find(
+    (cs) => cs.lessonId === lessonId || cs.lessonId === code,
+  );
 }
 
 /**

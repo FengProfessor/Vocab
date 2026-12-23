@@ -1,10 +1,11 @@
 import type { LessonFlashcard } from './types';
+import { elite990Flashcards, resolveTheoryLessonShortCode } from './elite-990-study-aids';
 
 /**
- * Ngân hàng Thẻ Ghi Nhớ (Interactive Flashcards) cho 16 Chuyên Đề TOEIC
+ * Ngân hàng Thẻ Ghi Nhớ (Interactive Flashcards) cho 32 Chuyên Đề TOEIC (450–990 Master)
  * Chuẩn bị theo phương pháp Spaced Repetition (SRS) & Coursera Micro-Learning
  */
-export const toeicLessonFlashcards: LessonFlashcard[] = [
+const foundationLessonFlashcards: LessonFlashcard[] = [
   // ── G01: Từ loại & Trật tự từ cơ bản ──
   {
     id: 'fc-g01-01',
@@ -422,11 +423,19 @@ export const toeicLessonFlashcards: LessonFlashcard[] = [
   },
 ];
 
+export const toeicLessonFlashcards: LessonFlashcard[] = [
+  ...foundationLessonFlashcards,
+  ...elite990Flashcards,
+];
+
 /**
- * Query Helper: Lấy danh sách flashcards theo ID bài học
+ * Query Helper: Lấy danh sách flashcards theo ID bài học (hỗ trợ cả ID dài và mã G01/L01/R01)
  */
 export function getFlashcardsByLessonId(lessonId: string): LessonFlashcard[] {
-  return toeicLessonFlashcards.filter((fc) => fc.lessonId === lessonId);
+  const code = resolveTheoryLessonShortCode(lessonId);
+  return toeicLessonFlashcards.filter(
+    (fc) => fc.lessonId === lessonId || fc.lessonId === code,
+  );
 }
 
 /**

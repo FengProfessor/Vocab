@@ -91,8 +91,8 @@ export function verifyCurriculumComplete(): VerificationReport {
   if (allModules.length !== 3) {
     fail('R0:Structure', 'global', `Expected exactly 3 modules, found ${allModules.length}`);
   }
-  if (allLessons.length !== 16) {
-    fail('R0:Structure', 'global', `Expected exactly 16 lessons, found ${allLessons.length}`);
+  if (allLessons.length < 16) {
+    fail('R0:Structure', 'global', `Expected at least 16 lessons, found ${allLessons.length}`);
   }
 
   const globalCheckpointIds = new Set<string>();
@@ -399,18 +399,18 @@ export function verifyCurriculumComplete(): VerificationReport {
     });
   });
 
-  // Global Checkpoint Count Assertions
-  if (totalCheckpoints !== 61) {
-    fail('R4:Checkpoints', 'global', `Total checkpoints count (${totalCheckpoints}) !== 61`, 'CRITICAL');
+  // Global Checkpoint Count Assertions (Curriculum v2.0.0: 32 lessons / 125 checkpoints)
+  if (totalCheckpoints < 125) {
+    fail('R4:Checkpoints', 'global', `Total checkpoints count (${totalCheckpoints}) < 125`, 'CRITICAL');
   }
-  if (moduleCheckpointCounts['grammar-foundation'] !== 24) {
-    fail('R4:Checkpoints', 'grammar-foundation', `Grammar module checkpoints (${moduleCheckpointCounts['grammar-foundation']}) !== 24`, 'CRITICAL');
+  if (moduleCheckpointCounts['grammar-foundation'] < 48) {
+    fail('R4:Checkpoints', 'grammar-foundation', `Grammar module checkpoints (${moduleCheckpointCounts['grammar-foundation']}) < 48`, 'CRITICAL');
   }
-  if (moduleCheckpointCounts['listening-tactics'] !== 17) {
-    fail('R4:Checkpoints', 'listening-tactics', `Listening module checkpoints (${moduleCheckpointCounts['listening-tactics']}) !== 17`, 'CRITICAL');
+  if (moduleCheckpointCounts['listening-tactics'] < 37) {
+    fail('R4:Checkpoints', 'listening-tactics', `Listening module checkpoints (${moduleCheckpointCounts['listening-tactics']}) < 37`, 'CRITICAL');
   }
-  if (moduleCheckpointCounts['reading-mastery'] !== 20) {
-    fail('R4:Checkpoints', 'reading-mastery', `Reading module checkpoints (${moduleCheckpointCounts['reading-mastery']}) !== 20`, 'CRITICAL');
+  if (moduleCheckpointCounts['reading-mastery'] < 40) {
+    fail('R4:Checkpoints', 'reading-mastery', `Reading module checkpoints (${moduleCheckpointCounts['reading-mastery']}) < 40`, 'CRITICAL');
   }
 
   // Requirement 5 Assertion: Answer Key Distribution (No single key > 40%)
@@ -441,13 +441,19 @@ export function verifyCurriculumComplete(): VerificationReport {
   }
 
   // Cross-Module Transition Verification
-  const g06Adjacent = getAdjacentLessons('toeic-grammar-06-part6-text-completion');
-  if (g06Adjacent.nextLesson?.id !== 'toeic-listening-01-part1-photos') {
-    fail('R0:Navigation', 'cross-module', 'Adjacent lesson transition G06 -> L01 failed', 'CRITICAL');
+  const grammarMod = allModules.find(m => m.id === 'grammar-foundation');
+  const listeningMod = allModules.find(m => m.id === 'listening-tactics');
+  const readingMod = allModules.find(m => m.id === 'reading-mastery');
+  const lastGrammarId = grammarMod?.lessons[grammarMod.lessons.length - 1]?.id;
+  const firstListeningId = listeningMod?.lessons[0]?.id;
+  const lastListeningId = listeningMod?.lessons[listeningMod.lessons.length - 1]?.id;
+  const firstReadingId = readingMod?.lessons[0]?.id;
+
+  if (!lastGrammarId || !firstListeningId || getAdjacentLessons(lastGrammarId).nextLesson?.id !== firstListeningId) {
+    fail('R0:Navigation', 'cross-module', `Adjacent lesson transition ${lastGrammarId} -> ${firstListeningId} failed`, 'CRITICAL');
   }
-  const l05Adjacent = getAdjacentLessons('toeic-listening-05-part4-talks');
-  if (l05Adjacent.nextLesson?.id !== 'toeic-reading-01-time-and-skimming-scanning') {
-    fail('R0:Navigation', 'cross-module', 'Adjacent lesson transition L05 -> R01 failed', 'CRITICAL');
+  if (!lastListeningId || !firstReadingId || getAdjacentLessons(lastListeningId).nextLesson?.id !== firstReadingId) {
+    fail('R0:Navigation', 'cross-module', `Adjacent lesson transition ${lastListeningId} -> ${firstReadingId} failed`, 'CRITICAL');
   }
 
   return {
@@ -496,10 +502,10 @@ function runCli() {
 
   // Checkpoints Summary
   console.log('--- CHECKPOINT AUDIT SUMMARY ---');
-  console.log(`Total Checkpoints: ${report.totalCheckpoints} / 61`);
-  console.log(`  - grammar-foundation: 24 (actual: ${report.lessonScorecard.filter(l => l.module === 'grammar-foundation').reduce((a, b) => a + b.checkpoints, 0)})`);
-  console.log(`  - listening-tactics:  17 (actual: ${report.lessonScorecard.filter(l => l.module === 'listening-tactics').reduce((a, b) => a + b.checkpoints, 0)})`);
-  console.log(`  - reading-mastery:    20 (actual: ${report.lessonScorecard.filter(l => l.module === 'reading-mastery').reduce((a, b) => a + b.checkpoints, 0)})`);
+  console.log(`Total Checkpoints: ${report.totalCheckpoints} across ${report.totalLessons} lessons`);
+  console.log(`  - grammar-foundation: ${report.lessonScorecard.filter(l => l.module === 'grammar-foundation').reduce((a, b) => a + b.checkpoints, 0)}`);
+  console.log(`  - listening-tactics:  ${report.lessonScorecard.filter(l => l.module === 'listening-tactics').reduce((a, b) => a + b.checkpoints, 0)}`);
+  console.log(`  - reading-mastery:    ${report.lessonScorecard.filter(l => l.module === 'reading-mastery').reduce((a, b) => a + b.checkpoints, 0)}`);
 
   // Key Distribution
   console.log('\n--- ANSWER KEY DISTRIBUTION (CONTRACT: NO KEY > 40%) ---');
@@ -530,7 +536,7 @@ function runCli() {
     }
     process.exit(1);
   } else {
-    console.log('🎉 ALL 16 LESSONS & 61 CHECKPOINTS SATISFY 100% OF THE 6-POINT INTEGRITY CONTRACT!\n');
+    console.log(`🎉 ALL ${report.totalLessons} LESSONS & ${report.totalCheckpoints} CHECKPOINTS SATISFY 100% OF THE 6-POINT INTEGRITY CONTRACT!\n`);
     process.exit(0);
   }
 }

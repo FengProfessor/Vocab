@@ -39,6 +39,7 @@ export function ToeicCourseSyllabus({
 }: ToeicCourseSyllabusProps) {
   const allLessons = modules.flatMap((m) => m.lessons);
   const totalLessons = allLessons.length;
+  const totalCheckpoints = allLessons.reduce((sum, l) => sum + l.checkpoints.length, 0);
   const completedCount = completedLessonIds.size;
   const progressPercent = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
   const isAllCompleted = totalLessons > 0 && completedCount >= totalLessons;
@@ -79,11 +80,11 @@ export function ToeicCourseSyllabus({
             <span className="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-xs bg-amber-500 text-slate-950">
               Format Chuẩn ETS 2026
             </span>
-            <span className="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-xs bg-slate-800 text-slate-300 border border-slate-700">
-              Chương Trình Chuyên Sâu 450–850+
+            <span className="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-xs bg-slate-800 text-amber-300 border border-amber-500/40">
+              Lộ Trình Toàn Diện 450–990 Master
             </span>
             <span className="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-xs bg-slate-800 text-slate-300 border border-slate-700">
-              {totalLessons} Bài Học · 61 Checkpoints
+              {totalLessons} Bài Học · {totalCheckpoints} Checkpoints
             </span>
           </div>
 
@@ -92,16 +93,16 @@ export function ToeicCourseSyllabus({
           </h1>
 
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-            Hệ thống hóa toàn bộ công thức ngữ pháp Part 5 & 6, kỹ thuật nhịp điệu vàng 30s Part 1–4 và chiến thuật quản trị thời gian 55 phút Part 7. Chắt lọc từ các giáo trình kinh điển thế giới.
+            Hệ thống hóa từ nền tảng 450 tới đỉnh cao 990 Master: đảo ngữ/giả định & từ đa nghĩa C1 Part 5–6, bẫy ngữ dụng gián tiếp & 4 giọng Mỹ–Anh–Úc–Canada cho 495 LC, cùng kỹ thuật tam giác hóa đa văn bản & marathon 75 phút cho 495 RC.
           </p>
         </div>
 
         {/* Academic Sources Box */}
         <div className="rounded-xs border border-slate-700 bg-slate-800/80 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono text-slate-300">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <GraduationCap className="h-4 w-4 text-amber-400 shrink-0" />
             <span>Nguồn học liệu chính khóa:</span>
-            <span className="text-white font-bold">Hackers TOEIC Start · Tactics for TOEIC · Tomato TOEIC · Very Easy TOEIC</span>
+            <span className="text-white font-bold">ETS Official Guide · Hackers TOEIC 1000 · YBM 1000 · Barron&apos;s Premium · Tactics for TOEIC</span>
           </div>
           <span className="text-emerald-400 font-bold shrink-0">100% Số Hóa Tương Tác</span>
         </div>

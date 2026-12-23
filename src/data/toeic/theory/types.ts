@@ -2,7 +2,7 @@ import type { ToeicPart } from '@/types/toeic';
 
 export type TheoryModuleId = 'grammar-foundation' | 'listening-tactics' | 'reading-mastery';
 
-export type TheoryDifficulty = 'starter' | 'intermediate' | 'advanced'; // 450-550 | 600-750 | 800+
+export type TheoryDifficulty = 'starter' | 'intermediate' | 'advanced' | 'elite_990'; // 450-550 | 600-750 | 800+ | 900-990 Master
 
 export interface RealWorldExample {
   context: string;          // e.g. "Board Meeting", "Company Memo", "Airport Announcement"

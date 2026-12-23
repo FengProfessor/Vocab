@@ -182,6 +182,11 @@ export function ToeicLessonViewer({
       className:
         'bg-purple-100 text-purple-800 dark:bg-purple-950/70 dark:text-purple-300 border-purple-300 dark:border-purple-800',
     },
+    elite_990: {
+      text: 'Mục Tiêu 900–990 (Elite Master)',
+      className:
+        'bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300 border-amber-400 dark:border-amber-700',
+    },
   }[lesson.difficulty] || {
     text: 'Chuẩn ETS',
     className:

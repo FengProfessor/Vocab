@@ -105,6 +105,24 @@ export async function runChallengerRegressionTests(runner: TestRunner): Promise<
       expect(normalizeTestId({})).toBe('6852');
       expect(normalizeTestId('[object Object]')).toBe('6852');
     });
+
+    runner.it('REG-1.5: ETS 990 Battle Exam (ets-990-01) loads 100 Reading Qs with Part 5/6/7 structure & sanitization', () => {
+      const q990 = loadAnyToeicTest('ets-990-01');
+      expect(q990.length).toBe(100);
+      expect(q990.filter((q) => q.section === 'reading').length).toBe(100);
+      expect(q990.filter((q) => q.part === 5).length).toBe(30);
+      expect(q990.filter((q) => q.part === 6).length).toBe(16);
+      expect(q990.filter((q) => q.part === 7).length).toBe(54);
+      for (let i = 0; i < 100; i++) {
+        expect(q990[i].questionNumber).toBe(101 + i);
+        expect(q990[i].options.length).toBe(4);
+      }
+      const sanitized990 = stripSensitiveToeicData(q990);
+      expect('correctAnswer' in sanitized990[0]).toBe(false);
+      expect('explanationVi' in sanitized990[0]).toBe(false);
+      const byId = loadToeicQuestionsByIds([q990[0].id, q990[99].id]);
+      expect(byId.length).toBe(2);
+    });
   });
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -237,14 +255,16 @@ export async function runChallengerRegressionTests(runner: TestRunner): Promise<
   // Suite 3: src/lib/toeic-test-loader.ts Invariants & Zero Theory Bleed
   // ───────────────────────────────────────────────────────────────────────────
   runner.describe('Challenger M3.2: Suite 3 - Test Loader Invariants & Zero Theory Bleed', () => {
-    runner.it('REG-3.1: Theory checkpoint IDs do NOT exist in the 200Q test bank', () => {
+    runner.it('REG-3.1: Theory checkpoint IDs do NOT exist in the 200Q or 990 test bank', () => {
       const allLessons = getAllLessons();
+      const stats = getCurriculumStats();
       const theoryCheckpointIds = new Set(
         allLessons.flatMap((l) => l.checkpoints.map((cp) => cp.id))
       );
-      expect(theoryCheckpointIds.size).toBe(61);
+      expect(theoryCheckpointIds.size).toBe(stats.totalCheckpoints);
+      expect(theoryCheckpointIds.size).toBeGreaterThanOrEqual(125);
 
-      // Check authentic test 6852 and Estudyme test 1
+      // Check authentic test 6852, Estudyme test 1, and ETS 990 Battle Exam
       const q6852 = loadFullToeicTest('6852');
       for (const q of q6852) {
         expect(theoryCheckpointIds.has(q.id)).toBe(false);
@@ -252,6 +272,11 @@ export async function runChallengerRegressionTests(runner: TestRunner): Promise<
 
       const qEstudyme1 = loadAnyToeicTest('estudyme-test-1');
       for (const q of qEstudyme1) {
+        expect(theoryCheckpointIds.has(q.id)).toBe(false);
+      }
+
+      const qEts990 = loadAnyToeicTest('ets-990-01');
+      for (const q of qEts990) {
         expect(theoryCheckpointIds.has(q.id)).toBe(false);
       }
     });
