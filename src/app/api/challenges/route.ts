@@ -8,7 +8,12 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const CHALLENGE_MISSING_BACKOFF_MS = 60 * 60 * 1000;
+const CHALLENGE_CACHE_TTL_MS = 20_000;
+const PUBLIC_CHALLENGE_CACHE_HEADERS = {
+  'Cache-Control': 'public, max-age=15, s-maxage=30, stale-while-revalidate=120',
+};
 let challengeTableMissingUntil = 0;
+const challengesCache = new Map<string, { challenges: unknown[]; expiresAt: number }>();
 
 function isMissingChallengeTableError(error: { code?: string | null; message?: string | null } | null): boolean {
   if (!error) return false;
@@ -17,13 +22,24 @@ function isMissingChallengeTableError(error: { code?: string | null; message?: s
 
 export async function GET(req: NextRequest) {
   try {
-    if (Date.now() < challengeTableMissingUntil) {
-      return NextResponse.json({ success: true, challenges: [] });
-    }
-    const supabase = createServiceClient();
     const url = new URL(req.url);
     const status = url.searchParams.get('status');
     const includeAll = url.searchParams.get('includeAll') === '1';
+    const cacheHeaders = includeAll ? undefined : { headers: PUBLIC_CHALLENGE_CACHE_HEADERS };
+
+    if (Date.now() < challengeTableMissingUntil) {
+      return NextResponse.json({ success: true, challenges: [] }, cacheHeaders);
+    }
+
+    const cacheKey = `status:${status ?? '__non_draft__'}`;
+    if (!includeAll) {
+      const hit = challengesCache.get(cacheKey);
+      if (hit && Date.now() < hit.expiresAt) {
+        return NextResponse.json({ success: true, challenges: hit.challenges }, cacheHeaders);
+      }
+    }
+
+    const supabase = createServiceClient();
 
     let query = supabase.from('challenges').select('*, challenge_participants(count)');
     if (status) {
@@ -37,7 +53,7 @@ export async function GET(req: NextRequest) {
       if (isMissingChallengeTableError(error)) {
         challengeTableMissingUntil = Date.now() + CHALLENGE_MISSING_BACKOFF_MS;
         console.info('[Challenges] challenge tables absent; suppressing lookup for 1h');
-        return NextResponse.json({ success: true, challenges: [] });
+        return NextResponse.json({ success: true, challenges: [] }, cacheHeaders);
       }
       throw error;
     }
@@ -48,7 +64,12 @@ export async function GET(req: NextRequest) {
       participant_count: c.challenge_participants?.[0]?.count ?? 0,
     }));
 
-    return NextResponse.json({ success: true, challenges });
+    if (!includeAll) {
+      if (challengesCache.size >= 32) challengesCache.clear();
+      challengesCache.set(cacheKey, { challenges, expiresAt: Date.now() + CHALLENGE_CACHE_TTL_MS });
+    }
+
+    return NextResponse.json({ success: true, challenges }, cacheHeaders);
   } catch (error) {
     const sessionFailure = sessionErrorResponse(error);
     if (sessionFailure) return sessionFailure;
@@ -84,6 +105,7 @@ export async function POST(req: NextRequest) {
 
     if (error) throw error;
 
+    challengesCache.clear();
     return NextResponse.json({ success: true, data });
   } catch (error: unknown) {
     const sessionFailure = sessionErrorResponse(error);

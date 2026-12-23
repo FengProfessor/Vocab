@@ -10,7 +10,7 @@ import {
   ArrowRight,
   HelpCircle,
 } from 'lucide-react';
-import { formatTime, saveListeningAttempt, getListeningAttempt } from '@/lib/listening';
+import { formatTime, saveListeningAttempt, getListeningAttempt } from '@/lib/listening-utils';
 import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
 import type { ComprehensionQuestion } from '@/types/listening';
 

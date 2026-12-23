@@ -498,6 +498,50 @@ export async function startArenaSoloSession(input: {
   }
 }
 
+const ARENA_LB_CACHE_TTL_MS = 15_000;
+const ARENA_LB_CACHE_MAX_KEYS = 128;
+
+interface CachedArenaLeaderboardBase {
+  window: ReturnType<typeof getPeriodWindow>;
+  baseEntries: ArenaLeaderboardRow[];
+  expiresAt: number;
+}
+
+const arenaLbCache = new Map<string, CachedArenaLeaderboardBase>();
+const arenaLbInFlight = new Map<string, Promise<CachedArenaLeaderboardBase>>();
+
+export function invalidateArenaLeaderboardCache(): void {
+  arenaLbCache.clear();
+}
+
+function personalizeArenaLeaderboard(
+  input: {
+    period: LeaderboardPeriod;
+    scope: LeaderboardScope;
+    track: LeaderboardTrack;
+    currentUserId?: string | null;
+  },
+  cached: CachedArenaLeaderboardBase,
+): ArenaLeaderboardResponse {
+  const uid = input.currentUserId ?? null;
+  const entries = cached.baseEntries.map((row) => ({
+    ...row,
+    isMe: Boolean(uid && row.userId === uid),
+  }));
+  const me = uid ? (entries.find((e) => e.isMe) ?? null) : null;
+  return {
+    success: true,
+    period: input.period,
+    window: cached.window,
+    scope: input.scope,
+    track: input.track,
+    storageMode: 'supabase',
+    entries,
+    me,
+    totalPlayers: entries.length,
+  };
+}
+
 export async function finishArenaSoloSession(input: {
   userId: string;
   sessionId: string;
@@ -605,6 +649,7 @@ export async function finishArenaSoloSession(input: {
       updated_at: completedAt,
     });
 
+    invalidateArenaLeaderboardCache();
     return {
       breakdown,
       profile: {
@@ -659,6 +704,7 @@ export async function finishArenaSoloSession(input: {
     cur.bestDifficulty = Math.max(cur.bestDifficulty, input.difficulty) as DifficultyTier;
     store.profiles[input.userId] = cur;
     writeLocalStore(store);
+    invalidateArenaLeaderboardCache();
 
     return {
       breakdown,
@@ -677,55 +723,72 @@ export async function queryArenaLeaderboard(input: {
   limit: number;
   currentUserId?: string | null;
 }): Promise<ArenaLeaderboardResponse> {
+  const scopedClassroomId = input.scope === 'classroom' && input.classroomId ? input.classroomId : null;
+  const cacheKey = `${input.period}|${input.scope}|${scopedClassroomId ?? ''}|${input.track}|${input.limit}`;
+  const now = Date.now();
+  const hit = arenaLbCache.get(cacheKey);
+  if (hit && now < hit.expiresAt) {
+    return personalizeArenaLeaderboard(input, hit);
+  }
+
   const window = getPeriodWindow(input.period);
   const supabase = createServiceClient();
 
   try {
-    const { data, error } = await supabase.rpc('get_arena_leaderboard', {
-      p_period: input.period,
-      p_scope: input.scope,
-      p_classroom_id: input.scope === 'classroom' && input.classroomId ? input.classroomId : null,
-      p_track: input.track,
-      p_limit: input.limit,
-    });
+    let inflight = arenaLbInFlight.get(cacheKey);
+    if (!inflight) {
+      inflight = (async (): Promise<CachedArenaLeaderboardBase> => {
+        const { data, error } = await supabase.rpc('get_arena_leaderboard', {
+          p_period: input.period,
+          p_scope: input.scope,
+          p_classroom_id: scopedClassroomId,
+          p_track: input.track,
+          p_limit: input.limit,
+        });
 
-    if (error) {
-      if (isMissingRelationError(error)) throw error;
-      throw error;
+        if (error) {
+          if (isMissingRelationError(error)) throw error;
+          throw error;
+        }
+
+        const rows = Array.isArray(data) ? data : [];
+        const baseEntries: ArenaLeaderboardRow[] = rows.map((r: Record<string, unknown>, idx: number) =>
+          formatLeaderboardRow(
+            Number(r.rank ?? idx + 1),
+            {
+              userId: String(r.user_id),
+              displayName: String(r.display_name ?? 'Học viên'),
+              mmr: Number(r.mmr ?? 1000),
+              arenaPoints: Number(r.arena_points ?? 0),
+              gamesPlayed: Number(r.games_played ?? 0),
+              pvpWins: Number(r.pvp_wins ?? 0),
+              pvpLosses: Number(r.pvp_losses ?? 0),
+              bestDifficulty: clampDifficultyTier(r.best_difficulty),
+              avgAccuracy: Number(r.avg_accuracy ?? 0),
+            },
+            null,
+          ),
+        );
+
+        const entry: CachedArenaLeaderboardBase = {
+          window,
+          baseEntries,
+          expiresAt: Date.now() + ARENA_LB_CACHE_TTL_MS,
+        };
+        if (arenaLbCache.size >= ARENA_LB_CACHE_MAX_KEYS) {
+          const oldestKey = arenaLbCache.keys().next().value;
+          if (oldestKey !== undefined) arenaLbCache.delete(oldestKey);
+        }
+        arenaLbCache.set(cacheKey, entry);
+        return entry;
+      })().finally(() => {
+        arenaLbInFlight.delete(cacheKey);
+      });
+      arenaLbInFlight.set(cacheKey, inflight);
     }
 
-    const rows = Array.isArray(data) ? data : [];
-    const entries: ArenaLeaderboardRow[] = rows.map((r: Record<string, unknown>, idx: number) =>
-      formatLeaderboardRow(
-        Number(r.rank ?? idx + 1),
-        {
-          userId: String(r.user_id),
-          displayName: String(r.display_name ?? 'Học viên'),
-          mmr: Number(r.mmr ?? 1000),
-          arenaPoints: Number(r.arena_points ?? 0),
-          gamesPlayed: Number(r.games_played ?? 0),
-          pvpWins: Number(r.pvp_wins ?? 0),
-          pvpLosses: Number(r.pvp_losses ?? 0),
-          bestDifficulty: clampDifficultyTier(r.best_difficulty),
-          avgAccuracy: Number(r.avg_accuracy ?? 0),
-        },
-        input.currentUserId,
-      ),
-    );
-
-    const me = entries.find((e) => e.isMe) ?? null;
-
-    return {
-      success: true,
-      period: input.period,
-      window,
-      scope: input.scope,
-      track: input.track,
-      storageMode: 'supabase',
-      entries,
-      me,
-      totalPlayers: entries.length,
-    };
+    const resolved = await inflight;
+    return personalizeArenaLeaderboard(input, resolved);
   } catch {
     // Local fallback store aggregation
     const store = readLocalStore();
@@ -1154,6 +1217,7 @@ async function applyPvPSettlementToProfile(
     createdAt: nowIso,
   });
   writeLocalStore(store);
+  invalidateArenaLeaderboardCache();
 
   // Also mirror to Supabase best-effort if tables exist
   const supabase = createServiceClient();
@@ -1191,6 +1255,7 @@ async function applyPvPSettlementToProfile(
       best_difficulty: prof.bestDifficulty,
       updated_at: nowIso,
     });
+    invalidateArenaLeaderboardCache();
   } catch {
     // non-fatal when migration isn't applied yet
   }

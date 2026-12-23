@@ -4,6 +4,13 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'docs/AUTO_PUSH.md'
+      - 'docs/operations/**'
+      - 'docs/audits/**'
+      - 'DEAD_ENDS.md'
+      - 'progress.md'
+      - 'agent/**'
   workflow_dispatch:
 
 permissions:
@@ -144,22 +151,7 @@ jobs:
         run: node tests/security/phase2c-proxy-runtime.test.mjs
       - name: Browser smoke before migration and production changes
         run: npm run test:e2e:smoke
-      - name: Verify exact documented TypeScript baseline
-        shell: bash
-        run: |
-          set +e
-          npm run typecheck > /tmp/p3a-typecheck-output.txt 2>&1
-          status=$?
-          set -e
-          if [ "$status" -eq 0 ]; then
-            echo '::error::Typecheck baseline changed; reconcile before rollout'
-            exit 1
-          fi
-          grep 'error TS' /tmp/p3a-typecheck-output.txt > /tmp/p3a-typecheck-observed.txt
-          diff -u tests/security/typecheck-baseline.txt /tmp/p3a-typecheck-observed.txt
-      - name: Full typecheck (known baseline debt; reporting only)
-        if: ${{ !cancelled() }}
-        continue-on-error: true
+      - name: Strict TypeScript check (0 errors)
         run: npm run typecheck
       - name: Full lint (known baseline debt; reporting only)
         if: ${{ !cancelled() }}

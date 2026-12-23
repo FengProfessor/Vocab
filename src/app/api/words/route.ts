@@ -1114,22 +1114,25 @@ export async function GET(req: Request): Promise<NextResponse> {
       personalClassroomId = personalId;
       targetClassroomIds = [personalId];
     } else if (classroomId) {
-      const { data: cls, error: clsErr } = await supabase
-        .from('classrooms')
-        .select('teacher_id')
-        .eq('id', classroomId)
-        .maybeSingle();
+      const [
+        { data: cls, error: clsErr },
+        { data: enrolled, error: enrolledErr },
+      ] = await Promise.all([
+        supabase
+          .from('classrooms')
+          .select('teacher_id')
+          .eq('id', classroomId)
+          .maybeSingle(),
+        supabase
+          .from('enrollments')
+          .select('id')
+          .eq('classroom_id', classroomId)
+          .eq('student_id', userId)
+          .maybeSingle(),
+      ]);
       if (clsErr) throw clsErr;
       const isTeacher = cls?.teacher_id === userId;
-      const { data: enrolled, error: enrolledErr } = isTeacher
-        ? { data: true, error: null }
-        : await supabase
-            .from('enrollments')
-            .select('id')
-            .eq('classroom_id', classroomId)
-            .eq('student_id', userId)
-            .maybeSingle();
-      if (enrolledErr) throw enrolledErr;
+      if (!isTeacher && enrolledErr) throw enrolledErr;
       if (!isTeacher && !enrolled) return unauthorized();
       targetClassroomIds = [classroomId];
     } else {

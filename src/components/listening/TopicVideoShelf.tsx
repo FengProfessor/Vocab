@@ -17,7 +17,7 @@ import {
 import {
   getTopicBadgeColor,
   getTopicDisplayName,
-} from '@/lib/listening';
+} from '@/lib/listening-utils';
 import { reorderShelfVideos } from '@/lib/listening-recommendation';
 import { ListeningVideoCard } from '@/components/listening/ListeningVideoCard';
 import type {

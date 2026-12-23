@@ -34,26 +34,26 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
         return NextResponse.json({ success: false, error: 'Thiếu classroomId' }, { status: 400 });
       }
       const supabase = createServiceClient();
-      const { data: cls } = await supabase
-        .from('classrooms')
-        .select('id, teacher_id')
-        .eq('id', classroomId)
-        .maybeSingle();
+      const [{ data: cls }, { data: enr }] = await Promise.all([
+        supabase
+          .from('classrooms')
+          .select('id, teacher_id')
+          .eq('id', classroomId)
+          .maybeSingle(),
+        supabase
+          .from('enrollments')
+          .select('classroom_id')
+          .eq('classroom_id', classroomId)
+          .eq('student_id', auth.userId)
+          .maybeSingle(),
+      ]);
 
       if (!cls) {
         return NextResponse.json({ success: false, error: 'Không tìm thấy lớp học' }, { status: 404 });
       }
 
-      if (cls.teacher_id !== auth.userId) {
-        const { data: enr } = await supabase
-          .from('enrollments')
-          .select('classroom_id')
-          .eq('classroom_id', classroomId)
-          .eq('student_id', auth.userId)
-          .maybeSingle();
-        if (!enr) {
-          return NextResponse.json({ success: false, error: 'Bạn chưa tham gia lớp này' }, { status: 403 });
-        }
+      if (cls.teacher_id !== auth.userId && !enr) {
+        return NextResponse.json({ success: false, error: 'Bạn chưa tham gia lớp này' }, { status: 403 });
       }
     }
 
@@ -66,8 +66,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       currentUserId: auth?.userId ?? null,
     });
 
+    const cacheControl =
+      !auth && scope === 'global'
+        ? 'public, max-age=10, s-maxage=20, stale-while-revalidate=60'
+        : 'private, no-store';
+
     return NextResponse.json(result, {
-      headers: { 'Cache-Control': 'private, no-store' },
+      headers: { 'Cache-Control': cacheControl },
     });
   } catch (err) {
     return safeErrorResponse(err, 'Không tải được bảng xếp hạng Arena');

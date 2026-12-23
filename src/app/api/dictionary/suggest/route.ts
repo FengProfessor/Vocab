@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
 import { getClientIp } from '@/lib/api-security';
-import { assertScrapeQuota, QUOTA } from '@/lib/anti-scrape';
+import { assertScrapeQuota, checkLocalRamBurstQuota, QUOTA } from '@/lib/anti-scrape';
 import { getInMemWordList, getSmartSuggestionsFromRAM } from '@/lib/dict-trie-engine';
 
 // Gợi ý từ từ global_dictionary khi user đang gõ (autocomplete)
@@ -26,8 +26,12 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   }
 
   const ip = getClientIp(req);
-  const denied = await assertScrapeQuota(`suggest:${ip}`, QUOTA.dictSuggest);
-  if (denied) return denied;
+  const quotaKey = `suggest:${ip}`;
+  const withinLocalBurst = checkLocalRamBurstQuota(quotaKey, 240);
+  if (!withinLocalBurst) {
+    const denied = await assertScrapeQuota(quotaKey, QUOTA.dictSuggest);
+    if (denied) return denied;
+  }
 
   // Tier 1: In-Memory RAM Smart Search (Prefix 0.005ms + Fuzzy Typo-Tolerance <30ms)
   await getInMemWordList(250);
@@ -50,7 +54,11 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     );
   }
 
-  // Tier 2: DB Fallback
+  // Tier 2: DB Fallback — enforce distributed Upstash multi-window quota if skipped on fast path
+  if (withinLocalBurst) {
+    const denied = await assertScrapeQuota(quotaKey, QUOTA.dictSuggest);
+    if (denied) return denied;
+  }
   const supabase = createServiceClient();
   const pattern = escapeLikePattern(q) + '%';
 

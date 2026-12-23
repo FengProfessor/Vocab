@@ -13,7 +13,7 @@ import {
   Keyboard,
   ListFilter,
 } from 'lucide-react';
-import { validateClozeAnswer, saveListeningAttempt, getListeningAttempt } from '@/lib/listening';
+import { validateClozeAnswer, saveListeningAttempt, getListeningAttempt } from '@/lib/listening-utils';
 import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
 import { InteractiveClozeText } from '@/components/vocab/InteractiveClozeText';
 import type { ClozeItem } from '@/types/listening';

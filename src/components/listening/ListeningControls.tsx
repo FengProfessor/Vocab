@@ -11,7 +11,7 @@ import {
   Languages,
   Clock,
 } from 'lucide-react';
-import { formatTime } from '@/lib/listening';
+import { formatTime } from '@/lib/listening-utils';
 import type { SubtitleDisplayMode } from '@/types/listening';
 
 export interface ListeningControlsProps {

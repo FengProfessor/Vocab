@@ -31,10 +31,10 @@ import { GuestSaveExamModal } from '@/components/toeic/GuestSaveExamModal';
 import { useToeicExamSession } from '@/hooks/useToeicExamSession';
 
 import catalogIndexRaw from '@/data/toeic/toeic-catalog-index.json';
-import {
-  getToeicClientClusterForQuestion,
-  type ToeicCatalogIndex,
-  type ToeicFilterMode,
+import { getToeicClientClusterForQuestion } from '@/lib/toeic-cluster-utils';
+import type {
+  ToeicCatalogIndex,
+  ToeicFilterMode,
 } from '@/lib/toeic-test-loader';
 import {
   getAnsweredQuestionIds,
@@ -318,29 +318,7 @@ function ToeicExamRoomInner() {
           }
         }
       } catch (err) {
-        console.warn('[ToeicExam] Failed to load sanitized questions via API, attempting dynamic fallback:', err);
-        try {
-          const { loadAnyToeicTest, loadToeicPartPractice, stripSensitiveToeicData } = await import('@/lib/toeic-test-loader');
-          let fallback: ToeicUnifiedQuestion[] = [];
-          if (isPartPractice && partNum) {
-            const answeredIds = getAnsweredQuestionIds(partNum);
-            const mistakes = getMistakeQuestionIds(partNum);
-            fallback = loadToeicPartPractice(partNum, targetTestId, limitNum, true, {
-              filterMode,
-              excludedIds: answeredIds,
-              mistakeIds: mistakes,
-            });
-          } else {
-            fallback = loadAnyToeicTest(decodedExamId);
-          }
-          if (!isCancelled && fallback.length > 0) {
-            setQuestions(stripSensitiveToeicData(fallback));
-            setIsLoadingQuestions(false);
-            return;
-          }
-        } catch (dynErr) {
-          console.error('[ToeicExam] Dynamic import fallback failed:', dynErr);
-        }
+        console.warn('[ToeicExam] Failed to load sanitized questions via API:', err);
       }
 
       if (!isCancelled) {

@@ -28,13 +28,21 @@ const csp = [
 const nextConfig: NextConfig = {
   // Docker/Hetzner: image gọn, chỉ copy .next/standalone + static
   output: 'standalone',
+  serverExternalPackages: [
+    'adm-zip',
+    'cheerio',
+    'docx',
+    'exceljs',
+    '@vitalets/google-translate-api',
+    '@mudbill/duckduckgo-images-api',
+  ],
   outputFileTracingIncludes: {
     '/api/**': [
       './node_modules/google-auth-library/node_modules/gaxios/**/*',
       './node_modules/gcp-metadata/node_modules/gaxios/**/*',
     ],
     '/api/toeic/**': ['./src/data/toeic/datasets/**/*'],
-    '/api/vstep/**': ['./src/data/vstep/**/*.json'],
+    '/api/vstep/**': ['./src/data/vstep/*.json', './src/data/vstep/!(discovery)/**/*.json'],
     '/api/grammar': ['./scripts/grammar-gen/out/*.json'],
     '/api/grammar/**': ['./scripts/grammar-gen/out/*.json'],
   },
@@ -55,6 +63,8 @@ const nextConfig: NextConfig = {
       './agent/**/*',
       './.chrome-bot-profiles/**/*',
       './docs/vnu-bac-3/**/*',
+      './src/data/vstep/discovery/**/*',
+      './src/data/vocab/catalog-tree-exported.json',
       './*.mp4',
       './*.webm',
       './*.log',
@@ -64,12 +74,11 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: configDir,
   },
-  // Tree-shake icon/chart/date barrels → giảm JS initial
+  // Tree-shake icon/chart barrels → giảm JS initial
   experimental: {
     optimizePackageImports: [
       'lucide-react',
       'recharts',
-      'date-fns',
       '@supabase/supabase-js',
     ],
   },

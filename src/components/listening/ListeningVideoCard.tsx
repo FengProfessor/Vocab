@@ -25,7 +25,7 @@ import {
   getTopicBadgeColor,
   getCefrBadgeStyle,
   getTopicDisplayName,
-} from '@/lib/listening';
+} from '@/lib/listening-utils';
 import type {
   ListeningVideoIndexItem,
   ListeningAttempt,

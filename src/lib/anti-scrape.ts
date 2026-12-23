@@ -79,6 +79,39 @@ export const QUOTA = {
   ] as QuotaWindow[],
 } as const;
 
+const LOCAL_RAM_BURST_MAX_KEYS = 5_000;
+const LOCAL_RAM_BURST_WINDOW_MS = 60_000;
+const localRamBurstBuckets = new Map<string, { count: number; resetAt: number }>();
+
+/**
+ * Fast-path 0ms RAM burst gate dành riêng cho phản hồi đọc 100% từ RAM/cache nội bộ
+ * (không chạm Postgres/AI/external API). Khi vượt ngưỡng burst cục bộ hoặc khi RAM miss,
+ * caller bắt buộc gọi assertScrapeQuota (Upstash Redis multi-window) như bình thường.
+ */
+export function checkLocalRamBurstQuota(keyBase: string, limitPerMin: number): boolean {
+  const now = Date.now();
+  const existing = localRamBurstBuckets.get(keyBase);
+  if (!existing || now >= existing.resetAt) {
+    if (localRamBurstBuckets.size >= LOCAL_RAM_BURST_MAX_KEYS) {
+      for (const [k, v] of localRamBurstBuckets) {
+        if (now >= v.resetAt) localRamBurstBuckets.delete(k);
+        if (localRamBurstBuckets.size < LOCAL_RAM_BURST_MAX_KEYS - 512) break;
+      }
+      if (localRamBurstBuckets.size >= LOCAL_RAM_BURST_MAX_KEYS) {
+        const oldest = localRamBurstBuckets.keys().next().value;
+        if (oldest !== undefined) localRamBurstBuckets.delete(oldest);
+      }
+    }
+    localRamBurstBuckets.set(keyBase, { count: 1, resetAt: now + LOCAL_RAM_BURST_WINDOW_MS });
+    return true;
+  }
+  if (existing.count >= limitPerMin) {
+    return false;
+  }
+  existing.count += 1;
+  return true;
+}
+
 /**
  * Chạy song song các cửa sổ quota (Promise.all giảm 2-3x độ trễ mạng).
  * Trả 429 NextResponse nếu vượt; null = OK.

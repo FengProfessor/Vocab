@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createServiceClient, isTransientDbError } from '@/lib/supabase-server';
 import { getClientIp } from '@/lib/api-security';
 import { cacheGet, cacheSet } from '@/lib/ttl-cache';
-import { assertScrapeQuota, QUOTA } from '@/lib/anti-scrape';
+import { assertScrapeQuota, checkLocalRamBurstQuota, QUOTA } from '@/lib/anti-scrape';
 import { getInMemWordList, fuzzySuggestFromRAM } from '@/lib/dict-trie-engine';
 import {
   getCollocationVocabEntry,
@@ -566,8 +566,12 @@ export async function GET(req: Request) {
   const fallbackTranslate = fallbackMode === 'translate';
 
   const ip = getClientIp(req);
-  const denied = await assertScrapeQuota(`dict-lookup:${ip}`, QUOTA.dictLookup);
-  if (denied) return denied;
+  const quotaKey = `dict-lookup:${ip}`;
+  const withinLocalBurst = checkLocalRamBurstQuota(quotaKey, 180);
+  if (!withinLocalBurst) {
+    const denied = await assertScrapeQuota(quotaKey, QUOTA.dictLookup);
+    if (denied) return denied;
+  }
 
   const cacheKey = `dict-lookup:${word}`;
   const cached200 = cacheGet<CachedPayload>(cacheKey);
@@ -599,6 +603,11 @@ export async function GET(req: Request) {
       status: 404,
       headers: { 'X-Lookup-Cache': 'HIT' },
     });
+  }
+
+  if (withinLocalBurst) {
+    const denied = await assertScrapeQuota(quotaKey, QUOTA.dictLookup);
+    if (denied) return denied;
   }
 
   const structuralKeys = getLookupCandidateKeys(word);
