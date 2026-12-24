@@ -1,0 +1,646 @@
+{
+  "datasetId": "intl-part5-syntax-c1",
+  "version": "1.0.0",
+  "questions": [
+    {
+      "id": "intl-p5-g2-01",
+      "testId": "intl-topic-bank",
+      "questionNumber": 33,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "prep-conjunctions",
+      "lessonIds": ["toeic-grammar-03-prepositions-conjunctions"],
+      "etsDomain": "general-business",
+      "cefrBand": "B2",
+      "prompt": "------- the sharp rise in raw material costs during the second quarter, Norwell Logistics maintained its projected operating margin.",
+      "options": [
+        {"key": "A", "text": "Although"},
+        {"key": "B", "text": "Despite"},
+        {"key": "C", "text": "Even though"},
+        {"key": "D", "text": "Whereas"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Mặc dù chi phí nguyên liệu thô tăng mạnh trong quý II, Norwell Logistics vẫn duy trì biên lợi nhuận hoạt động dự kiến. Sau chỗ trống là cụm danh từ ('the sharp rise...'), không có động từ chia thì -> chọn giới từ nhượng bộ 'Despite'. (A), (C), (D) đều là liên từ nối mệnh đề."
+    },
+    {
+      "id": "intl-p5-g2-02",
+      "testId": "intl-topic-bank",
+      "questionNumber": 34,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "prep-conjunctions",
+      "lessonIds": ["toeic-grammar-03-prepositions-conjunctions"],
+      "etsDomain": "corporate-development",
+      "cefrBand": "C1",
+      "prompt": "------- the executive board admires the ambition of the merger proposal, it has deferred a final vote until the audit concludes.",
+      "options": [
+        {"key": "A", "text": "In spite of"},
+        {"key": "B", "text": "Despite"},
+        {"key": "C", "text": "Much as"},
+        {"key": "D", "text": "Because of"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Dù ban điều hành rất đánh giá cao tham vọng của đề xuất sáp nhập, họ vẫn hoãn bỏ phiếu cuối cùng đến khi kiểm toán kết thúc. Cấu trúc C1 'Much as + S + V' (= Although) đứng trước mệnh đề hoàn chỉnh. (A), (B), (D) là giới từ."
+    },
+    {
+      "id": "intl-p5-g2-03",
+      "testId": "intl-topic-bank",
+      "questionNumber": 35,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "prep-conjunctions",
+      "lessonIds": ["toeic-grammar-03-prepositions-conjunctions"],
+      "etsDomain": "offices",
+      "cefrBand": "B2",
+      "prompt": "All visitors must wear a visible security badge ------- their scheduled tour of the research headquarters in Osaka.",
+      "options": [
+        {"key": "A", "text": "during"},
+        {"key": "B", "text": "while"},
+        {"key": "C", "text": "when"},
+        {"key": "D", "text": "whenever"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Tất cả khách tham quan phải đeo thẻ an ninh dễ thấy trong suốt chuyến tham quan trụ sở nghiên cứu tại Osaka. Theo sau là cụm danh từ ('their scheduled tour...') -> dùng giới từ 'during'."
+    },
+    {
+      "id": "intl-p5-g2-04",
+      "testId": "intl-topic-bank",
+      "questionNumber": 36,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "prep-conjunctions",
+      "lessonIds": ["toeic-grammar-03-prepositions-conjunctions"],
+      "etsDomain": "travel",
+      "cefrBand": "B2",
+      "prompt": "Passengers traveling to Zurich can expect complimentary Wi-Fi access ------- the entire duration of the long-haul flight.",
+      "options": [
+        {"key": "A", "text": "while"},
+        {"key": "B", "text": "once"},
+        {"key": "C", "text": "as soon as"},
+        {"key": "D", "text": "throughout"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Hành khách bay tới Zurich được sử dụng Wi-Fi miễn phí xuyên suốt thời gian chuyến bay đường dài. Sau chỗ trống là cụm danh từ ('the entire duration...') -> chọn giới từ 'throughout'."
+    },
+    {
+      "id": "intl-p5-g2-05",
+      "testId": "intl-topic-bank",
+      "questionNumber": 37,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "prep-conjunctions",
+      "lessonIds": ["toeic-grammar-03-prepositions-conjunctions"],
+      "etsDomain": "finance-budgeting",
+      "cefrBand": "B2",
+      "prompt": "------- the revised travel reimbursement policy takes effect on April 1, all meal receipts must be uploaded within five business days.",
+      "options": [
+        {"key": "A", "text": "Once"},
+        {"key": "B", "text": "During"},
+        {"key": "C", "text": "Prior to"},
+        {"key": "D", "text": "Following"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Một khi chính sách hoàn công tác phí sửa đổi có hiệu lực vào ngày 1/4, mọi hóa đơn ăn uống phải được tải lên trong 5 ngày làm việc. Phía sau là mệnh đề S+V ('policy takes effect') -> chọn liên từ 'Once'."
+    },
+    {
+      "id": "intl-p5-g2-06",
+      "testId": "intl-topic-bank",
+      "questionNumber": 38,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "prep-conjunctions",
+      "lessonIds": ["toeic-grammar-03-prepositions-conjunctions"],
+      "etsDomain": "manufacturing",
+      "cefrBand": "B2",
+      "prompt": "Production at the Monterrey assembly plant was temporarily halted ------- an unexpected power outage affecting the industrial park.",
+      "options": [
+        {"key": "A", "text": "because"},
+        {"key": "B", "text": "since"},
+        {"key": "C", "text": "now that"},
+        {"key": "D", "text": "owing to"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Sản xuất tại nhà máy Monterrey tạm dừng do sự cố mất điện đột xuất ảnh hưởng toàn khu công nghiệp. Bẫy phân từ 'affecting' chỉ bổ nghĩa cho 'outage', không phải động từ chính -> chọn cụm giới từ 'owing to'."
+    },
+    {
+      "id": "intl-p5-g2-07",
+      "testId": "intl-topic-bank",
+      "questionNumber": 39,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "prep-conjunctions",
+      "lessonIds": ["toeic-grammar-03-prepositions-conjunctions"],
+      "etsDomain": "technical-areas",
+      "cefrBand": "B2",
+      "prompt": "------- the cloud migration is complete, regional sales teams can access real-time inventory metrics from any mobile device.",
+      "options": [
+        {"key": "A", "text": "Due to"},
+        {"key": "B", "text": "Now that"},
+        {"key": "C", "text": "Because of"},
+        {"key": "D", "text": "In addition to"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Giờ đây khi việc chuyển đổi đám mây đã hoàn tất, các đội bán hàng khu vực có thể truy cập tồn kho theo thời gian thực. Theo sau là mệnh đề hoàn chỉnh ('the cloud migration is complete') -> chọn liên từ 'Now that'."
+    },
+    {
+      "id": "intl-p5-g2-08",
+      "testId": "intl-topic-bank",
+      "questionNumber": 40,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "prep-conjunctions",
+      "lessonIds": ["toeic-grammar-03-prepositions-conjunctions"],
+      "etsDomain": "purchasing",
+      "cefrBand": "B2",
+      "prompt": "Supplier invoices will be processed automatically on the fifteenth of each month ------- written notice of a billing dispute is received beforehand.",
+      "options": [
+        {"key": "A", "text": "as long as"},
+        {"key": "B", "text": "in case of"},
+        {"key": "C", "text": "unless"},
+        {"key": "D", "text": "without"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Hóa đơn nhà cung cấp sẽ tự động thanh toán vào ngày 15 hằng tháng trừ khi có thông báo bằng văn bản về tranh chấp cước phí trước đó. Phía sau là mệnh đề -> liên từ điều kiện phủ định 'unless'."
+    },
+    {
+      "id": "intl-p5-g2-09",
+      "testId": "intl-topic-bank",
+      "questionNumber": 41,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "participles-relatives",
+      "lessonIds": ["toeic-grammar-04-participles-reduced-clauses"],
+      "etsDomain": "personnel",
+      "cefrBand": "B2",
+      "prompt": "Ms. Delgado will interview every candidate ------- portfolio demonstrates measurable experience in cross-border supply chain management.",
+      "options": [
+        {"key": "A", "text": "who"},
+        {"key": "B", "text": "whom"},
+        {"key": "C", "text": "whose"},
+        {"key": "D", "text": "which"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Bà Delgado sẽ phỏng vấn mọi ứng viên có hồ sơ năng lực chứng minh kinh nghiệm quản lý chuỗi cung ứng xuyên biên giới. Giữa danh từ 'candidate' và danh từ không mạo từ 'portfolio' cần đại từ quan hệ sở hữu 'whose'."
+    },
+    {
+      "id": "intl-p5-g2-10",
+      "testId": "intl-topic-bank",
+      "questionNumber": 42,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "participles-relatives",
+      "lessonIds": ["toeic-grammar-04-participles-reduced-clauses"],
+      "etsDomain": "corporate-property",
+      "cefrBand": "B2",
+      "prompt": "The lease agreement specifies the exact conditions under ------- a commercial tenant may sublet unused office space.",
+      "options": [
+        {"key": "A", "text": "which"},
+        {"key": "B", "text": "that"},
+        {"key": "C", "text": "whom"},
+        {"key": "D", "text": "whose"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Hợp đồng thuê quy định rõ các điều kiện mà theo đó khách thuê thương mại được cho thuê lại diện tích văn phòng trống. Sau giới từ 'under' thay thế cho danh từ chỉ vật 'conditions' -> bắt buộc dùng 'which' ('that' cấm đứng sau giới từ)."
+    },
+    {
+      "id": "intl-p5-g2-11",
+      "testId": "intl-topic-bank",
+      "questionNumber": 43,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "participles-relatives",
+      "lessonIds": ["toeic-grammar-04-participles-reduced-clauses"],
+      "etsDomain": "health",
+      "cefrBand": "C1",
+      "prompt": "Dr. Okafor will address the keynote session alongside two orthopedic specialists with ------- she collaborated on the clinical trial.",
+      "options": [
+        {"key": "A", "text": "who"},
+        {"key": "B", "text": "which"},
+        {"key": "C", "text": "whose"},
+        {"key": "D", "text": "whom"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Tiến sĩ Okafor sẽ phát biểu tại phiên chính cùng hai chuyên gia chỉnh hình mà bà đã hợp tác trong thử nghiệm lâm sàng. Sau giới từ 'with' thay cho danh từ chỉ người -> bắt buộc dùng 'whom'."
+    },
+    {
+      "id": "intl-p5-g2-12",
+      "testId": "intl-topic-bank",
+      "questionNumber": 44,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "participles-relatives",
+      "lessonIds": ["toeic-grammar-04-participles-reduced-clauses"],
+      "etsDomain": "entertainment",
+      "cefrBand": "C1",
+      "prompt": "The film festival attracted more than 400 independent directors, most of ------- submitted debut documentaries this year.",
+      "options": [
+        {"key": "A", "text": "them"},
+        {"key": "B", "text": "whom"},
+        {"key": "C", "text": "who"},
+        {"key": "D", "text": "which"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Liên hoan phim thu hút hơn 400 đạo diễn độc lập, phần lớn trong số họ gửi phim tài liệu đầu tay năm nay. Hai mệnh đề nối bằng dấu phẩy không có 'and' -> cần đại từ quan hệ sau 'most of' chỉ người là 'whom' ('them' gây lỗi comma splice)."
+    },
+    {
+      "id": "intl-p5-g2-13",
+      "testId": "intl-topic-bank",
+      "questionNumber": 45,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "participles-relatives",
+      "lessonIds": ["toeic-grammar-04-participles-reduced-clauses"],
+      "etsDomain": "corporate-development",
+      "cefrBand": "C1",
+      "prompt": "The engineering division unveiled five prototype batteries, two of ------- can recharge to 80 percent capacity in under twelve minutes.",
+      "options": [
+        {"key": "A", "text": "which"},
+        {"key": "B", "text": "them"},
+        {"key": "C", "text": "whose"},
+        {"key": "D", "text": "what"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Bộ phận kỹ thuật công bố năm mẫu pin thử nghiệm, hai trong số đó sạc tới 80% trong chưa đầy 12 phút. Cấu trúc lượng từ + mệnh đề quan hệ cho vật ('batteries') sau dấu phẩy: 'two of which'."
+    },
+    {
+      "id": "intl-p5-g2-14",
+      "testId": "intl-topic-bank",
+      "questionNumber": 46,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "participles-relatives",
+      "lessonIds": ["toeic-grammar-04-participles-reduced-clauses"],
+      "etsDomain": "personnel",
+      "cefrBand": "B2",
+      "prompt": "Anyone ------- to participate in the leadership mentoring program must submit a manager endorsement by Friday afternoon.",
+      "options": [
+        {"key": "A", "text": "wish"},
+        {"key": "B", "text": "wished"},
+        {"key": "C", "text": "wishes"},
+        {"key": "D", "text": "wishing"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Bất kỳ ai mong muốn tham gia chương trình cố vấn lãnh đạo phải nộp xác nhận của quản lý trước chiều thứ Sáu. Rút gọn mệnh đề quan hệ chủ động ('Anyone who wishes to...' -> 'Anyone wishing to...')."
+    },
+    {
+      "id": "intl-p5-g2-15",
+      "testId": "intl-topic-bank",
+      "questionNumber": 47,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "participles-relatives",
+      "lessonIds": ["toeic-grammar-04-participles-reduced-clauses"],
+      "etsDomain": "purchasing",
+      "cefrBand": "B2",
+      "prompt": "All replacement packages ------- after 3:00 P.M. local time will be scheduled for next-day courier dispatch.",
+      "options": [
+        {"key": "A", "text": "shipping"},
+        {"key": "B", "text": "are shipped"},
+        {"key": "C", "text": "shipped"},
+        {"key": "D", "text": "to ship"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Tất cả các kiện hàng thay thế được gửi sau 3:00 chiều giờ địa phương sẽ được điều phối chuyển phát vào ngày hôm sau. Rút gọn mệnh đề quan hệ bị động ('packages [which are] shipped...')."
+    },
+    {
+      "id": "intl-p5-g2-16",
+      "testId": "intl-topic-bank",
+      "questionNumber": 48,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "participles-relatives",
+      "lessonIds": ["toeic-grammar-04-participles-reduced-clauses"],
+      "etsDomain": "dining-out",
+      "cefrBand": "C1",
+      "prompt": "------- the quarterly guest feedback surveys carefully, the bistro owner decided to expand the vegetarian lunch menu.",
+      "options": [
+        {"key": "A", "text": "Reviewed"},
+        {"key": "B", "text": "Having reviewed"},
+        {"key": "C", "text": "Being reviewed"},
+        {"key": "D", "text": "Review"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Sau khi xem xét kỹ các khảo sát phản hồi của thực khách, chủ nhà hàng quyết định mở rộng thực đơn trưa chay. Mệnh đề phân từ chủ động hoàn thành 'Having reviewed' có cùng chủ ngữ 'the bistro owner' và tân ngữ 'surveys'."
+    },
+    {
+      "id": "intl-p5-g2-17",
+      "testId": "intl-topic-bank",
+      "questionNumber": 49,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "inversion-subjunctive",
+      "lessonIds": ["toeic-grammar-07-inversion-subjunctive-ellipsis"],
+      "etsDomain": "travel",
+      "cefrBand": "C1",
+      "prompt": "------- you require wheelchair assistance upon arrival at Terminal 2, please notify our ground staff at least 24 hours in advance.",
+      "options": [
+        {"key": "A", "text": "Should"},
+        {"key": "B", "text": "Had"},
+        {"key": "C", "text": "Were"},
+        {"key": "D", "text": "Would"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Nếu quý khách cần hỗ trợ xe lăn khi tới Nhà ga số 2, vui lòng báo nhân viên mặt đất trước ít nhất 24 giờ. Đảo ngữ điều kiện loại 1: 'Should + S + V_bare, please + V_bare'."
+    },
+    {
+      "id": "intl-p5-g2-18",
+      "testId": "intl-topic-bank",
+      "questionNumber": 50,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "inversion-subjunctive",
+      "lessonIds": ["toeic-grammar-07-inversion-subjunctive-ellipsis"],
+      "etsDomain": "finance-budgeting",
+      "cefrBand": "C1",
+      "prompt": "------- the central bank to raise benchmark interest rates again, mortgage refinancing demand would likely contract sharply.",
+      "options": [
+        {"key": "A", "text": "Should"},
+        {"key": "B", "text": "Had"},
+        {"key": "C", "text": "If"},
+        {"key": "D", "text": "Were"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Nếu ngân hàng trung ương tiếp tục tăng lãi suất cơ bản, nhu cầu tái cấp vốn thế chấp sẽ giảm mạnh. Đảo ngữ điều kiện loại 2 đi với 'to V': 'Were + S + to V, S + would + V_bare'."
+    },
+    {
+      "id": "intl-p5-g2-19",
+      "testId": "intl-topic-bank",
+      "questionNumber": 51,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "inversion-subjunctive",
+      "lessonIds": ["toeic-grammar-07-inversion-subjunctive-ellipsis"],
+      "etsDomain": "manufacturing",
+      "cefrBand": "C1",
+      "prompt": "------- the quality-control team detected the defective seal earlier, the entire production batch would not have been recalled.",
+      "options": [
+        {"key": "A", "text": "Should"},
+        {"key": "B", "text": "Had"},
+        {"key": "C", "text": "Were"},
+        {"key": "D", "text": "Unless"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Giá như đội kiểm định phát hiện mối niêm phong lỗi sớm hơn, toàn bộ lô sản xuất đã không bị thu hồi. Đảo ngữ điều kiện loại 3: 'Had + S + V3/ed (detected), S + would (not) have + V3'."
+    },
+    {
+      "id": "intl-p5-g2-20",
+      "testId": "intl-topic-bank",
+      "questionNumber": 52,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "inversion-subjunctive",
+      "lessonIds": ["toeic-grammar-07-inversion-subjunctive-ellipsis"],
+      "etsDomain": "health",
+      "cefrBand": "B2",
+      "prompt": "Hospital safety protocols make it imperative that every laboratory technician ------- protective goggles while handling volatile solvents.",
+      "options": [
+        {"key": "A", "text": "wears"},
+        {"key": "B", "text": "wore"},
+        {"key": "C", "text": "wear"},
+        {"key": "D", "text": "wearing"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Quy trình an toàn bệnh viện bắt buộc mọi kỹ thuật viên phòng xét nghiệm phải đeo kính bảo hộ khi tiếp xúc dung môi dễ bay hơi. Thức giả định mệnh lệnh: 'imperative that + S + V_bare (wear)'."
+    },
+    {
+      "id": "intl-p5-g2-21",
+      "testId": "intl-topic-bank",
+      "questionNumber": 53,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "inversion-subjunctive",
+      "lessonIds": ["toeic-grammar-07-inversion-subjunctive-ellipsis"],
+      "etsDomain": "corporate-property",
+      "cefrBand": "C1",
+      "prompt": "The updated zoning regulation stipulates that all exterior renovations ------- approved by the historic preservation committee prior to construction.",
+      "options": [
+        {"key": "A", "text": "be"},
+        {"key": "B", "text": "are"},
+        {"key": "C", "text": "were"},
+        {"key": "D", "text": "being"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Quy định quy hoạch mới quy định mọi hạng mục cải tạo mặt ngoài phải được ủy ban bảo tồn phê duyệt trước khi thi công. Thức giả định bị động sau 'stipulate that + S + be + V3/ed'."
+    },
+    {
+      "id": "intl-p5-g2-22",
+      "testId": "intl-topic-bank",
+      "questionNumber": 54,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "inversion-subjunctive",
+      "lessonIds": ["toeic-grammar-07-inversion-subjunctive-ellipsis"],
+      "etsDomain": "general-business",
+      "cefrBand": "B2",
+      "prompt": "During yesterday's compliance briefing, the general counsel strongly recommended that the regional branch ------- its vendor screening checklist.",
+      "options": [
+        {"key": "A", "text": "revised"},
+        {"key": "B", "text": "revise"},
+        {"key": "C", "text": "revises"},
+        {"key": "D", "text": "revising"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Trong buổi họp tuân thủ hôm qua, cố vấn pháp lý khuyến nghị chi nhánh khu vực sửa đổi danh mục rà soát nhà cung cấp. Sau 'recommended that + S (số ít)', động từ luôn giữ nguyên mẫu không chia 'revise'."
+    },
+    {
+      "id": "intl-p5-g2-23",
+      "testId": "intl-topic-bank",
+      "questionNumber": 55,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "inversion-subjunctive",
+      "lessonIds": ["toeic-grammar-07-inversion-subjunctive-ellipsis"],
+      "etsDomain": "technical-areas",
+      "cefrBand": "B2",
+      "prompt": "Although ------- for small retail businesses, the new accounting platform scales effortlessly for multi-branch enterprises.",
+      "options": [
+        {"key": "A", "text": "designing"},
+        {"key": "B", "text": "designs"},
+        {"key": "C", "text": "design"},
+        {"key": "D", "text": "designed"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Dù được thiết kế cho doanh nghiệp bán lẻ nhỏ, nền tảng kế toán mới vẫn mở rộng mượt mà cho tập đoàn đa chi nhánh. Rút gọn mệnh đề trạng ngữ bị động: 'Although [it was] designed...'."
+    },
+    {
+      "id": "intl-p5-g2-24",
+      "testId": "intl-topic-bank",
+      "questionNumber": 56,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "inversion-subjunctive",
+      "lessonIds": ["toeic-grammar-07-inversion-subjunctive-ellipsis"],
+      "etsDomain": "offices",
+      "cefrBand": "B2",
+      "prompt": "While ------- the annual industry conference in Singapore, Mr. Tanaka met with three prospective software distributors.",
+      "options": [
+        {"key": "A", "text": "attendance"},
+        {"key": "B", "text": "attended"},
+        {"key": "C", "text": "attending"},
+        {"key": "D", "text": "attends"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Trong khi tham dự hội nghị thường niên tại Singapore, ông Tanaka đã gặp gỡ ba nhà phân phối phần mềm tiềm năng. Rút gọn mệnh đề trạng ngữ chủ động: 'While [he was] attending + tân ngữ'."
+    },
+    {
+      "id": "intl-p5-g2-25",
+      "testId": "intl-topic-bank",
+      "questionNumber": 57,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-participle-preps",
+      "lessonIds": ["toeic-grammar-08-participles-quasi-prepositions"],
+      "etsDomain": "travel",
+      "cefrBand": "C1",
+      "prompt": "------- any unforeseen air-traffic restrictions, the inaugural cargo flight to Frankfurt will depart promptly at 6:00 A.M.",
+      "options": [
+        {"key": "A", "text": "Barring"},
+        {"key": "B", "text": "Unless"},
+        {"key": "C", "text": "Provided"},
+        {"key": "D", "text": "Assuming"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Trừ khi có bất kỳ hạn chế không lưu bất ngờ nào, chuyến bay chở hàng đầu tiên đi Frankfurt sẽ khởi hành đúng 6:00 sáng. Giới từ phân từ C1 'Barring + cụm danh từ' (= Except for / Unless there are). (B), (C), (D) đều đòi hỏi mệnh đề S+V."
+    },
+    {
+      "id": "intl-p5-g2-26",
+      "testId": "intl-topic-bank",
+      "questionNumber": 58,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-participle-preps",
+      "lessonIds": ["toeic-grammar-08-participles-quasi-prepositions"],
+      "etsDomain": "finance-budgeting",
+      "cefrBand": "C1",
+      "prompt": "------- the recent currency fluctuations in emerging markets, the export division exceeded its third-quarter profit target by 9 percent.",
+      "options": [
+        {"key": "A", "text": "Even though"},
+        {"key": "B", "text": "Notwithstanding"},
+        {"key": "C", "text": "Whereas"},
+        {"key": "D", "text": "Provided that"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Bất chấp những biến động tỷ giá gần đây tại các thị trường mới nổi, mảng xuất khẩu vẫn vượt 9% mục tiêu lợi nhuận quý III. Giới từ C1 'Notwithstanding + cụm danh từ' (= Despite). (A), (C), (D) là liên từ nối mệnh đề."
+    },
+    {
+      "id": "intl-p5-g2-27",
+      "testId": "intl-topic-bank",
+      "questionNumber": 59,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-participle-preps",
+      "lessonIds": ["toeic-grammar-08-participles-quasi-prepositions"],
+      "etsDomain": "corporate-development",
+      "cefrBand": "C1",
+      "prompt": "------- the complexity of cross-border regulatory approvals, legal counsel advises allowing six months before announcing the acquisition.",
+      "options": [
+        {"key": "A", "text": "Seeing"},
+        {"key": "B", "text": "Suppose"},
+        {"key": "C", "text": "Given"},
+        {"key": "D", "text": "So that"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Xét đến mức độ phức tạp của thủ tục phê duyệt pháp lý xuyên biên giới, luật sư khuyên nên dự trù sáu tháng trước khi công bố thương vụ mua lại. Giới từ phân từ 'Given + cụm danh từ' (xét đến / căn cứ vào)."
+    },
+    {
+      "id": "intl-p5-g2-28",
+      "testId": "intl-topic-bank",
+      "questionNumber": 60,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-participle-preps",
+      "lessonIds": ["toeic-grammar-08-participles-quasi-prepositions"],
+      "etsDomain": "corporate-property",
+      "cefrBand": "C1",
+      "prompt": "Access to the east parking deck will remain restricted ------- the completion of structural concrete inspections.",
+      "options": [
+        {"key": "A", "text": "while"},
+        {"key": "B", "text": "once"},
+        {"key": "C", "text": "as soon as"},
+        {"key": "D", "text": "pending"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Lối vào khu đỗ xe cánh đông sẽ tiếp tục bị hạn chế trong khi chờ hoàn tất kiểm định kết cấu bê tông. Giới từ C1 'pending + cụm danh từ' (= until / while awaiting: trong khi chờ đợi)."
+    },
+    {
+      "id": "intl-p5-g2-29",
+      "testId": "intl-topic-bank",
+      "questionNumber": 61,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-participle-preps",
+      "lessonIds": ["toeic-grammar-08-participles-quasi-prepositions"],
+      "etsDomain": "purchasing",
+      "cefrBand": "C1",
+      "prompt": "Full reimbursement for damaged freight will be issued ------- the claimant submits photographic evidence within 48 hours of delivery.",
+      "options": [
+        {"key": "A", "text": "provided that"},
+        {"key": "B", "text": "barring"},
+        {"key": "C", "text": "in case of"},
+        {"key": "D", "text": "regardless of"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Khoản bồi hoàn toàn bộ cho kiện hàng hư hỏng sẽ được chi trả miễn là bên khiếu nại nộp ảnh chụp bằng chứng trong vòng 48 giờ kể từ khi giao hàng. Sau chỗ trống là mệnh đề S+V -> chọn liên từ điều kiện 'provided that' (miễn là)."
+    },
+    {
+      "id": "intl-p5-g2-30",
+      "testId": "intl-topic-bank",
+      "questionNumber": 62,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-participle-preps",
+      "lessonIds": ["toeic-grammar-08-participles-quasi-prepositions"],
+      "etsDomain": "personnel",
+      "cefrBand": "C1",
+      "prompt": "All inquiries ------- executive relocation allowances should be directed to the Global Mobility Coordinator in Geneva.",
+      "options": [
+        {"key": "A", "text": "concerned"},
+        {"key": "B", "text": "concerning"},
+        {"key": "C", "text": "concern"},
+        {"key": "D", "text": "concerns"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Mọi thắc mắc liên quan đến phụ cấp thuyên chuyển lãnh đạo cần gửi trực tiếp đến Điều phối viên Di chuyển Toàn cầu tại Geneva. Giới từ phân từ 'concerning' (= regarding / about: liên quan đến) bổ nghĩa cho 'inquiries'."
+    },
+    {
+      "id": "intl-p5-g2-31",
+      "testId": "intl-topic-bank",
+      "questionNumber": 63,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-participle-preps",
+      "lessonIds": ["toeic-grammar-08-participles-quasi-prepositions"],
+      "etsDomain": "technical-areas",
+      "cefrBand": "C1",
+      "prompt": "No sooner had the patch been deployed ------- system latency dropped by 40 percent across all European edge nodes.",
+      "options": [
+        {"key": "A", "text": "when"},
+        {"key": "B", "text": "that"},
+        {"key": "C", "text": "than"},
+        {"key": "D", "text": "then"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Ngay sau khi bản vá vừa được triển khai thì độ trễ hệ thống giảm 40% trên toàn bộ các nút mạng châu Âu. Cặp cấu trúc đảo ngữ tương quan chuẩn C1: 'No sooner + had + S + V3 + than + S + V2' (không dùng 'when' hay 'then')."
+    },
+    {
+      "id": "intl-p5-g2-32",
+      "testId": "intl-topic-bank",
+      "questionNumber": 64,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-participle-preps",
+      "lessonIds": ["toeic-grammar-08-participles-quasi-prepositions"],
+      "etsDomain": "general-business",
+      "cefrBand": "C1",
+      "prompt": "The more thoroughly the bid team documents past client outcomes, ------- its chances of winning municipal infrastructure tenders.",
+      "options": [
+        {"key": "A", "text": "higher"},
+        {"key": "B", "text": "highest"},
+        {"key": "C", "text": "the highest"},
+        {"key": "D", "text": "the higher"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Đội dự thầu càng lập hồ sơ kết quả khách hàng trước đây kỹ lưỡng bao nhiêu thì cơ hội trúng các gói thầu hạ tầng đô thị càng cao bấy nhiêu. Cấu trúc so sánh kép song hành: 'The + so sánh hơn..., the + so sánh hơn...' ('the higher')."
+    }
+  ]
+}

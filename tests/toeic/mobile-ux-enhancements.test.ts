@@ -12,11 +12,11 @@ export async function runMobileUxEnhancementTests(runner: TestRunner) {
   runner.describe('Mobile UX & Dynamic Statistics Verification Suite', () => {
 
     // ── 1. Dynamic Numbers & Catalog Integrity ──
-    runner.it('MUX-1: Catalog index reflects exact authentic question count (23,175) and full tests count (81)', () => {
+    runner.it('MUX-1: Catalog index reflects exact authentic question count (23,437) and full tests count (82)', () => {
       const catalog = catalogIndexRaw as any;
-      expect(catalog.totalQuestions).toBe(23175);
-      expect(catalog.totalFullTests).toBe(81);
-      expect(catalog.fullTests.length).toBe(81);
+      expect(catalog.totalQuestions).toBe(23437);
+      expect(catalog.totalFullTests).toBe(82);
+      expect(catalog.fullTests.length).toBe(82);
 
       const count200q = catalog.fullTests.filter((t: any) => t.questionCount === 200).length;
       expect(count200q).toBe(68);

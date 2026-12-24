@@ -138,6 +138,11 @@ export interface ToeicUnifiedQuestion {
   explanationVi?: string;
   transcript?: string;
   clusterId?: string;
+  topicSlug?: string;
+  topicSlugs?: string[];
+  etsDomain?: string;
+  cefrBand?: string;
+  lessonIds?: string[];
 }
 
 /**

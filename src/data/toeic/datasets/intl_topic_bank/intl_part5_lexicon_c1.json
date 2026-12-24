@@ -1,0 +1,486 @@
+{
+  "datasetId": "intl-part5-lexicon-c1",
+  "version": "1.0.0",
+  "questions": [
+    {
+      "id": "intl-p5-lex-01",
+      "testId": "intl-topic-bank",
+      "questionNumber": 65,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-polysemy",
+      "lessonIds": ["toeic-grammar-09-c1-polysemy-traps"],
+      "etsDomain": "technical-areas",
+      "cefrBand": "C1",
+      "prompt": "The engineering team released an emergency patch overnight to ------- the authentication vulnerability affecting enterprise accounts.",
+      "options": [
+        {"key": "A", "text": "conclude"},
+        {"key": "B", "text": "address"},
+        {"key": "C", "text": "postpone"},
+        {"key": "D", "text": "compile"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Đội ngũ kỹ thuật đã phát hành bản vá khẩn cấp qua đêm để giải quyết lỗ hổng xác thực ảnh hưởng tài khoản doanh nghiệp. Từ đa nghĩa C1: động từ 'address' = giải quyết/xử lý (vấn đề, lỗ hổng). Loại trừ: (A) kết thúc; (C) trì hoãn; (D) biên soạn."
+    },
+    {
+      "id": "intl-p5-lex-02",
+      "testId": "intl-topic-bank",
+      "questionNumber": 66,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-polysemy",
+      "lessonIds": ["toeic-grammar-09-c1-polysemy-traps"],
+      "etsDomain": "general-business",
+      "cefrBand": "C1",
+      "prompt": "Because the revised zoning report was unavailable before the vote, the board agreed to ------- the expansion proposal until next quarter.",
+      "options": [
+        {"key": "A", "text": "endorse"},
+        {"key": "B", "text": "circulate"},
+        {"key": "C", "text": "table"},
+        {"key": "D", "text": "finalize"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Vì báo cáo quy hoạch sửa đổi chưa có trước cuộc bỏ phiếu, hội đồng quản trị đồng ý tạm gác đề xuất mở rộng sang quý sau. Từ đa nghĩa C1 chuẩn Anh-Mỹ (ETS): 'table a proposal' = gác lại / hoãn thảo luận. Loại trừ: (A) tán thành; (B) lưu hành; (D) chốt."
+    },
+    {
+      "id": "intl-p5-lex-03",
+      "testId": "intl-topic-bank",
+      "questionNumber": 67,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-polysemy",
+      "lessonIds": ["toeic-grammar-09-c1-polysemy-traps"],
+      "etsDomain": "offices",
+      "cefrBand": "C1",
+      "prompt": "After Ms. Tanaka formally moved to adopt the updated bylaws, Mr. Alvarez immediately stood to ------- the motion so that voting could proceed.",
+      "options": [
+        {"key": "A", "text": "second"},
+        {"key": "B", "text": "repeal"},
+        {"key": "C", "text": "adjourn"},
+        {"key": "D", "text": "decline"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Sau khi bà Tanaka chính thức kiến nghị thông qua điều lệ mới, ông Alvarez lập tức đứng lên tán thành kiến nghị để tiến hành biểu quyết. Đa nghĩa C1 nghị sự họp: động từ 'second (a motion)' = tán thành / ủng hộ chính thức một kiến nghị."
+    },
+    {
+      "id": "intl-p5-lex-04",
+      "testId": "intl-topic-bank",
+      "questionNumber": 68,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-polysemy",
+      "lessonIds": ["toeic-grammar-09-c1-polysemy-traps"],
+      "etsDomain": "finance-budgeting",
+      "cefrBand": "C1",
+      "prompt": "Long-term municipal bonds issued by the regional authority are projected to ------- an annual return of approximately 4.8 percent.",
+      "options": [
+        {"key": "A", "text": "incur"},
+        {"key": "B", "text": "deduct"},
+        {"key": "C", "text": "waive"},
+        {"key": "D", "text": "yield"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Trái phiếu đô thị dài hạn được dự báo sinh lời hằng năm khoảng 4,8%. Đa nghĩa tài chính C1: 'yield (a return / profit)' = sinh lời / mang lại lợi suất. Loại trừ: (A) gánh chịu nợ/phí; (B) khấu trừ; (C) miễn phí."
+    },
+    {
+      "id": "intl-p5-lex-05",
+      "testId": "intl-topic-bank",
+      "questionNumber": 69,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-polysemy",
+      "lessonIds": ["toeic-grammar-09-c1-polysemy-traps"],
+      "etsDomain": "manufacturing",
+      "cefrBand": "C1",
+      "prompt": "All contractors entering the cleanroom facility are strictly required to ------- the revised sanitation protocols posted at the entrance.",
+      "options": [
+        {"key": "A", "text": "inspect"},
+        {"key": "B", "text": "observe"},
+        {"key": "C", "text": "overlook"},
+        {"key": "D", "text": "forecast"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Mọi nhà thầu vào khu phòng sạch bắt buộc tuân thủ nghiêm ngặt quy trình vệ sinh sửa đổi ở lối vào. Đa nghĩa C1: 'observe (rules/protocols/laws)' = tuân thủ, chấp hành (= comply with)."
+    },
+    {
+      "id": "intl-p5-lex-06",
+      "testId": "intl-topic-bank",
+      "questionNumber": 70,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-polysemy",
+      "lessonIds": ["toeic-grammar-09-c1-polysemy-traps"],
+      "etsDomain": "dining-out",
+      "cefrBand": "C1",
+      "prompt": "The newly renovated grand ballroom can comfortably ------- up to 450 banquet guests while maintaining wheelchair-accessible aisles.",
+      "options": [
+        {"key": "A", "text": "allocate"},
+        {"key": "B", "text": "nominate"},
+        {"key": "C", "text": "accommodate"},
+        {"key": "D", "text": "designate"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Đại sảnh tiệc mới cải tạo có thể chứa thoải mái tối đa 450 khách dự tiệc trong khi vẫn đảm bảo lối đi cho xe lăn. 'accommodate' = có sức chứa / đáp ứng nhu cầu đặc biệt."
+    },
+    {
+      "id": "intl-p5-lex-07",
+      "testId": "intl-topic-bank",
+      "questionNumber": 71,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-polysemy",
+      "lessonIds": ["toeic-grammar-09-c1-polysemy-traps"],
+      "etsDomain": "purchasing",
+      "cefrBand": "C1",
+      "prompt": "Under the standard freight agreement, the supplier shall ------- all transit insurance costs until the shipment arrives at the destination port.",
+      "options": [
+        {"key": "A", "text": "bear"},
+        {"key": "B", "text": "spare"},
+        {"key": "C", "text": "lease"},
+        {"key": "D", "text": "quote"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Theo thỏa thuận vận tải chuẩn, nhà cung cấp sẽ chịu toàn bộ chi phí bảo hiểm quá cảnh cho đến khi lô hàng cập cảng đích. Đa nghĩa hợp đồng C1: 'bear (costs/expenses/responsibility)' = gánh chịu chi phí/trách nhiệm."
+    },
+    {
+      "id": "intl-p5-lex-08",
+      "testId": "intl-topic-bank",
+      "questionNumber": 72,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "c1-polysemy",
+      "lessonIds": ["toeic-grammar-09-c1-polysemy-traps"],
+      "etsDomain": "corporate-development",
+      "cefrBand": "C1",
+      "prompt": "Although the executive committee rejected the initial merger terms, it remains willing to ------- a revised offer from the consortium.",
+      "options": [
+        {"key": "A", "text": "impose"},
+        {"key": "B", "text": "dispatch"},
+        {"key": "C", "text": "retrieve"},
+        {"key": "D", "text": "entertain"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Dù ủy ban điều hành từ chối điều khoản sáp nhập ban đầu, họ vẫn sẵn sàng cân nhắc đề nghị sửa đổi từ liên danh. Đa nghĩa C1: 'entertain (an offer/proposal/idea)' = cân nhắc, xem xét nghiêm túc."
+    },
+    {
+      "id": "intl-p5-lex-09",
+      "testId": "intl-topic-bank",
+      "questionNumber": 73,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "travel",
+      "cefrBand": "C1",
+      "prompt": "Due to severe winter storms across the Midwest, the airline agreed to ------- all change fees for affected domestic itineraries.",
+      "options": [
+        {"key": "A", "text": "forfeit"},
+        {"key": "B", "text": "waive"},
+        {"key": "C", "text": "exempt"},
+        {"key": "D", "text": "refrain"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Do bão tuyết nghiêm trọng khắp vùng Trung Tây, hãng bay đồng ý miễn toàn bộ phí đổi vé cho hành trình nội địa bị ảnh hưởng. Phân biệt từ gần nghĩa: 'waive + fee/requirement' = miễn phí/yêu cầu; 'forfeit' = bị tịch thu/mất cọc; 'exempt sb from' = miễn cho ai; 'refrain from' = kiềm chế."
+    },
+    {
+      "id": "intl-p5-lex-10",
+      "testId": "intl-topic-bank",
+      "questionNumber": 74,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "general-business",
+      "cefrBand": "C1",
+      "prompt": "Attendees who cancel their conference registration after November 15 will ------- their nonrefundable deposit under the event policy.",
+      "options": [
+        {"key": "A", "text": "waive"},
+        {"key": "B", "text": "exempt"},
+        {"key": "C", "text": "forfeit"},
+        {"key": "D", "text": "refrain"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Người tham dự hủy đăng ký hội nghị sau ngày 15/11 sẽ mất tiền đặt cọc không hoàn lại. 'forfeit a deposit' = mất tiền đặt cọc / quyền lợi do quá hạn hoặc vi phạm điều khoản."
+    },
+    {
+      "id": "intl-p5-lex-11",
+      "testId": "intl-topic-bank",
+      "questionNumber": 75,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "personnel",
+      "cefrBand": "C1",
+      "prompt": "The accounting department will ------- employees for eligible travel expenses once itemized receipts have been submitted and verified.",
+      "options": [
+        {"key": "A", "text": "reimburse"},
+        {"key": "B", "text": "compensate"},
+        {"key": "C", "text": "refund"},
+        {"key": "D", "text": "remit"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Phòng kế toán sẽ hoàn trả công tác phí hợp lệ cho nhân viên sau khi hóa đơn chi tiết được nộp và xác minh. 'reimburse someone for expenses' = hoàn trả chi phí đã ứng trước."
+    },
+    {
+      "id": "intl-p5-lex-12",
+      "testId": "intl-topic-bank",
+      "questionNumber": 76,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "finance-budgeting",
+      "cefrBand": "C1",
+      "prompt": "Please ------- the remaining balance of $3,450 via wire transfer within thirty calendar days of the invoice date.",
+      "options": [
+        {"key": "A", "text": "refund"},
+        {"key": "B", "text": "reimburse"},
+        {"key": "C", "text": "compensate"},
+        {"key": "D", "text": "remit"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Vui lòng chuyển trả số dư còn lại 3.450 USD qua điện chuyển khoản trong 30 ngày kể từ ngày xuất hóa đơn. 'remit payment/balance' = chuyển tiền thanh toán hóa đơn."
+    },
+    {
+      "id": "intl-p5-lex-13",
+      "testId": "intl-topic-bank",
+      "questionNumber": 77,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "corporate-property",
+      "cefrBand": "C1",
+      "prompt": "The facilities director promised to ------- all tenants of the revised elevator maintenance schedule at least 48 hours in advance.",
+      "options": [
+        {"key": "A", "text": "appraise"},
+        {"key": "B", "text": "apprise"},
+        {"key": "C", "text": "ascertain"},
+        {"key": "D", "text": "allocate"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Giám đốc tòa nhà cam kết thông báo chính thức cho mọi khách thuê về lịch bảo trì thang máy sửa đổi trước ít nhất 48 giờ. Bẫy từ gần âm C1: 'apprise someone of something' = thông báo cho ai; 'appraise' = thẩm định giá."
+    },
+    {
+      "id": "intl-p5-lex-14",
+      "testId": "intl-topic-bank",
+      "questionNumber": 78,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "health",
+      "cefrBand": "C1",
+      "prompt": "Before approving the new supplier, the clinic conducted an internal audit to ------- whether the medical devices met national safety guidelines.",
+      "options": [
+        {"key": "A", "text": "appraise"},
+        {"key": "B", "text": "apprise"},
+        {"key": "C", "text": "ascertain"},
+        {"key": "D", "text": "authorize"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Trước khi duyệt nhà cung cấp mới, phòng khám tiến hành kiểm toán nội bộ để xác minh chắc chắn liệu thiết bị y tế có đạt chuẩn an toàn quốc gia không. 'ascertain whether/that' = tìm hiểu, xác minh chắc chắn."
+    },
+    {
+      "id": "intl-p5-lex-15",
+      "testId": "intl-topic-bank",
+      "questionNumber": 79,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "personnel",
+      "cefrBand": "C1",
+      "prompt": "Harbor Logistics offers an executive compensation package that is fully ------- with each candidate's industry experience and leadership record.",
+      "options": [
+        {"key": "A", "text": "commensurate"},
+        {"key": "B", "text": "compatible"},
+        {"key": "C", "text": "complimentary"},
+        {"key": "D", "text": "conditional"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Harbor Logistics đề xuất gói lương thưởng cấp điều hành hoàn toàn tương xứng với kinh nghiệm ngành và hồ sơ lãnh đạo của ứng viên. Collocation C1: 'commensurate with' = tương xứng với."
+    },
+    {
+      "id": "intl-p5-lex-16",
+      "testId": "intl-topic-bank",
+      "questionNumber": 80,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "manufacturing",
+      "cefrBand": "C1",
+      "prompt": "Following last year's recall, the automaker implemented ------- quality-control inspections across every regional assembly plant.",
+      "options": [
+        {"key": "A", "text": "strenuous"},
+        {"key": "B", "text": "tentative"},
+        {"key": "C", "text": "redundant"},
+        {"key": "D", "text": "stringent"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Sau đợt thu hồi năm ngoái, hãng xe triển khai quy trình kiểm định chất lượng nghiêm ngặt tại toàn bộ nhà máy khu vực. 'stringent (standards/inspections/regulations)' = nghiêm ngặt; 'strenuous' = tốn sức thể lực."
+    },
+    {
+      "id": "intl-p5-lex-17",
+      "testId": "intl-topic-bank",
+      "questionNumber": 81,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "finance-budgeting",
+      "cefrBand": "C1",
+      "prompt": "External auditors confirmed that all quarterly financial disclosures were prepared fully ------- international accounting standards.",
+      "options": [
+        {"key": "A", "text": "in favor of"},
+        {"key": "B", "text": "in compliance with"},
+        {"key": "C", "text": "in exchange for"},
+        {"key": "D", "text": "in contrast to"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Kiểm toán độc lập xác nhận mọi báo cáo công bố tài chính quý đều được lập tuân thủ đầy đủ chuẩn mực kế toán quốc tế. Cụm cố định: 'in compliance with' = tuân thủ theo."
+    },
+    {
+      "id": "intl-p5-lex-18",
+      "testId": "intl-topic-bank",
+      "questionNumber": 82,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "personnel",
+      "cefrBand": "C1",
+      "prompt": "Requests to carry over more than five unused vacation days into the next fiscal year may be approved solely ------- the department head.",
+      "options": [
+        {"key": "A", "text": "in lieu of"},
+        {"key": "B", "text": "on behalf of"},
+        {"key": "C", "text": "at the discretion of"},
+        {"key": "D", "text": "in the event of"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Yêu cầu chuyển quá 5 ngày phép tồn sang năm tài chính kế tiếp chỉ được duyệt tùy theo quyết định của trưởng bộ phận. Cụm C1: 'at the discretion of' = theo quyền quyết định tùy nghi của."
+    },
+    {
+      "id": "intl-p5-lex-19",
+      "testId": "intl-topic-bank",
+      "questionNumber": 83,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "entertainment",
+      "cefrBand": "B2",
+      "prompt": "Please note that concert start times and guest performer lineups are ------- without prior notice due to broadcast scheduling.",
+      "options": [
+        {"key": "A", "text": "subject to change"},
+        {"key": "B", "text": "liable to expire"},
+        {"key": "C", "text": "eligible for credit"},
+        {"key": "D", "text": "bound by contract"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Lưu ý giờ diễn hòa nhạc và danh sách nghệ sĩ khách mời có thể thay đổi không báo trước do lịch phát sóng. Cụm cố định: 'be subject to change (without prior notice)'."
+    },
+    {
+      "id": "intl-p5-lex-20",
+      "testId": "intl-topic-bank",
+      "questionNumber": 84,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "technical-areas",
+      "cefrBand": "B2",
+      "prompt": "Cybersecurity staff are required to rotate administrative access credentials and review server intrusion logs -------.",
+      "options": [
+        {"key": "A", "text": "by no means"},
+        {"key": "B", "text": "in rare cases"},
+        {"key": "C", "text": "at short notice"},
+        {"key": "D", "text": "on a regular basis"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Nhân viên an ninh mạng phải luân phiên mật khẩu quản trị và rà soát nhật ký xâm nhập máy chủ một cách định kỳ. Cụm trạng ngữ cố định: 'on a regular basis' (= regularly)."
+    },
+    {
+      "id": "intl-p5-lex-21",
+      "testId": "intl-topic-bank",
+      "questionNumber": 85,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "corporate-development",
+      "cefrBand": "C1",
+      "prompt": "------- the recent surge in raw semiconductor prices, the product team decided to renegotiate multi-year supply commitments.",
+      "options": [
+        {"key": "A", "text": "In spite of"},
+        {"key": "B", "text": "In light of"},
+        {"key": "C", "text": "On account"},
+        {"key": "D", "text": "Prior to"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Xét đến đợt tăng vọt gần đây của giá bán dẫn thô, đội sản phẩm quyết định đàm phán lại cam kết cung ứng nhiều năm. Cụm giới từ C1: 'In light of' = xét đến / dựa trên tình hình mới. ('On account' sai vì thiếu 'of')."
+    },
+    {
+      "id": "intl-p5-lex-22",
+      "testId": "intl-topic-bank",
+      "questionNumber": 86,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "travel",
+      "cefrBand": "C1",
+      "prompt": "Event organizers drafted a comprehensive ------- to reroute conference shuttles in case flooding closes the coastal highway.",
+      "options": [
+        {"key": "A", "text": "annual forecast"},
+        {"key": "B", "text": "market appraisal"},
+        {"key": "C", "text": "contingency plan"},
+        {"key": "D", "text": "loyalty program"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Ban tổ chức sự kiện lập kế hoạch dự phòng toàn diện nhằm đổi tuyến xe đưa đón hội nghị phòng khi ngập lụt đóng cao tốc ven biển. Collocation C1: 'contingency plan' = kế hoạch dự phòng."
+    },
+    {
+      "id": "intl-p5-lex-23",
+      "testId": "intl-topic-bank",
+      "questionNumber": 87,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "offices",
+      "cefrBand": "C1",
+      "prompt": "Under the partnership charter, dissolving a regional subsidiary requires the ------- of all seven voting board members.",
+      "options": [
+        {"key": "A", "text": "unanimous approval"},
+        {"key": "B", "text": "casual agreement"},
+        {"key": "C", "text": "preliminary notice"},
+        {"key": "D", "text": "manual override"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Theo điều lệ hợp danh, việc giải thể công ty con khu vực đòi hỏi sự chấp thuận nhất trí của toàn bộ 7 thành viên hội đồng quản trị. Collocation C1: 'unanimous approval' = sự phê duyệt nhất trí 100%."
+    },
+    {
+      "id": "intl-p5-lex-24",
+      "testId": "intl-topic-bank",
+      "questionNumber": 88,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "executive-collocations",
+      "lessonIds": ["toeic-grammar-10-executive-collocations-idioms"],
+      "etsDomain": "general-business",
+      "cefrBand": "C1",
+      "prompt": "Following three rounds of constructive negotiation, both firms signed a ------- licensing agreement expanding distribution across Southeast Asia.",
+      "options": [
+        {"key": "A", "text": "strictly confidential"},
+        {"key": "B", "text": "socially responsible"},
+        {"key": "C", "text": "financially insolvent"},
+        {"key": "D", "text": "mutually beneficial"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Sau ba vòng đàm phán tích cực, hai công ty ký thỏa thuận cấp phép đôi bên cùng có lợi để mở rộng phân phối khắp Đông Nam Á. Collocation C1: 'mutually beneficial (agreement/partnership)'."
+    }
+  ]
+}

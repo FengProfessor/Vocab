@@ -33,7 +33,7 @@ export async function runCopyrightWhitelabelTests(runner: TestRunner): Promise<v
       const study4Badges = badges.filter((b) => b.toUpperCase().includes('STUDY4'));
       expect(study4Badges.length).toBe(0);
 
-      const non200Tests = catalog.fullTests.filter((t) => t.questionCount < 200);
+      const non200Tests = catalog.fullTests.filter((t) => t.source === 'study4' && t.questionCount < 200);
       expect(non200Tests.length).toBe(13);
       for (const t of non200Tests) {
         expect(t.badge?.startsWith('ETS ')).toBe(true);

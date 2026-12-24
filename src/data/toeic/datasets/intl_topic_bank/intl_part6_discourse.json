@@ -1,0 +1,444 @@
+{
+  "datasetId": "intl-part6-discourse",
+  "version": "1.0.0",
+  "clusters": [
+    {
+      "clusterId": "intl-p6-cluster-01",
+      "etsDomain": "corporate-property",
+      "genre": "Internal Memo",
+      "passage": "MEMORANDUM\nTo: All Fourth-Floor Personnel, Westbridge Suites\nFrom: Elena Morales, Director of Corporate Real Estate\nDate: December 24, 2026\nSubject: Phased Renovation of Building B\n\nFollowing our recent lease renewal with the property owner, Westbridge Suites will modernize the HVAC, lighting, and acoustic systems in Building B during the first quarter of 2027. To ensure the contractor has unobstructed access, all workstations on the fourth floor ---(1)--- by Friday, January 15, so that demolition work can begin the following Monday.\n\nBecause the fifth-floor annex will not be ready for occupancy until January 29, affected teams have been assigned temporary seating in Building A. ---(2)---, IT staff will maintain full VPN and docking-station support in the temporary lounge so daily workflows remain uninterrupted.\n\nEmployees who need to host client briefings may reserve the glass conference rooms ---(3)--- to the main atrium on the ground level. ---(4)--- Please return your signed access form to Facilities by January 8 if you require an after-hours keycard for Building A.",
+      "passageTranslationVi": "THÔNG BÁO NỘI BỘ\nKính gửi: Toàn thể nhân sự tầng 4, Westbridge Suites\nTừ: Elena Morales, Giám đốc Bất động sản Doanh nghiệp\nNgày: 24 tháng 12 năm 2026\nChủ đề: Cải tạo theo giai đoạn Tòa nhà B\n\nTiếp theo việc gia hạn hợp đồng thuê với chủ tòa nhà, Westbridge Suites sẽ hiện đại hóa hệ thống HVAC, chiếu sáng và cách âm tại Tòa nhà B trong quý I/2027. Để đảm bảo nhà thầu có lối tiếp cận thông thoáng, toàn bộ chỗ ngồi làm việc trên tầng 4 ---(1)--- trước thứ Sáu, ngày 15 tháng 1, để công tác phá dỡ bắt đầu vào thứ Hai kế tiếp.\n\nVì khu phụ tầng 5 chưa sẵn sàng cho đến ngày 29 tháng 1, các nhóm bị ảnh hưởng được bố trí chỗ ngồi tạm tại Tòa nhà A. ---(2)---, đội CNTT sẽ duy trì đầy đủ hỗ trợ VPN và trạm kết nối tại khu nghỉ tạm để công việc hằng ngày không gián đoạn.\n\nNhân viên cần tiếp khách hàng có thể đặt các phòng họp kính ---(3)--- với sảnh chính tầng trệt. ---(4)--- Vui lòng nộp biểu mẫu quyền truy cập đã ký cho bộ phận Cơ sở vật chất trước ngày 8 tháng 1 nếu cần thẻ từ ngoài giờ cho Tòa nhà A.",
+      "questions": [
+        {
+          "id": "intl-p6-01",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion"],
+          "cefrBand": "B2",
+          "prompt": "Select the best option for blank ---(1)---.",
+          "options": [
+            {"key": "A", "text": "vacate"},
+            {"key": "B", "text": "have vacated"},
+            {"key": "C", "text": "will be vacated"},
+            {"key": "D", "text": "were being vacated"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Dựa vào ngày viết memo (24/12/2026) và mốc tương lai 'by Friday, January 15', hành động ở tương lai; chủ ngữ 'all workstations' (chỗ làm việc) chịu tác động bị động -> 'will be vacated' (sẽ được dọn trống)."
+        },
+        {
+          "id": "intl-p6-02",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-11-part6-discourse-cohesion"],
+          "cefrBand": "B2",
+          "prompt": "Select the best option for blank ---(2)---.",
+          "options": [
+            {"key": "A", "text": "In the meantime"},
+            {"key": "B", "text": "On the contrary"},
+            {"key": "C", "text": "Consequently"},
+            {"key": "D", "text": "Nevertheless"}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Câu trước nêu việc ngồi tạm tại Tòa nhà A trong lúc chờ khu tầng 5 hoàn thành; câu sau nêu hỗ trợ CNTT diễn ra song song trong khoảng chờ đó -> 'In the meantime' (trong thời gian chờ đợi)."
+        },
+        {
+          "id": "intl-p6-03",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion"],
+          "cefrBand": "C1",
+          "prompt": "Select the best option for blank ---(3)---.",
+          "options": [
+            {"key": "A", "text": "subsequent"},
+            {"key": "B", "text": "adjacent"},
+            {"key": "C", "text": "confidential"},
+            {"key": "D", "text": "eligible"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Sau chỗ trống có giới từ 'to' và địa điểm 'the main atrium' -> collocation không gian chuẩn C1 là 'adjacent to' (nằm liền kề / sát cạnh sảnh chính)."
+        },
+        {
+          "id": "intl-p6-04",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion", "toeic-grammar-11-part6-discourse-cohesion"],
+          "cefrBand": "C1",
+          "prompt": "Select the best sentence for blank ---(4)---.",
+          "options": [
+            {"key": "A", "text": "The contractor will also replace the lobby fountain during the summer holiday."},
+            {"key": "B", "text": "Parking permits for the underground garage will be renewed automatically next year."},
+            {"key": "C", "text": "Our company first moved into the downtown headquarters more than a decade ago."},
+            {"key": "D", "text": "These temporary arrangements are expected to remain in effect for approximately four weeks."}
+          ],
+          "correctAnswer": "D",
+          "explanationVi": "Khóa hai đầu (Dual-Anchor): 'These temporary arrangements' quy chiếu ngược lại việc ngồi tạm ở Tòa nhà A và đặt phòng họp tầng trệt, đồng thời dẫn sang việc đăng ký thẻ ra vào ngoài giờ ở câu kế tiếp."
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p6-cluster-02",
+      "etsDomain": "manufacturing",
+      "genre": "Maintenance Advisory",
+      "passage": "MAINTENANCE ADVISORY — KELLER PRECISION COMPONENTS\nNotice No.: MA-2026-48\nAffected Unit: Assembly Line 4, Automated Packaging Bay\nScheduled Window: Tuesday, December 29, 6:00 A.M. – 12:00 P.M.\n\nPlant Engineering will perform a mandatory firmware upgrade and optical-sensor calibration on Assembly Line 4 next Tuesday. Operations on Lines 1 through 3 will continue as normal to minimize any ---(1)--- to daily output targets.\n\nLast week, the optical scanners on Lines 1 through 3 ---(2)--- without incident, resulting in a 6 percent reduction in packaging defect rates. Our technicians anticipate comparable efficiency gains once Line 4 returns to full capacity.\n\nFloor supervisors must remove all pallet jacks and staged cartons from Bay 4 before 6:00 A.M. ---(3)---, the external vendor crew will be forced to postpone the shutdown window and assess a rescheduling fee. ---(4)--- Sign-off sheets verifying equipment lock-out status must be posted at the main control console.",
+      "passageTranslationVi": "THÔNG BÁO BẢO TRÌ — KELLER PRECISION COMPONENTS\nSố thông báo: MA-2026-48\nĐơn vị ảnh hưởng: Dây chuyền lắp ráp số 4, Khu đóng gói tự động\nKhung giờ: Thứ Ba, ngày 29 tháng 12, 6:00 sáng – 12:00 trưa\n\nBộ phận Kỹ thuật Nhà máy sẽ nâng cấp phần mềm điều khiển bắt buộc và hiệu chuẩn cảm biến quang học trên Dây chuyền 4 vào thứ Ba tới. Dây chuyền 1 đến 3 vẫn chạy bình thường nhằm giảm thiểu mọi ---(1)--- đối với chỉ tiêu sản lượng ngày.\n\nTuần trước, máy quét quang học trên Dây chuyền 1 đến 3 ---(2)--- suôn sẻ, giúp giảm 6% tỷ lệ lỗi đóng gói. Kỹ thuật viên dự kiến mức tăng hiệu suất tương tự khi Dây chuyền 4 chạy lại.\n\nGiám sát phân xưởng phải dời toàn bộ xe nâng tay và thùng hàng khỏi Khu 4 trước 6:00 sáng. ---(3)---, đội kỹ thuật nhà cung cấp sẽ buộc phải hoãn lịch ngừng máy và thu phí đổi lịch. ---(4)--- Biên bản ký xác nhận khóa an toàn thiết bị phải được niêm yết tại bảng điều khiển chính.",
+      "questions": [
+        {
+          "id": "intl-p6-05",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion"],
+          "cefrBand": "B2",
+          "prompt": "Select the best option for blank ---(1)---.",
+          "options": [
+            {"key": "A", "text": "disruption"},
+            {"key": "B", "text": "disrupt"},
+            {"key": "C", "text": "disruptive"},
+            {"key": "D", "text": "disruptively"}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Sau 'minimize any' và trước giới từ 'to' cần danh từ làm tân ngữ: 'minimize any disruption to daily output targets' (giảm thiểu sự gián đoạn đối với mục tiêu sản lượng)."
+        },
+        {
+          "id": "intl-p6-06",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion"],
+          "cefrBand": "B2",
+          "prompt": "Select the best option for blank ---(2)---.",
+          "options": [
+            {"key": "A", "text": "recalibrate"},
+            {"key": "B", "text": "were recalibrated"},
+            {"key": "C", "text": "will be recalibrated"},
+            {"key": "D", "text": "are recalibrating"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Trạng ngữ 'Last week' chỉ quá khứ đã kết thúc; chủ ngữ là vật 'the optical scanners' -> bị động quá khứ đơn 'were recalibrated'."
+        },
+        {
+          "id": "intl-p6-07",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-11-part6-discourse-cohesion"],
+          "cefrBand": "B2",
+          "prompt": "Select the best option for blank ---(3)---.",
+          "options": [
+            {"key": "A", "text": "Meanwhile"},
+            {"key": "B", "text": "Otherwise"},
+            {"key": "C", "text": "Accordingly"},
+            {"key": "D", "text": "For instance"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Câu trước nêu mệnh lệnh bắt buộc ('must remove... before 6:00 A.M.'), câu sau nêu hậu quả bất lợi nếu không thực hiện -> trạng từ điều kiện phủ định 'Otherwise' (nếu không thì)."
+        },
+        {
+          "id": "intl-p6-08",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion", "toeic-grammar-11-part6-discourse-cohesion"],
+          "cefrBand": "C1",
+          "prompt": "Select the best sentence for blank ---(4)---.",
+          "options": [
+            {"key": "A", "text": "Sales representatives will distribute product brochures at next month's trade show."},
+            {"key": "B", "text": "Employees may request unpaid leave through the online human resources portal."},
+            {"key": "C", "text": "Keller Precision Components plans to open a second warehouse in the southern region."},
+            {"key": "D", "text": "Such precautions also help prevent accidental start-ups during the calibration phase."}
+          ],
+          "correctAnswer": "D",
+          "explanationVi": "'Such precautions' nối ngược với việc dọn khu vực trước bảo trì, còn 'prevent accidental start-ups' khóa trực tiếp sang câu sau nói về 'equipment lock-out status' (khóa nguồn an toàn thiết bị)."
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p6-cluster-03",
+      "etsDomain": "finance-budgeting",
+      "genre": "Press Release",
+      "passage": "FOR IMMEDIATE RELEASE\nContact: Investor Relations, Harborview Logistics Group\nDate: December 24, 2026\n\nHarborview Logistics Group today announced its fourth-quarter capital allocation plan, confirming that the company will direct an additional $48 million toward electric delivery vans and automated charging depots. Over the past twelve months, capital investment ---(1)--- steadily toward zero-emission distribution hubs across three coastal regions. ---(2)--- Executives expect the expanded fleet to lower annual diesel expenditures by nearly $9 million starting in the second half of 2027.\n\nElevated fuel surcharges and port congestion fees weighed heavily on third-quarter operating margins. ---(3)---, the board of directors voted unanimously to maintain the quarterly cash dividend at $0.42 per share, underscoring confidence in the firm's underlying liquidity.\n\nA ---(4)--- financial outlook for the upcoming fiscal year will be published on January 18 ahead of the earnings call.",
+      "passageTranslationVi": "THÔNG CÁO BÁO CHÍ\nLiên hệ: Quan hệ Nhà đầu tư, Harborview Logistics Group\nNgày: 24 tháng 12 năm 2026\n\nHarborview Logistics Group hôm nay công bố kế hoạch phân bổ vốn quý IV, xác nhận chuyển thêm 48 triệu USD vào đội xe tải điện và trạm sạc tự động. Trong mười hai tháng qua, nguồn vốn đầu tư ---(1)--- đều đặn vào các trung tâm phân phối không phát thải ở ba vùng ven biển. ---(2)--- Ban lãnh đạo kỳ vọng đội xe mở rộng giúp giảm gần 9 triệu USD chi phí dầu diesel mỗi năm từ nửa cuối 2027.\n\nPhụ phí nhiên liệu cao và phí tắc nghẽn cảng đã đè nặng lên biên lợi nhuận quý III. ---(3)---, hội đồng quản trị vẫn bỏ phiếu nhất trí giữ nguyên cổ tức tiền mặt hằng quý ở mức 0,42 USD/cổ phiếu.\n\nBản triển vọng tài chính ---(4)--- cho năm tài chính tới sẽ được công bố ngày 18 tháng 1 trước cuộc họp báo cáo lợi nhuận.",
+      "questions": [
+        {
+          "id": "intl-p6-09",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion"],
+          "cefrBand": "B2",
+          "prompt": "Select the best option for blank ---(1)---.",
+          "options": [
+            {"key": "A", "text": "shifted"},
+            {"key": "B", "text": "has been shifted"},
+            {"key": "C", "text": "will shift"},
+            {"key": "D", "text": "had shifted"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Cụm 'Over the past twelve months' đòi hỏi Hiện tại hoàn thành; chủ ngữ 'capital investment' được doanh nghiệp dịch chuyển nên dùng bị động 'has been shifted'."
+        },
+        {
+          "id": "intl-p6-10",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion", "toeic-grammar-11-part6-discourse-cohesion"],
+          "cefrBand": "C1",
+          "prompt": "Select the best sentence for blank ---(2)---.",
+          "options": [
+            {"key": "A", "text": "The human resources department will host a career fair at the municipal auditorium."},
+            {"key": "B", "text": "Harborview's customer-service hotline will close early on December 31 for the holiday."},
+            {"key": "C", "text": "Several competing airlines have recently suspended seasonal routes to island destinations."},
+            {"key": "D", "text": "This strategic shift is designed to shield long-term operating costs from energy-price volatility."}
+          ],
+          "correctAnswer": "D",
+          "explanationVi": "'This strategic shift' quy chiếu ngược lại việc dịch chuyển vốn sang trạm không phát thải ở câu trước, và 'shield long-term operating costs' mở đường trực tiếp cho con số tiết kiệm 9 triệu USD dầu diesel ở câu sau."
+        },
+        {
+          "id": "intl-p6-11",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-11-part6-discourse-cohesion"],
+          "cefrBand": "C1",
+          "prompt": "Select the best option for blank ---(3)---.",
+          "options": [
+            {"key": "A", "text": "Consequently"},
+            {"key": "B", "text": "In the meantime"},
+            {"key": "C", "text": "Nevertheless"},
+            {"key": "D", "text": "Otherwise"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Câu trước nêu áp lực suy giảm biên lợi nhuận, câu sau lại giữ vững cổ tức tiền mặt -> quan hệ tương phản nhượng bộ 'Nevertheless' (tuy nhiên / bất chấp điều đó)."
+        },
+        {
+          "id": "intl-p6-12",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion"],
+          "cefrBand": "C1",
+          "prompt": "Select the best option for blank ---(4)---.",
+          "options": [
+            {"key": "A", "text": "preliminary"},
+            {"key": "B", "text": "reluctant"},
+            {"key": "C", "text": "vacant"},
+            {"key": "D", "text": "obsolete"}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Collocation tài chính: 'a preliminary financial outlook' (bản triển vọng tài chính sơ bộ) phát hành trước cuộc họp công bố kết quả chính thức."
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p6-cluster-04",
+      "etsDomain": "personnel",
+      "genre": "E-mail",
+      "passage": "From: Hannah Park (VP of People Operations)\nTo: All Full-Time Staff\nDate: December 24, 2026\nSubject: Year-End Performance Reviews & Hybrid-Work Stipend\n\nDear Colleagues,\n\nAs we conclude another productive year at Northstar Analytics, please review the updated timeline for annual evaluations and benefit enrollments. Starting January 1, full-time employees working on-site at least two days per week will become ---(1)--- for the expanded commuting stipend of $150 per month.\n\nOur payroll system closes for year-end reconciliation on January 6. ---(2)---, department heads must finalize all merit-increase recommendations and bonus tiers no later than January 4.\n\nPlease upload your completed self-assessment to the HR portal by December 31. Once your form is received, a thirty-minute feedback session ---(3)--- with your direct supervisor. ---(4)--- If you have questions about any scoring criterion, stop by the People Operations office during drop-in hours on Monday or Wednesday afternoon.",
+      "passageTranslationVi": "Từ: Hannah Park (Phó Chủ tịch Nhân sự)\nĐến: Toàn thể nhân viên chính thức\nNgày: 24 tháng 12 năm 2026\nChủ đề: Đánh giá hiệu suất cuối năm & Phụ cấp làm việc kết hợp\n\nThân gửi đồng nghiệp,\n\nKhi khép lại một năm hiệu quả tại Northstar Analytics, vui lòng xem lịch trình đánh giá thường niên và đăng ký phúc lợi. Từ ngày 1 tháng 1, nhân viên chính thức lên văn phòng ít nhất 2 ngày/tuần sẽ ---(1)--- nhận khoản phụ cấp đi lại mở rộng 150 USD/tháng.\n\nHệ thống tính lương khóa sổ đối soát cuối năm vào ngày 6 tháng 1. ---(2)---, các trưởng bộ phận phải chốt toàn bộ đề xuất tăng lương và mức thưởng chậm nhất ngày 4 tháng 1.\n\nVui lòng tải bản tự đánh giá lên cổng nhân sự trước 31/12. Ngay khi nhận được biểu mẫu, một buổi phản hồi 30 phút ---(3)--- với quản lý trực tiếp của bạn. ---(4)--- Nếu có thắc mắc về tiêu chí chấm điểm, hãy ghé văn phòng Nhân sự vào chiều thứ Hai hoặc thứ Tư.",
+      "questions": [
+        {
+          "id": "intl-p6-13",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion"],
+          "cefrBand": "B2",
+          "prompt": "Select the best option for blank ---(1)---.",
+          "options": [
+            {"key": "A", "text": "eligible"},
+            {"key": "B", "text": "eligibility"},
+            {"key": "C", "text": "eligibly"},
+            {"key": "D", "text": "ineligibility"}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Sau động từ liên kết 'become' và trước giới từ 'for' cần tính từ: 'become eligible for + phúc lợi' (đủ điều kiện hưởng)."
+        },
+        {
+          "id": "intl-p6-14",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-11-part6-discourse-cohesion"],
+          "cefrBand": "C1",
+          "prompt": "Select the best option for blank ---(2)---.",
+          "options": [
+            {"key": "A", "text": "On the contrary"},
+            {"key": "B", "text": "Nevertheless"},
+            {"key": "C", "text": "Accordingly"},
+            {"key": "D", "text": "In contrast"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Hệ thống lương đóng sổ ngày 6/1 nên trưởng bộ phận phải chốt đề xuất trước ngày 4/1 -> quan hệ hệ quả tương ứng 'Accordingly' (theo đó / vì vậy)."
+        },
+        {
+          "id": "intl-p6-15",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion"],
+          "cefrBand": "B2",
+          "prompt": "Select the best option for blank ---(3)---.",
+          "options": [
+            {"key": "A", "text": "schedules"},
+            {"key": "B", "text": "scheduled"},
+            {"key": "C", "text": "has scheduled"},
+            {"key": "D", "text": "will be scheduled"}
+          ],
+          "correctAnswer": "D",
+          "explanationVi": "Mệnh đề 'Once your form is received' (hiện tại đơn chỉ tương lai) kéo theo mệnh đề chính chia tương lai bị động 'will be scheduled' cho chủ ngữ 'a thirty-minute feedback session'."
+        },
+        {
+          "id": "intl-p6-16",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion", "toeic-grammar-11-part6-discourse-cohesion"],
+          "cefrBand": "C1",
+          "prompt": "Select the best sentence for blank ---(4)---.",
+          "options": [
+            {"key": "A", "text": "The cafeteria will introduce a revised lunch menu featuring seasonal produce."},
+            {"key": "B", "text": "These review conversations will follow a newly streamlined competency rubric."},
+            {"key": "C", "text": "New laptops are currently being distributed to incoming software interns."},
+            {"key": "D", "text": "Parking validations for visiting clients must be signed at the security desk."}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "'These review conversations' quy chiếu ngược lại 'a thirty-minute feedback session', còn 'competency rubric' (thang tiêu chí năng lực) nối trực tiếp sang 'any scoring criterion' ở câu sau."
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p6-cluster-05",
+      "etsDomain": "technical-areas",
+      "genre": "Customer Policy Update",
+      "passage": "MERIDIAN CLOUD SYSTEMS — SECURITY POLICY UPDATE\nEffective Date: March 31, 2027\nApplies To: All Enterprise API & Webhook Subscribers\n\nTo uphold modern data-protection standards, Meridian Cloud Systems conducts annual audits of every cryptographic protocol supported across our platform. Legacy TLS 1.1 endpoints no longer meet international encryption benchmarks. ---(1)---, Meridian Cloud Systems will retire all support for outdated transport protocols effective March 31, 2027.\n\nA comprehensive migration guide ---(2)--- to the Developer Documentation Portal earlier this week, complete with sample configuration snippets for every major runtime environment. Administrators are strongly encouraged to inspect their automated pipelines and confirm that each client library is fully ---(3)--- with TLS 1.3 and rotated bearer tokens. ---(4)--- Should any handshake error codes appear during validation, please submit the diagnostic log directly to our Platform Engineering desk.",
+      "passageTranslationVi": "MERIDIAN CLOUD SYSTEMS — CẬP NHẬT CHÍNH SÁCH BẢO MẬT\nNgày hiệu lực: 31 tháng 3 năm 2027\nÁp dụng cho: Toàn bộ thuê bao Enterprise API & Webhook\n\nĐể duy trì chuẩn bảo vệ dữ liệu hiện đại, Meridian Cloud Systems kiểm toán hằng năm mọi giao thức mã hóa trên nền tảng. Các điểm cuối TLS 1.1 cũ không còn đáp ứng chuẩn mã hóa quốc tế. ---(1)---, Meridian Cloud Systems sẽ ngừng hỗ trợ hoàn toàn các giao thức truyền tải lỗi thời từ ngày 31/3/2027.\n\nMột tài liệu hướng dẫn chuyển đổi chi tiết ---(2)--- lên Cổng Tài liệu Lập trình viên đầu tuần này, kèm đoạn cấu hình mẫu cho mọi môi trường chạy chính. Quản trị viên được khuyến nghị kiểm tra đường ống tự động và xác nhận từng thư viện khách hoàn toàn ---(3)--- với TLS 1.3. ---(4)--- Nếu xuất hiện mã lỗi kết nối trong lúc kiểm thử, vui lòng gửi nhật ký chẩn đoán cho bàn Kỹ thuật Nền tảng.",
+      "questions": [
+        {
+          "id": "intl-p6-17",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-11-part6-discourse-cohesion"],
+          "cefrBand": "B2",
+          "prompt": "Select the best option for blank ---(1)---.",
+          "options": [
+            {"key": "A", "text": "Consequently"},
+            {"key": "B", "text": "On the contrary"},
+            {"key": "C", "text": "Even so"},
+            {"key": "D", "text": "Meanwhile"}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Vì TLS 1.1 không còn đạt chuẩn bảo mật quốc tế nên hệ quả trực tiếp là công ty ngừng hỗ trợ từ 31/3/2027 -> chọn trạng từ chỉ kết quả 'Consequently' (do đó / hệ quả là)."
+        },
+        {
+          "id": "intl-p6-18",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion"],
+          "cefrBand": "B2",
+          "prompt": "Select the best option for blank ---(2)---.",
+          "options": [
+            {"key": "A", "text": "uploads"},
+            {"key": "B", "text": "was uploaded"},
+            {"key": "C", "text": "will upload"},
+            {"key": "D", "text": "is uploading"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Mốc thời gian đã qua 'earlier this week' (đầu tuần này) + chủ ngữ chỉ vật 'A comprehensive migration guide' -> bị động quá khứ đơn 'was uploaded'."
+        },
+        {
+          "id": "intl-p6-19",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion"],
+          "cefrBand": "B2",
+          "prompt": "Select the best option for blank ---(3)---.",
+          "options": [
+            {"key": "A", "text": "commensurate"},
+            {"key": "B", "text": "complimentary"},
+            {"key": "C", "text": "compatible"},
+            {"key": "D", "text": "confidential"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Ngữ cảnh kỹ thuật phần mềm đi với giới từ 'with TLS 1.3' -> 'compatible with' (tương thích với giao thức TLS 1.3)."
+        },
+        {
+          "id": "intl-p6-20",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion", "toeic-grammar-11-part6-discourse-cohesion"],
+          "cefrBand": "C1",
+          "prompt": "Select the best sentence for blank ---(4)---.",
+          "options": [
+            {"key": "A", "text": "A dedicated sandbox environment is available now so teams can validate their integrations safely before the cutoff."},
+            {"key": "B", "text": "Office supplies for the third-floor marketing team must be ordered through the central catalog."},
+            {"key": "C", "text": "Our annual summer picnic has been relocated to Riverside Park due to pavilion repairs."},
+            {"key": "D", "text": "Retail store cashiers should verify identification before processing merchandise returns."}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Câu A giới thiệu môi trường sandbox để 'validate their integrations safely before the cutoff', khớp hoàn hảo với câu ngay sau 'Should any handshake error codes appear during validation...'."
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p6-cluster-06",
+      "etsDomain": "purchasing",
+      "genre": "Public Notice",
+      "passage": "OAKRIDGE FINE FURNISHINGS — TRADE ACCOUNT SHIPPING POLICY\nUpdated: January 2027\n\nThank you for partnering with Oakridge Fine Furnishings for your commercial interior projects. Beginning February 1, complimentary white-glove freight delivery will apply automatically to all wholesale orders ---(1)--- $7,500 before tax.\n\nCustom upholstery orders placed during December ---(2)--- in chronological sequence at our North Carolina workshop and remain on track for late-January dispatch. ---(3)---, standard in-stock lighting fixtures continue to ship within two business days from our regional distribution centers.\n\n---(4)--- Claims submitted without signed delivery-receipt notations cannot be approved for carrier reimbursement.",
+      "passageTranslationVi": "OAKRIDGE FINE FURNISHINGS — CHÍNH SÁCH VẬN CHUYỂN TÀI KHOẢN ĐỐI TÁC\nCập nhật: Tháng 1 năm 2027\n\nCảm ơn quý đối tác đã đồng hành cùng Oakridge Fine Furnishings trong các dự án nội thất thương mại. Từ ngày 1 tháng 2, dịch vụ giao lắp đặt tận nơi miễn phí sẽ tự động áp dụng cho mọi đơn hàng sỉ ---(1)--- 7.500 USD trước thuế.\n\nCác đơn hàng bọc nệm đặt riêng trong tháng 12 hiện ---(2)--- theo đúng trình tự thời gian tại xưởng Bắc Carolina và vẫn bám sát lịch xuất xưởng cuối tháng 1. ---(3)---, các mẫu đèn trang trí có sẵn trong kho vẫn được giao trong vòng hai ngày làm việc từ trung tâm phân phối khu vực.\n\n---(4)--- Các khiếu nại gửi lên mà không có ghi chú ký xác nhận trên biên bản giao hàng sẽ không được duyệt bồi hoàn từ đơn vị vận chuyển.",
+      "questions": [
+        {
+          "id": "intl-p6-21",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion"],
+          "cefrBand": "B2",
+          "prompt": "Select the best option for blank ---(1)---.",
+          "options": [
+            {"key": "A", "text": "exceed"},
+            {"key": "B", "text": "exceeded"},
+            {"key": "C", "text": "exceeding"},
+            {"key": "D", "text": "excessively"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Rút gọn mệnh đề quan hệ chủ động bổ nghĩa cho 'all wholesale orders' ('orders [which exceed] $7,500' -> 'orders exceeding $7,500')."
+        },
+        {
+          "id": "intl-p6-22",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion"],
+          "cefrBand": "B2",
+          "prompt": "Select the best option for blank ---(2)---.",
+          "options": [
+            {"key": "A", "text": "are being assembled"},
+            {"key": "B", "text": "had assembled"},
+            {"key": "C", "text": "will assemble"},
+            {"key": "D", "text": "assemble"}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Mệnh đề sau dùng hiện tại đơn 'and remain on track for late-January dispatch', chứng tỏ các đơn đặt từ tháng 12 hiện đang được lắp ráp tại xưởng -> hiện tại tiếp diễn bị động 'are being assembled'."
+        },
+        {
+          "id": "intl-p6-23",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-11-part6-discourse-cohesion"],
+          "cefrBand": "C1",
+          "prompt": "Select the best option for blank ---(3)---.",
+          "options": [
+            {"key": "A", "text": "Therefore"},
+            {"key": "B", "text": "By contrast"},
+            {"key": "C", "text": "For example"},
+            {"key": "D", "text": "Otherwise"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Câu trước nói về hàng đặt đóng riêng ('Custom upholstery') xuất xưởng cuối tháng 1, trong khi câu sau đối lập sang hàng có sẵn ('standard in-stock lighting') giao ngay trong 2 ngày -> 'By contrast' (ngược lại)."
+        },
+        {
+          "id": "intl-p6-24",
+          "part": 6,
+          "topicSlug": "part6-cohesion",
+          "lessonIds": ["toeic-grammar-06-part6-text-completion", "toeic-grammar-11-part6-discourse-cohesion"],
+          "cefrBand": "C1",
+          "prompt": "Select the best sentence for blank ---(4)---.",
+          "options": [
+            {"key": "A", "text": "Our showroom in downtown Seattle will host an evening reception for local architects."},
+            {"key": "B", "text": "Fabric swatches may vary slightly in color depending on monitor brightness settings."},
+            {"key": "C", "text": "Upon delivery, please inspect every crate immediately and record any visible exterior damage on the bill of lading."},
+            {"key": "D", "text": "Seasonal clearance discounts cannot be combined with promotional gift certificates."}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Câu C hướng dẫn kiểm tra kiện hàng ngay khi nhận và ghi rõ hư hỏng lên biên bản giao nhận ('bill of lading'), nối trực tiếp sang câu cuối cảnh báo khiếu nại thiếu ghi chú trên biên bản giao hàng sẽ bị từ chối bồi hoàn."
+        }
+      ]
+    }
+  ]
+}

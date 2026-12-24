@@ -1,0 +1,526 @@
+{
+  "datasetId": "intl-part7-chats-insertion",
+  "version": "1.0.0",
+  "clusters": [
+    {
+      "clusterId": "intl-p7-chat-01",
+      "etsDomain": "manufacturing",
+      "genre": "Online chat chain (Slack)",
+      "passage": "#line-4-logistics (Slack)\n\nHannah Cho [9:14 A.M.]\nMorning, everyone. Quick heads-up: the ERP dashboard still shows Shipment #SM-884—the 400 precision stepper motors from Osaka—as \"On Hold at Port.\" Do we have an ETA? Line 4 is burning through inventory fast.\n\nDavid Kowalski [9:16 A.M.]\nI just got off the phone with our customs broker, Pacific Freight. The commercial invoice had a mismatched tariff code on two line items, so customs flagged the container. I'm updating the paperwork with the supplier right now, and if I resubmit before noon, it should clear inspection tonight.\n\nRavi Patel [9:18 A.M.]\nI checked the racks on the floor five minutes ago. We only have 90 motors left, which covers half a shift tomorrow—maybe until 2:00 P.M. at the latest. If the shipment clears tonight, does that mean it'll be at our loading dock Thursday morning?\n\nDavid Kowalski [9:19 A.M.]\nThat's the optimistic version. Truck dispatch from the port usually takes an extra day when containers are pulled for secondary review.\n\nClaire Bennett [9:22 A.M.]\nOh, that's going to be tight. Apex Robotics' quarterly order is promised for Friday afternoon, and their plant manager has already emailed me twice asking for tracking updates. Could we split the order and ship part of it now?\n\nHannah Cho [9:24 A.M.]\nIf we halt Line 4 on Thursday, we'll miss the full shipment either way. Wait—Plant B in Tacoma keeps a buffer stock of those exact motors for warranty repairs. Can we borrow from them?\n\nRavi Patel [9:26 A.M.]\nGood call. I just checked the regional inventory log: Tacoma has 120 spare units ready to go. If they book an overnight courier before 3:00 P.M., we can keep Line 4 running all day Thursday.\n\nClaire Bennett [9:28 A.M.]\nHuge relief. Let's do that so I don't have to negotiate a partial delivery with Apex. I'll send their plant manager a status note this afternoon once the courier tracking number is live.\n\nDavid Kowalski [9:29 A.M.]\nSounds like a plan. I'll call Tacoma's floor lead after I finish resubmitting the corrected invoice to Pacific Freight.",
+      "passageTranslationVi": "#line-4-logistics (Slack)\n\nHannah Cho [9:14 sáng]\nChào mọi người. Bảng điều khiển ERP vẫn hiển thị Lô hàng #SM-884—400 động cơ bước từ Osaka—ở trạng thái \"Đang giữ tại cảng\". Chúng ta có giờ dự kiến về chưa? Dây chuyền 4 đang cạn tồn kho rất nhanh.\n\nDavid Kowalski [9:16 sáng]\nTôi vừa gọi xong cho bên môi giới hải quan Pacific Freight. Hóa đơn thương mại bị lệch mã biểu thuế ở hai dòng hàng nên hải quan giữ container lại. Tôi đang sửa giấy tờ với nhà cung cấp, nộp lại trước trưa thì tối nay sẽ thông quan.\n\nRavi Patel [9:18 sáng]\nTôi vừa kiểm kệ hàng 5 phút trước. Chỉ còn 90 động cơ, đủ nửa ca ngày mai—muộn nhất tới 2:00 chiều. Nếu tối nay thông quan thì sáng thứ Năm hàng có về tới bến dỡ của mình không?\n\nDavid Kowalski [9:19 sáng]\nĐó là kịch bản lạc quan nhất thôi. Điều xe tải từ cảng thường mất thêm một ngày khi container bị kiểm tra phụ.\n\nClaire Bennett [9:22 sáng]\nCăng rồi. Đơn hàng quý của Apex Robotics đã hẹn chiều thứ Sáu, quản lý nhà máy họ đã email hỏi tôi hai lần. Có chia nhỏ giao trước một phần được không?\n\nHannah Cho [9:24 sáng]\nNếu dừng Dây chuyền 4 ngày thứ Năm thì đằng nào cũng trễ. Khoan—Nhà máy B ở Tacoma có tồn kho dự phòng đúng mẫu động cơ đó để bảo hành. Mượn họ được không?\n\nRavi Patel [9:26 sáng]\nChuẩn luôn. Nhật ký tồn kho vùng báo Tacoma có sẵn 120 chiếc. Nếu họ gửi chuyển phát nhanh qua đêm trước 3:00 chiều, Dây chuyền 4 chạy xuyên ngày thứ Năm.\n\nClaire Bennett [9:28 sáng]\nNhẹ cả người. Làm vậy để tôi khỏi thương lượng giao lẻ với Apex. Chiều nay có mã vận đơn tôi sẽ báo tiến độ cho họ.\n\nDavid Kowalski [9:29 sáng]\nChốt nhé. Tôi sẽ gọi trưởng xưởng Tacoma ngay sau khi nộp lại hóa đơn đã sửa cho Pacific Freight.",
+      "questions": [
+        {
+          "id": "intl-p7-chat-01-q1",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B2",
+          "prompt": "At 9:19 A.M., what does Mr. Kowalski most likely mean when he writes, \"That's the optimistic version\"?",
+          "options": [
+            {"key": "A", "text": "The container is likely to arrive earlier than Thursday morning."},
+            {"key": "B", "text": "The shipment may still be delayed past Thursday morning."},
+            {"key": "C", "text": "The customs broker has promised to waive the secondary review."},
+            {"key": "D", "text": "The supplier has already corrected the invoice tariff code."}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Khi Ravi hỏi liệu hàng có về kịp sáng thứ Năm không, David đáp 'Đó là kịch bản lạc quan nhất thôi' vì xe tải từ cảng thường mất thêm 1 ngày sau kiểm tra phụ -> hàm ý lô hàng vẫn dễ bị trễ qua sáng thứ Năm."
+        },
+        {
+          "id": "intl-p7-chat-01-q2",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B1",
+          "prompt": "Who most likely works directly with external clients as an account manager?",
+          "options": [
+            {"key": "A", "text": "Hannah Cho"},
+            {"key": "B", "text": "David Kowalski"},
+            {"key": "C", "text": "Ravi Patel"},
+            {"key": "D", "text": "Claire Bennett"}
+          ],
+          "correctAnswer": "D",
+          "explanationVi": "Claire Bennett nhận email trực tiếp từ quản lý nhà máy của khách hàng Apex Robotics và chịu trách nhiệm đàm phán giao hàng cũng như gửi mã vận đơn cập nhật cho họ -> quản lý tài khoản khách hàng."
+        },
+        {
+          "id": "intl-p7-chat-01-q3",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B2",
+          "prompt": "How do the team members plan to prevent Line 4 from stopping on Thursday?",
+          "options": [
+            {"key": "A", "text": "By splitting Apex Robotics' order into two shipments"},
+            {"key": "B", "text": "By paying an expedited port dispatch fee in Osaka"},
+            {"key": "C", "text": "By shipping spare motors overnight from Plant B in Tacoma"},
+            {"key": "D", "text": "By canceling warranty repairs for the rest of the quarter"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Hannah đề xuất mượn tồn kho dự phòng ở Nhà máy B tại Tacoma và Ravi xác nhận Tacoma có 120 chiếc gửi chuyển phát qua đêm trước 3:00 chiều để duy trì Dây chuyền 4 chạy cả ngày thứ Năm."
+        },
+        {
+          "id": "intl-p7-chat-01-q4",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B1",
+          "prompt": "What will Mr. Kowalski do immediately after resubmitting the revised invoice?",
+          "options": [
+            {"key": "A", "text": "Count the remaining motors on the warehouse racks"},
+            {"key": "B", "text": "E-mail a tracking update to Apex Robotics"},
+            {"key": "C", "text": "Call the floor lead at the Tacoma facility"},
+            {"key": "D", "text": "Place a replacement order with the supplier in Osaka"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Tin nhắn cuối lúc 9:29 A.M. của David Kowalski nêu rõ: 'I'll call Tacoma's floor lead after I finish resubmitting the corrected invoice to Pacific Freight.'"
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p7-chat-02",
+      "etsDomain": "travel",
+      "genre": "Group text message",
+      "passage": "Group Message: Airport Pickup – Mr. Sato\n\nKenji Sato [2:42 P.M.]\nHi all, quick update from boarding. Flight UA 418 to Chicago has been delayed by 35 minutes, so we're now scheduled to land at 3:50 P.M. instead of 3:15 P.M. The airline also switched our arrival from Gate C18 to Gate B24.\n\nMarcus Reed [2:44 P.M.]\nThanks for letting me know, Mr. Sato. I'm parked in the cell phone waiting lot right now, so I'll stay put until you touch down. Do you have any checked luggage, or should I head straight to the arrivals curb?\n\nKenji Sato [2:46 P.M.]\nJust a carry-on today, so I can walk right out of the terminal once we disembark.\n\nPriya Nair [2:48 P.M.]\nSafe flight, Kenji! Our welcome briefing at the River North office is set for 4:30 P.M. If you take the Kennedy Expressway straight downtown, we can probably still start on time.\n\nMarcus Reed [2:49 P.M.]\nGood luck with that at three o'clock. Construction near the Addison exit has been backing up traffic all week.\n\nElena Morales [2:52 P.M.]\nFair point, Marcus. I'll push the welcome briefing back to 4:45 P.M. on the calendar and let the reception desk know. Should we keep the pickup at Curbside Door 1C?\n\nMarcus Reed [2:55 P.M.]\nYes, Door 1C is right by the B-concourse exit—much closer to Gate B24 than Door 1A. Text me once you're off the plane, Mr. Sato, and I'll pull up in the black sedan.\n\nPriya Nair [2:57 P.M.]\nSounds great. I'll have coffee waiting in Conference Room B.\n\nElena Morales [2:58 P.M.]\nUpdating the calendar invite right now.",
+      "passageTranslationVi": "Tin nhắn nhóm: Đón sân bay – Ông Sato\n\nKenji Sato [2:42 chiều]\nChào mọi người, chuyến bay UA 418 đi Chicago trễ 35 phút nên dự kiến hạ cánh lúc 3:50 chiều thay vì 3:15 chiều. Hãng cũng đổi cổng đến từ Gate C18 sang Gate B24.\n\nMarcus Reed [2:44 chiều]\nCảm ơn ông Sato. Tôi đang đỗ ở bãi chờ điện thoại nên sẽ đợi tới lúc máy bay đáp. Ông có hành lý ký gửi không hay tôi ra thẳng lề ga đến?\n\nKenji Sato [2:46 chiều]\nHôm nay chỉ có hành lý xách tay nên xuống máy bay là tôi đi thẳng ra ngoài.\n\nPriya Nair [2:48 chiều]\nChúc bay an toàn nhé Kenji! Buổi họp chào đón ở văn phòng River North hẹn 4:30 chiều. Đi thẳng cao tốc Kennedy vào trung tâm chắc vẫn kịp giờ.\n\nMarcus Reed [2:49 chiều]\nChúc may mắn với chuyện đó vào khung giờ chiều nhé. Công trường gần nút giao Addison làm kẹt xe suốt tuần nay rồi.\n\nElena Morales [2:52 chiều]\nHợp lý đấy Marcus. Tôi sẽ lùi buổi họp sang 4:45 chiều trên lịch và báo lễ tân. Vẫn đón ở Cửa 1C chứ?\n\nMarcus Reed [2:55 chiều]\nĐúng vậy, Cửa 1C sát lối ra sảnh B—gần Gate B24 hơn Cửa 1A nhiều. Xuống máy bay ông nhắn tôi nhé, tôi lái chiếc sedan đen tới đón.\n\nPriya Nair [2:57 chiều]\nTuyệt. Tôi chuẩn bị cà phê sẵn ở Phòng họp B.\n\nElena Morales [2:58 chiều]\nTôi đang cập nhật lịch họp ngay đây.",
+      "questions": [
+        {
+          "id": "intl-p7-chat-02-q1",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B2",
+          "prompt": "At 2:49 P.M., what does Mr. Reed most likely mean when he writes, \"Good luck with that at three o'clock\"?",
+          "options": [
+            {"key": "A", "text": "He hopes Ms. Nair wins an award at the 3:00 P.M. briefing."},
+            {"key": "B", "text": "Heavy afternoon traffic will make reaching downtown by 4:30 P.M. unlikely."},
+            {"key": "C", "text": "The Kennedy Expressway closes completely to sedans every afternoon."},
+            {"key": "D", "text": "He cannot pick up Mr. Sato before 4:45 P.M. because of construction."}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Marcus đáp lại dự đoán kịp họp 4:30 chiều của Priya bằng câu mỉa mai nhẹ kèm lý do công trường ở nút Addison gây tắc đường cả tuần -> hàm ý kẹt xe buổi chiều khiến việc về trung tâm trước 4:30 rất khó."
+        },
+        {
+          "id": "intl-p7-chat-02-q2",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B1",
+          "prompt": "What is most likely Mr. Reed's job?",
+          "options": [
+            {"key": "A", "text": "Airline gate agent"},
+            {"key": "B", "text": "Hotel concierge"},
+            {"key": "C", "text": "Corporate driver"},
+            {"key": "D", "text": "Conference coordinator"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Marcus đỗ ở bãi chờ sân bay, hỏi hành lý ký gửi và hẹn lái chiếc sedan đen tới đón ở lề ga đến -> tài xế đưa đón của công ty (Corporate driver)."
+        },
+        {
+          "id": "intl-p7-chat-02-q3",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B1",
+          "prompt": "Why is Curbside Door 1C chosen as the pickup location?",
+          "options": [
+            {"key": "A", "text": "It is closer to the revised arrival gate than Door 1A is."},
+            {"key": "B", "text": "It is the only exit with access to the baggage claim area."},
+            {"key": "C", "text": "Black sedans are prohibited from stopping at Door 1A."},
+            {"key": "D", "text": "It connects directly to the River North express shuttle."}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Chuyến bay đổi sang Gate B24 và Marcus giải thích lúc 2:55 P.M. rằng Cửa 1C nằm ngay lối ra sảnh B—gần Gate B24 hơn nhiều so với Cửa 1A."
+        },
+        {
+          "id": "intl-p7-chat-02-q4",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B1",
+          "prompt": "What will Ms. Morales do next according to the chat?",
+          "options": [
+            {"key": "A", "text": "Prepare coffee in Conference Room B"},
+            {"key": "B", "text": "Update the calendar invitation for the welcome briefing"},
+            {"key": "C", "text": "Drive to the Addison exit to check traffic"},
+            {"key": "D", "text": "Rebook Mr. Sato on an earlier flight"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Tin nhắn lúc 2:58 P.M. của Elena Morales xác nhận: 'Updating the calendar invite right now' (lùi buổi họp sang 4:45 P.M.)."
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p7-chat-03",
+      "etsDomain": "corporate-property",
+      "genre": "Online chat chain (Microsoft Teams)",
+      "passage": "#floor6-renovation (Microsoft Teams)\n\nSandra Liu [11:05 A.M.]\nTeam, checking in on Saturday's lighting upgrade in the Floor 6 east wing. Tom, can you confirm when your crew will shut down the electrical panel?\n\nTom Brennan [11:07 A.M.]\nMorning, Sandra. Our electricians arrive at 7:45 A.M. We plan to flip Panel E-2 off at 8:00 A.M. so we can swap the ceiling fixtures. There'll only be a brief power interruption on the east side.\n\nDaniel Okafor [11:10 A.M.]\nHold on—define \"brief.\" Our secondary server rack, Rack B, is still wired directly to Panel E-2 until next month's UPS installation.\n\nTom Brennan [11:12 A.M.]\nWe need Panel E-2 off until 11:00 A.M. for safety while we pull the new wiring through the conduits.\n\nDaniel Okafor [11:14 A.M.]\nThree hours without warning would knock out VPN access and the weekend payroll portal. I need to cut over all active traffic from Rack B to Rack A before you touch that breaker.\n\nTom Brennan [11:16 A.M.]\nGot it—we definitely don't want to crash your servers. How much lead time do you need? My crew can prep the hallway ladders first and delay killing Panel E-2 until 9:30 A.M.\n\nDaniel Okafor [11:18 A.M.]\nIf I come in at 7:30 A.M. to start the cutover, 9:30 A.M. works comfortably. Expect a 15-minute VPN blip around 8:15 A.M. while the DNS records switch over.\n\nMaya Gupta [11:20 A.M.]\nI'll send an advisory e-mail to the weekend support staff about that 8:15 A.M. interruption so nobody files emergency IT tickets.\n\nSandra Liu [11:22 A.M.]\nGreat teamwork, everyone. I'll tape the revised outage notices in the elevator lobby by 4:00 P.M. today.",
+      "passageTranslationVi": "#floor6-renovation (Microsoft Teams)\n\nSandra Liu [11:05 sáng]\nKiểm tra lại lịch nâng cấp đèn cánh đông tầng 6 thứ Bảy này nhé. Tom, xác nhận giúp khi nào đội anh ngắt tủ điện?\n\nTom Brennan [11:07 sáng]\nThợ điện bên tôi đến lúc 7:45 sáng, dự kiến ngắt tủ E-2 lúc 8:00 sáng để thay đèn trần. Cánh đông chỉ mất điện một lúc ngắn thôi.\n\nDaniel Okafor [11:10 sáng]\nKhoan—định nghĩa \"ngắn\" là bao lâu? Tủ máy chủ phụ Rack B vẫn đang đấu thẳng vào tủ E-2 cho tới đợt lắp UPS tháng sau.\n\nTom Brennan [11:12 sáng]\nChúng tôi cần ngắt tủ E-2 tới 11:00 sáng để kéo dây mới an toàn.\n\nDaniel Okafor [11:14 sáng]\nMất điện 3 tiếng không báo trước sẽ đánh sập VPN và cổng lương cuối tuần. Tôi phải chuyển toàn bộ lưu lượng từ Rack B sang Rack A trước khi anh gạt cầu dao.\n\nTom Brennan [11:16 sáng]\nRõ rồi. Anh cần bao lâu? Đội tôi có thể dựng thang hành lang trước và dời giờ ngắt tủ E-2 sang 9:30 sáng.\n\nDaniel Okafor [11:18 sáng]\nTôi vào lúc 7:30 sáng chuyển luồng thì 9:30 sáng rất ổn. Khoảng 8:15 sáng VPN sẽ chập chờn 15 phút lúc đổi DNS.\n\nMaya Gupta [11:20 sáng]\nTôi sẽ gửi email báo trước cho đội trực cuối tuần về 15 phút lúc 8:15 sáng để khỏi ai mở ticket khẩn.\n\nSandra Liu [11:22 sáng]\nPhối hợp chuẩn lắm. Tôi sẽ dán thông báo lịch cắt điện mới ở sảnh thang máy trước 4:00 chiều nay.",
+      "questions": [
+        {
+          "id": "intl-p7-chat-03-q1",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B2",
+          "prompt": "At 11:10 A.M., what does Mr. Okafor most likely mean when he writes, \"Hold on—define 'brief'\"?",
+          "options": [
+            {"key": "A", "text": "He wants to know the exact duration of the planned power outage."},
+            {"key": "B", "text": "He is asking Mr. Brennan to explain a technical lighting term."},
+            {"key": "C", "text": "He believes the renovation should be shortened to one day."},
+            {"key": "D", "text": "He cannot attend a long planning meeting this morning."}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Daniel lo tủ máy chủ Rack B bị sập nguồn nên chặn lại yêu cầu Tom nêu rõ 'ngắn' chính xác là mất điện bao lâu (exact duration)."
+        },
+        {
+          "id": "intl-p7-chat-03-q2",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B1",
+          "prompt": "Who is most likely the electrical contractor overseeing the lighting installation?",
+          "options": [
+            {"key": "A", "text": "Sandra Liu"},
+            {"key": "B", "text": "Tom Brennan"},
+            {"key": "C", "text": "Daniel Okafor"},
+            {"key": "D", "text": "Maya Gupta"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Tom Brennan điều phối đội thợ điện ('Our electricians arrive at 7:45 A.M.'), ngắt tủ E-2 và kéo dây qua ống dẫn."
+        },
+        {
+          "id": "intl-p7-chat-03-q3",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B2",
+          "prompt": "Why did Mr. Brennan agree to delay turning off Panel E-2 until 9:30 A.M.?",
+          "options": [
+            {"key": "A", "text": "His electricians cannot arrive at the building before 9:00 A.M."},
+            {"key": "B", "text": "The new ceiling fixtures are not being delivered until Saturday morning."},
+            {"key": "C", "text": "Mr. Okafor needs time to shift server traffic from Rack B to Rack A."},
+            {"key": "D", "text": "The elevator lobby notices were not posted early enough."}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Daniel cần thời gian từ 7:30 sáng để chuyển toàn bộ lưu lượng máy chủ từ Rack B sang Rack A trước khi ngắt cầu dao tủ E-2."
+        },
+        {
+          "id": "intl-p7-chat-03-q4",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B1",
+          "prompt": "What will Ms. Liu do before 4:00 P.M. today?",
+          "options": [
+            {"key": "A", "text": "Install the new UPS backup unit"},
+            {"key": "B", "text": "E-mail the weekend support team"},
+            {"key": "C", "text": "Switch the DNS records to Rack A"},
+            {"key": "D", "text": "Post updated outage notices near the elevators"}
+          ],
+          "correctAnswer": "D",
+          "explanationVi": "Tin nhắn cuối của Sandra Liu: 'I'll tape the revised outage notices in the elevator lobby by 4:00 P.M. today.'"
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p7-chat-04",
+      "etsDomain": "dining-out",
+      "genre": "Group text message",
+      "passage": "Group Message: Grandview Awards Banquet\n\nOlivia Park [4:08 P.M.]\nEmergency update, everyone. Our catering van carrying the roasted salmon fillets just blew a radiator hose on Highway 12 and is waiting for a tow. Doors open for the 180 guests at 6:30 P.M.\n\nJordan Hayes [4:10 P.M.]\nAt least the appetizers, mushroom risotto, and desserts are already inside our coolers here at Grandview Pavilion. Marco, can your main kitchen whip up a substitute entrée?\n\nOlivia Park [4:11 P.M.]\nMarco, could we possibly replace all 130 salmon entrées before dinner service at 7:00 P.M.?\n\nChef Marco Rossi [4:12 P.M.]\nYou're asking me to perform a small miracle. Give me two minutes to check the walk-in inventory.\n\nNadia Al-Mansoor [4:15 P.M.]\nPlease keep in mind that 14 of our executives on the final guest list have strict gluten-free diets. The salmon was supposed to be their main course, so whatever replaces it needs to be safe for them.\n\nChef Marco Rossi [4:17 P.M.]\nGood news: I have 45 portions of herb-roasted chicken breast ready to go into the convection ovens right now—completely gluten-free. If we also expand the gluten-free mushroom risotto by 85 servings, we'll cover all 130 guests comfortably.\n\nJordan Hayes [4:20 P.M.]\nPerfect. I'm dispatching our venue's utility car to your kitchen on Maple Street right now; it's only 15 minutes away. Have the hot boxes packed by 4:45 P.M.\n\nNadia Al-Mansoor [4:22 P.M.]\nThank you all for acting so quickly. Just make sure the servers know which plates are gluten-free.\n\nOlivia Park [4:24 P.M.]\nOn it. I'm heading to the venue office to print updated table menu cards reflecting the substitution.",
+      "passageTranslationVi": "Tin nhắn nhóm: Tiệc trao giải Grandview\n\nOlivia Park [4:08 chiều]\nKhẩn cấp mọi người ơi. Xe chở món cá hồi nướng vừa vỡ ống két nước trên Cao tốc 12 và đang chờ xe kéo. 6:30 tối mở cửa đón 180 khách rồi.\n\nJordan Hayes [4:10 chiều]\nMay là khai vị, cơm Ý nấm risotto và tráng miệng đã ở sẵn trong tủ mát tại Grandview Pavilion. Marco, bếp chính của anh làm món chính thay thế kịp không?\n\nOlivia Park [4:11 chiều]\nMarco, liệu thay toàn bộ 130 suất cá hồi trước giờ lên món 7:00 tối nổi không?\n\nChef Marco Rossi [4:12 chiều]\nCô đang bảo tôi làm phép màu đấy. Đợi hai phút tôi kiểm kho lạnh.\n\nNadia Al-Mansoor [4:15 chiều]\nLưu ý giúp 14 lãnh đạo trong danh sách khách ăn kiêng không gluten nghiêm ngặt nhé. Cá hồi vốn là món của họ nên món thay thế phải an toàn.\n\nChef Marco Rossi [4:17 chiều]\nTin tốt: Tôi có sẵn 45 phần ức gà nướng thảo mộc đưa vào lò đối lưu được ngay—hoàn toàn không gluten. Nấu thêm 85 suất risotto nấm không gluten nữa là đủ trọn 130 suất.\n\nJordan Hayes [4:20 chiều]\nTuyệt. Tôi điều xe hậu cần của sảnh tiệc qua bếp anh ở phố Maple ngay, chỉ mất 15 phút. Đóng thùng giữ nhiệt xong trước 4:45 chiều nhé.\n\nNadia Al-Mansoor [4:22 chiều]\nCảm ơn mọi người xử lý nhanh. Nhớ dặn phục vụ đánh dấu đĩa không gluten.\n\nOlivia Park [4:24 chiều]\nRõ. Tôi qua văn phòng sảnh tiệc in lại thực đơn để bàn ngay đây.",
+      "questions": [
+        {
+          "id": "intl-p7-chat-04-q1",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B2",
+          "prompt": "At 4:12 P.M., what does Chef Rossi mean when he writes, \"You're asking me to perform a small miracle\"?",
+          "options": [
+            {"key": "A", "text": "Preparing 130 replacement entrées before 7:00 P.M. will be extremely challenging."},
+            {"key": "B", "text": "He has never cooked roasted salmon in a convection oven before."},
+            {"key": "C", "text": "He wants extra staff hired to repair the broken catering van."},
+            {"key": "D", "text": "The walk-in cooler at Grandview Pavilion is out of electricity."}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Việc nấu mới 130 suất món chính thay cá hồi trước 7:00 tối trong thời gian gấp gáp là vô cùng khó khăn ('perform a small miracle'), dù ông vẫn lập tức kiểm kho tìm giải pháp."
+        },
+        {
+          "id": "intl-p7-chat-04-q2",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B2",
+          "prompt": "Who most likely represents the corporate client hosting the awards dinner?",
+          "options": [
+            {"key": "A", "text": "Olivia Park"},
+            {"key": "B", "text": "Jordan Hayes"},
+            {"key": "C", "text": "Chef Marco Rossi"},
+            {"key": "D", "text": "Nadia Al-Mansoor"}
+          ],
+          "correctAnswer": "D",
+          "explanationVi": "Nadia Al-Mansoor nhắc '14 of our executives on the final guest list have strict gluten-free diets' và chốt đồng ý phương án món thay thế của đội bếp -> đại diện doanh nghiệp đặt tiệc."
+        },
+        {
+          "id": "intl-p7-chat-04-q3",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B2",
+          "prompt": "How will Chef Rossi cover all 130 missing salmon entrées?",
+          "options": [
+            {"key": "A", "text": "By ordering frozen seafood from a Maple Street supermarket"},
+            {"key": "B", "text": "By combining 45 herb-roasted chicken portions with 85 extra risotto servings"},
+            {"key": "C", "text": "By serving double portions of appetizers and desserts"},
+            {"key": "D", "text": "By towing the catering van to Grandview Pavilion before 4:45 P.M."}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Tin nhắn 4:17 P.M. nêu rõ: 45 phần ức gà nướng thảo mộc + nấu thêm 85 suất risotto nấm không gluten = đủ đúng 130 suất."
+        },
+        {
+          "id": "intl-p7-chat-04-q4",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B1",
+          "prompt": "What is Ms. Park going to do next?",
+          "options": [
+            {"key": "A", "text": "Drive the venue utility car to Maple Street"},
+            {"key": "B", "text": "Pack hot boxes in the main kitchen"},
+            {"key": "C", "text": "Print revised menu cards for the banquet tables"},
+            {"key": "D", "text": "Call a tow truck on Highway 12"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Tin nhắn cuối 4:24 P.M. của Olivia Park: 'I'm heading to the venue office to print updated table menu cards reflecting the substitution.'"
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p7-chat-05",
+      "etsDomain": "technical-areas",
+      "genre": "Online chat chain (Engineering Incident Channel)",
+      "passage": "#release-v4-triage (Incident Chat)\n\nLiam Vance [10:02 A.M.]\nHeads-up: twelve minutes after we pushed Checkout Service v4.8 to production, European mobile users started reporting failed Apple Pay transactions.\n\nMei-Ling Zhou [10:04 A.M.]\nLooking at the error logs now. Every failed request returns HTTP 422 from the currency-rounding module when the billing address uses a comma as a decimal separator.\n\nCarlos Mendez [10:06 A.M.]\nThat explains why North American traffic looks completely green on my monitor.\n\nLiam Vance [10:07 A.M.]\nShould I roll the entire cluster back to v4.7 right now, or can we patch the parser forward?\n\nMei-Ling Zhou [10:09 A.M.]\nHold off on a full rollback if possible—v4.8 includes the database schema migration for loyalty points, so rolling back would lock active carts for twenty minutes. Give me five minutes; it's a one-line locale regex bug.\n\nSofia Lindqvist [10:11 A.M.]\nCustomer Support has 35 live chat tickets from Germany and France already. While Mei-Ling preps the hotfix, can we route European mobile checkouts through the legacy Stripe hosted form?\n\nCarlos Mendez [10:13 A.M.]\nSmart move. I just toggled feature flag `eu_hosted_checkout_fallback` to TRUE. Test transaction in Euros cleared in two seconds.\n\nMei-Ling Zhou [10:15 A.M.]\nHotfix v4.8.1 passed unit tests covering comma and period decimals. Deploying to staging now for QA sign-off.\n\nSofia Lindqvist [10:16 A.M.]\nThanks, Carlos! I'll post an update template for our support agents so they can ask affected shoppers to refresh their checkout page.",
+      "passageTranslationVi": "#release-v4-triage (Kênh xử lý sự cố)\n\nLiam Vance [10:02 sáng]\nChú ý: 12 phút sau khi đẩy Checkout Service v4.8 lên production, người dùng di động châu Âu bắt đầu báo lỗi thanh toán Apple Pay.\n\nMei-Ling Zhou [10:04 sáng]\nĐang xem log lỗi. Mọi yêu cầu thất bại đều trả mã 422 từ mô-đun làm tròn tiền tệ khi địa chỉ thanh toán dùng dấu phẩy làm dấu thập phân.\n\nCarlos Mendez [10:06 sáng]\nThảo nào lưu lượng Bắc Mỹ trên màn hình tôi vẫn xanh hoàn toàn.\n\nLiam Vance [10:07 sáng]\nTôi rollback toàn cụm về v4.7 ngay nhé, hay vá nóng tiến lên?\n\nMei-Ling Zhou [10:09 sáng]\nKhoan rollback toàn bộ—v4.8 có kèm migration bảng điểm thưởng nên rollback sẽ khóa giỏ hàng 20 phút. Cho tôi 5 phút, chỉ là lỗi regex định dạng vùng 1 dòng thôi.\n\nSofia Lindqvist [10:11 sáng]\nHỗ trợ khách hàng đã nhận 35 phiếu chat từ Đức và Pháp. Trong lúc Mei-Ling làm bản vá, ta chuyển hướng thanh toán di động châu Âu qua biểu mẫu Stripe dự phòng được không?\n\nCarlos Mendez [10:13 sáng]\nNước đi hay. Tôi vừa bật cờ `eu_hosted_checkout_fallback` sang TRUE. Giao dịch thử bằng Euro qua trong 2 giây.\n\nMei-Ling Zhou [10:15 sáng]\nHotfix v4.8.1 đã qua unit test cho cả dấu phẩy và dấu chấm. Đang đẩy lên staging chờ QA duyệt.\n\nSofia Lindqvist [10:16 sáng]\nCảm ơn Carlos! Tôi sẽ đăng mẫu phản hồi để tư vấn viên hướng dẫn khách tải lại trang thanh toán.",
+      "questions": [
+        {
+          "id": "intl-p7-chat-05-q1",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "C1",
+          "prompt": "At 10:06 A.M., what does Mr. Mendez imply when he writes, \"That explains why North American traffic looks completely green on my monitor\"?",
+          "options": [
+            {"key": "A", "text": "North American transactions use periods rather than commas for decimals, so they are unaffected."},
+            {"key": "B", "text": "His computer screen needs color calibration after the update."},
+            {"key": "C", "text": "North American shoppers have not yet received version 4.8."},
+            {"key": "D", "text": "Apple Pay is disabled for mobile users in North America."}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Mei-Ling vừa phát hiện lỗi chỉ xảy ra khi dùng dấu phẩy thập phân (chuẩn châu Âu như Đức/Pháp). Bắc Mỹ dùng dấu chấm thập phân nên giao dịch hoàn toàn bình thường ('completely green' = không báo lỗi)."
+        },
+        {
+          "id": "intl-p7-chat-05-q2",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B2",
+          "prompt": "Why does Ms. Zhou advise against rolling back to version 4.7?",
+          "options": [
+            {"key": "A", "text": "Version 4.7 had slower checkout speeds in Germany."},
+            {"key": "B", "text": "A rollback would freeze active shopping carts due to a database migration."},
+            {"key": "C", "text": "The staging server is currently offline for maintenance."},
+            {"key": "D", "text": "Feature flags are unsupported in version 4.7."}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Mei-Ling giải thích lúc 10:09 A.M. rằng v4.8 chứa migration cơ sở dữ liệu cho điểm thưởng nên rollback sẽ khóa các giỏ hàng đang hoạt động trong 20 phút."
+        },
+        {
+          "id": "intl-p7-chat-05-q3",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B2",
+          "prompt": "How is the payment failure temporarily mitigated while the hotfix is tested?",
+          "options": [
+            {"key": "A", "text": "By disabling Euro transactions for twenty minutes"},
+            {"key": "B", "text": "By enabling a feature flag that routes European checkouts to a hosted form"},
+            {"key": "C", "text": "By manually processing orders through Customer Support chat"},
+            {"key": "D", "text": "By reverting loyalty-point calculations across Europe"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Theo gợi ý của Sofia, Carlos bật cờ `eu_hosted_checkout_fallback` sang TRUE để định tuyến khách di động châu Âu qua biểu mẫu Stripe dự phòng."
+        },
+        {
+          "id": "intl-p7-chat-05-q4",
+          "part": 7,
+          "topicSlug": "p7-chat-chains",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-06-multi-person-chat-pragmatics"],
+          "cefrBand": "B1",
+          "prompt": "Who most likely leads the Customer Support team?",
+          "options": [
+            {"key": "A", "text": "Liam Vance"},
+            {"key": "B", "text": "Mei-Ling Zhou"},
+            {"key": "C", "text": "Carlos Mendez"},
+            {"key": "D", "text": "Sofia Lindqvist"}
+          ],
+          "correctAnswer": "D",
+          "explanationVi": "Sofia Lindqvist nắm số lượng 35 phiếu chat từ Đức/Pháp và soạn mẫu cập nhật cho đội ngũ tư vấn viên ('our support agents')."
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p7-ins-01",
+      "etsDomain": "finance-budgeting",
+      "genre": "Customer Rebate Notice",
+      "passage": "SOLARGRID COMMERCIAL — MUNICIPAL ENERGY REBATE PROGRAM\n\nBusinesses across the Tri-County District that upgrade warehouse rooftop lighting or high-efficiency heat pumps between January 1 and June 30, 2027, may claim a municipal cash rebate covering up to 25 percent of equipment costs. [1] All installed hardware must carry an EnergyStar Commercial Tier-2 rating and be purchased from an authorized regional distributor.\n\nApplications must be submitted online within 45 calendar days of final electrical inspection. [2] Incomplete packets—especially those missing the licensed electrician's sign-off number—will be returned for correction and placed at the back of the review queue. [3]\n\nApproved rebates are disbursed via direct bank transfer within six weeks of verification. [4] Please note that properties already receiving state tax credits for the exact same equipment batch are ineligible for duplicate municipal funding.",
+      "passageTranslationVi": "SOLARGRID COMMERCIAL — CHƯƠNG TRÌNH HOÀN TIỀN NĂNG LƯỢNG ĐÔ THỊ\n\nCác doanh nghiệp tại Quận Tri-County nâng cấp đèn mái kho hoặc bơm nhiệt hiệu suất cao từ 1/1 đến 30/6/2027 có thể nhận khoản hoàn tiền mặt tới 25% chi phí thiết bị. [1] Toàn bộ phần cứng lắp đặt phải đạt chuẩn EnergyStar Commercial Tier-2 và mua từ nhà phân phối ủy quyền trong vùng.\n\nHồ sơ phải nộp trực tuyến trong vòng 45 ngày kể từ ngày nghiệm thu điện cuối cùng. [2] Hồ sơ thiếu sót—đặc biệt thiếu mã ký duyệt của thợ điện có chứng chỉ—sẽ bị trả về và xếp lại cuối hàng chờ xét duyệt. [3]\n\nKhoản hoàn tiền được duyệt sẽ chuyển khoản trực tiếp trong 6 tuần sau xác minh. [4] Lưu ý các cơ sở đã nhận ưu đãi thuế cấp bang cho cùng lô thiết bị sẽ không được nhận trùng nguồn vốn đô thị.",
+      "questions": [
+        {
+          "id": "intl-p7-ins-01-q1",
+          "part": 7,
+          "topicSlug": "p7-sentence-insertion",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-07-sentence-insertion-locks"],
+          "cefrBand": "C1",
+          "prompt": "In which of the positions marked [1], [2], [3], and [4] does the following sentence best belong?\n\"To avoid such processing delays, applicants should double-check all contractor license fields before clicking submit.\"",
+          "options": [
+            {"key": "A", "text": "[1]"},
+            {"key": "B", "text": "[2]"},
+            {"key": "C", "text": "[3]"},
+            {"key": "D", "text": "[4]"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Khóa đại từ quy chiếu C1: Cụm 'such processing delays' (những sự chậm trễ xử lý như vậy) và 'contractor license fields' bắt buộc phải đứng ngay sau câu nêu việc thiếu mã chứng chỉ thợ điện khiến hồ sơ bị xếp xuống cuối hàng chờ ('placed at the back of the review queue') -> vị trí [3]."
+        },
+        {
+          "id": "intl-p7-ins-01-q2",
+          "part": 7,
+          "topicSlug": "p7-sentence-insertion",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-07-sentence-insertion-locks"],
+          "cefrBand": "B2",
+          "prompt": "What requirement applies to the installed equipment?",
+          "options": [
+            {"key": "A", "text": "It must be manufactured inside the Tri-County District."},
+            {"key": "B", "text": "It must hold a Commercial Tier-2 efficiency rating."},
+            {"key": "C", "text": "It must be inspected within six days of purchase."},
+            {"key": "D", "text": "It must also receive a state tax credit to qualify."}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Đoạn 1 quy định rõ: 'All installed hardware must carry an EnergyStar Commercial Tier-2 rating'."
+        },
+        {
+          "id": "intl-p7-ins-01-q3",
+          "part": 7,
+          "topicSlug": "p7-sentence-insertion",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-07-sentence-insertion-locks"],
+          "cefrBand": "B2",
+          "prompt": "Why would a business be disqualified from receiving the municipal rebate?",
+          "options": [
+            {"key": "A", "text": "Upgrading heat pumps instead of rooftop lighting"},
+            {"key": "B", "text": "Submitting the online application 30 days after inspection"},
+            {"key": "C", "text": "Claiming a state tax credit on the same batch of hardware"},
+            {"key": "D", "text": "Requesting disbursement via direct bank transfer"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Câu cuối bài cảnh báo các cơ sở đã nhận ưu đãi thuế cấp bang cho cùng lô thiết bị sẽ không đủ điều kiện ('ineligible for duplicate municipal funding')."
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p7-ins-02",
+      "etsDomain": "personnel",
+      "genre": "Internal Policy Memo",
+      "passage": "MEMO: CONTINUING PROFESSIONAL EDUCATION (CPE) TUITION REIMBURSEMENT\n\nEffective February 1, Alden Engineering will expand its annual tuition support from $2,500 to $4,000 per calendar year for full-time technical staff pursuing accredited certifications. [1] Eligible programs include cloud architecture, structural modeling, and project-management credentials directly aligned with an employee's current division.\n\nStaff members must obtain written pre-approval from their department director at least two weeks before paying course registration fees. [2] Upon completing the course, participants must upload both an official passing transcript and an itemized payment receipt to the HR portal. [3]\n\nEmployees who voluntarily resign from Alden Engineering within twelve months of receiving tuition funds must repay 50 percent of the disbursed amount. [4] Questions regarding accredited institutions may be sent to training@alden-eng.com.",
+      "passageTranslationVi": "THÔNG BÁO NỘI BỘ: HOÀN HỌC PHÍ ĐÀO TẠO CHUYÊN MÔN LIÊN TỤC (CPE)\n\nTừ ngày 1 tháng 2, Alden Engineering nâng mức hỗ trợ học phí hằng năm từ 2.500 USD lên 4.000 USD cho nhân viên kỹ thuật chính thức theo học các chứng chỉ được kiểm định. [1] Các chương trình hợp lệ gồm kiến trúc đám mây, mô phỏng kết cấu và quản lý dự án gắn trực tiếp với bộ phận hiện tại.\n\nNhân viên phải xin phê duyệt trước bằng văn bản từ giám đốc bộ phận ít nhất 2 tuần trước khi đóng lệ phí khóa học. [2] Sau khi hoàn thành khóa học, học viên phải tải cả bảng điểm đạt chính thức và biên lai thu tiền chi tiết lên cổng Nhân sự. [3]\n\nNhân viên tự nguyện nghỉ việc tại Alden Engineering trong vòng 12 tháng kể từ khi nhận tiền hỗ trợ phải hoàn trả 50% số tiền đã giải ngân. [4] Thắc mắc về tổ chức đào tạo hợp lệ gửi về training@alden-eng.com.",
+      "questions": [
+        {
+          "id": "intl-p7-ins-02-q1",
+          "part": 7,
+          "topicSlug": "p7-sentence-insertion",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-07-sentence-insertion-locks"],
+          "cefrBand": "C1",
+          "prompt": "In which of the positions marked [1], [2], [3], and [4] does the following sentence best belong?\n\"Once both documents are verified, reimbursement is added directly to the employee's next biweekly paycheck.\"",
+          "options": [
+            {"key": "A", "text": "[1]"},
+            {"key": "B", "text": "[2]"},
+            {"key": "C", "text": "[3]"},
+            {"key": "D", "text": "[4]"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Khóa số lượng 'both documents' (cả hai chứng từ) quy chiếu chính xác ngược lại cặp chứng từ ở câu ngay trước [3]: 'both an official passing transcript and an itemized payment receipt'."
+        },
+        {
+          "id": "intl-p7-ins-02-q2",
+          "part": 7,
+          "topicSlug": "p7-sentence-insertion",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-07-sentence-insertion-locks"],
+          "cefrBand": "B1",
+          "prompt": "When must employees secure written approval from their department director?",
+          "options": [
+            {"key": "A", "text": "At least fourteen days prior to paying registration fees"},
+            {"key": "B", "text": "Within two weeks after completing the certification exam"},
+            {"key": "C", "text": "Before January 1 of each calendar year"},
+            {"key": "D", "text": "Twelve months after joining Alden Engineering"}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Paraphrase số liệu: 'at least two weeks before paying course registration fees' = 'At least fourteen days prior to paying registration fees'."
+        },
+        {
+          "id": "intl-p7-ins-02-q3",
+          "part": 7,
+          "topicSlug": "p7-sentence-insertion",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-07-sentence-insertion-locks"],
+          "cefrBand": "B2",
+          "prompt": "Under what condition must an employee repay half of the tuition support?",
+          "options": [
+            {"key": "A", "text": "If the course costs more than $2,500"},
+            {"key": "B", "text": "If they leave the company voluntarily within a year of reimbursement"},
+            {"key": "C", "text": "If they switch to a different engineering team internally"},
+            {"key": "D", "text": "If they study project management instead of cloud architecture"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Đoạn 3 nêu rõ: tự nguyện nghỉ việc ('voluntarily resign') trong vòng 12 tháng ('within twelve months' = within a year) phải trả lại 50% ('half')."
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p7-ins-03",
+      "etsDomain": "entertainment",
+      "genre": "Museum Press Notice",
+      "passage": "HARBOR MARITIME MUSEUM — RESTORATION GALLERY REOPENING\n\nFollowing an eight-month climate-control renovation, the Harbor Maritime Museum will reopen its historic Shipwrights Wing to the public on Saturday, March 6. [1] The centerpiece of the gallery is the newly conserved nineteenth-century schooner bell recovered from Cape Sable in 1998. [2]\n\nDuring opening weekend, curator Dr. Clara Lindholm will lead complimentary 30-minute tours at 11:00 A.M. and 2:00 P.M. [3] Because each tour group is capped at twenty visitors to protect delicate timber exhibits, timed wristbands will be distributed at the main cloakroom one hour before each session. [4]",
+      "passageTranslationVi": "BẢO TÀNG HÀNG HẢI HARBOR — MỞ CỬA LẠI PHÒNG TRƯNG BÀY PHỤC CHẾ\n\nSau tám tháng cải tạo hệ thống kiểm soát khí hậu, Bảo tàng Hàng hải Harbor sẽ mở cửa lại Cánh Thợ đóng tàu lịch sử đón công chúng vào thứ Bảy, ngày 6 tháng 3. [1] Tâm điểm của phòng trưng bày là chiếc chuông thuyền buồm thế kỷ 19 vừa được bảo tồn, trục vớt từ Mũi Sable năm 1998. [2]\n\nTrong dịp cuối tuần khai trương, giám tuyển TS. Clara Lindholm sẽ dẫn các chuyến tham quan miễn phí 30 phút lúc 11:00 sáng và 2:00 chiều. [3] Vì mỗi đoàn giới hạn tối đa 20 khách nhằm bảo vệ hiện vật gỗ quý, vòng đeo tay theo khung giờ sẽ được phát tại quầy gửi đồ chính trước mỗi phiên một tiếng. [4]",
+      "questions": [
+        {
+          "id": "intl-p7-ins-03-q1",
+          "part": 7,
+          "topicSlug": "p7-sentence-insertion",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-07-sentence-insertion-locks"],
+          "cefrBand": "C1",
+          "prompt": "In which of the positions marked [1], [2], [3], and [4] does the following sentence best belong?\n\"Conservators spent nearly 400 hours removing marine salt deposits from its bronze surface.\"",
+          "options": [
+            {"key": "A", "text": "[1]"},
+            {"key": "B", "text": "[2]"},
+            {"key": "C", "text": "[3]"},
+            {"key": "D", "text": "[4]"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Tính từ sở hữu 'its bronze surface' (bề mặt đồng của nó) và 'marine salt deposits' (cặn muối biển) khóa trực tiếp vào danh từ số ít 'the newly conserved nineteenth-century schooner bell recovered from Cape Sable' ngay trước vị trí [2]."
+        },
+        {
+          "id": "intl-p7-ins-03-q2",
+          "part": 7,
+          "topicSlug": "p7-sentence-insertion",
+          "lessonIds": ["toeic-reading-05-chat-chains-and-sentence-placement", "toeic-reading-07-sentence-insertion-locks"],
+          "cefrBand": "B1",
+          "prompt": "How can visitors join the 2:00 P.M. curator tour on opening weekend?",
+          "options": [
+            {"key": "A", "text": "By picking up a wristband at the main cloakroom at 1:00 P.M."},
+            {"key": "B", "text": "By paying an extra conservation fee online"},
+            {"key": "C", "text": "By arriving at Cape Sable thirty minutes early"},
+            {"key": "D", "text": "By registering a group of more than twenty guests"}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Vòng tay theo giờ được phát tại quầy gửi đồ chính trước mỗi phiên 1 tiếng ('one hour before each session') -> phiên 2:00 P.M. phát lúc 1:00 P.M."
+        }
+      ]
+    }
+  ]
+}

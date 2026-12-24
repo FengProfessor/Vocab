@@ -1,0 +1,403 @@
+{
+  "datasetId": "intl-part7-multi-passages",
+  "version": "1.0.0",
+  "clusters": [
+    {
+      "clusterId": "intl-p7-multi-01",
+      "etsDomain": "general-business",
+      "genre": "Conference Schedule",
+      "passage": "ASIA-PACIFIC GRID STORAGE & CLEAN ENERGY SUMMIT 2027\nMarch 18–19, 2027 | Marina Convention Center, Singapore\nOfficial Technical Program & Room Allocation\n\nDAY 1 — THURSDAY, MARCH 18, 2027\nCode   | Time          | Room   | Track            | Session Title & Lead Speaker\nS-101  | 09:00–10:15   | Hall A | Plenary          | Opening Keynote: Grid-Scale Decarbonization (Dr. H. Sato)†\nS-104  | 10:45–12:00   | B-204  | Battery Safety   | LFP Thermal Safety Standards & Testing (M. Lindqvist)*\nS-108  | 13:30–14:45   | C-112  | Microgrids       | Islanded Microgrid Dispatch Strategies (R. Nair)\nS-112  | 15:15–16:30   | B-208  | Grid Software    | Autonomous Substation Diagnostics (K. Cheung)**\n\nDAY 2 — FRIDAY, MARCH 19, 2027\nCode   | Time          | Room   | Track            | Session Title & Lead Speaker\nS-202  | 09:00–10:15   | C-112  | Battery Safety   | Solid-State Recycling Supply Chains (P. Alvarez)*\nS-205  | 10:45–12:00   | B-204  | Policy & Finance | Cross-Border Carbon Credit Pricing (L. Tran)†\nS-210  | 13:30–15:00   | Hall A | Plenary          | Closing Keynote: ASEAN HVDC Interconnectors (D. Ibrahim)‡\n\nFOOTNOTES & ATTENDANCE NOTES:\n*  Continuing Education Units (CEUs) are awarded only to attendees who scan their badge upon both entry and exit.\n** Hands-on technical lab; advance registration required by March 5, 2027. Participants must bring a laptop with GridSim v4.2 pre-installed.\n†  Simultaneous interpretation is provided in Japanese, Korean, and Mandarin. Headsets are distributed at Desk 2 outside Hall A.\n‡  Open to Full-Summit and Executive pass holders only; this session will not be livestreamed or recorded for post-event replay.",
+      "passageTranslationVi": "HỘI NGHỊ THƯỢNG ĐỈNH LƯU TRỮ LƯỚI ĐIỆN & NĂNG LƯỢNG SẠCH CHÂU Á - THÁI BÌNH DƯƠNG 2027\n18–19/3/2027 | Trung tâm Hội nghị Marina, Singapore\n\nNGÀY 1 — THỨ NĂM, 18/3/2027\nS-101 | 09:00–10:15 | Hall A | Toàn thể | Khai mạc: Khử cacbon quy mô lưới điện (TS. H. Sato)†\nS-104 | 10:45–12:00 | B-204 | An toàn pin | Tiêu chuẩn thử nghiệm an toàn nhiệt LFP (M. Lindqvist)*\nS-108 | 13:30–14:45 | C-112 | Lưới điện vi mô | Điều độ lưới điện vi mô độc lập (R. Nair)\nS-112 | 15:15–16:30 | B-208 | Phần mềm lưới | Chẩn đoán trạm biến áp tự động (K. Cheung)**\n\nNGÀY 2 — THỨ SÁU, 19/3/2027\nS-202 | 09:00–10:15 | C-112 | An toàn pin | Chuỗi cung ứng tái chế pin thể rắn (P. Alvarez)*\nS-205 | 10:45–12:00 | B-204 | Chính sách & TC | Định giá tín chỉ cacbon xuyên biên giới (L. Tran)†\nS-210 | 13:30–15:00 | Hall A | Toàn thể | Bế mạc: Tuyến liên kết HVDC ASEAN (D. Ibrahim)‡\n\nCHÚ THÍCH:\n*  Tín chỉ CEU chỉ cấp cho người quét thẻ cả lúc vào và lúc ra.\n** Phòng thực hành; bắt buộc đăng ký trước 5/3/2027 và mang laptop cài sẵn GridSim v4.2.\n†  Phiên dịch đồng thời tiếng Nhật, Hàn, Trung; nhận tai nghe tại Quầy 2 ngoài Hall A.\n‡  Chỉ dành cho thẻ Full-Summit và Executive; không phát trực tiếp hay ghi hình xem lại.",
+      "questions": [
+        {
+          "id": "intl-p7-multi-01-q1",
+          "part": 7,
+          "topicSlug": "p7-skim-scan",
+          "lessonIds": ["toeic-reading-01-time-and-skimming-scanning"],
+          "cefrBand": "B2",
+          "prompt": "In which room will the session on LFP thermal safety take place on March 18?",
+          "options": [
+            {"key": "A", "text": "Hall A"},
+            {"key": "B", "text": "Room C-112"},
+            {"key": "C", "text": "Room B-208"},
+            {"key": "D", "text": "Room B-204"}
+          ],
+          "correctAnswer": "D",
+          "explanationVi": "Quét từ khóa 'March 18' và 'LFP Thermal Safety' tại dòng S-104 (10:45–12:00) -> phòng tổ chức là B-204."
+        },
+        {
+          "id": "intl-p7-multi-01-q2",
+          "part": 7,
+          "topicSlug": "p7-skim-scan",
+          "lessonIds": ["toeic-reading-01-time-and-skimming-scanning"],
+          "cefrBand": "B2",
+          "prompt": "What is required for attendees planning to participate in session S-112?",
+          "options": [
+            {"key": "A", "text": "Picking up a translation headset at Desk 2"},
+            {"key": "B", "text": "Holding an Executive pass"},
+            {"key": "C", "text": "Scanning their badge when leaving the room"},
+            {"key": "D", "text": "Registering in advance and bringing a laptop with specific software"}
+          ],
+          "correctAnswer": "D",
+          "explanationVi": "Phiên S-112 gắn hai dấu hoa thị (**). Chú thích ** yêu cầu đăng ký trước 5/3/2027 và mang laptop cài sẵn phần mềm GridSim v4.2."
+        },
+        {
+          "id": "intl-p7-multi-01-q3",
+          "part": 7,
+          "topicSlug": "p7-skim-scan",
+          "lessonIds": ["toeic-reading-01-time-and-skimming-scanning"],
+          "cefrBand": "C1",
+          "prompt": "What is indicated about the closing keynote on March 19?",
+          "options": [
+            {"key": "A", "text": "It will be unavailable for viewing online after the summit."},
+            {"key": "B", "text": "It awards Continuing Education Units upon exit."},
+            {"key": "C", "text": "It includes simultaneous interpretation in three languages."},
+            {"key": "D", "text": "It is open to all conference badge categories."}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Phiên bế mạc S-210 gắn ký hiệu ‡: 'will not be livestreamed or recorded for post-event replay' -> không thể xem lại trực tuyến sau hội nghị."
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p7-multi-02",
+      "etsDomain": "purchasing",
+      "genre": "Business E-mail",
+      "passage": "From: Yumi Takahashi (Director of Global Procurement, Kestrel Precision Components)\nTo: Anders Lindholm (Nordhaven Logistics)\nCc: Legal Affairs\nDate: January 4, 2027\nSubject: Proposed Amendment No. 3 — Master Freight Agreement (MFA-2025-114)\n\nDear Mr. Lindholm,\n\nFollowing our quarterly operations review on December 17, I am writing to formalize the revised terms for Amendment No. 3 to our Master Freight and Warehousing Agreement (MFA-2025-114). The updated PDF addendum is attached for your legal team's review.\n\nFirst, beginning February 1, 2027, our standard invoice settlement cycle will shift from Net 30 to Net 45 days. This adjustment aligns with Kestrel's consolidated global payables schedule recently rolled out across all Asia-Pacific and European suppliers.\n\nSecond, in recognition of ongoing port volatility, Nordhaven Logistics agrees to absorb the first 3 percent of any regional port congestion surcharge levied at Gothenburg or Rotterdam. Charges exceeding that threshold will be billed separately with supporting port-authority documentation, subject to a hard cap of 6.5 percent of base ocean freight.\n\nFinally, all temperature-controlled shipments of precision actuators must now transmit automated telemetry alerts whenever transit conditions drift outside the 12°C–20°C range for more than twenty consecutive minutes.\n\nPlease return a countersigned copy of Amendment No. 3 together with an updated Certificate of Insurance reflecting the expanded $5 million transit liability limit no later than Friday, January 15, 2027. Should your legal department require additional time to clear any clause, kindly notify me by January 8 so that we can arrange a brief call before the February effective date.\n\nBest regards,\nYumi Takahashi",
+      "passageTranslationVi": "Từ: Yumi Takahashi (Giám đốc Thu mua Toàn cầu, Kestrel Precision Components)\nĐến: Anders Lindholm (Nordhaven Logistics)\nNgày: 4/1/2027\nChủ đề: Phụ lục Sửa đổi số 3 — Hợp đồng Vận tải Tổng thể (MFA-2025-114)\n\nKính gửi ông Lindholm,\n\nTiếp theo buổi họp vận hành quý ngày 17/12, tôi viết thư để chính thức hóa các điều khoản sửa đổi cho Phụ lục số 3 của Hợp đồng Vận tải và Kho bãi (MFA-2025-114).\n\nThứ nhất, từ 1/2/2027, chu kỳ thanh toán hóa đơn của chúng tôi chuyển từ Net 30 sang Net 45 ngày nhằm đồng bộ lịch thanh toán toàn cầu của Kestrel.\n\nThứ hai, Nordhaven Logistics đồng ý tự gánh chịu 3% đầu tiên của bất kỳ phụ phí tắc nghẽn cảng nào tại Gothenburg hoặc Rotterdam. Phần vượt ngưỡng sẽ xuất hóa đơn riêng kèm chứng từ cảng vụ, tối đa không quá 6,5% cước biển cơ bản.\n\nCuối cùng, mọi lô hàng bộ truyền động có kiểm soát nhiệt độ phải phát cảnh báo đo từ xa tự động nếu nhiệt độ lệch khỏi ngưỡng 12°C–20°C quá 20 phút liên tục.\n\nVui lòng gửi lại bản Phụ lục số 3 đã ký đối ứng kèm Chứng nhận Bảo hiểm cập nhật hạn mức 5 triệu USD chậm nhất thứ Sáu, 15/1/2027. Nếu phòng pháp chế cần thêm thời gian rà soát điều khoản, xin báo cho tôi trước ngày 8/1 để thu xếp cuộc gọi ngắn.",
+      "questions": [
+        {
+          "id": "intl-p7-multi-02-q1",
+          "part": 7,
+          "topicSlug": "p7-correspondence",
+          "lessonIds": ["toeic-reading-02-business-correspondence"],
+          "cefrBand": "B2",
+          "prompt": "What is the main purpose of Ms. Takahashi's e-mail?",
+          "options": [
+            {"key": "A", "text": "To dispute a recent port congestion charge from Gothenburg"},
+            {"key": "B", "text": "To postpone the quarterly operations review until February"},
+            {"key": "C", "text": "To cancel an upcoming shipment of temperature-sensitive actuators"},
+            {"key": "D", "text": "To summarize revised contract terms and request signed documentation"}
+          ],
+          "correctAnswer": "D",
+          "explanationVi": "Đoạn mở đầu nêu rõ 'formalize the revised terms for Amendment No. 3' và đoạn kết yêu cầu ký gửi lại phụ lục cùng chứng nhận bảo hiểm cập nhật."
+        },
+        {
+          "id": "intl-p7-multi-02-q2",
+          "part": 7,
+          "topicSlug": "p7-correspondence",
+          "lessonIds": ["toeic-reading-02-business-correspondence"],
+          "cefrBand": "B2",
+          "prompt": "What change will take effect on February 1, 2027, regarding invoicing?",
+          "options": [
+            {"key": "A", "text": "Suppliers will receive fifteen additional days to settle payment obligations."},
+            {"key": "B", "text": "All freight invoices must be submitted in Japanese yen."},
+            {"key": "C", "text": "The invoice payment window will be extended from 30 to 45 days."},
+            {"key": "D", "text": "Base ocean freight rates will automatically drop by 6.5 percent."}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Đoạn 2 xác nhận chu kỳ thanh toán hóa đơn của Kestrel kéo dài từ Net 30 lên Net 45 ngày. Phương án A bẫy đảo chủ thể (bên thanh toán là Kestrel, không phải nhà cung cấp)."
+        },
+        {
+          "id": "intl-p7-multi-02-q3",
+          "part": 7,
+          "topicSlug": "p7-correspondence",
+          "lessonIds": ["toeic-reading-02-business-correspondence"],
+          "cefrBand": "C1",
+          "prompt": "The word \"absorb\" in paragraph 3, line 1, is closest in meaning to",
+          "options": [
+            {"key": "A", "text": "soak up"},
+            {"key": "B", "text": "cover"},
+            {"key": "C", "text": "eliminate"},
+            {"key": "D", "text": "verify"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Từ đa nghĩa trong ngữ cảnh tài chính 'absorb the first 3 percent of any... surcharge' = tự gánh chịu / chi trả khoản phí ('cover')."
+        },
+        {
+          "id": "intl-p7-multi-02-q4",
+          "part": 7,
+          "topicSlug": "p7-correspondence",
+          "lessonIds": ["toeic-reading-02-business-correspondence"],
+          "cefrBand": "B2",
+          "prompt": "What should Mr. Lindholm do by January 8 if his legal team needs more time?",
+          "options": [
+            {"key": "A", "text": "Submit the Certificate of Insurance without the addendum"},
+            {"key": "B", "text": "Disable automated temperature telemetry alerts"},
+            {"key": "C", "text": "Inform Ms. Takahashi so a call can be scheduled"},
+            {"key": "D", "text": "Contact port authorities in Rotterdam directly"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Câu cuối email: 'kindly notify me by January 8 so that we can arrange a brief call'."
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p7-multi-03",
+      "etsDomain": "corporate-development",
+      "genre": "Business News Article",
+      "passage": "MERIDIAN BIOANALYTICS TO ACQUIRE HELIOS DIAGNOSTIC LABS IN $420 MILLION DEAL\n\nZURICH (December 19, 2026) — Meridian BioAnalytics announced on Friday a definitive agreement to acquire Helios Diagnostic Labs for $420 million, combining two mid-market leaders in clinical testing automation. Under the financing terms, Meridian will pay $310 million in cash reserves; additionally, Meridian's board approved the issuance of $110 million in new common equity to partially finance the takeover.\n\nFollowing closure, the merged organization projects consolidated revenue of $1.18 billion for fiscal year 2027 and plans to dedicate $38 million to research-and-development integration over the next eighteen months. Executives emphasized that Helios's Zurich laboratory will be retained as the group's primary European testing hub. By contrast, Helios's aging distribution center in Osaka will be consolidated into Meridian's automated Kobe facility to eliminate redundant cold-chain overhead.\n\nIn a leadership transition note, Helios CEO Dr. Kenji Watanabe stated that he will step down from daily executive duties once the merger closes. Rather than assuming the chief operating officer role, Dr. Watanabe will join the combined company's advisory board under a three-year non-compete agreement.\n\nThe transaction still requires a formal vote from Helios shareholders on March 12, 2027, as well as antitrust clearance from regulators in both the European Union and Japan. Pending those approvals, management anticipates closing the deal late in the second quarter of 2027.",
+      "passageTranslationVi": "MERIDIAN BIOANALYTICS MUA LẠI HELIOS DIAGNOSTIC LABS TRONG THƯƠNG VỤ 420 TRIỆU USD\n\nZURICH (19/12/2026) — Meridian BioAnalytics công bố thỏa thuận mua lại Helios Diagnostic Labs với giá 420 triệu USD. Meridian sẽ trả 310 triệu USD tiền mặt dự trữ; ngoài ra hội đồng quản trị Meridian phê duyệt phát hành 110 triệu USD cổ phiếu phổ thông mới để tài trợ phần còn lại.\n\nSau sáp nhập, doanh thu hợp nhất dự kiến đạt 1,18 tỷ USD năm tài chính 2027 và dành 38 triệu USD tích hợp R&D trong 18 tháng tới. Phòng thí nghiệm của Helios tại Zurich được giữ làm trung tâm châu Âu, trong khi kho phân phối cũ tại Osaka sẽ sáp nhập vào cơ sở tự động hóa tại Kobe của Meridian.\n\nCEO Helios TS. Kenji Watanabe sẽ rời nhiệm vụ điều hành hằng ngày sau khi thương vụ hoàn tất và tham gia hội đồng cố vấn kèm cam kết không cạnh tranh 3 năm.\n\nThương vụ cần cổ đông Helios bỏ phiếu ngày 12/3/2027 cùng phê duyệt chống độc quyền từ EU và Nhật Bản, dự kiến hoàn tất cuối quý II/2027.",
+      "questions": [
+        {
+          "id": "intl-p7-multi-03-q1",
+          "part": 7,
+          "topicSlug": "p7-inference-not-true",
+          "lessonIds": ["toeic-reading-04-inference-and-negative-factual", "toeic-reading-09-double-paraphrase-not-true-matrix"],
+          "cefrBand": "B2",
+          "prompt": "What is the primary purpose of the article?",
+          "options": [
+            {"key": "A", "text": "To announce a quarterly dividend increase for Meridian shareholders"},
+            {"key": "B", "text": "To advertise open executive positions at a new facility in Kobe"},
+            {"key": "C", "text": "To explain why European regulators rejected a corporate merger"},
+            {"key": "D", "text": "To report on the planned acquisition of a diagnostic testing firm"}
+          ],
+          "correctAnswer": "D",
+          "explanationVi": "Bài báo đưa tin về thỏa thuận chính thức của Meridian BioAnalytics nhằm mua lại công ty xét nghiệm Helios Diagnostic Labs."
+        },
+        {
+          "id": "intl-p7-multi-03-q2",
+          "part": 7,
+          "topicSlug": "p7-inference-not-true",
+          "lessonIds": ["toeic-reading-04-inference-and-negative-factual", "toeic-reading-09-double-paraphrase-not-true-matrix"],
+          "cefrBand": "C1",
+          "prompt": "Which statement best paraphrases the financing structure described in the first paragraph?",
+          "options": [
+            {"key": "A", "text": "$110 million worth of newly created stock was authorized by Meridian's directors to help fund the acquisition."},
+            {"key": "B", "text": "Helios agreed to accept $420 million entirely from Meridian's existing cash reserves."},
+            {"key": "C", "text": "Regulators forced Meridian to borrow $310 million from European commercial banks."},
+            {"key": "D", "text": "Meridian's shareholders voted to cancel a previous stock offering worth $110 million."}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Double Paraphrase C1 (đổi chủ động -> bị động + thay từ đồng nghĩa): 'Meridian's board approved the issuance of $110 million in new common equity to partially finance the takeover' = '$110 million worth of newly created stock was authorized by Meridian's directors to help fund the acquisition'."
+        },
+        {
+          "id": "intl-p7-multi-03-q3",
+          "part": 7,
+          "topicSlug": "p7-inference-not-true",
+          "lessonIds": ["toeic-reading-04-inference-and-negative-factual", "toeic-reading-09-double-paraphrase-not-true-matrix"],
+          "cefrBand": "C1",
+          "prompt": "According to the article, which of the following is NOT true about Helios Diagnostic Labs?",
+          "options": [
+            {"key": "A", "text": "Its Zurich laboratory will continue serving as a regional hub."},
+            {"key": "B", "text": "Its shareholders are scheduled to vote on the deal in March 2027."},
+            {"key": "C", "text": "Its Osaka distribution center will be expanded to replace the Kobe site."},
+            {"key": "D", "text": "Its current CEO is leaving daily executive management after the close."}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Loại trừ ma trận NOT TRUE: (A), (B), (D) đều khớp bài; riêng (C) sai ngược sự thật vì kho Osaka sẽ bị đóng/gộp vào cơ sở Kobe của Meridian."
+        },
+        {
+          "id": "intl-p7-multi-03-q4",
+          "part": 7,
+          "topicSlug": "p7-inference-not-true",
+          "lessonIds": ["toeic-reading-04-inference-and-negative-factual", "toeic-reading-09-double-paraphrase-not-true-matrix"],
+          "cefrBand": "C1",
+          "prompt": "What can be inferred about Dr. Kenji Watanabe?",
+          "options": [
+            {"key": "A", "text": "He will remain connected to the merged firm in a non-executive capacity."},
+            {"key": "B", "text": "He plans to launch a rival diagnostic company in Japan next year."},
+            {"key": "C", "text": "He opposed the merger during board negotiations in December."},
+            {"key": "D", "text": "He will replace Meridian's chief financial officer in Zurich."}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "TS. Watanabe rút khỏi điều hành hằng ngày nhưng tham gia 'advisory board' (hội đồng cố vấn) -> tiếp tục gắn bó ở vai trò phi điều hành."
+        },
+        {
+          "id": "intl-p7-multi-03-q5",
+          "part": 7,
+          "topicSlug": "p7-inference-not-true",
+          "lessonIds": ["toeic-reading-04-inference-and-negative-factual", "toeic-reading-09-double-paraphrase-not-true-matrix"],
+          "cefrBand": "C1",
+          "prompt": "Which of the following is TRUE regarding the merger's completion?",
+          "options": [
+            {"key": "A", "text": "All regulatory reviews in Asia have already been finalized."},
+            {"key": "B", "text": "Final closure depends on both shareholder voting and antitrust approvals."},
+            {"key": "C", "text": "The transaction is guaranteed to close before March 12, 2027."},
+            {"key": "D", "text": "The $38 million integration budget covers only legal advisory fees."}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Đoạn cuối nêu rõ thương vụ vẫn phụ thuộc cuộc bỏ phiếu cổ đông 12/3/2027 và phê duyệt chống độc quyền từ cả EU lẫn Nhật Bản."
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p7-multi-04",
+      "etsDomain": "personnel",
+      "genre": "Double Passage (Job Advertisement + Applicant E-mail)",
+      "passage": "[DOCUMENT 1: JOB ADVERTISEMENT]\nBRAMPTON INDUSTRIAL ROBOTICS — CAREER OPPORTUNITY\nPosition: Senior Supply Chain Data Analyst (Ref. Code: BIR-SC-2026-44)\nLocation: Austin, Texas (Hybrid: 3 days on-site per week)\nSalary Range: $112,000–$134,000 annually plus performance bonus\nApplication Deadline: December 31, 2026\nHiring Manager: Elena Morales, Director of Supply Chain Systems\n\nRequired Qualifications:\n- Master's degree in Industrial Engineering or Data Analytics, OR a Bachelor's degree plus at least five years of relevant supply chain analytics experience\n- Proven proficiency in SQL and Python for inventory forecasting\n\nPreferred Qualifications:\n- Hands-on experience migrating or operating SAP S/4HANA modules\n- Active APICS Certified Supply Chain Professional (CSCP) credential\n\nApplication Instructions:\nSubmit your résumé, a link to an analytics portfolio, and contact details for TWO professional references to careers@bramptonrobotics.com with code BIR-SC-2026-44 in the subject line.\n\n---\n\n[DOCUMENT 2: E-MAIL]\nFrom: David Okafor\nTo: careers@bramptonrobotics.com\nDate: December 22, 2026\nSubject: Application for BIR-SC-2026-44 — David Okafor\n\nDear Ms. Morales,\n\nI am writing to apply for the Senior Supply Chain Data Analyst role (BIR-SC-2026-44). I hold a Bachelor of Science in Mechanical Engineering (2019) and have spent the past six years building SQL and Python demand-forecasting pipelines at two automotive component manufacturers in Dallas.\n\nLast year, I co-led our plant's inventory data migration onto SAP S/4HANA, reducing safety-stock carrying costs by 14 percent. Although I am currently studying for my APICS CSCP exam scheduled for February 2027, I have attached my résumé and portfolio repository demonstrating three live forecasting models.\n\nI have included my former director at TexParts Inc. as my first reference and will e-mail my second reference's updated phone number tomorrow morning once she returns from overseas travel. If selected, I am ready to relocate from Dallas to Austin within three weeks.\n\nSincerely,\nDavid Okafor",
+      "passageTranslationVi": "[VĂN BẢN 1: THÔNG BÁO TUYỂN DỤNG]\nBRAMPTON INDUSTRIAL ROBOTICS — Chuyên viên Phân tích Dữ liệu Chuỗi cung ứng Cao cấp (Mã: BIR-SC-2026-44)\nĐịa điểm: Austin, Texas (Hybrid: 3 ngày/tuần tại văn phòng) | Lương: 112.000–134.000 USD/năm\nHạn chót: 31/12/2026 | Quản lý tuyển dụng: Elena Morales\nYêu cầu bắt buộc: Thạc sĩ Kỹ thuật Công nghiệp/Phân tích dữ liệu, HOẶC Cử nhân kèm tối thiểu 5 năm kinh nghiệm phân tích chuỗi cung ứng; thành thạo SQL và Python.\nƯu tiên: Kinh nghiệm vận hành/chuyển đổi SAP S/4HANA; chứng chỉ APICS CSCP còn hiệu lực.\nHướng dẫn nộp: Gửi CV, link hồ sơ năng lực và thông tin của HAI người tham chiếu tới careers@bramptonrobotics.com kèm mã BIR-SC-2026-44 ở tiêu đề.\n\n---\n\n[VĂN BẢN 2: EMAIL ỨNG TUYỂN]\nTừ: David Okafor | Ngày: 22/12/2026 | Chủ đề: Application for BIR-SC-2026-44 — David Okafor\nKính gửi bà Morales,\nTôi ứng tuyển vị trí BIR-SC-2026-44. Tôi có bằng Cử nhân Kỹ thuật Cơ khí (2019) và 6 năm qua xây dựng hệ thống dự báo nhu cầu bằng SQL và Python tại hai nhà máy linh kiện ô tô ở Dallas.\nNăm ngoái tôi đồng phụ trách chuyển đổi dữ liệu tồn kho lên SAP S/4HANA, giảm 14% chi phí lưu kho an toàn. Hiện tôi đang ôn thi chứng chỉ APICS CSCP vào tháng 2/2027. Tôi đã đính kèm CV, link portfolio và người tham chiếu thứ nhất tại TexParts Inc.; sáng mai tôi sẽ gửi bổ sung số điện thoại mới của người tham chiếu thứ hai khi bà ấy đi công tác nước ngoài về.",
+      "questions": [
+        {
+          "id": "intl-p7-multi-04-q1",
+          "part": 7,
+          "topicSlug": "p7-double-passage",
+          "lessonIds": ["toeic-reading-03-cross-referencing-passages"],
+          "cefrBand": "B1",
+          "prompt": "What is stated about the Senior Supply Chain Data Analyst position?",
+          "options": [
+            {"key": "A", "text": "It is a fully remote role based anywhere in Texas."},
+            {"key": "B", "text": "It requires working at the Austin office three days a week."},
+            {"key": "C", "text": "It closes to applicants on December 22, 2026."},
+            {"key": "D", "text": "It reports to the director of automotive manufacturing."}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Văn bản 1 ghi rõ: 'Location: Austin, Texas (Hybrid: 3 days on-site per week)'."
+        },
+        {
+          "id": "intl-p7-multi-04-q2",
+          "part": 7,
+          "topicSlug": "p7-double-passage",
+          "lessonIds": ["toeic-reading-03-cross-referencing-passages"],
+          "cefrBand": "C1",
+          "prompt": "How does Mr. Okafor satisfy the required education and experience criteria?",
+          "options": [
+            {"key": "A", "text": "He earned a Master's degree in Data Analytics in 2019."},
+            {"key": "B", "text": "He holds an active APICS CSCP certification."},
+            {"key": "C", "text": "He combines a Bachelor's degree with six years of supply chain analytics work."},
+            {"key": "D", "text": "He worked for five years at Brampton Industrial Robotics in Dallas."}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Đối chiếu chéo 2 văn bản: Văn bản 1 chấp nhận 'Bachelor's degree plus at least five years of relevant supply chain analytics experience'; Văn bản 2 cho biết David có bằng Cử nhân (2019) + 6 năm xây dựng hệ thống dự báo chuỗi cung ứng."
+        },
+        {
+          "id": "intl-p7-multi-04-q3",
+          "part": 7,
+          "topicSlug": "p7-double-passage",
+          "lessonIds": ["toeic-reading-03-cross-referencing-passages"],
+          "cefrBand": "C1",
+          "prompt": "Which qualification listed in the advertisement does Mr. Okafor NOT currently possess?",
+          "options": [
+            {"key": "A", "text": "Proficiency in SQL and Python"},
+            {"key": "B", "text": "Experience with SAP S/4HANA"},
+            {"key": "C", "text": "An active APICS CSCP credential"},
+            {"key": "D", "text": "At least five years of forecasting experience"}
+          ],
+          "correctAnswer": "C",
+          "explanationVi": "Đối chiếu chéo: Văn bản 1 nêu ưu tiên 'Active APICS Certified Supply Chain Professional (CSCP) credential', nhưng Văn bản 2 David viết 'currently studying for my APICS CSCP exam scheduled for February 2027' -> hiện chưa có chứng chỉ này."
+        },
+        {
+          "id": "intl-p7-multi-04-q4",
+          "part": 7,
+          "topicSlug": "p7-double-passage",
+          "lessonIds": ["toeic-reading-03-cross-referencing-passages"],
+          "cefrBand": "B2",
+          "prompt": "What is still missing from Mr. Okafor's initial application e-mail on December 22?",
+          "options": [
+            {"key": "A", "text": "The job reference code in the subject line"},
+            {"key": "B", "text": "A link to his analytics portfolio"},
+            {"key": "C", "text": "His current résumé attachment"},
+            {"key": "D", "text": "Contact details for his second professional reference"}
+          ],
+          "correctAnswer": "D",
+          "explanationVi": "Văn bản 1 yêu cầu 'TWO professional references'; trong Văn bản 2 David mới gửi người thứ nhất và hẹn sáng mai gửi bổ sung số điện thoại người thứ hai (chẫn còn kịp trước hạn chót 31/12)."
+        },
+        {
+          "id": "intl-p7-multi-04-q5",
+          "part": 7,
+          "topicSlug": "p7-double-passage",
+          "lessonIds": ["toeic-reading-03-cross-referencing-passages"],
+          "cefrBand": "B2",
+          "prompt": "What achievement did Mr. Okafor highlight from his previous year's work?",
+          "options": [
+            {"key": "A", "text": "Cutting safety-stock carrying costs by 14 percent"},
+            {"key": "B", "text": "Opening a new robotics plant in Austin"},
+            {"key": "C", "text": "Passing the CSCP exam on his first attempt"},
+            {"key": "D", "text": "Hiring two data analysts at TexParts Inc."}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Đoạn 2 Văn bản 2 nêu rõ: 'reducing safety-stock carrying costs by 14 percent'."
+        }
+      ]
+    },
+    {
+      "clusterId": "intl-p7-multi-05",
+      "etsDomain": "finance-budgeting",
+      "genre": "Triple Passage (Invoice + SLA Policy + Support E-mail)",
+      "passage": "[DOCUMENT 1: COMMERCIAL SERVICE INVOICE]\nVANGUARD COLD-CHAIN STORAGE LTD.\nInvoice No.: VCS-90412 | Billing Period: November 2026\nClient: FreshHarvest Exports | Account Tier: Gold Priority\n\nItemized Monthly Charges:\n- Vault B-3 Refrigerated Bay Rental (2°C Constant): $4,200\n- Automated Pallet Handling (310 pallets @ $8/pallet): $2,480\n- Emergency Backup Generator Surcharge: $320\nTotal Paid on December 2, 2026: $7,000\n\n---\n\n[DOCUMENT 2: SERVICE LEVEL AGREEMENT (SLA) & CREDIT POLICY]\nVanguard Cold-Chain Storage guarantees uninterrupted temperature stability across all climate-controlled bays. If internal bay sensors record a temperature deviation exceeding 3°C above target for more than 60 minutes:\n- Silver Standard Accounts receive a 10% credit on base bay rental.\n- Gold Priority Accounts receive a 25% credit on base bay rental.\n- Platinum Enterprise Accounts receive a 50% credit on base bay rental plus full waiver of handling fees.\n\nStandard Filing Rule: All SLA credit requests must be submitted within 14 calendar days of the incident date. Credits apply strictly to base bay rental and exclude pallet handling or surcharges.\n\n---\n\n[DOCUMENT 3: CUSTOMER RELATIONS E-MAIL]\nFrom: Marcus Thorne, Client Resolution Manager (Vanguard Cold-Chain Storage)\nTo: Billing Desk, FreshHarvest Exports\nDate: December 18, 2026\nSubject: Approved SLA Credit — Incident Report #IR-778 (Vault B-3)\n\nDear FreshHarvest Billing Team,\n\nThank you for your December 16 inquiry regarding the sensor fluctuation in Vault B-3 on November 28. Our engineering log confirms that a faulty valve caused the bay temperature to reach 6.4°C for 75 consecutive minutes before backup cooling engaged—Fortunately without spoiling your produce.\n\nAlthough your claim arrived four days past our normal submission window, we are waiving the deadline because our automated portal failed to dispatch the November 28 telemetry alert to your team at the time of the event. Your account's full tier credit has been approved and will be deducted automatically from your January invoice.\n\nSincerely,\nMarcus Thorne",
+      "passageTranslationVi": "[VĂN BẢN 1: HÓA ĐƠN DỊCH VỤ]\nVANGUARD COLD-CHAIN STORAGE | Mã HĐ: VCS-90412 | Kỳ: Tháng 11/2026\nKhách hàng: FreshHarvest Exports | Hạng tài khoản: Gold Priority\n- Thuê kho lạnh Vault B-3 (ổn định 2°C): 4.200 USD\n- Bốc xếp pallet tự động (310 pallet x 8 USD): 2.480 USD\n- Phụ phí máy phát điện dự phòng: 320 USD\nTổng đã thanh toán ngày 2/12/2026: 7.000 USD\n\n---\n\n[VĂN BẢN 2: CAM KẾT CHẤT LƯỢNG DỊCH VỤ (SLA) & CHÍNH SÁCH HOÀN PHÍ]\nNếu cảm biến trong kho ghi nhận nhiệt độ vượt quá mục tiêu trên 3°C kéo dài hơn 60 phút:\n- Hạng Silver Standard: hoàn 10% phí thuê kho cơ bản.\n- Hạng Gold Priority: hoàn 25% phí thuê kho cơ bản.\n- Hạng Platinum Enterprise: hoàn 50% phí thuê kho cơ bản + miễn phí bốc xếp.\nQuy định nộp đơn: Mọi yêu cầu hoàn phí SLA phải nộp trong vòng 14 ngày kể từ ngày xảy ra sự cố. Khoản hoàn chỉ tính trên phí thuê kho cơ bản (không gồm phí pallet hay phụ phí).\n\n---\n\n[VĂN BẢN 3: EMAIL PHẢN HỒI KHÁCH HÀNG]\nTừ: Marcus Thorne (Vanguard Cold-Chain Storage) | Ngày: 18/12/2026\nGửi đội Thanh toán FreshHarvest,\nCảm ơn yêu cầu ngày 16/12 của quý vị về biến động nhiệt độ ở Vault B-3 ngày 28/11. Nhật ký kỹ thuật xác nhận van hỏng làm nhiệt độ kho lên tới 6,4°C trong 75 phút liên tục trước khi làm mát dự phòng kích hoạt.\nMặc dù yêu cầu gửi trễ 4 ngày so với hạn thông thường, chúng tôi miễn trừ quy định hạn chót vì cổng tự động của chúng tôi đã lỗi không gửi cảnh báo ngày 28/11 cho quý vị. Mức hoàn phí đúng hạng tài khoản của quý vị đã được duyệt trừ thẳng vào hóa đơn tháng 1.",
+      "questions": [
+        {
+          "id": "intl-p7-multi-05-q1",
+          "part": 7,
+          "topicSlug": "p7-triple-passage",
+          "lessonIds": ["toeic-reading-08-triple-passage-triangulation", "toeic-reading-10-endgame-75min-marathon-990-equating"],
+          "cefrBand": "B1",
+          "prompt": "How many pallets did Vanguard Cold-Chain Storage handle for FreshHarvest Exports in November?",
+          "options": [
+            {"key": "A", "text": "250"},
+            {"key": "B", "text": "310"},
+            {"key": "C", "text": "320"},
+            {"key": "D", "text": "420"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Văn bản 1 ghi rõ dòng 2: 'Automated Pallet Handling (310 pallets @ $8/pallet): $2,480'."
+        },
+        {
+          "id": "intl-p7-multi-05-q2",
+          "part": 7,
+          "topicSlug": "p7-triple-passage",
+          "lessonIds": ["toeic-reading-08-triple-passage-triangulation", "toeic-reading-10-endgame-75min-marathon-990-equating"],
+          "cefrBand": "B2",
+          "prompt": "Why did the November 28 malfunction qualify as an SLA temperature breach?",
+          "options": [
+            {"key": "A", "text": "Vault B-3 rose 4.4°C above its 2°C target for 75 minutes."},
+            {"key": "B", "text": "The backup generator failed to turn on for 14 days."},
+            {"key": "C", "text": "All 310 pallets of produce were spoiled during transit."},
+            {"key": "D", "text": "The bay temperature dropped below freezing for two hours."}
+          ],
+          "correctAnswer": "A",
+          "explanationVi": "Tam giác hóa cả 3 văn bản: Mục tiêu của Vault B-3 ở Văn bản 1 là 2°C; Văn bản 3 xác nhận nhiệt độ lên 6,4°C (vượt 4,4°C > ngưỡng 3°C của Văn bản 2) trong 75 phút (> ngưỡng 60 phút của Văn bản 2)."
+        },
+        {
+          "id": "intl-p7-multi-05-q3",
+          "part": 7,
+          "topicSlug": "p7-triple-passage",
+          "lessonIds": ["toeic-reading-08-triple-passage-triangulation", "toeic-reading-10-endgame-75min-marathon-990-equating"],
+          "cefrBand": "B2",
+          "prompt": "Why did Mr. Thorne approve the claim even though it was submitted on December 16?",
+          "options": [
+            {"key": "A", "text": "FreshHarvest Exports upgraded to a Platinum Enterprise plan in December."},
+            {"key": "B", "text": "Vanguard's system had failed to send the automated incident alert on November 28."},
+            {"key": "C", "text": "The standard filing window is 30 calendar days for Gold accounts."},
+            {"key": "D", "text": "FreshHarvest Exports had not yet paid its November invoice."}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Ngày 28/11 + 14 ngày hạn chót (Văn bản 2) = hạn 12/12; đơn nộp ngày 16/12 là trễ 4 ngày. Văn bản 3 giải thích miễn trừ hạn chót vì cổng tự động của Vanguard không gửi cảnh báo hôm 28/11."
+        },
+        {
+          "id": "intl-p7-multi-05-q4",
+          "part": 7,
+          "topicSlug": "p7-triple-passage",
+          "lessonIds": ["toeic-reading-08-triple-passage-triangulation", "toeic-reading-10-endgame-75min-marathon-990-equating"],
+          "cefrBand": "C1",
+          "prompt": "What dollar amount will be credited toward FreshHarvest Exports' January invoice?",
+          "options": [
+            {"key": "A", "text": "$420"},
+            {"key": "B", "text": "$1,050"},
+            {"key": "C", "text": "$1,750"},
+            {"key": "D", "text": "$2,100"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Tam giác hóa C1 3 văn bản: (1) Văn bản 1: FreshHarvest thuộc hạng 'Gold Priority', phí thuê kho cơ bản ('base bay rental') là $4,200 (bẫy $1,750 tính nhầm 25% của tổng $7,000). (2) Văn bản 2: Hạng Gold được hoàn 25% chỉ trên phí thuê kho cơ bản. (3) Văn bản 3: Duyệt 'full tier credit' -> 25% × $4,200 = $1,050."
+        },
+        {
+          "id": "intl-p7-multi-05-q5",
+          "part": 7,
+          "topicSlug": "p7-triple-passage",
+          "lessonIds": ["toeic-reading-08-triple-passage-triangulation", "toeic-reading-10-endgame-75min-marathon-990-equating"],
+          "cefrBand": "C1",
+          "prompt": "What additional benefit would FreshHarvest Exports have received if it held a Platinum Enterprise account?",
+          "options": [
+            {"key": "A", "text": "A cash refund of the $320 generator surcharge"},
+            {"key": "B", "text": "A waiver of the $2,480 automated pallet-handling charge"},
+            {"key": "C", "text": "An automatic extension of the filing window to 45 days"},
+            {"key": "D", "text": "Complimentary relocation of goods to Vault A-1"}
+          ],
+          "correctAnswer": "B",
+          "explanationVi": "Tam giác hóa Văn bản 2 + Văn bản 1: Hạng Platinum Enterprise được 'full waiver of handling fees', tương ứng khoản 'Automated Pallet Handling: $2,480' trên hóa đơn Văn bản 1."
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,13 @@
 import type { LessonFlashcard } from './types';
 import { elite990Flashcards, resolveTheoryLessonShortCode } from './elite-990-study-aids';
+import {
+  KIN_NO_PHRASE_ALL_120,
+  adaptKinEntryToFlashcard,
+  getKinPhrasesByTierAndDomain,
+  type KinNoPhraseEntry,
+} from './kin-no-phrase-tiers';
+
+export { KIN_NO_PHRASE_ALL_120, getKinPhrasesByTierAndDomain, type KinNoPhraseEntry };
 
 /**
  * Ngân hàng Thẻ Ghi Nhớ (Interactive Flashcards) cho 32 Chuyên Đề TOEIC (450–990 Master)
@@ -426,6 +434,7 @@ const foundationLessonFlashcards: LessonFlashcard[] = [
 export const toeicLessonFlashcards: LessonFlashcard[] = [
   ...foundationLessonFlashcards,
   ...elite990Flashcards,
+  ...KIN_NO_PHRASE_ALL_120.map(adaptKinEntryToFlashcard),
 ];
 
 /**

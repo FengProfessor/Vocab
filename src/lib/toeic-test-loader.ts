@@ -8,6 +8,13 @@
 import listeningDataRaw from '@/data/toeic/content-toeic-listening-v1.json';
 import readingDataRaw from '@/data/toeic/content-toeic-reading-v1.json';
 import catalogIndexRaw from '@/data/toeic/toeic-catalog-index.json';
+import { classifyToeicQuestionTopics } from '@/lib/toeic-topic-classifier';
+import {
+  isValidEtsDomain,
+  isValidTopicSlug,
+  type ToeicBusinessDomain,
+  type ToeicTopicSlug,
+} from '@/lib/toeic-practice-types';
 import type {
   ToeicPart,
   ToeicUnifiedQuestion,
@@ -956,16 +963,75 @@ export function loadEts990Test(testNumber: number = 1): ToeicUnifiedQuestion[] {
   return [];
 }
 
+const INTL_TOPIC_BANK_FILES = [
+  'intl_part5_grammar_core.json',
+  'intl_part5_syntax_c1.json',
+  'intl_part5_lexicon_c1.json',
+  'intl_part6_discourse.json',
+  'intl_part7_chats_insertion.json',
+  'intl_part7_multi_passages.json',
+] as const;
+
+/**
+ * Loads the curated 162-question International Topic-Classified Reading Bank.
+ */
+export function loadIntlTopicBankTest(): ToeicUnifiedQuestion[] {
+  const cacheKey = 'intl-topic-bank';
+  if (testCache.has(cacheKey)) {
+    return cloneUnifiedQuestions(testCache.get(cacheKey)!);
+  }
+
+  const fsModule = getNodeFs();
+  if (!fsModule) return [];
+
+  const questions: ToeicUnifiedQuestion[] = [];
+  let qCounter = 1;
+
+  for (const fname of INTL_TOPIC_BANK_FILES) {
+    const fullPath = getCrawlerDataPath('intl_topic_bank', fname);
+    if (!fullPath) continue;
+    try {
+      const raw = JSON.parse(fsModule.readFileSync(fullPath, 'utf8'));
+      if (Array.isArray(raw.questions)) {
+        for (const q of raw.questions) {
+          questions.push({
+            ...q,
+            testId: 'intl-topic-bank',
+            questionNumber: qCounter++,
+            section: 'reading',
+          });
+        }
+      }
+      if (Array.isArray(raw.clusters)) {
+        for (const cluster of raw.clusters) {
+          if (!Array.isArray(cluster.questions)) continue;
+          for (const q of cluster.questions) {
+            questions.push({
+              ...q,
+              testId: 'intl-topic-bank',
+              questionNumber: qCounter++,
+              section: 'reading',
+              clusterId: cluster.clusterId,
+              etsDomain: q.etsDomain || cluster.etsDomain,
+              passage: q.passage || cluster.passage,
+              passageTranslationVi: q.passageTranslationVi || cluster.passageTranslationVi,
+            });
+          }
+        }
+      }
+    } catch (err) {
+      console.error(`Error loading intl_topic_bank/${fname}:`, err);
+    }
+  }
+
+  if (questions.length > 0) {
+    testCache.set(cacheKey, questions);
+  }
+  return cloneUnifiedQuestions(questions);
+}
+
 /**
  * Universal dynamic loader for any TOEIC test or practice set.
- * Supports:
- * - Authentic ETS 2024 & ETS 2026 full tests: 'ets-2024-01' to '10', 'ets-2026-01' to '10', 'ETS-2024-01', etc.
- * - ETS-PRO 20 full exams: 'ETS-PRO-01' to '20', 'ets-pro-01' to '20', 'ets_pro_test_01' to '20'
- * - Estudyme full tests: 'estudyme-test-1' to 'estudyme-test-21', 'test-1' to 'test-21', 'ets-01' to 'ets-21'
- * - Estudyme practice sets: 'estudyme-part_5_incomplete_sentences-test-1', 'estudyme-p5-set1', 'estudyme-p5-set-1', etc.
- * - Study4 tests: '6852' to '7009', 'study4-6852', 'study4_test_7000'
- * - Legacy mini-tests: 'mini-test-01'
- * - Safe fallback to canonical 6852 on malformed/invalid inputs
  */
 export function loadAnyToeicTest(testId?: unknown): ToeicUnifiedQuestion[] {
   if (testId === null || testId === undefined) {
@@ -981,6 +1047,12 @@ export function loadAnyToeicTest(testId?: unknown): ToeicUnifiedQuestion[] {
   const legacy = convertLegacyMiniTest(rawStr);
   if (legacy.length > 0) {
     return legacy;
+  }
+
+  // 1.2. International Topic-Classified Reading Bank
+  if (/^intl[-_]?topic[-_]?bank$/i.test(rawStr)) {
+    const intlQs = loadIntlTopicBankTest();
+    if (intlQs.length > 0) return intlQs;
   }
 
   // 1.35. ETS-990 Master Reading Packs (ets-990-01, ETS-990-01, ets-990-rc-01)
@@ -1345,6 +1417,8 @@ export interface ToeicPartPracticeOptions {
   excludedIds?: string[];
   mistakeIds?: string[];
   seed?: number;
+  topic?: ToeicTopicSlug | string;
+  domain?: ToeicBusinessDomain | string;
 }
 
 export interface ToeicStimulusGroup {
@@ -1523,6 +1597,25 @@ const partStimulusGroupsCache = new Map<string, ToeicStimulusGroup[]>();
  * Internal helper to load stimulus groups for a TOEIC part from bank or specific test.
  * Cached in-memory so 100-300 concurrent classroom requests do not re-group the entire bank.
  */
+function enrichAndIndexGroups(groups: ToeicStimulusGroup[]): ToeicStimulusGroup[] {
+  const seenGroupIds = new Set<string>();
+  const deduped: ToeicStimulusGroup[] = [];
+  for (const g of groups) {
+    if (!g.questions || g.questions.length === 0) continue;
+    if (seenGroupIds.has(g.groupId)) continue;
+    seenGroupIds.add(g.groupId);
+    for (const q of g.questions) {
+      const cls = classifyToeicQuestionTopics(q);
+      q.topicSlug = cls.primaryTopic;
+      q.topicSlugs = cls.topicSlugs;
+      q.etsDomain = cls.primaryDomain;
+      globalMasterQuestionIndex.set(q.id, q);
+    }
+    deduped.push(g);
+  }
+  return deduped;
+}
+
 function loadPartStimulusGroups(part: ToeicPart, cleanId: string): ToeicStimulusGroup[] {
   const isAllBank = cleanId === 'all' || cleanId === 'bank' || cleanId === 'all-tests' || cleanId === 'toan-bo';
   const cacheKey = `${part}:${isAllBank ? 'bank' : cleanId || '6852'}`;
@@ -1533,31 +1626,64 @@ function loadPartStimulusGroups(part: ToeicPart, cleanId: string): ToeicStimulus
 
   let resultGroups: ToeicStimulusGroup[];
   if (isAllBank) {
-    const items = catalogIndex?.practiceParts?.[String(part)] || [];
     const allGroups: ToeicStimulusGroup[] = [];
+
+    // 1. Curated International Topic-Classified Reading Bank (162 Qs)
+    if (part === 5 || part === 6 || part === 7) {
+      const intlQs = loadIntlTopicBankTest().filter((q) => q.part === part);
+      if (intlQs.length > 0) {
+        allGroups.push(...groupQuestionsIntoStimulusGroups(intlQs));
+      }
+    }
+
+    // 2. Estudyme 231 Practice Sets
+    const items = catalogIndex?.practiceParts?.[String(part)] || [];
     for (const item of items) {
       const loaded = loadEstudymePracticeTest(item);
       const filtered = loaded.filter((q) => q.part === part);
       allGroups.push(...groupQuestionsIntoStimulusGroups(filtered));
     }
+
+    // 3. ETS-990 C1 Reading Battle Pack
     if (part === 5 || part === 6 || part === 7) {
       const elite990Qs = loadEts990Test(1).filter((q) => q.part === part);
       if (elite990Qs.length > 0) {
         allGroups.push(...groupQuestionsIntoStimulusGroups(elite990Qs));
       }
     }
+
+    // 4. ETS-PRO 20 Full-Text Exams (4,000 Qs across Parts 1-7)
+    for (let tNum = 1; tNum <= 20; tNum++) {
+      const proQs = loadEtsProTest(tNum).filter((q) => q.part === part);
+      if (proQs.length > 0) {
+        allGroups.push(...groupQuestionsIntoStimulusGroups(proQs));
+      }
+    }
+
+    // 5. Authentic YBM ETS 2024 & ETS 2026 standalone parts (Part 1, Part 2, Part 5 = 1,220 Qs)
+    if (part === 1 || part === 2 || part === 5) {
+      for (const yr of ['2026', '2024'] as const) {
+        for (let tNum = 1; tNum <= 10; tNum++) {
+          const etsQs = loadEtsTest(yr, tNum).filter((q) => q.part === part);
+          if (etsQs.length > 0) {
+            allGroups.push(...groupQuestionsIntoStimulusGroups(etsQs));
+          }
+        }
+      }
+    }
+
     if (allGroups.length === 0) {
       const fallback = loadFullToeicTest('6852').filter((q) => q.part === part);
       allGroups.push(...groupQuestionsIntoStimulusGroups(fallback));
     }
-    resultGroups = allGroups;
+    resultGroups = enrichAndIndexGroups(allGroups);
   } else if (!cleanId) {
     const fallback = loadFullToeicTest('6852').filter((q) => q.part === part);
-    resultGroups = groupQuestionsIntoStimulusGroups(fallback);
+    resultGroups = enrichAndIndexGroups(groupQuestionsIntoStimulusGroups(fallback));
   } else {
     const fullTest = loadAnyToeicTest(cleanId);
     const filtered = fullTest.filter((q) => q.part === part);
-    resultGroups = groupQuestionsIntoStimulusGroups(filtered);
+    resultGroups = enrichAndIndexGroups(groupQuestionsIntoStimulusGroups(filtered));
   }
 
   partStimulusGroupsCache.set(cacheKey, resultGroups);
@@ -1648,7 +1774,34 @@ export function loadToeicPartPractice(
     return [];
   }
 
-  const allGroups = loadPartStimulusGroups(part, cleanId);
+  const rawAllGroups = loadPartStimulusGroups(part, cleanId);
+  const requestedTopic = isValidTopicSlug(options.topic) ? options.topic : undefined;
+  const requestedDomain = isValidEtsDomain(options.domain) ? options.domain : undefined;
+
+  let allGroups = rawAllGroups;
+  if (requestedDomain) {
+    const domainFiltered = allGroups.filter((g) =>
+      g.questions.some((q) => q.etsDomain === requestedDomain)
+    );
+    if (domainFiltered.length > 0) {
+      allGroups = domainFiltered;
+    }
+  }
+  if (requestedTopic) {
+    const primaryTopicGroups = allGroups.filter((g) =>
+      g.questions.some((q) => q.topicSlug === requestedTopic)
+    );
+    const secondaryTopicGroups = allGroups.filter(
+      (g) =>
+        !g.questions.some((q) => q.topicSlug === requestedTopic) &&
+        g.questions.some((q) => q.topicSlugs?.includes(requestedTopic))
+    );
+    const combinedTopicGroups = [...primaryTopicGroups, ...secondaryTopicGroups];
+    if (combinedTopicGroups.length > 0) {
+      allGroups = combinedTopicGroups;
+    }
+  }
+
   let selectedGroups: ToeicStimulusGroup[] = [];
 
   if (filterMode === 'mistakes') {
@@ -1777,8 +1930,15 @@ export function loadToeicQuestionsByIds(questionIds: string[]): ToeicUnifiedQues
     let found = globalMasterQuestionIndex.get(id);
 
     if (!found) {
-      // Check ID pattern: ets-pro-XX-qYYY or ets-990-XX-qYYY
-      if (id.startsWith('ets-pro-') || id.startsWith('ets-990-')) {
+      if (id.startsWith('intl-')) {
+        try {
+          const intlQs = loadIntlTopicBankTest();
+          for (const q of intlQs) {
+            globalMasterQuestionIndex.set(q.id, q);
+          }
+          found = globalMasterQuestionIndex.get(id);
+        } catch {}
+      } else if (id.startsWith('ets-pro-') || id.startsWith('ets-990-')) {
         const parts = id.split('-');
         if (parts.length >= 4) {
           const candidateTestId = `${parts[0]}-${parts[1]}-${parts[2]}`;

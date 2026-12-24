@@ -14,6 +14,12 @@ import {
   type ToeicPartPracticeOptions,
 } from '@/lib/toeic-test-loader';
 import {
+  ETS_13_BUSINESS_DOMAINS,
+  TOPIC_LABELS_VI,
+  isValidEtsDomain,
+  isValidTopicSlug,
+} from '@/lib/toeic-practice-types';
+import {
   isHoneypotTestId,
   flagClientAsBot,
   isClientFlaggedAsBot,
@@ -54,6 +60,8 @@ interface TestQueryParams {
   excludedIds?: string[] | string | null;
   mistakeIds?: string[] | string | null;
   seed?: number | string | null;
+  topic?: string | null;
+  domain?: string | null;
   isHoneyDump?: boolean;
 }
 
@@ -166,13 +174,18 @@ async function handleToeicTestRequest(
       ? parseInt(String(params.seed), 10)
       : undefined;
 
+  const validTopic = isValidTopicSlug(params.topic) ? params.topic : undefined;
+  const validDomain = isValidEtsDomain(params.domain) ? params.domain : undefined;
+
   const practiceOptions: ToeicPartPracticeOptions | undefined =
-    filterMode || parsedExcludedIds || parsedMistakeIds || seed !== undefined
+    filterMode || parsedExcludedIds || parsedMistakeIds || seed !== undefined || validTopic || validDomain
       ? {
           filterMode: filterMode || 'unseen',
           excludedIds: parsedExcludedIds,
           mistakeIds: parsedMistakeIds,
           seed,
+          topic: validTopic,
+          domain: validDomain,
         }
       : undefined;
 
@@ -215,8 +228,15 @@ async function handleToeicTestRequest(
     const cleanFallbackLabel = cleanTestId
       .replace(/^estudyme-test-(\d+)/i, 'Đề ETS Simulation $1')
       .replace(/^study4_test_(\d+)/i, 'Đề ETS $1');
-    const sourceLabel = isBank ? 'Ngân hàng đề' : (fullMetaLookup?.title || cleanFallbackLabel);
-    title = `Luyện tập Part ${partNum} (${questions.length} câu — ${sourceLabel})`;
+    const sourceLabel = isBank ? 'Ngân hàng đề quốc tế' : (fullMetaLookup?.title || cleanFallbackLabel);
+    const topicLabel = validTopic ? TOPIC_LABELS_VI[validTopic] : null;
+    const domainLabel = validDomain ? ETS_13_BUSINESS_DOMAINS.find((d) => d.slug === validDomain)?.labelVi : null;
+    const focusSuffix = topicLabel
+      ? ` · ${topicLabel}`
+      : domainLabel
+      ? ` · Lĩnh vực: ${domainLabel}`
+      : '';
+    title = `Luyện tập Part ${partNum}${focusSuffix} (${questions.length} câu — ${sourceLabel})`;
     const minutes = timeParam
       ? parseInt(timeParam, 10)
       : Math.max(5, Math.ceil(questions.length * ((PART_RECOMMENDED_MINUTES[partNum] || 15) / 25)));
@@ -312,6 +332,8 @@ async function handleToeicTestRequest(
       sessionToken,
       part: partNum ?? undefined,
       filterMode: practiceOptions?.filterMode || filterMode || undefined,
+      topic: validTopic,
+      domain: validDomain,
     },
     {
       headers: {
@@ -363,6 +385,8 @@ export async function GET(req: NextRequest) {
         excludedIds: searchParams.get('excludedIds') || searchParams.get('exclude'),
         mistakeIds: searchParams.get('mistakeIds') || searchParams.get('mistakes'),
         seed: searchParams.get('seed'),
+        topic: searchParams.get('topic'),
+        domain: searchParams.get('domain'),
       },
       searchParams
     );
@@ -408,6 +432,8 @@ export async function POST(req: NextRequest) {
         excludedIds: body.excludedIds ?? searchParams.get('excludedIds') ?? searchParams.get('exclude'),
         mistakeIds: body.mistakeIds ?? searchParams.get('mistakeIds') ?? searchParams.get('mistakes'),
         seed: body.seed ?? searchParams.get('seed'),
+        topic: body.topic ?? searchParams.get('topic'),
+        domain: body.domain ?? searchParams.get('domain'),
         isHoneyDump: Boolean(body.dump || body.include_answers || body.full_dump || body.all_answers),
       },
       searchParams

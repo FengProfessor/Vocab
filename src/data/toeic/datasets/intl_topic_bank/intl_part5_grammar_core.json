@@ -1,0 +1,646 @@
+{
+  "datasetId": "intl-part5-grammar-core",
+  "version": "1.0.0",
+  "questions": [
+    {
+      "id": "intl-p5-g1-01",
+      "testId": "intl-topic-bank",
+      "questionNumber": 1,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "pos-word-form",
+      "lessonIds": ["toeic-grammar-01-parts-of-speech", "toeic-grammar-12-speed-elimination-matrix"],
+      "etsDomain": "manufacturing",
+      "cefrBand": "B1",
+      "prompt": "The updated assembly line operates -------, reducing defect rates by nearly 18 percent this quarter.",
+      "options": [
+        {"key": "A", "text": "efficient"},
+        {"key": "B", "text": "efficiency"},
+        {"key": "C", "text": "efficiently"},
+        {"key": "D", "text": "efficiencies"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Dây chuyền lắp ráp được cập nhật vận hành hiệu quả, giúp giảm tỷ lệ lỗi gần 18% trong quý này. Quy tắc: Sau nội động từ 'operates' và trước dấu phẩy cần một trạng từ (Adv) bổ nghĩa cho động từ. Loại trừ: (A) tính từ; (B) và (D) danh từ."
+    },
+    {
+      "id": "intl-p5-g1-02",
+      "testId": "intl-topic-bank",
+      "questionNumber": 2,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "pos-word-form",
+      "lessonIds": ["toeic-grammar-01-parts-of-speech", "toeic-grammar-12-speed-elimination-matrix"],
+      "etsDomain": "finance-budgeting",
+      "cefrBand": "B1",
+      "prompt": "All regional managers must obtain written ------- from the CFO before exceeding their quarterly travel budgets.",
+      "options": [
+        {"key": "A", "text": "approval"},
+        {"key": "B", "text": "approve"},
+        {"key": "C", "text": "approved"},
+        {"key": "D", "text": "approvingly"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Tất cả các quản lý khu vực phải xin phê duyệt bằng văn bản từ CFO trước khi vượt ngân sách công tác quý. Quy tắc: Sau tính từ 'written' làm tân ngữ cho 'obtain' cần danh từ 'approval'. Loại trừ: (B) động từ; (C) phân từ; (D) trạng từ."
+    },
+    {
+      "id": "intl-p5-g1-03",
+      "testId": "intl-topic-bank",
+      "questionNumber": 3,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "pos-word-form",
+      "lessonIds": ["toeic-grammar-01-parts-of-speech", "toeic-grammar-12-speed-elimination-matrix"],
+      "etsDomain": "purchasing",
+      "cefrBand": "C1",
+      "prompt": "The procurement director thanked the vendor for the ------- delivery of the replacement turbine blades.",
+      "options": [
+        {"key": "A", "text": "time"},
+        {"key": "B", "text": "timeliness"},
+        {"key": "C", "text": "timely"},
+        {"key": "D", "text": "timing"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Giám đốc mua sắm cảm ơn nhà cung cấp vì đã giao các cánh tuabin thay thế kịp thời. Bẫy C1 (-ly là tính từ): Giữa 'the' và danh từ 'delivery' cần tính từ 'timely' (kịp thời, đúng lúc). Loại trừ: (A), (B), (D) đều là danh từ."
+    },
+    {
+      "id": "intl-p5-g1-04",
+      "testId": "intl-topic-bank",
+      "questionNumber": 4,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "pos-word-form",
+      "lessonIds": ["toeic-grammar-01-parts-of-speech", "toeic-grammar-12-speed-elimination-matrix"],
+      "etsDomain": "technical-areas",
+      "cefrBand": "C1",
+      "prompt": "Routine server diagnostics can prevent ------- downtime during peak online shopping periods.",
+      "options": [
+        {"key": "A", "text": "cost"},
+        {"key": "B", "text": "costly"},
+        {"key": "C", "text": "costs"},
+        {"key": "D", "text": "costing"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Việc chẩn đoán máy chủ định kỳ có thể ngăn ngừa thời gian ngừng hoạt động tốn kém trong giai đoạn mua sắm cao điểm. Bẫy C1: 'costly' có đuôi -ly nhưng là tính từ (tốn kém) bổ nghĩa cho danh từ không đếm được 'downtime'."
+    },
+    {
+      "id": "intl-p5-g1-05",
+      "testId": "intl-topic-bank",
+      "questionNumber": 5,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "pos-word-form",
+      "lessonIds": ["toeic-grammar-01-parts-of-speech", "toeic-grammar-12-speed-elimination-matrix"],
+      "etsDomain": "offices",
+      "cefrBand": "C1",
+      "prompt": "Floor wardens are responsible for ensuring an ------- evacuation whenever the building fire alarm sounds.",
+      "options": [
+        {"key": "A", "text": "order"},
+        {"key": "B", "text": "ordered"},
+        {"key": "C", "text": "ordering"},
+        {"key": "D", "text": "orderly"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Nhân viên phụ trách tầng chịu trách nhiệm đảm bảo sơ tán có trật tự khi chuông báo cháy kêu. Bẫy C1: Sau 'an' và trước 'evacuation' cần tính từ 'orderly' (có trật tự, ngăn nắp)."
+    },
+    {
+      "id": "intl-p5-g1-06",
+      "testId": "intl-topic-bank",
+      "questionNumber": 6,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "pos-word-form",
+      "lessonIds": ["toeic-grammar-01-parts-of-speech", "toeic-grammar-12-speed-elimination-matrix"],
+      "etsDomain": "manufacturing",
+      "cefrBand": "B2",
+      "prompt": "All warehouse personnel must comply with the revised ------- regulations posted near the loading bay.",
+      "options": [
+        {"key": "A", "text": "safety"},
+        {"key": "B", "text": "safe"},
+        {"key": "C", "text": "safely"},
+        {"key": "D", "text": "safest"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Toàn bộ nhân viên kho phải tuân thủ các quy định an toàn sửa đổi niêm yết gần khu bốc dỡ hàng. Danh từ ghép N+N chuẩn ETS: 'safety regulations' (quy định an toàn), không dùng tính từ 'safe'."
+    },
+    {
+      "id": "intl-p5-g1-07",
+      "testId": "intl-topic-bank",
+      "questionNumber": 7,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "pos-word-form",
+      "lessonIds": ["toeic-grammar-01-parts-of-speech", "toeic-grammar-12-speed-elimination-matrix"],
+      "etsDomain": "personnel",
+      "cefrBand": "B2",
+      "prompt": "Each employee's annual ------- appraisal will be conducted by their direct supervisor during the first week of December.",
+      "options": [
+        {"key": "A", "text": "perform"},
+        {"key": "B", "text": "performer"},
+        {"key": "C", "text": "performing"},
+        {"key": "D", "text": "performance"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Kỳ đánh giá hiệu suất làm việc hằng năm của mỗi nhân viên sẽ do quản lý trực tiếp thực hiện vào tuần đầu tháng 12. Danh từ ghép chuyên ngành nhân sự: 'performance appraisal' (đánh giá hiệu suất)."
+    },
+    {
+      "id": "intl-p5-g1-08",
+      "testId": "intl-topic-bank",
+      "questionNumber": 8,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "pos-word-form",
+      "lessonIds": ["toeic-grammar-01-parts-of-speech", "toeic-grammar-12-speed-elimination-matrix"],
+      "etsDomain": "corporate-development",
+      "cefrBand": "C1",
+      "prompt": "Initial feedback from beta testers indicates that the prototype has ------- commercial potential in Southeast Asia.",
+      "options": [
+        {"key": "A", "text": "promise"},
+        {"key": "B", "text": "promising"},
+        {"key": "C", "text": "promised"},
+        {"key": "D", "text": "promisingly"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Phản hồi ban đầu từ người thử nghiệm bản beta cho thấy nguyên mẫu có tiềm năng thương mại đầy hứa hẹn tại Đông Nam Á. Tính từ phân từ 'promising' (đầy triển vọng) bổ nghĩa cho 'commercial potential'."
+    },
+    {
+      "id": "intl-p5-g1-09",
+      "testId": "intl-topic-bank",
+      "questionNumber": 9,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "general-business",
+      "cefrBand": "B1",
+      "prompt": "Since the merger took effect in January, the logistics division ------- its on-time delivery rate to 99.2 percent.",
+      "options": [
+        {"key": "A", "text": "increases"},
+        {"key": "B", "text": "has increased"},
+        {"key": "C", "text": "increased"},
+        {"key": "D", "text": "had increased"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Kể từ khi thương vụ sáp nhập có hiệu lực vào tháng 1, bộ phận hậu cần đã nâng tỷ lệ giao hàng đúng hạn lên 99,2%. Cấu trúc 'Since + Quá khứ đơn (took effect)' đòi hỏi mệnh đề chính chia Hiện tại hoàn thành 'has increased'."
+    },
+    {
+      "id": "intl-p5-g1-10",
+      "testId": "intl-topic-bank",
+      "questionNumber": 10,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "finance-budgeting",
+      "cefrBand": "B1",
+      "prompt": "External auditors ------- all discrepancies in the municipal bond ledger before the end of last quarter.",
+      "options": [
+        {"key": "A", "text": "resolve"},
+        {"key": "B", "text": "have resolved"},
+        {"key": "C", "text": "resolved"},
+        {"key": "D", "text": "will resolve"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Các kiểm toán viên độc lập đã xử lý xong mọi sai lệch trong sổ cái trái phiếu đô thị trước khi kết thúc quý trước. Mốc quá khứ đã chấm dứt 'before the end of last quarter' dùng Quá khứ đơn 'resolved'."
+    },
+    {
+      "id": "intl-p5-g1-11",
+      "testId": "intl-topic-bank",
+      "questionNumber": 11,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "corporate-property",
+      "cefrBand": "B2",
+      "prompt": "By the time the leasing agent arrives for the final inspection, the contractors ------- installing the new HVAC ducts.",
+      "options": [
+        {"key": "A", "text": "will have finished"},
+        {"key": "B", "text": "have finished"},
+        {"key": "C", "text": "finished"},
+        {"key": "D", "text": "finish"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Vào lúc nhân viên cho thuê tới nghiệm thu cuối cùng, nhà thầu sẽ đã hoàn tất lắp đặt hệ thống ống gió HVAC. Cấu trúc 'By the time + Hiện tại đơn (arrives) -> Tương lai hoàn thành (will have finished)'."
+    },
+    {
+      "id": "intl-p5-g1-12",
+      "testId": "intl-topic-bank",
+      "questionNumber": 12,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "personnel",
+      "cefrBand": "B2",
+      "prompt": "By the end of next month, all full-time staff members ------- the mandatory cybersecurity compliance module.",
+      "options": [
+        {"key": "A", "text": "completed"},
+        {"key": "B", "text": "are completing"},
+        {"key": "C", "text": "had completed"},
+        {"key": "D", "text": "will have completed"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Tính đến cuối tháng tới, toàn bộ nhân viên chính thức sẽ đã hoàn thành học phần tuân thủ an ninh mạng bắt buộc. Dấu hiệu 'By + mốc tương lai (the end of next month)' yêu cầu Tương lai hoàn thành 'will have completed'."
+    },
+    {
+      "id": "intl-p5-g1-13",
+      "testId": "intl-topic-bank",
+      "questionNumber": 13,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "purchasing",
+      "cefrBand": "B2",
+      "prompt": "When the procurement committee reviewed the shortlist on Friday, two finalists ------- their revised pricing sheets.",
+      "options": [
+        {"key": "A", "text": "have submitted"},
+        {"key": "B", "text": "had already submitted"},
+        {"key": "C", "text": "will submit"},
+        {"key": "D", "text": "submits"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Khi ủy ban mua sắm xét duyệt danh sách rút gọn vào thứ Sáu, hai ứng viên chung cuộc đã nộp trước bảng giá sửa đổi. Hành động hoàn tất trước mốc quá khứ 'reviewed' chia Quá khứ hoàn thành 'had already submitted'."
+    },
+    {
+      "id": "intl-p5-g1-14",
+      "testId": "intl-topic-bank",
+      "questionNumber": 14,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "travel",
+      "cefrBand": "B2",
+      "prompt": "Most passengers ------- the boarding gate before the airline announced a forty-minute weather delay.",
+      "options": [
+        {"key": "A", "text": "reach"},
+        {"key": "B", "text": "will have reached"},
+        {"key": "C", "text": "had reached"},
+        {"key": "D", "text": "are reaching"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Đa số hành khách đã ra tới cửa khởi hành trước khi hãng bay thông báo trễ chuyến 40 phút do thời tiết. Hành động xảy ra trước 'before the airline announced' chia Quá khứ hoàn thành 'had reached'."
+    },
+    {
+      "id": "intl-p5-g1-15",
+      "testId": "intl-topic-bank",
+      "questionNumber": 15,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "offices",
+      "cefrBand": "B1",
+      "prompt": "Effective next Monday, the downtown service desk ------- from 8:00 A.M. to 6:30 P.M. to accommodate commuters.",
+      "options": [
+        {"key": "A", "text": "will operate"},
+        {"key": "B", "text": "operated"},
+        {"key": "C", "text": "has operated"},
+        {"key": "D", "text": "had operated"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Có hiệu lực từ thứ Hai tới, quầy dịch vụ trung tâm sẽ hoạt động từ 8:00 sáng đến 6:30 chiều. Cụm thông báo 'Effective + mốc tương lai' luôn chia Tương lai đơn 'will operate'."
+    },
+    {
+      "id": "intl-p5-g1-16",
+      "testId": "intl-topic-bank",
+      "questionNumber": 16,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "corporate-development",
+      "cefrBand": "B2",
+      "prompt": "Over the past five years, Helios Biotech ------- its clinical research partnerships across Europe and East Asia.",
+      "options": [
+        {"key": "A", "text": "expands"},
+        {"key": "B", "text": "expanded"},
+        {"key": "C", "text": "will expand"},
+        {"key": "D", "text": "has expanded"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Trong suốt năm năm qua, Helios Biotech đã mở rộng hợp tác nghiên cứu lâm sàng khắp châu Âu và Đông Á. Cụm 'Over the past five years' bắt buộc dùng Hiện tại hoàn thành 'has expanded'."
+    },
+    {
+      "id": "intl-p5-g1-17",
+      "testId": "intl-topic-bank",
+      "questionNumber": 17,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "finance-budgeting",
+      "cefrBand": "B2",
+      "prompt": "A detailed summary of the quarterly revenue projections ------- attached to the board packet for your review.",
+      "options": [
+        {"key": "A", "text": "is"},
+        {"key": "B", "text": "are"},
+        {"key": "C", "text": "were"},
+        {"key": "D", "text": "have been"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Bản tóm tắt chi tiết dự báo doanh thu quý được đính kèm trong tài liệu hội đồng quản trị. Bẫy cụm giới từ chen giữa: Chủ ngữ gốc là danh từ số ít 'A detailed summary' (không phải 'projections') nên động từ là 'is'."
+    },
+    {
+      "id": "intl-p5-g1-18",
+      "testId": "intl-topic-bank",
+      "questionNumber": 18,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "health",
+      "cefrBand": "B2",
+      "prompt": "The updated safety guidelines for every laboratory wing ------- mandatory eye protection at all times.",
+      "options": [
+        {"key": "A", "text": "requires"},
+        {"key": "B", "text": "require"},
+        {"key": "C", "text": "requiring"},
+        {"key": "D", "text": "to require"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Bộ hướng dẫn an toàn cập nhật cho mọi khu phòng thí nghiệm yêu cầu đeo kính bảo hộ mọi lúc. Chủ ngữ chính là số nhiều 'The updated safety guidelines' -> động từ chia số nhiều 'require'."
+    },
+    {
+      "id": "intl-p5-g1-19",
+      "testId": "intl-topic-bank",
+      "questionNumber": 19,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "entertainment",
+      "cefrBand": "B2",
+      "prompt": "The number of early-bird tickets sold for the autumn design expo ------- exceeded our initial forecast.",
+      "options": [
+        {"key": "A", "text": "have"},
+        {"key": "B", "text": "are"},
+        {"key": "C", "text": "has"},
+        {"key": "D", "text": "were"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Số lượng vé đặt sớm bán ra cho triển lãm thiết kế mùa thu đã vượt dự báo ban đầu. 'The number of + N số nhiều' luôn đi với động từ SỐ ÍT -> chọn 'has' (+ exceeded)."
+    },
+    {
+      "id": "intl-p5-g1-20",
+      "testId": "intl-topic-bank",
+      "questionNumber": 20,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "dining-out",
+      "cefrBand": "B2",
+      "prompt": "A number of corporate clients ------- vegetarian banquet menus for next month's awards dinner.",
+      "options": [
+        {"key": "A", "text": "has requested"},
+        {"key": "B", "text": "requests"},
+        {"key": "C", "text": "is requesting"},
+        {"key": "D", "text": "have requested"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Nhiều khách hàng doanh nghiệp đã yêu cầu thực đơn tiệc chay cho bữa tối trao giải tháng sau. 'A number of + N số nhiều' (= nhiều) luôn đi với động từ SỐ NHIỀU 'have requested'."
+    },
+    {
+      "id": "intl-p5-g1-21",
+      "testId": "intl-topic-bank",
+      "questionNumber": 21,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "technical-areas",
+      "cefrBand": "B1",
+      "prompt": "Each of the newly installed diagnostic sensors ------- calibrated to detect minor voltage fluctuations.",
+      "options": [
+        {"key": "A", "text": "is"},
+        {"key": "B", "text": "are"},
+        {"key": "C", "text": "were"},
+        {"key": "D", "text": "have been"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Mỗi cảm biến chẩn đoán mới lắp đặt đều được hiệu chuẩn để phát hiện biến động điện áp nhỏ. 'Each of the + N số nhiều' luôn chia động từ số ít 'is'."
+    },
+    {
+      "id": "intl-p5-g1-22",
+      "testId": "intl-topic-bank",
+      "questionNumber": 22,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "general-business",
+      "cefrBand": "C1",
+      "prompt": "Neither the operations director nor the regional supervisors ------- authorized to waive the late-payment penalty.",
+      "options": [
+        {"key": "A", "text": "is"},
+        {"key": "B", "text": "are"},
+        {"key": "C", "text": "has been"},
+        {"key": "D", "text": "was"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Cả giám đốc vận hành lẫn các giám sát khu vực đều không được ủy quyền miễn phí phạt nộp chậm. Với 'Neither A nor B', động từ chia theo chủ ngữ gần nhất ('the regional supervisors' - số nhiều) -> 'are'."
+    },
+    {
+      "id": "intl-p5-g1-23",
+      "testId": "intl-topic-bank",
+      "questionNumber": 23,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "purchasing",
+      "cefrBand": "C1",
+      "prompt": "Either the shipping manifests or the master invoice ------- to be verified before customs releases the container.",
+      "options": [
+        {"key": "A", "text": "need"},
+        {"key": "B", "text": "are needing"},
+        {"key": "C", "text": "needs"},
+        {"key": "D", "text": "have needed"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Hoặc bản kê khai vận chuyển hoặc hóa đơn tổng cần được xác minh trước khi hải quan thông quan container. Với 'Either A or B', chia theo chủ ngữ gần nhất ('the master invoice' - số ít) -> 'needs'."
+    },
+    {
+      "id": "intl-p5-g1-24",
+      "testId": "intl-topic-bank",
+      "questionNumber": 24,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "tenses-sv-agreement",
+      "lessonIds": ["toeic-grammar-02-tenses-sv-agreement"],
+      "etsDomain": "offices",
+      "cefrBand": "B1",
+      "prompt": "Ms. Takahashi prefers to assemble the quarterly investor slide deck by ------- before forwarding it for proofreading.",
+      "options": [
+        {"key": "A", "text": "she"},
+        {"key": "B", "text": "her"},
+        {"key": "C", "text": "hers"},
+        {"key": "D", "text": "herself"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Cô Takahashi thích tự mình biên soạn bộ slide nhà đầu tư hằng quý trước khi gửi đi hiệu đính. Cấu trúc 'by oneself' (= on one's own: tự mình làm) đòi hỏi đại từ phản thân 'herself'."
+    },
+    {
+      "id": "intl-p5-g1-25",
+      "testId": "intl-topic-bank",
+      "questionNumber": 25,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "passive-gerund-inf",
+      "lessonIds": ["toeic-grammar-05-passive-voice-special-verbs"],
+      "etsDomain": "general-business",
+      "cefrBand": "B1",
+      "prompt": "All confidential client contracts must ------- inside the locked fireproof cabinet at the end of each workday.",
+      "options": [
+        {"key": "A", "text": "be stored"},
+        {"key": "B", "text": "store"},
+        {"key": "C", "text": "stored"},
+        {"key": "D", "text": "storing"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Mọi hợp đồng bảo mật của khách hàng phải được cất giữ trong tủ chống cháy có khóa vào cuối ngày làm việc. Chủ ngữ là vật ('contracts') và không có tân ngữ phía sau -> bị động với động từ khuyết thiếu 'must be stored'."
+    },
+    {
+      "id": "intl-p5-g1-26",
+      "testId": "intl-topic-bank",
+      "questionNumber": 26,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "passive-gerund-inf",
+      "lessonIds": ["toeic-grammar-05-passive-voice-special-verbs"],
+      "etsDomain": "technical-areas",
+      "cefrBand": "C1",
+      "prompt": "A brief network interruption ------- during last night's firmware migration, but all cloud services resumed within four minutes.",
+      "options": [
+        {"key": "A", "text": "was occurred"},
+        {"key": "B", "text": "occurred"},
+        {"key": "C", "text": "has been occurred"},
+        {"key": "D", "text": "occurring"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Một sự cố gián đoạn mạng ngắn đã xảy ra trong quá trình nâng cấp firmware đêm qua. Bẫy nội động từ C1: 'occur' (cùng nhóm arise, expire, consist, deteriorate) là nội động từ TUYỆT ĐỐI KHÔNG chia bị động -> chọn chủ động quá khứ đơn 'occurred'."
+    },
+    {
+      "id": "intl-p5-g1-27",
+      "testId": "intl-topic-bank",
+      "questionNumber": 27,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "passive-gerund-inf",
+      "lessonIds": ["toeic-grammar-05-passive-voice-special-verbs"],
+      "etsDomain": "corporate-property",
+      "cefrBand": "C1",
+      "prompt": "Tenants are reminded that their current parking permits ------- automatically on December 31 unless renewed online.",
+      "options": [
+        {"key": "A", "text": "are expired"},
+        {"key": "B", "text": "be expired"},
+        {"key": "C", "text": "expire"},
+        {"key": "D", "text": "have been expired"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Khách thuê được nhắc rằng thẻ đỗ xe hiện tại sẽ tự động hết hạn vào ngày 31/12 trừ khi gia hạn trực tuyến. 'expire' là nội động từ nên chia chủ động 'expire', không dùng 'are expired' làm động từ hành động."
+    },
+    {
+      "id": "intl-p5-g1-28",
+      "testId": "intl-topic-bank",
+      "questionNumber": 28,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "passive-gerund-inf",
+      "lessonIds": ["toeic-grammar-05-passive-voice-special-verbs"],
+      "etsDomain": "corporate-development",
+      "cefrBand": "C1",
+      "prompt": "The board of directors remains deeply committed to ------- carbon emissions across all European fulfillment hubs by 2028.",
+      "options": [
+        {"key": "A", "text": "reduce"},
+        {"key": "B", "text": "reduced"},
+        {"key": "C", "text": "reduction"},
+        {"key": "D", "text": "reducing"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Hội đồng quản trị cam kết mạnh mẽ việc cắt giảm phát thải carbon tại mọi trung tâm hoàn tất đơn hàng ở châu Âu trước năm 2028. Bẫy 'to' là giới từ: 'be committed to + V-ing / NP'. Vì phía sau có tân ngữ 'carbon emissions', bắt buộc dùng danh động từ 'reducing' (danh từ 'reduction' không lấy tân ngữ trực tiếp không giới từ)."
+    },
+    {
+      "id": "intl-p5-g1-29",
+      "testId": "intl-topic-bank",
+      "questionNumber": 29,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "passive-gerund-inf",
+      "lessonIds": ["toeic-grammar-05-passive-voice-special-verbs"],
+      "etsDomain": "personnel",
+      "cefrBand": "B2",
+      "prompt": "Several department heads objected to ------- the annual performance review cycle into a single two-week window.",
+      "options": [
+        {"key": "A", "text": "compressing"},
+        {"key": "B", "text": "compress"},
+        {"key": "C", "text": "compressed"},
+        {"key": "D", "text": "compression"}
+      ],
+      "correctAnswer": "A",
+      "explanationVi": "Dịch: Nhiều trưởng bộ phận phản đối việc nén chu kỳ đánh giá hiệu suất hằng năm vào một khung hai tuần duy nhất. Trong 'object to', 'to' là giới từ nên đi kèm V-ing ('compressing') để nhận tân ngữ trực tiếp 'the annual performance review cycle'."
+    },
+    {
+      "id": "intl-p5-g1-30",
+      "testId": "intl-topic-bank",
+      "questionNumber": 30,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "passive-gerund-inf",
+      "lessonIds": ["toeic-grammar-05-passive-voice-special-verbs"],
+      "etsDomain": "purchasing",
+      "cefrBand": "B2",
+      "prompt": "Prior to ------- a master purchase order, procurement officers must verify at least three competitive vendor quotes.",
+      "options": [
+        {"key": "A", "text": "issue"},
+        {"key": "B", "text": "issuing"},
+        {"key": "C", "text": "issued"},
+        {"key": "D", "text": "issuance"}
+      ],
+      "correctAnswer": "B",
+      "explanationVi": "Dịch: Trước khi phát hành đơn đặt hàng tổng, chuyên viên thu mua phải đối chiếu ít nhất ba báo giá cạnh tranh. Cụm giới từ 'Prior to + V-ing' có tân ngữ 'a master purchase order' -> chọn 'issuing'."
+    },
+    {
+      "id": "intl-p5-g1-31",
+      "testId": "intl-topic-bank",
+      "questionNumber": 31,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "passive-gerund-inf",
+      "lessonIds": ["toeic-grammar-05-passive-voice-special-verbs"],
+      "etsDomain": "manufacturing",
+      "cefrBand": "C1",
+      "prompt": "The plant manager had the external technician ------- the laser alignment sensors before restarting Shift B.",
+      "options": [
+        {"key": "A", "text": "recalibrated"},
+        {"key": "B", "text": "to recalibrate"},
+        {"key": "C", "text": "recalibrate"},
+        {"key": "D", "text": "recalibrating"}
+      ],
+      "correctAnswer": "C",
+      "explanationVi": "Dịch: Giám đốc nhà máy đã yêu cầu kỹ thuật viên bên ngoài hiệu chuẩn lại các cảm biến căn chỉnh laser trước khi chạy lại Ca B. Thể sai khiến chủ động: 'have + người (the external technician) + V_bare (recalibrate)'."
+    },
+    {
+      "id": "intl-p5-g1-32",
+      "testId": "intl-topic-bank",
+      "questionNumber": 32,
+      "part": 5,
+      "section": "reading",
+      "topicSlug": "passive-gerund-inf",
+      "lessonIds": ["toeic-grammar-05-passive-voice-special-verbs"],
+      "etsDomain": "finance-budgeting",
+      "cefrBand": "B2",
+      "prompt": "In addition to ------- administrative overhead by 12 percent, the automated invoicing system eliminated duplicate vendor payments.",
+      "options": [
+        {"key": "A", "text": "cut"},
+        {"key": "B", "text": "cuts"},
+        {"key": "C", "text": "to cut"},
+        {"key": "D", "text": "cutting"}
+      ],
+      "correctAnswer": "D",
+      "explanationVi": "Dịch: Bên cạnh việc cắt giảm 12% chi phí quản lý chung, hệ thống hóa đơn tự động còn loại bỏ tình trạng thanh toán trùng lặp cho nhà cung cấp. Cụm giới từ 'In addition to + V-ing' + tân ngữ -> chọn 'cutting'."
+    }
+  ]
+}

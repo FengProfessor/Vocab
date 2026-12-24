@@ -521,7 +521,7 @@ export function ToeicLessonViewer({
 
           {/* ── 5. BRIDGE TO REAL PRACTICE ── */}
           {lesson.bridgeToPractice && (
-            <ToeicPracticeBridge bridge={lesson.bridgeToPractice} />
+            <ToeicPracticeBridge bridge={lesson.bridgeToPractice} lessonId={lesson.id} />
           )}
         </div>
       )}

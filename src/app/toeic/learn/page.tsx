@@ -33,6 +33,12 @@ import {
   ToeicCourseSyllabus,
   ToeicCertificateModal,
 } from '@/components/toeic/learn';
+import {
+  buildBankPracticeRoute,
+  buildToeicHubRoute,
+  buildTopicTargetedPracticeUrl,
+  getLessonTopicConfig,
+} from '@/lib/toeic-practice-types';
 
 type ViewMode = 'classroom' | 'syllabus';
 
@@ -367,44 +373,47 @@ function ToeicLearnContent() {
           </div>
         </div>
 
-        {/* ── SEGMENTED NAVIGATION TAB STRIP (Full Test / Part Practice / Learn) ── */}
+        {/* ── SEGMENTED 4-PILLAR NAVIGATION TAB STRIP ── */}
         <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-1.5 sm:p-2">
           <div className="mx-auto max-w-7xl">
             <div
               role="tablist"
-              aria-label="Điều hướng phân hệ TOEIC"
-              className="flex p-0.5 rounded-sm bg-slate-200/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 gap-1 text-xs font-mono"
+              aria-label="Điều hướng 4 trụ cột TOEIC"
+              className="flex p-0.5 rounded-sm bg-slate-200/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 gap-1 text-xs font-mono overflow-x-auto"
             >
-              {/* Tab 1: Đề Thi Full Test */}
               <Link
-                href="/toeic?tab=full_test"
-                className="flex-1 py-1.5 px-2 rounded-xs font-semibold flex items-center justify-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50"
+                href={buildToeicHubRoute({ tab: 'roadmap' })}
+                className="flex-1 py-1.5 px-2 rounded-xs font-semibold flex items-center justify-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50 whitespace-nowrap"
               >
-                <FileText className="h-3.5 w-3.5 shrink-0" />
-                <span className="font-bold truncate">Đề Full Test</span>
-                <span className="hidden sm:inline text-[10px] opacity-75">(120 Phút)</span>
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                <span className="font-bold">1. Lộ Trình &amp; 3-Try</span>
               </Link>
 
-              {/* Tab 2: Luyện Từng Part */}
-              <Link
-                href="/toeic?tab=practice_parts"
-                className="flex-1 py-1.5 px-2 rounded-xs font-semibold flex items-center justify-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50"
-              >
-                <Layers className="h-3.5 w-3.5 shrink-0" />
-                <span className="font-bold truncate">Luyện Từng Part</span>
-                <span className="hidden sm:inline text-[10px] opacity-75">(Part 1–7)</span>
-              </Link>
-
-              {/* Tab 3: Cẩm Nang Lý Thuyết (ACTIVE) */}
               <Link
                 href="/toeic/learn"
-                className="flex-1 py-1.5 px-2 rounded-xs font-semibold flex items-center justify-center gap-1.5 transition bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold"
+                className="flex-1 py-1.5 px-2 rounded-xs font-semibold flex items-center justify-center gap-1.5 transition bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold whitespace-nowrap"
               >
                 <BookOpen className="h-3.5 w-3.5 shrink-0 text-amber-400 dark:text-amber-600" />
-                <span className="font-bold truncate">Lý Thuyết & Chiến Thuật</span>
+                <span className="font-bold">2. Giáo Trình &amp; SLA</span>
                 <span className="text-[10px] font-mono px-1 py-0.2 rounded-xs bg-white/20 dark:bg-slate-900/20 text-white dark:text-slate-900 font-bold shrink-0">
                   [{stats.totalLessons}]
                 </span>
+              </Link>
+
+              <Link
+                href={buildToeicHubRoute({ tab: 'practice_parts' })}
+                className="flex-1 py-1.5 px-2 rounded-xs font-semibold flex items-center justify-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50 whitespace-nowrap"
+              >
+                <Layers className="h-3.5 w-3.5 shrink-0" />
+                <span className="font-bold">3. Luyện 3 Chiều</span>
+              </Link>
+
+              <Link
+                href={buildToeicHubRoute({ tab: 'full_test' })}
+                className="flex-1 py-1.5 px-2 rounded-xs font-semibold flex items-center justify-center gap-1.5 transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50 whitespace-nowrap"
+              >
+                <FileText className="h-3.5 w-3.5 shrink-0" />
+                <span className="font-bold">4. Phòng Thi Thực Chiến</span>
               </Link>
             </div>
           </div>
@@ -466,10 +475,16 @@ function ToeicLearnContent() {
 
             {/* Instant Practice CTA */}
             <Link
-              href={
+              href={buildTopicTargetedPracticeUrl(
                 currentLesson.bridgeToPractice?.practiceUrl ||
-                `/toeic/exam/bank?part=${currentLesson.targetPart}&limit=${currentLesson.bridgeToPractice?.recommendedQuestionCount||15}&mode=practice&filterMode=unseen`
-              }
+                  buildBankPracticeRoute({
+                    part: currentLesson.targetPart,
+                    limit: currentLesson.bridgeToPractice?.recommendedQuestionCount || 15,
+                    mode: 'practice',
+                    filterMode: 'unseen',
+                  }),
+                getLessonTopicConfig(currentLesson.id)?.canonicalTopic
+              )}
               className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xs bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-mono text-xs font-bold hover:bg-slate-800 dark:hover:bg-slate-100 transition shadow-xs"
             >
               <Play className="h-3.5 w-3.5 fill-current" />

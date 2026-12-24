@@ -77,6 +77,8 @@ function ToeicExamRoomInner() {
   const limitParam = searchParams.get('limit');
   const timeParam = searchParams.get('time');
   const roadmapStep = searchParams.get('roadmapStep') ?? '';
+  const topicParam = searchParams.get('topic') ?? undefined;
+  const domainParam = searchParams.get('domain') ?? undefined;
   const filterModeParam = searchParams.get('filterMode');
   const filterMode: ToeicFilterMode =
     filterModeParam === 'mistakes' || filterModeParam === 'all_random'
@@ -291,6 +293,8 @@ function ToeicExamRoomInner() {
               filterMode,
               excludedIds,
               mistakeIds,
+              topic: topicParam,
+              domain: domainParam,
             }),
           });
         } else {
@@ -301,6 +305,8 @@ function ToeicExamRoomInner() {
             ...(timeParam ? { time: timeParam } : {}),
             mode: currentMode,
             ...(filterMode ? { filterMode } : {}),
+            ...(topicParam ? { topic: topicParam } : {}),
+            ...(domainParam ? { domain: domainParam } : {}),
           });
 
           res = await fetch(`/api/toeic/test?${query.toString()}`);
@@ -331,12 +337,12 @@ function ToeicExamRoomInner() {
     return () => {
       isCancelled = true;
     };
-  }, [targetTestId, currentMode, decodedExamId, partNum, timeParam, limitNum, filterMode, isPartPractice]);
+  }, [targetTestId, currentMode, decodedExamId, partNum, timeParam, limitNum, filterMode, isPartPractice, topicParam, domainParam]);
 
   // ── 4. Session State Hook & Submitted Exam Persistence ──
   const sessionKey = useMemo(() => {
-    return `${targetTestId}${partNum ? '_part' + partNum : ''}${limitNum ? '_lim' + limitNum : ''}_${currentMode}`;
-  }, [targetTestId, currentMode, partNum, limitNum]);
+    return `${targetTestId}${partNum ? '_part' + partNum : ''}${limitNum ? '_lim' + limitNum : ''}${topicParam ? '_top_' + topicParam : ''}${domainParam ? '_dom_' + domainParam : ''}_${currentMode}`;
+  }, [targetTestId, currentMode, partNum, limitNum, topicParam, domainParam]);
 
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState<boolean>(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState<boolean>(false);

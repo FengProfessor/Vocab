@@ -12,3 +12,4 @@ export * from './ToeicLessonCheatSheet';
 export * from './ToeicAutoNextBanner';
 export * from './ToeicCertificateModal';
 export * from './ToeicCourseSyllabus';
+export * from './ToeicInternationalMethodologyPanel';
