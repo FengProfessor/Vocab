@@ -113,8 +113,16 @@ export function ToeicExamHeader({
             title="Chế độ Luyện tập: Tự do làm bài, không giới hạn thời gian"
           >
             <Clock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span>{formattedTime}</span>
+            <span className="tabular-nums">{formattedTime}</span>
             <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold hidden sm:inline">(Tự do)</span>
+            {!isListening && (
+              <span
+                className="hidden xl:inline text-[10px] text-slate-500 dark:text-slate-400 border-l border-slate-300 dark:border-slate-700 pl-2 ml-1 tabular-nums"
+                title="Kỷ luật đồng hồ 75 phút Reading (Chương 28): chạm Q131 còn 65p · Q147 còn 57p · Q176 còn 32p · Q186 còn 20p"
+              >
+                Mốc 75p: Q131(65p) · Q147(57p) · Q176(32p)
+              </span>
+            )}
           </div>
         ) : (
           <div

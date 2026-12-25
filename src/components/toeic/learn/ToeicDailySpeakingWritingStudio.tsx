@@ -925,6 +925,7 @@ export function ToeicDailySpeakingWritingStudio({
 
   // 30-Day Daily Speaking + Q3-Q4 Picture Speaking shared WebAudio telemetry
   const [activeDay, setActiveDay] = useState<number>(1);
+  const [showAll30Days, setShowAll30Days] = useState<boolean>(false);
   const [streakSaver, setStreakSaver] = useState<boolean>(false);
   const [roundSec, setRoundSec] = useState<60 | 45 | 30>(60);
   const [remSec, setRemSec] = useState<number>(60);
@@ -1521,16 +1522,16 @@ export function ToeicDailySpeakingWritingStudio({
   const isDayDone = completedDays.includes(currentMission.day);
 
   return (
-    <section className="bg-white dark:bg-slate-900 border border-[#DEDAD0] dark:border-slate-800 rounded-sm p-4 sm:p-7 space-y-6">
-      <header className="border-b-2 border-[#131B2E] dark:border-amber-500 pb-4 flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+    <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm p-4 sm:p-7 space-y-6">
+      <header className="border-b-2 border-slate-900 dark:border-amber-500 pb-4 flex flex-col lg:flex-row lg:items-start justify-between gap-3">
         <div>
-          <div className="text-xs font-bold uppercase tracking-wider text-[#8C2D19] dark:text-amber-400">
+          <div className="text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-amber-400">
             Tập 9 · Tập 10 · Tập 11 Sinh Động · Ảnh Đề Thi Thật &amp; Tự Đo WPM Âm Tiết
           </div>
-          <h2 className="font-serif text-2xl sm:text-[26px] font-bold text-[#131B2E] dark:text-white mt-0.5 leading-snug">
+          <h2 className="text-2xl sm:text-[26px] font-bold text-slate-900 dark:text-white mt-0.5 leading-snug">
             Phòng Luyện Nói 30 Ngày (4/3/2), Tả Tranh 30s &amp; Chấm Khung Writing ETS
           </h2>
-          <p className="text-xs sm:text-sm text-[#4A5568] dark:text-slate-300 mt-1">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
             Tự động đo tốc độ WPM từ chuỗi đỉnh âm tiết micro (không cần nhập số từ thủ công), nghe mẫu Neural TTS tức thì, tả tranh thật trên lưới 5 vùng và viết luận Q8 theo khung 4 bước.
           </p>
         </div>
@@ -1544,8 +1545,8 @@ export function ToeicDailySpeakingWritingStudio({
             }}
             className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer ${
               studioMode === 'speaking'
-                ? 'bg-[#8C2D19] text-white border-[#8C2D19]'
-                : 'bg-[#FAF9F5] dark:bg-slate-800 text-[#131B2E] dark:text-slate-100 border-[#CFCAC0] dark:border-slate-700'
+                ? 'bg-rose-700 text-white border-rose-700'
+                : 'bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700'
             }`}
           >
             <Mic className="h-3.5 w-3.5" />
@@ -1560,7 +1561,7 @@ export function ToeicDailySpeakingWritingStudio({
             className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer ${
               studioMode === 'picture_q3_4'
                 ? 'bg-amber-600 text-white border-amber-600'
-                : 'bg-[#FAF9F5] dark:bg-slate-800 text-[#131B2E] dark:text-slate-100 border-[#CFCAC0] dark:border-slate-700'
+                : 'bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700'
             }`}
           >
             <Grid className="h-3.5 w-3.5" />
@@ -1574,8 +1575,8 @@ export function ToeicDailySpeakingWritingStudio({
             }}
             className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer ${
               studioMode === 'writing'
-                ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                : 'bg-[#FAF9F5] dark:bg-slate-800 text-[#131B2E] dark:text-slate-100 border-[#CFCAC0] dark:border-slate-700'
+                ? 'bg-slate-900 text-white border-slate-400'
+                : 'bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-300 dark:border-slate-700'
             }`}
           >
             <PenTool className="h-3.5 w-3.5" />
@@ -1583,7 +1584,7 @@ export function ToeicDailySpeakingWritingStudio({
           </button>
           <Link
             href="/toeic/speaking"
-            className="px-3 py-2 text-xs font-bold bg-[#131B2E] text-[#FAF9F5] rounded-sm min-h-[40px] inline-flex items-center"
+            className="px-3 py-2 text-xs font-bold bg-slate-900 text-white rounded-sm min-h-[40px] inline-flex items-center"
           >
             Phòng Thi 11 Câu →
           </Link>
@@ -1593,40 +1594,40 @@ export function ToeicDailySpeakingWritingStudio({
       {/* Shared 4-Metric Automatic Telemetry Strip for Speaking Modes */}
       {(studioMode === 'speaking' || studioMode === 'picture_q3_4') && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
-          <div className="p-3.5 bg-[#FAF9F5] dark:bg-slate-950 border border-[#DEDAD0] dark:border-slate-800 rounded-sm">
-            <div className="text-[11px] font-bold uppercase text-[#4A5568] dark:text-slate-400">
+          <div className="p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-sm">
+            <div className="text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400">
               Chuỗi 30 Ngày
             </div>
-            <div className="text-xl font-bold text-[#131B2E] dark:text-white mt-0.5">
+            <div className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
               {completedDays.length} / 30 ngày
             </div>
           </div>
-          <div className="p-3.5 bg-[#FAF9F5] dark:bg-slate-950 border border-[#DEDAD0] dark:border-slate-800 rounded-sm">
-            <div className="text-[11px] font-bold uppercase text-[#4A5568] dark:text-slate-400">
+          <div className="p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-sm">
+            <div className="text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400">
               Tốc Độ Tự Động (Auto-WPM)
             </div>
-            <div className="text-xl font-bold text-[#1E3A5F] dark:text-amber-400 mt-0.5">
+            <div className="text-xl font-bold text-slate-800 dark:text-amber-400 mt-0.5">
               {autoWpm ? `${autoWpm} WPM` : 'Đích: 130+ WPM'}
             </div>
-            <div className="text-[10px] text-[#4A5568] dark:text-slate-400">
+            <div className="text-[10px] text-slate-600 dark:text-slate-400">
               {autoSyllables > 0
                 ? `~${autoDetectedWords} từ (${autoSyllables} đỉnh âm tiết)`
                 : 'Tự đếm từ micro khi nói'}
             </div>
           </div>
-          <div className="p-3.5 bg-[#FAF9F5] dark:bg-slate-950 border border-[#DEDAD0] dark:border-slate-800 rounded-sm">
-            <div className="text-[11px] font-bold uppercase text-[#4A5568] dark:text-slate-400">
+          <div className="p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-sm">
+            <div className="text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400">
               Nhịp Khựng &gt; 0,8s
             </div>
-            <div className="text-xl font-bold text-[#8C2D19] dark:text-rose-400 mt-0.5">
+            <div className="text-xl font-bold text-rose-700 dark:text-rose-400 mt-0.5">
               {hesitations} lần
             </div>
           </div>
-          <div className="p-3.5 bg-[#FAF9F5] dark:bg-slate-950 border border-[#DEDAD0] dark:border-slate-800 rounded-sm">
-            <div className="text-[11px] font-bold uppercase text-[#4A5568] dark:text-slate-400">
+          <div className="p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-sm">
+            <div className="text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400">
               Độ Trễ Mở Câu (&lt;=1,5s)
             </div>
-            <div className="text-xl font-bold text-[#131B2E] dark:text-white mt-0.5">
+            <div className="text-xl font-bold text-slate-900 dark:text-white mt-0.5">
               {launchLatencyMs !== null ? `${(launchLatencyMs / 1000).toFixed(2)}s` : '—'}
             </div>
           </div>
@@ -1637,7 +1638,7 @@ export function ToeicDailySpeakingWritingStudio({
       {studioMode === 'speaking' && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase text-[#4A5568] dark:text-slate-300">
+            <span className="text-xs font-bold uppercase text-slate-600 dark:text-slate-300">
               Chọn giáo án ngày (Tuần {currentMission.week} · {currentMission.label}):
             </span>
             <div className="flex flex-wrap gap-2">
@@ -1646,8 +1647,8 @@ export function ToeicDailySpeakingWritingStudio({
                 onClick={() => setStreakSaver((s) => !s)}
                 className={`px-3 py-1.5 text-xs font-semibold border rounded-sm min-h-[36px] cursor-pointer ${
                   streakSaver
-                    ? 'bg-[#8C2D19] text-white border-[#8C2D19]'
-                    : 'bg-white dark:bg-slate-800 text-[#131B2E] dark:text-slate-100 border-[#131B2E] dark:border-slate-600'
+                    ? 'bg-rose-700 text-white border-rose-700'
+                    : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border-slate-900 dark:border-slate-600'
                 }`}
               >
                 {streakSaver ? 'Đang bật: Giữ chuỗi cấp tốc 3 phút' : 'Chế độ chuẩn: 11 phút/ngày'}
@@ -1656,7 +1657,7 @@ export function ToeicDailySpeakingWritingStudio({
                 <button
                   type="button"
                   onClick={() => onJumpToChapter(currentMission.chId)}
-                  className="px-3 py-1.5 text-xs font-semibold border border-[#1E3A5F] dark:border-amber-400 text-[#1E3A5F] dark:text-amber-300 bg-white dark:bg-slate-900 rounded-sm min-h-[36px] cursor-pointer"
+                  className="px-3 py-1.5 text-xs font-semibold border border-slate-400 dark:border-amber-400 text-slate-800 dark:text-amber-300 bg-white dark:bg-slate-900 rounded-sm min-h-[36px] cursor-pointer"
                 >
                   Đọc sách Tập 11 ({currentMission.chId.toUpperCase()}) →
                 </button>
@@ -1664,122 +1665,204 @@ export function ToeicDailySpeakingWritingStudio({
             </div>
           </div>
 
-          <div className="grid grid-cols-6 sm:grid-cols-10 gap-1.5 tabular-nums">
-            {STUDIO_CURRICULUM.daily30.map((d) => {
-              const act = d.day === currentMission.day;
-              const done = completedDays.includes(d.day);
-              return (
+          {/* Compact Current-Week 7-Day Strip + Prev/Next + Collapsible 30-Day Drawer (Above-the-fold Recorder) */}
+          <div className="rounded-xs border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-2.5 space-y-2.5 tabular-nums">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <button
-                  key={d.day}
                   type="button"
+                  disabled={currentMission.day <= 1}
                   onClick={() => {
                     stopRecordingSession(false);
-                    setActiveDay(d.day);
+                    setActiveDay((d) => Math.max(1, d - 1));
                     setRemSec(roundSec);
                     setPeekFrame30s(false);
                   }}
-                  className={`py-2 text-xs font-bold border rounded-sm min-h-[38px] cursor-pointer ${
-                    act
-                      ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 border-[#131B2E] dark:border-amber-500'
-                      : done
-                        ? 'bg-[#EDF7F1] dark:bg-emerald-950/60 text-[#103D24] dark:text-emerald-300 border-[#1F6E43]'
-                        : 'bg-[#FAF9F5] dark:bg-slate-800 text-[#131B2E] dark:text-slate-200 border-[#DEDAD0] dark:border-slate-700 hover:bg-[#EFECE4]'
-                  }`}
+                  className="px-2.5 py-1.5 min-h-[40px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs font-bold disabled:opacity-40 cursor-pointer shrink-0"
+                  aria-label="Ngày trước"
                 >
-                  {d.day < 10 ? `0${d.day}` : d.day}
-                  {done ? ' ✓' : ''}
+                  ←
                 </button>
-              );
-            })}
-          </div>
 
-          <div className="p-4 bg-[#FAF9F5] dark:bg-slate-950 border border-[#DEDAD0] dark:border-slate-800 rounded-sm space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase text-[#8C2D19] dark:text-amber-400">
-                Pha 1 ({streakSaver ? '60 giây' : '3 phút'}) · Shadowing Khóa Nhịp, Trọng Âm &amp; Ngữ Điệu
-              </span>
-              <div className="flex flex-wrap gap-1.5">
+                {STUDIO_CURRICULUM.daily30
+                  .filter((d) => Math.floor((d.day - 1) / 7) === Math.floor((currentMission.day - 1) / 7))
+                  .map((d) => {
+                    const act = d.day === currentMission.day;
+                    const done = completedDays.includes(d.day);
+                    return (
+                      <button
+                        key={d.day}
+                        type="button"
+                        onClick={() => {
+                          stopRecordingSession(false);
+                          setActiveDay(d.day);
+                          setRemSec(roundSec);
+                          setPeekFrame30s(false);
+                        }}
+                        className={`px-3 py-1.5 min-h-[40px] min-w-[44px] rounded-xs border font-mono text-xs font-bold cursor-pointer shrink-0 ${
+                          act
+                            ? 'border-slate-900 bg-slate-900 text-white dark:border-amber-400 dark:bg-amber-500 dark:text-slate-950'
+                            : done
+                              ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300'
+                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-slate-400'
+                        }`}
+                      >
+                        N{d.day < 10 ? `0${d.day}` : d.day}
+                      </button>
+                    );
+                  })}
+
                 <button
                   type="button"
-                  onClick={() => playModelAudio(currentMission.shadowSpeak, 'en-US', 0.86)}
-                  className="px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-800 border border-[#CFCAC0] dark:border-slate-700 rounded-sm min-h-[34px] inline-flex items-center gap-1 cursor-pointer"
+                  disabled={currentMission.day >= 30}
+                  onClick={() => {
+                    stopRecordingSession(false);
+                    setActiveDay((d) => Math.min(30, d + 1));
+                    setRemSec(roundSec);
+                    setPeekFrame30s(false);
+                  }}
+                  className="px-2.5 py-1.5 min-h-[40px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs font-bold disabled:opacity-40 cursor-pointer shrink-0"
+                  aria-label="Ngày tiếp theo"
                 >
-                  <Volume2 className="h-3.5 w-3.5" />
-                  <span>US Chậm 0.86x</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => playModelAudio(currentMission.shadowSpeak, 'en-US', 1.0)}
-                  className="px-2.5 py-1 text-xs font-semibold bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 rounded-sm min-h-[34px] inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <Volume2 className="h-3.5 w-3.5" />
-                  <span>Nghe Mẫu US 1.0x</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => playModelAudio(currentMission.shadowSpeak, 'en-GB', 0.96)}
-                  className="px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-800 border border-[#CFCAC0] dark:border-slate-700 rounded-sm min-h-[34px] inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <Volume2 className="h-3.5 w-3.5" />
-                  <span>Giọng UK</span>
+                  →
                 </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => setShowAll30Days((v) => !v)}
+                aria-expanded={showAll30Days}
+                className="px-3 py-1.5 min-h-[40px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer"
+              >
+                {showAll30Days ? 'Thu gọn bảng 30 ngày ▴' : `Chọn trong 30 ngày (${completedDays.length}/30 xong) ▾`}
+              </button>
             </div>
-            <div className="p-3.5 bg-white dark:bg-slate-900 border border-[#CFCAC0] dark:border-slate-800 border-l-4 border-l-[#8C2D19] font-serif text-base sm:text-lg font-bold text-[#131B2E] dark:text-slate-100">
-              {currentMission.shadowDisplay}
+
+            <div className={`grid transition-[grid-template-rows] duration-200 ${showAll30Days ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+              <div className="overflow-hidden">
+                <div className="pt-2 border-t border-slate-200 dark:border-slate-800 grid grid-cols-6 sm:grid-cols-10 gap-1.5">
+                  {STUDIO_CURRICULUM.daily30.map((d) => {
+                    const act = d.day === currentMission.day;
+                    const done = completedDays.includes(d.day);
+                    return (
+                      <button
+                        key={d.day}
+                        type="button"
+                        onClick={() => {
+                          stopRecordingSession(false);
+                          setActiveDay(d.day);
+                          setRemSec(roundSec);
+                          setPeekFrame30s(false);
+                          setShowAll30Days(false);
+                        }}
+                        className={`py-2 text-xs font-mono font-bold border rounded-xs min-h-[38px] cursor-pointer ${
+                          act
+                            ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
+                            : done
+                              ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-400'
+                              : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100'
+                        }`}
+                      >
+                        {d.day < 10 ? `0${d.day}` : d.day}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
 
-          {!streakSaver && (
-            <div className="p-4 bg-white dark:bg-slate-950 border border-[#DEDAD0] dark:border-slate-800 rounded-sm space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase text-[#1E3A5F] dark:text-amber-300">
-                  Pha 2 (3 Phút) · Bật Thành Câu Hoàn Chỉnh Với 3 Cụm C1 Trong 5 Giây
-                </span>
-                <button
-                  type="button"
-                  onClick={trigger5sChunkDrill}
-                  className="px-3 py-1.5 text-xs font-bold bg-[#1E3A5F] text-white rounded-sm min-h-[36px] tabular-nums cursor-pointer"
-                >
-                  {flashCountdown > 0 ? `Phản xạ ngay: ${flashCountdown}s` : 'Đếm ngược 5 giây bật câu'}
-                </button>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {currentMission.chunks.map((ck, idx) => (
-                  <div
-                    key={ck}
-                    className="p-3 bg-[#FAF9F5] dark:bg-slate-900 border border-[#DEDAD0] dark:border-slate-800 rounded-sm flex items-center justify-between gap-2"
-                  >
-                    <div>
-                      <div className="text-[10px] font-bold uppercase text-[#4A5568] dark:text-slate-400">
-                        Cụm #{idx + 1}
-                      </div>
-                      <div className="text-sm font-bold text-[#131B2E] dark:text-white">{ck}</div>
-                    </div>
+          {/* 2-Column Studio Grid on Desktop: Left = Phase 1 & 2 Input | Right = Sticky Phase 3 Auto-WPM Recorder */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7 space-y-4">
+              <div className="p-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xs space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-bold uppercase text-amber-700 dark:text-amber-400">
+                    Pha 1 ({streakSaver ? '60 giây' : '3 phút'}) · Shadowing Khóa Nhịp &amp; Ngữ Điệu
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
                     <button
                       type="button"
-                      onClick={() => playModelAudio(ck, 'en-US', 0.96)}
-                      className="px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-[#CFCAC0] dark:border-slate-700 rounded-sm inline-flex items-center gap-1 cursor-pointer"
+                      onClick={() => playModelAudio(currentMission.shadowSpeak, 'en-US', 0.86)}
+                      className="px-2.5 py-1 text-xs font-mono font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xs min-h-[36px] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Volume2 className="h-3.5 w-3.5" />
-                      <span>Nghe</span>
+                      <span>US 0.86x</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => playModelAudio(currentMission.shadowSpeak, 'en-US', 1.0)}
+                      className="px-2.5 py-1 text-xs font-mono font-bold bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 rounded-xs min-h-[36px] inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Volume2 className="h-3.5 w-3.5" />
+                      <span>Mẫu US 1.0x</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => playModelAudio(currentMission.shadowSpeak, 'en-GB', 0.96)}
+                      className="px-2.5 py-1 text-xs font-mono font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xs min-h-[36px] inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Volume2 className="h-3.5 w-3.5" />
+                      <span>UK</span>
                     </button>
                   </div>
-                ))}
+                </div>
+                <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-l-amber-500 text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 leading-relaxed">
+                  {currentMission.shadowDisplay}
+                </div>
               </div>
-            </div>
-          )}
 
-          <div className="p-4 sm:p-5 bg-[#F2EFE8] dark:bg-slate-950 border border-[#CFCAC0] dark:border-slate-800 rounded-sm space-y-3.5">
+              {!streakSaver && (
+                <div className="p-4 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xs space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold uppercase text-slate-700 dark:text-amber-300">
+                      Pha 2 (3 Phút) · Bật Câu Hoàn Chỉnh Với 3 Cụm C1 Trong 5 Giây
+                    </span>
+                    <button
+                      type="button"
+                      onClick={trigger5sChunkDrill}
+                      className="px-3 py-1.5 font-mono text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xs min-h-[36px] tabular-nums cursor-pointer"
+                    >
+                      {flashCountdown > 0 ? `Phản xạ ngay: ${flashCountdown}s` : 'Đếm ngược 5 giây bật câu'}
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2">
+                    {currentMission.chunks.map((ck, idx) => (
+                      <div
+                        key={ck}
+                        className="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xs flex items-center justify-between gap-2"
+                      >
+                        <div>
+                          <div className="font-mono text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">
+                            Cụm C1 #{idx + 1}
+                          </div>
+                          <div className="text-sm font-bold text-slate-900 dark:text-white">{ck}</div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => playModelAudio(ck, 'en-US', 0.96)}
+                          className="px-2.5 py-1.5 min-h-[36px] font-mono text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xs inline-flex items-center gap-1 cursor-pointer shrink-0"
+                        >
+                          <Volume2 className="h-3.5 w-3.5" />
+                          <span>Nghe</span>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+          <div className="lg:col-span-5 lg:sticky lg:top-20 p-4 sm:p-5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xs space-y-3.5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
-                <span className="text-xs font-bold uppercase text-[#8C2D19] dark:text-amber-400">
+                <span className="text-xs font-bold uppercase text-rose-700 dark:text-amber-400">
                   Pha 3 ({streakSaver ? '2 phút' : '5 phút'}) · Thu Âm Nén Tốc Độ 4/3/2 (Xóa Khung Gợi Ý Dần 60s → 45s → 30s)
                 </span>
-                <h3 className="text-base font-bold text-[#131B2E] dark:text-white">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   {currentMission.label}: {currentMission.topic}
                 </h3>
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#1E3A5F] dark:text-amber-300">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-800 dark:text-amber-300">
                   <span>
                     Khung mở lời 1,5s ({roundSec}s):{' '}
                     {roundSec === 30 && peekFrame30s
@@ -1810,8 +1893,8 @@ export function ToeicDailySpeakingWritingStudio({
                     }}
                     className={`px-3 py-1.5 text-xs font-bold border rounded-sm min-h-[38px] cursor-pointer ${
                       roundSec === sec
-                        ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 border-[#131B2E] dark:border-amber-500'
-                        : 'bg-white dark:bg-slate-800 text-[#131B2E] dark:text-slate-200 border-[#CFCAC0] dark:border-slate-700'
+                        ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
+                        : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-200 border-slate-300 dark:border-slate-700'
                     }`}
                   >
                     Vòng {i + 1}: {sec}s
@@ -1820,15 +1903,15 @@ export function ToeicDailySpeakingWritingStudio({
               </div>
             </div>
 
-            <div className="p-3.5 bg-white dark:bg-slate-900 border border-[#DEDAD0] dark:border-slate-800 rounded-sm flex flex-wrap items-center gap-3">
-              <div className="text-2xl font-bold text-[#131B2E] dark:text-white tabular-nums min-w-[78px]">
+            <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm flex flex-wrap items-center gap-3">
+              <div className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums min-w-[78px]">
                 {formatClock(remSec)}
               </div>
               {!recording ? (
                 <button
                   type="button"
                   onClick={startSpeakingRound}
-                  className="px-4 py-2 text-xs font-bold bg-[#8C2D19] text-white rounded-sm min-h-[42px] inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 text-xs font-bold bg-rose-700 text-white rounded-sm min-h-[42px] inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Mic className="h-3.5 w-3.5" />
                   <span>Thu âm &amp; Tự đo WPM ({roundSec}s)</span>
@@ -1837,7 +1920,7 @@ export function ToeicDailySpeakingWritingStudio({
                 <button
                   type="button"
                   onClick={() => stopRecordingSession(true)}
-                  className="px-4 py-2 text-xs font-bold bg-[#9B2C2C] text-white rounded-sm min-h-[42px] inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 text-xs font-bold bg-rose-600 text-white rounded-sm min-h-[42px] inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Square className="h-3 w-3 fill-current" />
                   <span>Dừng &amp; Chốt WPM</span>
@@ -1845,32 +1928,32 @@ export function ToeicDailySpeakingWritingStudio({
               )}
 
               <div className="flex-1 min-w-[180px]">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-[#4A5568] dark:text-slate-400 mb-1 tabular-nums">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1 tabular-nums">
                   <span>Biên độ giọng &amp; đỉnh âm tiết trực tiếp:</span>
                   <span>{autoSyllables} âm tiết · {autoWpm ? `${autoWpm} WPM` : 'Đang lắng nghe'}</span>
                 </div>
-                <div className="h-2.5 w-full bg-[#E6E2D8] dark:bg-slate-800 rounded-sm overflow-hidden">
+                <div className="h-2.5 w-full bg-slate-200 dark:bg-slate-800 rounded-sm overflow-hidden">
                   <div
-                    className="h-full bg-[#1F6E43] transition-all duration-75"
+                    className="h-full bg-emerald-700 transition-all duration-75"
                     style={{ width: `${rmsPct}%` }}
                   />
                 </div>
               </div>
             </div>
 
-            <p className="text-xs font-semibold text-[#131B2E] dark:text-slate-200">{statusMsg}</p>
+            <p className="text-xs font-semibold text-slate-900 dark:text-slate-200">{statusMsg}</p>
 
             {audioUrl && (
-              <div className="p-3 bg-white dark:bg-slate-900 border border-[#1F6E43] rounded-sm flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#103D24] dark:text-emerald-300">
+              <div className="p-3 bg-white dark:bg-slate-900 border border-emerald-600 rounded-sm flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300">
                   Nghe lại bản thu của bạn (đối chiếu âm cuối -s/-ed &amp; nhịp nhấn với giọng mẫu):
                 </span>
                 <audio controls src={audioUrl} className="h-9 max-w-full" />
               </div>
             )}
 
-            <div className="pt-2 border-t border-[#DEDAD0] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-[#4A5568] dark:text-slate-400">
+            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-slate-600 dark:text-slate-400">
                 Hoàn tất đủ 3 vòng 60s → 45s → 30s để khóa phản xạ {currentMission.label}.
               </span>
               {onToggleDay && (
@@ -1878,7 +1961,7 @@ export function ToeicDailySpeakingWritingStudio({
                   type="button"
                   onClick={() => onToggleDay(currentMission.day)}
                   className={`px-4 py-2 text-xs font-bold rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer ${
-                    isDayDone ? 'bg-[#1F6E43] text-white' : 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950'
+                    isDayDone ? 'bg-emerald-700 text-white' : 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950'
                   }`}
                 >
                   <CheckCircle2 className="h-4 w-4" />
@@ -1890,6 +1973,7 @@ export function ToeicDailySpeakingWritingStudio({
                 </button>
               )}
             </div>
+          </div>
           </div>
         </div>
       )}
@@ -1911,8 +1995,8 @@ export function ToeicDailySpeakingWritingStudio({
                   }}
                   className={`px-3 py-1.5 text-xs font-bold border rounded-sm min-h-[38px] cursor-pointer ${
                     picIdx === idx
-                      ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 border-[#131B2E] dark:border-amber-500'
-                      : 'bg-[#FAF9F5] dark:bg-slate-800 text-[#131B2E] dark:text-slate-200 border-[#DEDAD0] dark:border-slate-700'
+                      ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-200 border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   {pt.title}
@@ -1924,7 +2008,7 @@ export function ToeicDailySpeakingWritingStudio({
               <button
                 type="button"
                 onClick={() => setShow5ZoneGrid((v) => !v)}
-                className="px-3 py-1.5 text-xs font-bold border border-[#1E3A5F] dark:border-amber-400 bg-white dark:bg-slate-900 text-[#1E3A5F] dark:text-amber-300 rounded-sm min-h-[36px] inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 text-xs font-bold border border-slate-400 dark:border-amber-400 bg-white dark:bg-slate-900 text-slate-800 dark:text-amber-300 rounded-sm min-h-[36px] inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Grid className="h-3.5 w-3.5" />
                 <span>{show5ZoneGrid ? 'Ẩn Lưới 5 Vùng Trên Ảnh' : 'Hiện Lưới 5 Vùng Không Gian'}</span>
@@ -1933,7 +2017,7 @@ export function ToeicDailySpeakingWritingStudio({
                 <button
                   type="button"
                   onClick={() => onJumpToChapter('ch37')}
-                  className="px-3 py-1.5 text-xs font-semibold border border-[#131B2E] dark:border-slate-700 bg-white dark:bg-slate-800 rounded-sm min-h-[36px] cursor-pointer"
+                  className="px-3 py-1.5 text-xs font-semibold border border-slate-900 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-sm min-h-[36px] cursor-pointer"
                 >
                   Đọc Chương 37 (Tả Tranh 30s) →
                 </button>
@@ -1944,7 +2028,7 @@ export function ToeicDailySpeakingWritingStudio({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Left Column: Real Photograph + Toggleable 5-Zone Spatial Overlay */}
             <div className="lg:col-span-7 space-y-3">
-              <div className="relative overflow-hidden rounded-sm border-2 border-[#131B2E] dark:border-slate-700 bg-slate-950">
+              <div className="relative overflow-hidden rounded-sm border-2 border-slate-900 dark:border-slate-700 bg-slate-950">
                 <Image
                   src={currentPicTask.imageUrl}
                   alt={currentPicTask.title}
@@ -2034,9 +2118,9 @@ export function ToeicDailySpeakingWritingStudio({
               </div>
 
               {/* 45s Prep / 30s Exam Recorder Bar */}
-              <div className="p-3.5 bg-[#F2EFE8] dark:bg-slate-950 border border-[#CFCAC0] dark:border-slate-800 rounded-sm space-y-2.5">
+              <div className="p-3.5 bg-slate-100/80 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-sm space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <div className="text-2xl font-bold text-[#131B2E] dark:text-white tabular-nums min-w-[78px]">
+                  <div className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums min-w-[78px]">
                     {picPrepRem > 0 ? `CB ${picPrepRem}s` : formatClock(remSec)}
                   </div>
                   {!recording && picPrepRem === 0 ? (
@@ -2044,7 +2128,7 @@ export function ToeicDailySpeakingWritingStudio({
                       <button
                         type="button"
                         onClick={() => startPicture30sExam(true)}
-                        className="px-3.5 py-2 text-xs font-bold bg-[#1E3A5F] text-white rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer"
+                        className="px-3.5 py-2 text-xs font-bold bg-slate-900 text-white rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Timer className="h-3.5 w-3.5" />
                         <span>Thi chuẩn IIG (45s CB → 30s Nói)</span>
@@ -2052,7 +2136,7 @@ export function ToeicDailySpeakingWritingStudio({
                       <button
                         type="button"
                         onClick={() => startPicture30sExam(false)}
-                        className="px-3.5 py-2 text-xs font-bold bg-[#8C2D19] text-white rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer"
+                        className="px-3.5 py-2 text-xs font-bold bg-rose-700 text-white rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Mic className="h-3.5 w-3.5" />
                         <span>Ghi âm ngay 30s</span>
@@ -2062,14 +2146,14 @@ export function ToeicDailySpeakingWritingStudio({
                     <button
                       type="button"
                       onClick={() => stopRecordingSession(true)}
-                      className="px-4 py-2 text-xs font-bold bg-[#9B2C2C] text-white rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 text-xs font-bold bg-rose-600 text-white rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <Square className="h-3 w-3 fill-current" />
                       <span>Dừng lượt nói</span>
                     </button>
                   )}
                 </div>
-                <p className="text-xs font-semibold text-[#131B2E] dark:text-slate-200">{statusMsg}</p>
+                <p className="text-xs font-semibold text-slate-900 dark:text-slate-200">{statusMsg}</p>
                 {audioUrl && (
                   <audio controls src={audioUrl} className="h-9 w-full" />
                 )}
@@ -2078,19 +2162,19 @@ export function ToeicDailySpeakingWritingStudio({
 
             {/* Right Column: 5-Zone Click-to-Hear Prompts & Level-8 Model */}
             <div className="lg:col-span-5 space-y-2.5">
-              <div className="text-xs font-bold uppercase text-[#8C2D19] dark:text-amber-400">
+              <div className="text-xs font-bold uppercase text-rose-700 dark:text-amber-400">
                 Khung 5 Nhịp Không Gian · Bấm Loa Nghe Mẫu Từng Câu
               </div>
               {currentPicTask.zones.map((z) => (
                 <div
                   key={z.zone}
-                  className="p-3 rounded-sm border border-[#DEDAD0] dark:border-slate-800 bg-[#FAF9F5] dark:bg-slate-950 flex items-start justify-between gap-2"
+                  className="p-3 rounded-sm border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 flex items-start justify-between gap-2"
                 >
                   <div className="space-y-0.5">
-                    <div className="font-mono text-[11px] font-bold text-[#1E3A5F] dark:text-amber-300">
+                    <div className="font-mono text-[11px] font-bold text-slate-800 dark:text-amber-300">
                       {z.zone}
                     </div>
-                    <p className="text-xs sm:text-sm text-[#131B2E] dark:text-slate-200 leading-snug">
+                    <p className="text-xs sm:text-sm text-slate-900 dark:text-slate-200 leading-snug">
                       {z.cue}
                     </p>
                   </div>
@@ -2098,9 +2182,9 @@ export function ToeicDailySpeakingWritingStudio({
                     type="button"
                     onClick={() => playModelAudio(z.cue, 'en-US', 0.96)}
                     aria-label={`Nghe mẫu ${z.zone}`}
-                    className="p-2 rounded-xs border border-[#CFCAC0] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-amber-50 shrink-0 cursor-pointer"
+                    className="p-2 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-amber-50 shrink-0 cursor-pointer"
                   >
-                    <Volume2 className="h-4 w-4 text-[#8C2D19] dark:text-amber-300" />
+                    <Volume2 className="h-4 w-4 text-rose-700 dark:text-amber-300" />
                   </button>
                 </div>
               ))}
@@ -2109,7 +2193,7 @@ export function ToeicDailySpeakingWritingStudio({
                 <button
                   type="button"
                   onClick={() => playModelAudio(currentPicTask.model, 'en-US', 0.96)}
-                  className="px-3.5 py-2 text-xs font-bold bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-bold bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Play className="h-3.5 w-3.5 fill-current" />
                   <span>Nghe Bài Nói Mẫu 30s (Level 8 · 200/200)</span>
@@ -2117,14 +2201,14 @@ export function ToeicDailySpeakingWritingStudio({
                 <button
                   type="button"
                   onClick={() => setShowPicModel((v) => !v)}
-                  className="px-3 py-2 text-xs font-semibold border border-[#CFCAC0] dark:border-slate-700 bg-white dark:bg-slate-800 rounded-sm min-h-[40px] cursor-pointer"
+                  className="px-3 py-2 text-xs font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-sm min-h-[40px] cursor-pointer"
                 >
                   {showPicModel ? 'Ẩn kịch bản mẫu' : 'Xem chữ bài mẫu'}
                 </button>
               </div>
 
               {showPicModel && (
-                <div className="p-3.5 rounded-sm border border-[#1F6E43] bg-[#EDF7F1] dark:bg-emerald-950/40 text-xs sm:text-sm text-[#131B2E] dark:text-emerald-100 leading-relaxed">
+                <div className="p-3.5 rounded-sm border border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-xs sm:text-sm text-slate-900 dark:text-emerald-100 leading-relaxed">
                   {currentPicTask.model}
                 </div>
               )}
@@ -2142,8 +2226,8 @@ export function ToeicDailySpeakingWritingStudio({
               onClick={() => switchWrtTab('q1_5')}
               className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] cursor-pointer ${
                 wrtTab === 'q1_5'
-                  ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 border-[#131B2E] dark:border-amber-500'
-                  : 'bg-white dark:bg-slate-800 border-[#CFCAC0] dark:border-slate-700'
+                  ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
+                  : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700'
               }`}
             >
               Q1–Q5 · Viết 1 Câu Có Ảnh Thật (0–3đ)
@@ -2153,8 +2237,8 @@ export function ToeicDailySpeakingWritingStudio({
               onClick={() => switchWrtTab('q6_7')}
               className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] cursor-pointer ${
                 wrtTab === 'q6_7'
-                  ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 border-[#131B2E] dark:border-amber-500'
-                  : 'bg-white dark:bg-slate-800 border-[#CFCAC0] dark:border-slate-700'
+                  ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
+                  : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700'
               }`}
             >
               Q6–Q7 · Phản Hồi Email 10 Phút (0–4đ)
@@ -2164,8 +2248,8 @@ export function ToeicDailySpeakingWritingStudio({
               onClick={() => switchWrtTab('q8')}
               className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] cursor-pointer ${
                 wrtTab === 'q8'
-                  ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 border-[#131B2E] dark:border-amber-500'
-                  : 'bg-white dark:bg-slate-800 border-[#CFCAC0] dark:border-slate-700'
+                  ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 border-slate-900 dark:border-amber-500'
+                  : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700'
               }`}
             >
               Q8 · Luận 300+ Từ Khung 4 Bước (0–5đ)
@@ -2180,8 +2264,8 @@ export function ToeicDailySpeakingWritingStudio({
                 onClick={() => switchWrtTab(wrtTab, idx)}
                 className={`px-2.5 py-1.5 text-xs font-semibold border rounded-sm cursor-pointer ${
                   wrtIdx === idx
-                    ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                    : 'bg-[#FAF9F5] dark:bg-slate-800 border-[#DEDAD0] dark:border-slate-700'
+                    ? 'bg-slate-900 text-white border-slate-400'
+                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
                 }`}
               >
                 {item.title}
@@ -2204,22 +2288,22 @@ export function ToeicDailySpeakingWritingStudio({
                   />
                 </div>
                 <div className="md:col-span-6 space-y-2.5">
-                  <div className="text-xs font-bold uppercase text-[#8C2D19] dark:text-amber-400">
+                  <div className="text-xs font-bold uppercase text-rose-700 dark:text-amber-400">
                     Ảnh Đề Thi Thật TOEIC Writing Q1–Q5 · Viết Đúng 1 Câu
                   </div>
-                  <div className="text-sm font-bold text-[#131B2E] dark:text-white">
+                  <div className="text-sm font-bold text-slate-900 dark:text-white">
                     2 từ khóa bắt buộc:{' '}
-                    <code className="px-2.5 py-1 bg-white dark:bg-slate-800 border-2 border-[#131B2E] dark:border-amber-400 font-mono text-base">
+                    <code className="px-2.5 py-1 bg-white dark:bg-slate-800 border-2 border-slate-900 dark:border-amber-400 font-mono text-base">
                       {t.words.join('  /  ')}
                     </code>
                   </div>
-                  <p className="text-xs font-semibold text-[#8C2D19] dark:text-rose-300">
+                  <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">
                     Bẫy chấm điểm ETS: {t.trapHint}
                   </p>
                   <button
                     type="button"
                     onClick={() => setShowQ15Hint((v) => !v)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E3A5F] dark:text-amber-300 underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-800 dark:text-amber-300 underline cursor-pointer"
                   >
                     {showQ15Hint ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     <span>
@@ -2229,7 +2313,7 @@ export function ToeicDailySpeakingWritingStudio({
                     </span>
                   </button>
                   {showQ15Hint && (
-                    <p className="text-xs text-[#4A5568] dark:text-slate-300 bg-white dark:bg-slate-900 p-2.5 rounded-xs border border-[#DEDAD0] dark:border-slate-800">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 p-2.5 rounded-xs border border-slate-200 dark:border-slate-800">
                       {t.scene}
                     </p>
                   )}
@@ -2242,13 +2326,13 @@ export function ToeicDailySpeakingWritingStudio({
             const t = STUDIO_CURRICULUM.writingTasks.q6_7[wrtIdx] ?? STUDIO_CURRICULUM.writingTasks.q6_7[0];
             return (
               <div className="p-4 bg-[#F7F5EE] dark:bg-slate-950 border border-[#D5D0C3] dark:border-slate-800 border-l-4 border-l-[#1E3A5F] rounded-sm space-y-2">
-                <div className="text-xs font-mono text-[#4A5568] dark:text-slate-400">
+                <div className="text-xs font-mono text-slate-600 dark:text-slate-400">
                   From: {t.from} · Subject: <strong>{t.subject}</strong>
                 </div>
-                <p className="text-sm bg-white dark:bg-slate-900 p-3 border border-[#DEDAD0] dark:border-slate-800">
+                <p className="text-sm bg-white dark:bg-slate-900 p-3 border border-slate-200 dark:border-slate-800">
                   {t.incoming}
                 </p>
-                <ul className="list-disc pl-5 text-xs text-[#131B2E] dark:text-slate-200 space-y-1">
+                <ul className="list-disc pl-5 text-xs text-slate-900 dark:text-slate-200 space-y-1">
                   {t.directives.map((d) => (
                     <li key={d}>{d}</li>
                   ))}
@@ -2262,17 +2346,17 @@ export function ToeicDailySpeakingWritingStudio({
             return (
               <div className="p-4 bg-[#F7F5EE] dark:bg-slate-950 border border-[#D5D0C3] dark:border-slate-800 border-l-4 border-l-[#1E3A5F] rounded-sm space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-bold uppercase text-[#8C2D19] dark:text-amber-400">
+                  <div className="text-xs font-bold uppercase text-rose-700 dark:text-amber-400">
                     Đề Luận Quan Điểm Doanh Nghiệp (30 Phút · Đích 320+ Từ)
                   </div>
-                  <div className="inline-flex rounded-xs border border-[#131B2E] dark:border-slate-700 overflow-hidden text-xs font-bold">
+                  <div className="inline-flex rounded-xs border border-slate-900 dark:border-slate-700 overflow-hidden text-xs font-bold">
                     <button
                       type="button"
                       onClick={() => setQ8GuidedMode(true)}
                       className={`px-2.5 py-1 cursor-pointer ${
                         q8GuidedMode
-                          ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950'
-                          : 'bg-white dark:bg-slate-900 text-[#131B2E] dark:text-slate-300'
+                          ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950'
+                          : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-300'
                       }`}
                     >
                       Viết theo 4 bước (Dễ đạt 320 từ)
@@ -2282,16 +2366,16 @@ export function ToeicDailySpeakingWritingStudio({
                       onClick={() => setQ8GuidedMode(false)}
                       className={`px-2.5 py-1 cursor-pointer ${
                         !q8GuidedMode
-                          ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950'
-                          : 'bg-white dark:bg-slate-900 text-[#131B2E] dark:text-slate-300'
+                          ? 'bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950'
+                          : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-300'
                       }`}
                     >
                       1 khung chuẩn phòng thi
                     </button>
                   </div>
                 </div>
-                <p className="font-serif text-base font-bold text-[#131B2E] dark:text-white">{t.prompt}</p>
-                <ul className="list-disc pl-5 text-xs text-[#4A5568] dark:text-slate-300 space-y-1">
+                <p className="text-base font-bold text-slate-900 dark:text-white">{t.prompt}</p>
+                <ul className="list-disc pl-5 text-xs text-slate-600 dark:text-slate-300 space-y-1">
                   {t.checklist.map((c) => (
                     <li key={c}>{c}</li>
                   ))}
@@ -2302,18 +2386,18 @@ export function ToeicDailySpeakingWritingStudio({
 
           <div className="flex flex-wrap items-center justify-between gap-2 tabular-nums">
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 bg-[#F2EFE8] dark:bg-slate-800 border border-[#CFCAC0] dark:border-slate-700 text-sm font-bold rounded-sm">
+              <span className="px-3 py-1 bg-slate-100/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold rounded-sm">
                 {formatClock(wrtRemSec)}
               </span>
               <button
                 type="button"
                 onClick={toggleWrtTimer}
-                className="px-3 py-1.5 text-xs font-semibold border border-[#131B2E] dark:border-slate-600 bg-white dark:bg-slate-900 rounded-sm cursor-pointer"
+                className="px-3 py-1.5 text-xs font-semibold border border-slate-900 dark:border-slate-600 bg-white dark:bg-slate-900 rounded-sm cursor-pointer"
               >
                 {wrtRunning ? 'Tạm dừng' : 'Bấm giờ thi'}
               </button>
             </div>
-            <span className="text-xs font-bold text-[#1E3A5F] dark:text-amber-400">
+            <span className="text-xs font-bold text-slate-800 dark:text-amber-400">
               Tổng số từ bài viết: {currentWordCount} từ
               {wrtTab === 'q8' ? ' (Đích: 300–360 từ)' : ''}
             </span>
@@ -2359,15 +2443,15 @@ export function ToeicDailySpeakingWritingStudio({
                 return (
                   <div
                     key={box.key}
-                    className="p-3.5 rounded-sm border border-[#CFCAC0] dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-950 space-y-2"
+                    className="p-3.5 rounded-sm border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2 text-xs font-bold">
-                      <span className="text-[#131B2E] dark:text-white">{box.title}</span>
+                      <span className="text-slate-900 dark:text-white">{box.title}</span>
                       <span
                         className={`font-mono tabular-nums ${
                           boxWc >= box.targetWords
                             ? 'text-emerald-700 dark:text-emerald-400'
-                            : 'text-[#8C2D19] dark:text-amber-400'
+                            : 'text-rose-700 dark:text-amber-400'
                         }`}
                       >
                         {boxWc}/{box.targetWords} từ
@@ -2391,7 +2475,7 @@ export function ToeicDailySpeakingWritingStudio({
                       spellCheck={false}
                       onChange={(e) => updateQ8Box(box.key, e.target.value)}
                       placeholder={box.placeholder}
-                      className="w-full p-2.5 border border-[#CFCAC0] dark:border-slate-700 bg-white dark:bg-slate-900 rounded-sm text-base sm:text-sm leading-relaxed focus:outline-none focus:border-[#1E3A5F]"
+                      className="w-full p-2.5 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-sm text-base sm:text-sm leading-relaxed focus:outline-none focus:border-slate-400"
                     />
                   </div>
                 );
@@ -2409,7 +2493,7 @@ export function ToeicDailySpeakingWritingStudio({
                 }))
               }
               placeholder="Nhập bài viết tiếng Anh của bạn tại đây..."
-              className="w-full p-3 border border-[#CFCAC0] dark:border-slate-700 bg-white dark:bg-slate-900 rounded-sm text-base leading-relaxed focus:outline-none focus:border-[#1E3A5F]"
+              className="w-full p-3 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-sm text-base leading-relaxed focus:outline-none focus:border-slate-400"
             />
           )}
 
@@ -2418,14 +2502,14 @@ export function ToeicDailySpeakingWritingStudio({
               <button
                 type="button"
                 onClick={runWritingAudit}
-                className="px-4 py-2 text-xs font-bold bg-[#8C2D19] text-white rounded-sm min-h-[40px] cursor-pointer"
+                className="px-4 py-2 text-xs font-bold bg-rose-700 text-white rounded-sm min-h-[40px] cursor-pointer"
               >
                 Chấm Khung Rubric ETS &amp; Quét 16 Bẫy L1
               </button>
               <button
                 type="button"
                 onClick={() => setShowModel((s) => !s)}
-                className="px-4 py-2 text-xs font-bold bg-[#1E3A5F] text-white rounded-sm min-h-[40px] cursor-pointer"
+                className="px-4 py-2 text-xs font-bold bg-slate-900 text-white rounded-sm min-h-[40px] cursor-pointer"
               >
                 {showModel ? 'Ẩn Bài Mẫu 200/200' : 'Xem Bài Mẫu Điểm Tối Đa 200/200'}
               </button>
@@ -2436,7 +2520,7 @@ export function ToeicDailySpeakingWritingStudio({
                 onClick={() =>
                   onJumpToChapter(wrtTab === 'q1_5' ? 'ch40' : wrtTab === 'q6_7' ? 'ch42' : 'ch43')
                 }
-                className="px-3 py-2 text-xs font-semibold border border-[#131B2E] dark:border-slate-700 bg-white dark:bg-slate-800 rounded-sm min-h-[40px] cursor-pointer"
+                className="px-3 py-2 text-xs font-semibold border border-slate-900 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-sm min-h-[40px] cursor-pointer"
               >
                 Đọc chương sách Tập 10 tương ứng →
               </button>
@@ -2444,12 +2528,12 @@ export function ToeicDailySpeakingWritingStudio({
           </div>
 
           {lastAudit && (
-            <div className="p-4 bg-[#FAF9F5] dark:bg-slate-950 border-2 border-[#131B2E] dark:border-amber-500 rounded-sm space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DEDAD0] dark:border-slate-800 pb-2">
-                <span className="text-xs font-bold uppercase text-[#8C2D19] dark:text-amber-400">
+            <div className="p-4 bg-slate-50 dark:bg-slate-950 border-2 border-slate-900 dark:border-amber-500 rounded-sm space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+                <span className="text-xs font-bold uppercase text-rose-700 dark:text-amber-400">
                   Kết Quả Kiểm Định Khung ETS
                 </span>
-                <span className="text-sm font-bold text-[#131B2E] dark:text-white tabular-nums">
+                <span className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
                   {lastAudit.scoreLabel} ({lastAudit.wc} từ)
                 </span>
               </div>
@@ -2459,7 +2543,7 @@ export function ToeicDailySpeakingWritingStudio({
                     key={c.label}
                     className={
                       c.ok
-                        ? 'text-[#103D24] dark:text-emerald-300'
+                        ? 'text-emerald-900 dark:text-emerald-300'
                         : 'text-[#742A2A] dark:text-rose-300'
                     }
                   >
@@ -2469,7 +2553,7 @@ export function ToeicDailySpeakingWritingStudio({
                 ))}
               </ul>
               {lastAudit.traps.length > 0 ? (
-                <div className="p-3 bg-[#FDF2F2] dark:bg-rose-950/50 border border-[#9B2C2C] rounded-sm text-xs text-[#742A2A] dark:text-rose-200">
+                <div className="p-3 bg-rose-50 dark:bg-rose-950/50 border border-rose-400 rounded-sm text-xs text-[#742A2A] dark:text-rose-200">
                   <strong>Cảnh báo lỗi giới từ / kết hợp từ L1:</strong>
                   <ul className="list-disc pl-4 mt-1 space-y-0.5">
                     {lastAudit.traps.map((t) => (
@@ -2478,7 +2562,7 @@ export function ToeicDailySpeakingWritingStudio({
                   </ul>
                 </div>
               ) : (
-                <div className="text-xs font-semibold text-[#103D24] dark:text-emerald-300">
+                <div className="text-xs font-semibold text-emerald-900 dark:text-emerald-300">
                   ✓ Không mắc 16 bẫy giới từ tiếng mẹ đẻ L1 phổ biến.
                 </div>
               )}
@@ -2489,9 +2573,9 @@ export function ToeicDailySpeakingWritingStudio({
             const list = STUDIO_CURRICULUM.writingTasks[wrtTab];
             const t = list[wrtIdx] ?? list[0];
             return (
-              <div className="p-4 bg-[#EDF7F1] dark:bg-emerald-950/40 border border-[#1F6E43] rounded-sm space-y-2">
+              <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-600 rounded-sm space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-bold uppercase text-[#103D24] dark:text-emerald-300">
+                  <div className="text-xs font-bold uppercase text-emerald-900 dark:text-emerald-300">
                     Bài Mẫu Chuẩn Điểm Tuyệt Đối ETS (Level 9 · 200/200)
                   </div>
                   <button
@@ -2503,7 +2587,7 @@ export function ToeicDailySpeakingWritingStudio({
                     <span>Nghe đọc bài mẫu</span>
                   </button>
                 </div>
-                <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-[#131B2E] dark:text-slate-100">
+                <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-900 dark:text-slate-100">
                   {t.model}
                 </pre>
               </div>

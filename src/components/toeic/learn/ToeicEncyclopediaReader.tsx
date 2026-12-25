@@ -82,6 +82,34 @@ interface TheoryMicroStep {
 }
 
 const ENCYCLOPEDIA_PROSE_CSS = `
+.enc-prose > p,
+.enc-prose > ul,
+.enc-prose > ol,
+.enc-prose > blockquote,
+.enc-prose > h2,
+.enc-prose > h3,
+.enc-prose > h4 {
+  max-width: 74ch;
+}
+.enc-prose > .md-table-wrap,
+.enc-prose > .passage-box,
+.enc-prose > svg,
+.enc-prose > figure {
+  max-width: 100%;
+  width: 100%;
+}
+.enc-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms ease;
+}
+.enc-accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.enc-accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
 .enc-prose {
   color: #1a2337;
   font-size: 0.975rem;
@@ -480,6 +508,7 @@ export function ToeicEncyclopediaReader({
   // Practice workbench controls
   const [revealAllExplanations, setRevealAllExplanations] = useState<boolean>(false);
   const [confirmReset, setConfirmReset] = useState<boolean>(false);
+  const [isWorkbenchExpanded, setIsWorkbenchExpanded] = useState<boolean>(false);
   const [timerRemaining, setTimerRemaining] = useState<number>(300);
   const [isTimerRunning, setIsTimerRunning] = useState<boolean>(false);
 
@@ -509,6 +538,7 @@ export function ToeicEncyclopediaReader({
     setConfirmReset(false);
     setIsTimerRunning(false);
     setActiveStepIdx(0);
+    setIsWorkbenchExpanded(false);
     setRevealedTranscripts({});
     setTimerRemaining(currentMeta.timerSec);
 
@@ -693,6 +723,7 @@ export function ToeicEncyclopediaReader({
     if (!chapter || !pendingScrollUidRef.current) return;
     const targetUid = pendingScrollUidRef.current;
     pendingScrollUidRef.current = null;
+    setIsWorkbenchExpanded(true);
     const timer = setTimeout(() => {
       const el = document.getElementById(`enc-workbench-q-${targetUid}`);
       if (el) {
@@ -803,6 +834,7 @@ export function ToeicEncyclopediaReader({
         pendingScrollUidRef.current = targetUid;
       }
       if (chId === currentMeta.id && targetUid) {
+        setIsWorkbenchExpanded(true);
         const el = document.getElementById(`enc-workbench-q-${targetUid}`);
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
@@ -1359,19 +1391,31 @@ export function ToeicEncyclopediaReader({
         )}
       </div>
 
-      {/* Quick Footer Switch to 1,294-Card Word Family Studio */}
-      <div className="p-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80">
+      {/* Quick Footer Switches in Sidebar */}
+      <div className="p-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 space-y-1.5">
         <button
           type="button"
           onClick={() => {
             setIsMobileRailOpen(false);
             onOpenWordFamilyStudio();
           }}
-          className="w-full min-h-[40px] px-3 py-2 rounded-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+          className="w-full min-h-[38px] px-3 py-1.5 rounded-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
         >
           <Layers className="h-3.5 w-3.5 shrink-0" />
-          <span>Phòng Học Họ Từ · {ENCYCLOPEDIA_TOTAL_VOCAB_CARDS.toLocaleString('vi-VN')} Thẻ</span>
+          <span>Họ Từ FSRS · {ENCYCLOPEDIA_TOTAL_VOCAB_CARDS.toLocaleString('vi-VN')} Thẻ</span>
         </button>
+        {onOpenSpeakingWritingStudio && (
+          <button
+            type="button"
+            onClick={() => {
+              setIsMobileRailOpen(false);
+              onOpenSpeakingWritingStudio();
+            }}
+            className="w-full min-h-[36px] px-3 py-1.5 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-mono text-[11px] font-bold flex items-center justify-center gap-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+          >
+            <span>Studio Nói 4/3/2 &amp; Writing →</span>
+          </button>
+        )}
       </div>
     </div>
   );
@@ -1380,84 +1424,62 @@ export function ToeicEncyclopediaReader({
     <div className="w-full">
       <style dangerouslySetInnerHTML={{ __html: ENCYCLOPEDIA_PROSE_CSS }} />
 
-      {/* ── TOP SUMMARY LEDGER (Calm Focus Strip + Active Audio Bar) ── */}
-      <div className="mb-5 p-3.5 sm:p-4 rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
-          <div className="flex items-center gap-1.5 font-mono">
-            <span className="text-slate-500 dark:text-slate-400">Ấn bản:</span>
-            <strong className="font-bold tabular-nums text-slate-900 dark:text-white">
+      {/* ── SLIM 1-LINE TELEMETRY & ACTIVE AUDIO STRIP (Zero duplicate Studio buttons) ── */}
+      <div className="mb-3.5 px-3.5 py-2 rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums">
+          <span>
+            <span className="text-slate-500 dark:text-slate-400">Ấn bản: </span>
+            <strong className="text-slate-900 dark:text-white">
               11 Tập · 47 Chương · {ENCYCLOPEDIA_TOTAL_WORDS.toLocaleString('vi-VN')} từ
             </strong>
-          </div>
-          <div className="flex items-center gap-1.5 font-mono">
-            <span className="text-slate-500 dark:text-slate-400">Đã xong:</span>
-            <strong className="font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
-              {completedSet.size} chương
-            </strong>
-          </div>
-          <div className="flex items-center gap-1.5 font-mono">
-            <span className="text-slate-500 dark:text-slate-400">Đã giải:</span>
-            <strong className="font-bold tabular-nums text-amber-700 dark:text-amber-400">
+          </span>
+          <span>
+            <span className="text-slate-500 dark:text-slate-400">Đã xong: </span>
+            <strong className="text-emerald-700 dark:text-emerald-400">{completedSet.size}/47 chương</strong>
+          </span>
+          <span>
+            <span className="text-slate-500 dark:text-slate-400">Đã giải: </span>
+            <strong className="text-amber-700 dark:text-amber-400">
               {totalAnsweredAllChapters}/{ENCYCLOPEDIA_TOTAL_QUESTIONS} câu
             </strong>
-          </div>
+          </span>
           {playingBanner && (
             <button
               type="button"
               onClick={handleStopAudio}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs bg-amber-100 dark:bg-amber-950/70 border border-amber-400 text-amber-900 dark:text-amber-200 font-mono text-[11px] font-bold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xs bg-amber-100 dark:bg-amber-950/70 border border-amber-400 text-amber-900 dark:text-amber-200 text-[11px] font-bold cursor-pointer"
             >
-              <Volume2 className="h-3.5 w-3.5 animate-pulse" />
-              <span className="max-w-[220px] truncate">{playingBanner}</span>
+              <Volume2 className="h-3.5 w-3.5" />
+              <span className="max-w-[200px] truncate">{playingBanner}</span>
               <Square className="h-2.5 w-2.5 fill-current ml-0.5" />
             </button>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs border font-mono text-[11px] font-semibold ${
-              syncBadge === 'synced'
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
-                : syncBadge === 'syncing'
-                  ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
-                  : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-            }`}
-          >
-            <Cloud className="h-3.5 w-3.5" />
-            <span>
-              {syncBadge === 'synced'
-                ? 'Đã đồng bộ Cloud'
-                : syncBadge === 'syncing'
-                  ? 'Đang lưu Cloud...'
-                  : 'Lưu tức thì trên máy'}
-            </span>
+        <span
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xs border font-mono text-[11px] font-semibold ${
+            syncBadge === 'synced'
+              ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+              : syncBadge === 'syncing'
+                ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
+                : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+          }`}
+        >
+          <Cloud className="h-3.5 w-3.5" />
+          <span>
+            {syncBadge === 'synced'
+              ? 'Đã đồng bộ Cloud'
+              : syncBadge === 'syncing'
+                ? 'Đang lưu Cloud...'
+                : 'Lưu tức thì trên máy'}
           </span>
-
-          {onOpenSpeakingWritingStudio && (
-            <button
-              type="button"
-              onClick={onOpenSpeakingWritingStudio}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xs border border-rose-700 bg-rose-700 text-white font-mono text-xs font-bold hover:opacity-90 transition cursor-pointer"
-            >
-              <span>Luyện Nói &amp; Tả Tranh · Writing</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onOpenWordFamilyStudio}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xs border border-slate-900 dark:border-amber-400 bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-mono text-xs font-bold hover:opacity-90 transition cursor-pointer"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Họ Từ &amp; Cụm C1 (SRS)</span>
-          </button>
-        </div>
+        </span>
       </div>
 
       {/* ── 2-COLUMN DESKTOP WORKSPACE ── */}
       <div className="flex items-start gap-6">
         {/* Left Desktop Sticky Navigator */}
-        <aside className="hidden lg:block w-80 shrink-0 sticky top-24 h-[calc(100svh-7.5rem)]">
+        <aside className="hidden lg:block w-72 xl:w-80 shrink-0 sticky top-16 h-[calc(100svh-5rem)]">
           {renderNavigatorContent()}
         </aside>
 
@@ -1490,7 +1512,7 @@ export function ToeicEncyclopediaReader({
           ) : (
             <>
               {/* 1. CHAPTER DOSSIER HEADER & MICRO-STEPPER BAR */}
-              <article className="rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+              <article className="rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-clip">
                 <div className="p-5 sm:p-7 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
@@ -1522,7 +1544,7 @@ export function ToeicEncyclopediaReader({
                           </button>
                           <button
                             type="button"
-                            onClick={() => setReadMode('full')}
+                            onClick={() => { setReadMode('full'); setIsWorkbenchExpanded(true); }}
                             className={`px-2.5 py-1 rounded-xs font-bold cursor-pointer transition flex items-center gap-1 ${
                               readMode === 'full'
                                 ? 'bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950'
@@ -1557,9 +1579,7 @@ export function ToeicEncyclopediaReader({
                     <h2 className="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.42]">
                       {chapter.fullTitle}
                     </h2>
-                    <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">
-                      Mẹo học sinh động: Bấm trực tiếp vào các nút <strong>🔊</strong> ngay cạnh câu ví dụ, từ vựng hoặc đoạn thoại để nghe phát âm neural tức thì.
-                    </p>
+
                   </div>
 
                   {/* Quick jump banner for Vol 2 & Vol 8 & Ch46-47 Vocabulary / Word-Family / C1 Chunks */}
@@ -1610,7 +1630,7 @@ export function ToeicEncyclopediaReader({
                           ~{currentStep?.estMinutes || 2} phút đọc · Kèm bài tập áp dụng ngay
                         </span>
                       </div>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                         {microSteps.map((st) => {
                           const active = st.index === safeStepIdx;
                           return (
@@ -1618,7 +1638,7 @@ export function ToeicEncyclopediaReader({
                               key={st.anchorId}
                               type="button"
                               onClick={() => setActiveStepIdx(st.index)}
-                              className={`px-2.5 py-1.5 rounded-xs border font-mono text-xs transition cursor-pointer text-left max-w-[230px] truncate ${
+                              className={`px-2.5 py-1.5 rounded-xs border font-mono text-xs leading-[1.45] shrink-0 whitespace-nowrap transition cursor-pointer text-left max-w-[240px] truncate ${
                                 active
                                   ? 'border-slate-900 bg-slate-900 text-white dark:border-amber-400 dark:bg-amber-400 dark:text-slate-950 font-bold'
                                   : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-400'
@@ -1729,8 +1749,11 @@ export function ToeicEncyclopediaReader({
                         <button
                           type="button"
                           onClick={() => {
-                            const wb = document.getElementById('enc-full-workbench');
-                            if (wb) wb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            setIsWorkbenchExpanded(true);
+                            setTimeout(() => {
+                              const wb = document.getElementById('enc-full-workbench');
+                              if (wb) wb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            }, 60);
                           }}
                           className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[42px] rounded-xs bg-emerald-700 hover:bg-emerald-600 text-white font-mono text-xs font-extrabold cursor-pointer"
                         >
@@ -1743,21 +1766,33 @@ export function ToeicEncyclopediaReader({
                 )}
               </article>
 
-              {/* 3. INTERACTIVE GRADED PRACTICE WORKBENCH (Full Chapter Timed Set) */}
+              {/* 3. INTERACTIVE GRADED PRACTICE WORKBENCH (Collapsible in Micro-Stepper Mode to eliminate double question rendering) */}
               {chapter.questions.length > 0 && (
                 <section
                   id="enc-full-workbench"
                   aria-label="Bài tập thực hành chấm điểm trực tiếp"
                   className="rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
                 >
-                  <div className="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div>
+                  <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div className="space-y-0.5">
                       <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                        Phòng thực hành chuẩn ETS có ảnh thật &amp; băng nghe
+                        Phòng thực hành bấm giờ trọn bộ chương · Ảnh thật &amp; Audio
                       </div>
-                      <h3 className="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">
-                        {chapter.practiceTitle || `Trọn Bộ Bài Tập ${chapter.badge}`}
-                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => setIsWorkbenchExpanded((v) => !v)}
+                        aria-expanded={readMode === 'full' || isWorkbenchExpanded}
+                        className="text-left group inline-flex items-center gap-2 cursor-pointer"
+                      >
+                        <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-[1.42] group-hover:underline">
+                          {chapter.practiceTitle || `Trọn Bộ Bài Tập ${chapter.badge}`} ({chapter.questions.length} câu)
+                        </h3>
+                        {readMode === 'steps' && (
+                          <span className="px-2 py-0.5 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                            {isWorkbenchExpanded ? 'Thu gọn ▴' : 'Mở trọn bộ ▾'}
+                          </span>
+                        )}
+                      </button>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -1839,8 +1874,13 @@ export function ToeicEncyclopediaReader({
                     </div>
                   </div>
 
-                  <div className="divide-y divide-slate-200 dark:divide-slate-800">
-                    {chapter.questions.map((q) => renderQuestionCard(q, 'enc-workbench-q'))}
+                  <div
+                    className="enc-accordion-panel"
+                    data-open={readMode === 'full' || isWorkbenchExpanded ? 'true' : 'false'}
+                  >
+                    <div className="enc-accordion-inner divide-y divide-slate-200 dark:divide-slate-800">
+                      {chapter.questions.map((q) => renderQuestionCard(q, 'enc-workbench-q'))}
+                    </div>
                   </div>
                 </section>
               )}

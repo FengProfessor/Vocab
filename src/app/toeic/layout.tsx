@@ -1,14 +1,16 @@
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
+import { ToeicEcosystemTopBar } from '@/components/toeic/ToeicEcosystemTopBar';
 
 export const metadata: Metadata = {
-  title: 'Hệ Thống Khảo Thí & Luyện Thi TOEIC — LingoPro',
+  title: 'Hệ Thống Tự Học & Khảo Thí TOEIC 4 Kỹ Năng — LingoPro',
   description:
-    'Phòng thi trực tuyến mô phỏng chuẩn định dạng TOEIC: 200 câu hỏi chia 2 cột, bảng điều hướng 4 trạng thái, gắn cờ Flag, bảng barem 990 và giải thích chi tiết.',
+    'Hệ sinh thái TOEIC 4 kỹ năng khép kín: Đại Bách Khoa 47 chương đa phương tiện có âm thanh & ảnh thật, 1.294 thẻ FSRS Audio-Cloze, Studio Nói 30 ngày tự đo WPM và phòng thi 200 câu.',
   alternates: { canonical: '/toeic' },
   openGraph: {
-    title: 'Khảo Thí & Luyện Thi TOEIC — LingoPro',
+    title: 'Tự Học & Khảo Thí TOEIC 4 Kỹ Năng — LingoPro',
     description:
-      'Luyện thi TOEIC đa chế độ: Thi thử 120 phút chuẩn phòng thi máy tính hoặc luyện linh hoạt Part 1–7 với thuật toán chống trùng lặp câu hỏi thông minh.',
+      'Học 1 luồng từ nền tảng tới TOEIC L&R 990 + S&W 200: Sách tương tác có nút nghe từng câu, bản đồ 4 chặng và kho 23.437 câu hỏi thực chiến.',
     url: 'https://lingopro.online/toeic',
     siteName: 'LingoPro',
     locale: 'vi_VN',
@@ -17,5 +19,12 @@ export const metadata: Metadata = {
 };
 
 export default function ToeicLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <div className="min-h-[100svh] bg-slate-50 dark:bg-slate-950">
+      <Suspense fallback={null}>
+        <ToeicEcosystemTopBar />
+      </Suspense>
+      {children}
+    </div>
+  );
 }

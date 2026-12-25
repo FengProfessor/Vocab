@@ -45,6 +45,7 @@ import {
   ToeicBilingualPassage,
 } from './ToeicSplitPane';
 import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
+import { getRemediationChaptersForPart } from '@/lib/toeic-remediation-map';
 
 export interface ToeicScoreReportViewProps {
   scoreResult: ToeicScoreResult;
@@ -215,6 +216,20 @@ export function ToeicScoreReportView({
 
     return { correctCount: corr, incorrectCount: incorr, flaggedCount: flg };
   }, [answers, flagged, questions]);
+
+  const weakestParts = useMemo(() => {
+    const map = new Map<number, { part: number; total: number; wrong: number }>();
+    for (const q of questions) {
+      const p = Number(q.part || 5);
+      const cur = map.get(p) || { part: p, total: 0, wrong: 0 };
+      cur.total += 1;
+      if (answers[q.questionNumber] !== q.correctAnswer) cur.wrong += 1;
+      map.set(p, cur);
+    }
+    return Array.from(map.values())
+      .filter((x) => x.wrong > 0)
+      .sort((a, b) => b.wrong - a.wrong || a.wrong / a.total - b.wrong / b.total);
+  }, [answers, questions]);
 
   // Filtered questions list
   const filteredQuestions = useMemo(() => {
@@ -674,6 +689,107 @@ export function ToeicScoreReportView({
           )}
         </div>
       </section>
+
+      {/* ── 1B. POST-EXAM CLOSED-LOOP REMEDIATION STATION (Hiro Maeda 3-Try -> Vivid Encyclopedia -> FSRS) ── */}
+      {weakestParts.length > 0 && (
+        <section
+          aria-label="Trạm vá lỗi theo điểm yếu vừa thi"
+          className="rounded-sm border-2 border-slate-900 dark:border-amber-500/80 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                Trạm Vá Lỗi Khép Kín Ngay Sau Bài Thi · Ưu Tiên Điểm Rơi Lớn Nhất
+              </div>
+              <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 leading-[1.42]">
+                3 Bước Khóa Lỗ Hổng Part {weakestParts[0].part} ({weakestParts[0].wrong} câu chưa đúng)
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-1.5 font-mono text-xs tabular-nums">
+              {weakestParts.slice(0, 3).map((wp) => (
+                <span
+                  key={wp.part}
+                  className="px-2.5 py-1 rounded-xs border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 font-bold"
+                >
+                  Part {wp.part}: -{wp.wrong} câu
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="p-3.5 rounded-xs border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex flex-col justify-between gap-3">
+              <div className="space-y-1">
+                <div className="font-mono text-[11px] font-bold uppercase text-slate-500">
+                  Bước 1 · Giải phẫu câu sai (3-Try)
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  Lọc riêng {weakestParts[0].wrong} câu sai của Part {weakestParts[0].part} ngay bên dưới để đối chiếu transcript/bẫy mà không làm loãng các câu đã chắc.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusFilter('incorrect');
+                  setPartFilter(weakestParts[0].part as ToeicPart);
+                  setCurrentPage(1);
+                  scrollToReview();
+                }}
+                className="min-h-[40px] px-3 py-2 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-950 text-white font-mono text-xs font-extrabold cursor-pointer text-center"
+              >
+                Xem {weakestParts[0].wrong} câu sai Part {weakestParts[0].part} ↓
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xs border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex flex-col justify-between gap-3">
+              <div className="space-y-1.5">
+                <div className="font-mono text-[11px] font-bold uppercase text-amber-700 dark:text-amber-400">
+                  Bước 2 · Đọc chương sách có Audio khớp lỗi
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {getRemediationChaptersForPart(weakestParts[0].part).map((ref) => (
+                    <Link
+                      key={ref.ch}
+                      href={ref.href}
+                      className="px-2.5 py-1 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-900 dark:hover:border-amber-400 font-mono text-xs font-bold text-slate-900 dark:text-slate-100"
+                    >
+                      {ref.shortLabel} ↗
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <span className="font-mono text-[11px] text-slate-500">
+                {getRemediationChaptersForPart(weakestParts[0].part)[0]?.focusVi}
+              </span>
+            </div>
+
+            <div className="p-3.5 rounded-xs border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex flex-col justify-between gap-3">
+              <div className="space-y-1">
+                <div className="font-mono text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400">
+                  Bước 3 · Khóa từ vựng FSRS &amp; Sổ Câu Sai
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  Ôn 10 thẻ Họ Từ &amp; Paraphrase C1 có Audio-Cloze và xóa dần câu sai trong Sổ Câu Sai.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href="/toeic/learn?view=word-family"
+                  className="min-h-[40px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs font-bold text-slate-900 dark:text-white"
+                >
+                  Ôn FSRS →
+                </Link>
+                <Link
+                  href="/toeic?tab=review_flagged"
+                  className="min-h-[40px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs font-bold text-slate-900 dark:text-white"
+                >
+                  Sổ Câu Sai →
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ── 2. Part-by-Part Accuracy Breakdown Chart ── */}
       <section className="space-y-4">

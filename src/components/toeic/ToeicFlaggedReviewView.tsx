@@ -28,6 +28,7 @@ import {
   type ToeicQuestionHistoryRecord,
 } from '@/lib/toeic-question-history';
 import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
+import { getRemediationChaptersForPart } from '@/lib/toeic-remediation-map';
 import {
   stripHtmlTags,
   cleanQuestionPrompt,
@@ -266,9 +267,39 @@ export function ToeicFlaggedReviewView({ onSwitchToPractice }: ToeicFlaggedRevie
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm theo mã câu hoặc ghi chú..."
-              className="w-full pl-8 pr-3 py-1 rounded-xs border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden font-mono"
+              className="w-full pl-8 pr-3 py-1 rounded-xs border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-base sm:text-xs text-slate-800 dark:text-slate-200 focus:outline-hidden font-mono"
             />
           </div>
+        </div>
+
+        {/* ── Contextual Part -> Vivid Encyclopedia & Audio Remediation Strip ── */}
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+          {selectedPart === 'all' ? (
+            <span className="text-slate-500 dark:text-slate-400">
+              Chọn một Part cụ thể (Part 1–7) ở trên để mở thẳng chương sách lý thuyết + audio khớp từng dạng bẫy.
+            </span>
+          ) : (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-bold text-amber-800 dark:text-amber-300">
+                Sách &amp; Audio vá gốc Part {selectedPart}:
+              </span>
+              {getRemediationChaptersForPart(selectedPart).map((ref) => (
+                <Link
+                  key={ref.ch}
+                  href={ref.href}
+                  className="px-2.5 py-1 rounded-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-slate-900 dark:hover:border-amber-400 font-bold text-slate-900 dark:text-slate-100"
+                >
+                  {ref.shortLabel} ↗
+                </Link>
+              ))}
+            </div>
+          )}
+          <Link
+            href="/toeic/learn?view=word-family"
+            className="font-bold text-slate-800 dark:text-amber-400 hover:underline"
+          >
+            Ôn 1.294 Thẻ Họ Từ FSRS →
+          </Link>
         </div>
       </div>
 
@@ -461,10 +492,16 @@ function ReviewQuestionCard({ record, onFlagToggled, onNoteSaved }: ReviewQuesti
             </span>
           )}
 
-          {/* Attempts Count */}
+          {/* Attempts Count + Direct Chapter Theory Jump */}
           <span className="font-mono text-[11px] text-slate-500 tabular-nums hidden sm:inline">
             ({record.attemptCount} lần thử)
           </span>
+          <Link
+            href={getRemediationChaptersForPart(record.part)[0]?.href || '/toeic/learn?view=encyclopedia'}
+            className="px-2 py-0.5 rounded-2xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-[11px] font-bold text-slate-700 dark:text-amber-300 hover:underline"
+          >
+            Lý thuyết {getRemediationChaptersForPart(record.part)[0]?.ch.toUpperCase()} ↗
+          </Link>
         </div>
 
         {/* Action Controls */}

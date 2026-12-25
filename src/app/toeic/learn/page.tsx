@@ -17,6 +17,8 @@ import {
   Library,
   Mic,
   Flame,
+  ChevronDown,
+  X,
 } from 'lucide-react';
 import {
   getAllModules,
@@ -118,6 +120,29 @@ function ToeicLearnContent() {
   const [completedLessonIds, setCompletedLessonIds] = useState<Set<string>>(new Set());
   const [isHydrated, setIsHydrated] = useState<boolean>(false);
   const [isCertModalOpen, setIsCertModalOpen] = useState<boolean>(false);
+  const [isMissionExpanded, setIsMissionExpanded] = useState<boolean>(false);
+  const [isMissionDismissed, setIsMissionDismissed] = useState<boolean>(false);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('lingo_toeic_mission_dismissed_v1') === '1') {
+        setIsMissionDismissed(true);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const handleDismissMission = (dismiss: boolean) => {
+    setIsMissionDismissed(dismiss);
+    setIsMissionExpanded(false);
+    try {
+      if (dismiss) localStorage.setItem('lingo_toeic_mission_dismissed_v1', '1');
+      else localStorage.removeItem('lingo_toeic_mission_dismissed_v1');
+    } catch {
+      // Ignore storage write errors
+    }
+  };
   const [syllabusSubMode, setSyllabusSubMode] = useState<'4skills' | '32lessons'>('4skills');
 
   useEffect(() => {
@@ -349,238 +374,163 @@ function ToeicLearnContent() {
     completedCount >= stats.totalLessons || encCompletedCount >= ENCYCLOPEDIA_CHAPTERS_META.length;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans flex flex-col justify-between">
-      {/* ── 1. COMPACT TECHNICAL HEADER (Mobile <= 18svh, Zero Intimidating Denominators) ── */}
-      <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 z-30 shadow-2xs">
-        <div className="mx-auto max-w-7xl px-4 py-2.5 sm:px-6 lg:px-8">
-          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
-            <div>
-              <div className="hidden sm:flex items-center gap-2 font-mono text-xs text-slate-500 dark:text-slate-400">
-                <Link
-                  href="/student"
-                  className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                >
-                  LingoPro
-                </Link>
-                <span>/</span>
-                <Link
-                  href="/toeic"
-                  className="hover:text-slate-900 dark:hover:text-white transition-colors"
-                >
-                  Khảo Thí TOEIC
-                </Link>
-                <span>/</span>
-                <button
-                  type="button"
-                  onClick={() => handleSwitchViewMode('encyclopedia')}
-                  className="text-slate-800 dark:text-slate-200 font-semibold hover:underline cursor-pointer"
-                >
-                  Đại Bách Khoa 4 Kỹ Năng Sinh Động
-                </button>
-              </div>
+    <div className="min-h-[100svh] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans flex flex-col justify-between overflow-x-clip">
+      {/* ── 1. SLIM CONTEXTUAL WORKSPACE BAR (Top global nav lives in ToeicEcosystemTopBar) ── */}
+      <div className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div className="mx-auto max-w-7xl px-3 py-2 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {(
+              [
+                { id: 'encyclopedia' as ViewMode, label: 'Sách & Audio (47 Ch)', icon: Library, active: viewMode === 'encyclopedia' },
+                { id: 'word-family' as ViewMode, label: 'Ôn Từ FSRS (1.294)', icon: Layers, active: viewMode === 'word-family' },
+                { id: 'speaking-writing' as ViewMode, label: 'Studio Nói & Writing', icon: Mic, active: viewMode === 'speaking-writing' },
+                { id: 'syllabus' as ViewMode, label: 'Bản Đồ 4 Chặng', icon: ListOrdered, active: viewMode === 'syllabus' || viewMode === 'classroom' },
+              ] as const
+            ).map(({ id, label, icon: Icon, active }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => handleSwitchViewMode(id)}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 px-3 py-1.5 rounded-xs font-mono text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  active
+                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                    : 'border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
 
-              <div className="flex flex-wrap items-center gap-2 mt-0.5">
-                <h1 className="text-sm sm:text-lg font-black tracking-tight uppercase text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <BookOpen className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                  <span>TOEIC 4 Kỹ Năng: L&amp;R 990 + Speaking &amp; Writing 200</span>
-                </h1>
-                <span className="hidden md:inline-block font-mono text-[10px] font-bold tabular-nums px-2 py-0.5 rounded-xs bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-                  Tích lũy: {encCompletedCount} chương · {knownCardsCount} thẻ thuộc · {spkDaysCount} ngày nói
+          <div className="flex items-center gap-1.5 shrink-0 font-mono text-xs">
+            <span className="hidden xl:inline-flex items-center px-2.5 py-1 rounded-xs border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-[11px] font-semibold tabular-nums text-slate-700 dark:text-slate-300">
+              {encCompletedCount}/47 ch · {knownCardsCount} thẻ · {spkDaysCount}/30 nói
+            </span>
+
+            {isMissionDismissed && viewMode === 'encyclopedia' && (
+              <button
+                type="button"
+                onClick={() => handleDismissMission(false)}
+                className="inline-flex min-h-[36px] items-center gap-1 px-2.5 py-1 rounded-xs border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 font-bold cursor-pointer"
+              >
+                <Flame className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Gợi ý 12p</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => handleSwitchViewMode('classroom')}
+              className={`inline-flex min-h-[36px] items-center gap-1 px-2.5 py-1 rounded-xs border font-semibold cursor-pointer ${
+                viewMode === 'classroom'
+                  ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900 font-bold'
+                  : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+              }`}
+              title="32 Bản Tóm Tắt Bỏ Túi (Ôn Nhanh 5 Phút Trước Giờ Thi)"
+            >
+              <MonitorPlay className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">32 Bản Bỏ Túi</span>
+            </button>
+
+            {viewMode === 'classroom' && (
+              <button
+                type="button"
+                onClick={handleToggleCompleteLesson}
+                className={`inline-flex min-h-[36px] items-center gap-1 px-2.5 py-1 rounded-xs border font-semibold cursor-pointer ${
+                  isCurrentLessonCompleted
+                    ? 'border-emerald-400 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                    : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                }`}
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{isCurrentLessonCompleted ? 'Đã xong' : 'Hoàn thành'}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setIsCertModalOpen(true)}
+              className={`inline-flex min-h-[36px] items-center gap-1 px-2.5 py-1 rounded-xs border font-semibold cursor-pointer ${
+                isCourseMastered
+                  ? 'border-amber-400 bg-amber-500 text-slate-950 font-bold'
+                  : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              <Award className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+              <span className="hidden sm:inline">Chứng Chỉ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ── 2. MAIN BODY: SLIM 1-LINE MISSION BAR + 5 WORKSPACES ── */}
+      <main className="mx-auto max-w-7xl px-3 py-4 sm:px-6 lg:px-8 flex-1 w-full space-y-4">
+        {/* Slim 1-Line Collapsible "12 Phút Hôm Nay" Pill Bar (Shown only on encyclopedia unless dismissed) */}
+        {viewMode === 'encyclopedia' && !isMissionDismissed && (
+          <section
+            aria-label="Nhiệm vụ 12 phút năng suất hôm nay"
+            className="rounded-xs border border-amber-300/90 dark:border-amber-800/70 bg-amber-50/75 dark:bg-amber-950/25"
+          >
+            <div className="flex items-center justify-between gap-2 px-3 py-1.5 min-h-[40px]">
+              <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden font-mono text-xs">
+                <span className="inline-flex items-center gap-1 font-extrabold uppercase tracking-wider text-amber-900 dark:text-amber-300 shrink-0 mr-1">
+                  <Flame className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                  <span>Nhịp 12p hôm nay:</span>
                 </span>
-              </div>
-            </div>
-
-            {/* Top View Mode Switcher (5 Modes) */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-0.5 xl:pb-0">
-              <div className="inline-flex rounded-xs border border-slate-300 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800 font-mono text-xs gap-0.5 shrink-0">
                 <button
                   type="button"
-                  onClick={() => handleSwitchViewMode('encyclopedia')}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xs transition cursor-pointer font-bold whitespace-nowrap ${
-                    viewMode === 'encyclopedia'
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
+                  onClick={() => handleSelectEncyclopediaChapter(nextRecommendedChapter.id)}
+                  className="px-2.5 py-1 min-h-[32px] rounded-xs bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-bold whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Library className="h-3.5 w-3.5 shrink-0" />
-                  <span>Sách &amp; Audio</span>
+                  1. {nextRecommendedChapter.id.toUpperCase()} (4p) →
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSwitchViewMode('speaking-writing')}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xs transition cursor-pointer font-bold whitespace-nowrap ${
-                    viewMode === 'speaking-writing'
-                      ? 'bg-rose-700 text-white shadow-2xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <Mic className="h-3.5 w-3.5 shrink-0" />
-                  <span>Nói &amp; Writing</span>
-                </button>
-
                 <button
                   type="button"
                   onClick={() => handleSwitchViewMode('word-family')}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xs transition cursor-pointer font-bold whitespace-nowrap ${
-                    viewMode === 'word-family'
-                      ? 'bg-amber-500 text-slate-950 shadow-2xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
+                  className="px-2.5 py-1 min-h-[32px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Layers className="h-3.5 w-3.5 shrink-0" />
-                  <span>Ôn Từ FSRS</span>
+                  2. 10 thẻ FSRS (4p) →
                 </button>
-
                 <button
                   type="button"
-                  onClick={() => handleSwitchViewMode('classroom')}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xs transition cursor-pointer font-bold whitespace-nowrap ${
-                    viewMode === 'classroom'
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
+                  onClick={() => handleSwitchViewMode('speaking-writing')}
+                  className="px-2.5 py-1 min-h-[32px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <MonitorPlay className="h-3.5 w-3.5 shrink-0" />
-                  <span>Tóm Tắt</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSwitchViewMode('syllabus')}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xs transition cursor-pointer font-bold whitespace-nowrap ${
-                    viewMode === 'syllabus'
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                  }`}
-                >
-                  <ListOrdered className="h-3.5 w-3.5 shrink-0" />
-                  <span>Lộ Trình</span>
+                  3. Nói Ngày {nextRecommendedSpeakingDay} (4p) →
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setIsCertModalOpen(true)}
-                className={`shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-xs border font-mono text-xs font-semibold transition cursor-pointer ${
-                  isCourseMastered
-                    ? 'border-amber-400 bg-amber-500 text-slate-950 font-bold'
-                    : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                }`}
-              >
-                <Award className="h-3.5 w-3.5 text-amber-500" />
-                <span className="hidden sm:inline">Chứng Chỉ</span>
-              </button>
-
-              {viewMode === 'classroom' && (
+              <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
-                  onClick={handleToggleCompleteLesson}
-                  className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xs border text-xs font-mono font-semibold cursor-pointer ${
-                    isCurrentLessonCompleted
-                      ? 'border-emerald-400 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
-                      : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                  }`}
+                  onClick={() => setIsMissionExpanded((v) => !v)}
+                  aria-expanded={isMissionExpanded}
+                  aria-label="Xem giải thích nhịp 12 phút"
+                  className="p-1.5 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white cursor-pointer"
                 >
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  <span>{isCurrentLessonCompleted ? 'Đã xong' : 'Hoàn thành'}</span>
+                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isMissionExpanded ? 'rotate-180' : ''}`} />
                 </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* ── SEGMENTED 4-PILLAR NAVIGATION TAB STRIP (Desktop/Tablet) ── */}
-        <div className="hidden sm:block border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-1.5">
-          <div className="mx-auto max-w-7xl">
-            <div
-              role="tablist"
-              aria-label="Điều hướng 4 trụ cột TOEIC"
-              className="flex p-0.5 rounded-sm bg-slate-200/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 gap-1 text-xs font-mono overflow-x-auto"
-            >
-              <Link
-                href={buildToeicHubRoute({ tab: 'roadmap' })}
-                className="flex-1 py-1 px-2 rounded-xs font-bold flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap"
-              >
-                <Sparkles className="h-3.5 w-3.5 shrink-0" />
-                <span>1. Lộ Trình &amp; 3-Try</span>
-              </Link>
-              <Link
-                href="/toeic/learn"
-                className="flex-1 py-1 px-2 rounded-xs font-bold flex items-center justify-center gap-1.5 bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs whitespace-nowrap"
-              >
-                <BookOpen className="h-3.5 w-3.5 shrink-0 text-amber-400 dark:text-amber-600" />
-                <span>2. Đại Bách Khoa 4 Kỹ Năng</span>
-              </Link>
-              <Link
-                href={buildToeicHubRoute({ tab: 'practice_parts' })}
-                className="flex-1 py-1 px-2 rounded-xs font-bold flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap"
-              >
-                <Layers className="h-3.5 w-3.5 shrink-0" />
-                <span>3. Luyện 3 Chiều</span>
-              </Link>
-              <Link
-                href={buildToeicHubRoute({ tab: 'full_test' })}
-                className="flex-1 py-1 px-2 rounded-xs font-bold flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white whitespace-nowrap"
-              >
-                <FileText className="h-3.5 w-3.5 shrink-0" />
-                <span>4. Phòng Thi Thực Chiến</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* ── 2. MAIN BODY: ZERO-DECISION 12-MIN DAILY MISSION + 5 WORKSPACES ── */}
-      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8 flex-1 w-full space-y-5">
-        {/* Zero-Decision "Nhiệm Vụ 12 Phút Hôm Nay" Launch Strip */}
-        <section
-          aria-label="Nhiệm vụ 12 phút năng suất hôm nay"
-          className="p-3.5 sm:p-4 rounded-xs border border-amber-300 dark:border-amber-800/80 bg-amber-50/75 dark:bg-amber-950/30 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
-        >
-          <div className="flex items-start gap-2.5">
-            <Flame className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-amber-900 dark:text-amber-300">
-                Nhiệm Vụ 12 Phút Hôm Nay · Vào Học Ngay Không Cần Chọn
+                <button
+                  type="button"
+                  onClick={() => handleDismissMission(true)}
+                  aria-label="Ẩn thanh gợi ý 12 phút"
+                  className="p-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
               </div>
-              <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 mt-0.5">
-                Chia nhỏ kiến thức thành 3 bước ngắn có âm thanh &amp; ảnh thật để não luôn tỉnh táo, không ngợp khối lượng:
-              </p>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleSelectEncyclopediaChapter(nextRecommendedChapter.id)}
-              className="px-3 py-2 min-h-[40px] rounded-xs border border-slate-900 dark:border-amber-400 bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-mono text-xs font-bold text-left cursor-pointer"
-            >
-              1. Đọc 1 chặng {nextRecommendedChapter.id.toUpperCase()} (4p) →
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSwitchViewMode('word-family')}
-              className="px-3 py-2 min-h-[40px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono text-xs font-bold text-left cursor-pointer"
-            >
-              2. Nghe điền 10 thẻ FSRS (4p) →
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSwitchViewMode('speaking-writing')}
-              className="px-3 py-2 min-h-[40px] rounded-xs border border-rose-700 bg-rose-700 text-white font-mono text-xs font-bold text-left cursor-pointer"
-            >
-              3. Nói Ngày {nextRecommendedSpeakingDay} / Ảnh (7p) →
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSwitchViewMode('syllabus')}
-              className="px-3 py-2 min-h-[40px] rounded-xs border border-emerald-700 bg-emerald-700 text-white font-mono text-xs font-bold text-left cursor-pointer"
-            >
-              4. Bản Đồ 4 Chặng &amp; Khiên 3p →
-            </button>
-          </div>
-        </section>
+            <div className={`grid transition-[grid-template-rows] duration-200 ${isMissionExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+              <div className="overflow-hidden">
+                <p className="px-3 pb-2.5 pt-2 border-t border-amber-200/70 dark:border-amber-900/60 text-xs text-slate-700 dark:text-slate-300">
+                  Chia nhỏ phiên học thành 3 chặng ngắn có âm thanh &amp; ảnh thật: 4 phút đọc 1 chặng sách, 4 phút nghe điền 10 thẻ Họ Từ FSRS, và 4 phút thu âm tự đo WPM. Ngày quá bận hãy mở Bản Đồ 4 Chặng và bật Khiên Cứu Hộ 3 Phút.
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
 
         {viewMode === 'encyclopedia' ? (
           <ToeicEncyclopediaReader
@@ -633,7 +583,7 @@ function ToeicLearnContent() {
                       : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
-                  Mục Lục Tóm Tắt 32 Bài Nhanh
+                  32 Bản Tóm Tắt Bỏ Túi (Ôn Nhanh 5 Phút Trước Giờ Thi)
                 </button>
               </div>
             </div>
@@ -656,8 +606,21 @@ function ToeicLearnContent() {
             )}
           </div>
         ) : (
-          <div className="flex items-start gap-8">
-            <aside className="hidden lg:block w-80 shrink-0 sticky top-24 max-h-[calc(100svh-7.5rem)]">
+          <div className="space-y-3">
+            <div className="rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+              <span className="text-slate-600 dark:text-slate-300">
+                <strong>32 Bản Tóm Tắt Bỏ Túi (Cheat-Sheets 5 Phút):</strong> Dùng để tra cứu nhanh công thức trước giờ thi.
+              </span>
+              <button
+                type="button"
+                onClick={() => handleSwitchViewMode('syllabus')}
+                className="font-bold text-slate-900 dark:text-amber-400 hover:underline cursor-pointer"
+              >
+                ← Quay về Bản Đồ Chính Thức 4 Chặng (47 Chương)
+              </button>
+            </div>
+            <div className="flex items-start gap-6">
+            <aside className="hidden lg:block w-72 xl:w-80 shrink-0 sticky top-16 max-h-[calc(100svh-5rem)]">
               <ToeicCurriculumNavigator
                 modules={modules}
                 activeLessonId={currentLesson.id}
@@ -675,6 +638,7 @@ function ToeicLearnContent() {
                 nextLesson={nextLesson}
                 onSelectLesson={handleSelectLesson}
               />
+            </div>
             </div>
           </div>
         )}

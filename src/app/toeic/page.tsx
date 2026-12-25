@@ -30,6 +30,8 @@ import {
   BookOpen,
   ShieldCheck,
   AlertTriangle,
+  Mic,
+  PenTool,
 } from 'lucide-react';
 import catalogIndexRaw from '@/data/toeic/toeic-catalog-index.json';
 import { toast } from 'sonner';
@@ -294,7 +296,7 @@ interface UserExamStatus {
 }
 
 type PageSearchParams = Record<string, string | string[] | undefined>;
-type HubTab = 'roadmap' | 'full_test' | 'practice_parts' | 'review_flagged';
+type HubTab = 'roadmap' | 'full_test' | 'practice_parts' | 'speaking_writing' | 'review_flagged';
 type PracticeDimension = 'part' | 'topic' | 'domain';
 type ListeningSeriesFilter = 'all' | 'ets2026' | 'ets2024' | 'ets_pro_a' | 'ets_pro_b' | 'sim_core' | 'comp_200q';
 type FullTestFilter = 'all' | '200q' | 'ets2026' | 'ets2024' | 'ets_pro' | 'estudyme' | 'study4';
@@ -326,6 +328,7 @@ function resolveInitialTab(tabParam: string | null, pillarParam: string | null):
   const raw = pillarParam || tabParam;
   if (raw === 'roadmap' || raw === 'diagnostic') return 'roadmap';
   if (raw === 'practice_parts' || raw === 'practice') return 'practice_parts';
+  if (raw === 'speaking_writing' || raw === 'sw' || raw === 'speaking') return 'speaking_writing';
   if (raw === 'review_flagged' || raw === 'flagged' || raw === 'review') return 'review_flagged';
   return 'full_test';
 }
@@ -375,6 +378,40 @@ function ToeicCatalogContent({
   );
   const [selectedListeningSeries, setSelectedListeningSeries] = useState<ListeningSeriesFilter>('all');
   const [reviewCount, setReviewCount] = useState<number>(0);
+  const [encSummary, setEncSummary] = useState<{
+    chapters: number;
+    knownCards: number;
+    speakingDays: number;
+    nextCh: string;
+  }>({ chapters: 0, knownCards: 0, speakingDays: 0, nextCh: 'ch01' });
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('lingo_toeic_encyclopedia_v1');
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        completedChapters?: string[];
+        vocabSrs?: Record<string, string>;
+        speakingCompletedDays?: number[];
+      };
+      const doneCh = Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [];
+      const known = parsed.vocabSrs
+        ? Object.values(parsed.vocabSrs).filter((v) => v === 'known').length
+        : 0;
+      const spk = Array.isArray(parsed.speakingCompletedDays) ? parsed.speakingCompletedDays.length : 0;
+      let nextId = 'ch01';
+      for (let i = 1; i <= 47; i += 1) {
+        const candidate = `ch${String(i).padStart(2, '0')}`;
+        if (!doneCh.includes(candidate)) {
+          nextId = candidate;
+          break;
+        }
+      }
+      setEncSummary({ chapters: doneCh.length, knownCards: known, speakingDays: spk, nextCh: nextId });
+    } catch {
+      // Ignore storage parse issues
+    }
+  }, []);
   const [testFilter, setTestFilter] = useState<FullTestFilter>('all');
   const [showTierBSupplemental, setShowTierBSupplemental] = useState<boolean>(false);
   const [showQuarantinedPartial, setShowQuarantinedPartial] = useState<boolean>(false);
@@ -778,166 +815,142 @@ function ToeicCatalogContent({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans">
-      <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-        <div className="mx-auto max-w-5xl px-4 py-3.5 sm:px-6">
+    <div className="min-h-[100svh] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans">
+      <section className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8 space-y-3">
+          {/* Calm Editorial Command Strip: 1 Primary CTA + 1 Quiet Secondary CTA */}
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                <Link href="/student" className="hover:text-slate-900 dark:hover:text-white transition-colors">
-                  LingoPro
-                </Link>
-                <span>/</span>
-                <span className="text-slate-700 dark:text-slate-300 font-semibold">Hệ Sinh Thái TOEIC 4 Trụ Cột</span>
+            <div className="space-y-1 min-w-0">
+              <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                Trạm Điều Hành Hôm Nay · Chu Trình 4 Kỹ Năng Khép Kín
               </div>
-              <h1 className="mt-1 text-lg sm:text-xl font-black tracking-tight uppercase text-slate-900 dark:text-white leading-snug">
-                Hệ Thống Chẩn Đoán, Giáo Trình SLA &amp; Khảo Thí TOEIC Quốc Tế
+              <h1 className="text-lg sm:text-xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.42]">
+                Khảo Thí &amp; Tự Học TOEIC Quốc Tế (L&amp;R 990 · S&amp;W 200)
               </h1>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Chu trình khép kín 4 kỹ năng (L&amp;R 990 + S&amp;W 200/200): Đại Bách Khoa 11 Tập · 47 Chương (175.815 từ) · 1.294 Thẻ Họ Từ &amp; Cụm C1 · Luyện Nói 30 Ngày (4/3/2) · Phòng Thi 200 Câu.
+              <p className="font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+                Tiến độ cá nhân: <strong className="text-slate-900 dark:text-white">{encSummary.chapters}/47</strong> chương sách ·{' '}
+                <strong className="text-emerald-700 dark:text-emerald-400">{encSummary.knownCards}/1.294</strong> thẻ FSRS ·{' '}
+                <strong className="text-slate-900 dark:text-white">{encSummary.speakingDays}/30</strong> ngày nói ·{' '}
+                <strong className="text-rose-700 dark:text-rose-400">{reviewCount}</strong> câu cần vá
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-center">
               <Link
-                href="/toeic/learn?view=encyclopedia"
-                className="inline-flex items-center gap-1.5 rounded-sm bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 px-3 py-1.5 min-h-[36px] font-mono text-xs font-bold text-white dark:text-slate-950 transition"
+                href={`/toeic/learn?view=encyclopedia&ch=${encSummary.nextCh}`}
+                className="inline-flex items-center gap-1.5 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 px-4 py-2.5 min-h-[42px] font-mono text-xs font-extrabold text-white dark:text-slate-950 transition"
               >
                 <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                <span>Đại Bách Khoa 47 Chương</span>
-                <ArrowRight className="h-3 w-3 shrink-0" />
+                <span>Học tiếp {encSummary.nextCh.toUpperCase()} (12p hôm nay)</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
               </Link>
-              <Link
-                href="/toeic/learn?view=speaking-writing"
-                className="inline-flex items-center gap-1.5 rounded-sm border border-rose-400 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/60 px-3 py-1.5 min-h-[36px] font-mono text-xs font-bold text-rose-900 dark:text-rose-300 hover:bg-rose-100 transition"
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('full_test');
+                  setSearchQuery('');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3.5 py-2.5 min-h-[42px] font-mono text-xs font-bold text-slate-800 dark:text-slate-200 transition cursor-pointer"
               >
-                <span>Nói 30 Ngày &amp; Writing</span>
-              </Link>
-              <Link
-                href="/toeic/learn?view=word-family"
-                className="inline-flex items-center gap-1.5 rounded-sm border border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-3 py-1.5 min-h-[36px] font-mono text-xs font-bold text-amber-900 dark:text-amber-300 hover:bg-amber-100 transition"
-              >
-                <Layers className="h-3.5 w-3.5 shrink-0" />
-                <span>Họ Từ &amp; SRS (1.294)</span>
-              </Link>
+                <Clock className="h-3.5 w-3.5 shrink-0" />
+                <span>Thi thử 200 câu bấm giờ</span>
+              </button>
             </div>
           </div>
 
-          <div className="sm:hidden mt-4 flex items-center justify-between rounded-sm border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 px-3 py-1.5 text-[11px] font-mono divide-x divide-slate-200 dark:divide-slate-800">
-            <div className="pr-2">
-              <span className="text-slate-500">Kho câu: </span>
-              <strong className="tabular-nums text-slate-900 dark:text-white">{totalQuestionsFormatted} Câu Hỏi</strong>
+          {/* Slim 1-Line Spec Ledger (replaces 4 tall inventory cards) */}
+          <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                Ngân hàng: <strong className="text-slate-800 dark:text-slate-200">{totalQuestionsFormatted} câu</strong>
+              </span>
+              <span>·</span>
+              <span>
+                Đề chuẩn 200Q: <strong className="text-emerald-700 dark:text-emerald-400">{full200Count} đề</strong> ({totalFullTestsCount} tổng)
+              </span>
+              <span>·</span>
+              <span>
+                Ma trận: <strong className="text-slate-800 dark:text-slate-200">26 chuyên đề × 13 lĩnh vực ETS</strong>
+              </span>
+              <span>·</span>
+              <span>
+                Quy đổi: <strong className="text-slate-800 dark:text-slate-200">CEFR A2–C1 (10–990 &amp; 0–200)</strong>
+              </span>
             </div>
-            <div className="px-2">
-              <span className="text-slate-500">Đề thi: </span>
-              <strong className="tabular-nums text-slate-900 dark:text-white">{full200Count} đề 200Q</strong>
-            </div>
-            <div className="pl-2">
-              <span className="text-slate-500">Chuyên đề: </span>
-              <strong className="tabular-nums text-slate-900 dark:text-white">26</strong>
-            </div>
-          </div>
-
-          <div className="hidden sm:grid sm:grid-cols-4 gap-2 mt-3.5 font-mono text-xs">
-            <div className="rounded-sm border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 px-3 py-2 flex items-center justify-between">
-              <span className="text-slate-500">Tổng ngân hàng:</span>
-              <strong className="tabular-nums text-slate-900 dark:text-white">{totalQuestionsFormatted} Câu Hỏi</strong>
-            </div>
-            <div className="rounded-sm border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 px-3 py-2 flex items-center justify-between">
-              <span className="text-slate-500">Đề đủ 200 câu:</span>
-              <strong className="tabular-nums text-emerald-700 dark:text-emerald-400">{full200Count} đề chuẩn ({totalFullTestsCount} tổng)</strong>
-            </div>
-            <div className="rounded-sm border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 px-3 py-2 flex items-center justify-between">
-              <span className="text-slate-500">Ma trận chuyên sâu:</span>
-              <strong className="tabular-nums text-slate-900 dark:text-white">26 chuyên đề × 13 lĩnh vực</strong>
-            </div>
-            <div className="rounded-sm border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 px-3 py-2 flex items-center justify-between">
-              <span className="text-slate-500">Thang quy đổi:</span>
-              <strong className="tabular-nums text-slate-900 dark:text-white">CEFR A2–C1 (10–990)</strong>
-            </div>
+            <Link
+              href="/toeic/learn?view=syllabus"
+              className="font-bold text-slate-800 dark:text-amber-400 hover:underline"
+            >
+              Mở Bản Đồ 4 Chặng &amp; Khiên 3 Phút →
+            </Link>
           </div>
         </div>
 
-        <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-1.5 sm:p-2">
-          <div className="mx-auto max-w-5xl px-1 sm:px-4">
+        {/* Clean 5-Tab Hub Workspace Switcher (max-w-7xl, zero stale labels) */}
+        <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 py-1.5">
+          <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
             <div
               role="tablist"
-              aria-label="Điều hướng 4 trụ cột khảo thí TOEIC"
-              className="flex p-1 rounded-sm bg-slate-200/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 gap-1 overflow-x-auto"
+              aria-label="Không gian luyện tập và khảo thí TOEIC"
+              className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'roadmap'}
-                onClick={() => { setActiveTab('roadmap'); setSearchQuery(''); }}
-                className={`flex-1 py-1.5 sm:py-2 px-2.5 rounded-xs font-mono text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
-                  activeTab === 'roadmap'
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Target className="h-3.5 w-3.5 shrink-0" />
-                <span>1. Lộ Trình &amp; 3-Try</span>
-              </button>
-
-              <Link
-                href="/toeic/learn"
-                className="flex-1 py-1.5 sm:py-2 px-2.5 rounded-xs font-mono text-xs font-semibold flex items-center justify-center gap-1.5 transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-              >
-                <BookOpen className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-                <span>2. Đại Bách Khoa &amp; Họ Từ (35)</span>
-              </Link>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'practice_parts'}
-                onClick={() => { setActiveTab('practice_parts'); setSearchQuery(''); }}
-                className={`flex-1 py-1.5 sm:py-2 px-2.5 rounded-xs font-mono text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
-                  activeTab === 'practice_parts'
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Layers className="h-3.5 w-3.5 shrink-0" />
-                <span>3. Luyện 3 Chiều (26 CĐ)</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'full_test'}
-                onClick={() => { setActiveTab('full_test'); setSearchQuery(''); }}
-                className={`flex-1 py-1.5 sm:py-2 px-2.5 rounded-xs font-mono text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
-                  activeTab === 'full_test'
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <FileText className="h-3.5 w-3.5 shrink-0" />
-                <span>4. Phòng Thi ({tierATotalCount} chuẩn)</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'review_flagged'}
-                onClick={() => { setActiveTab('review_flagged'); setSearchQuery(''); }}
-                className={`flex-1 py-1.5 sm:py-2 px-2.5 rounded-xs font-mono text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
-                  activeTab === 'review_flagged'
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Bookmark className="h-3.5 w-3.5 shrink-0 text-amber-500" />
-                <span>Sổ Câu Sai ({reviewCount})</span>
-              </button>
+              {(
+                [
+                  {
+                    id: 'practice_parts' as HubTab,
+                    label: 'Luyện Part 1–7 & 26 Chuyên Đề',
+                    icon: Layers,
+                  },
+                  {
+                    id: 'full_test' as HubTab,
+                    label: `Phòng Thi Đề Chuẩn (${tierATotalCount})`,
+                    icon: FileText,
+                  },
+                  {
+                    id: 'speaking_writing' as HubTab,
+                    label: 'Thi Nói & Viết S&W (200/200)',
+                    icon: Mic,
+                  },
+                  {
+                    id: 'roadmap' as HubTab,
+                    label: 'Định Vị Băng Điểm & 3-Try',
+                    icon: Target,
+                  },
+                  {
+                    id: 'review_flagged' as HubTab,
+                    label: `Sổ Câu Sai (${reviewCount})`,
+                    icon: Bookmark,
+                  },
+                ] as const
+              ).map(({ id, label, icon: Icon }) => {
+                const isActive = activeTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => {
+                      setActiveTab(id);
+                      setSearchQuery('');
+                    }}
+                    className={`min-h-[40px] px-3 py-1.5 rounded-xs font-mono text-xs font-bold flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs'
+                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
-      </header>
+      </section>
 
-      <main className="mx-auto max-w-5xl px-3 sm:px-6 py-5 sm:py-6 space-y-5 min-w-0 max-w-full overflow-x-hidden">
+      <main className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 min-w-0 overflow-x-clip">
         {activeTab === 'roadmap' && (
           <ToeicScoreBandRoadmapView selectedBand={selectedBand} onSelectBand={setSelectedBand} />
         )}
@@ -1005,7 +1018,7 @@ function ToeicCatalogContent({
                     placeholder="Tìm tên hoặc mã đề..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-white"
+                    className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs text-slate-900 dark:text-white"
                   />
                 </div>
                 <div className="flex items-center rounded-sm border border-slate-200 dark:border-slate-800 p-0.5 bg-slate-100 dark:bg-slate-900 shrink-0">
@@ -1387,7 +1400,7 @@ function ToeicCatalogContent({
                         <select
                           value={selectedSource === 'all' ? '' : selectedSource}
                           onChange={(e) => { if (e.target.value) setSelectedSource(e.target.value); }}
-                          className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-mono truncate"
+                          className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono truncate"
                         >
                           <option value="" disabled>-- Chọn đề thi cụ thể --</option>
                           <optgroup label="Bộ Đề 2026 (10 đề)">
@@ -1425,7 +1438,7 @@ function ToeicCatalogContent({
                           value={selectedPartTopic}
                           onChange={(e) => setSelectedPartTopic(e.target.value)}
                           aria-label="Lọc chuyên đề trong Part"
-                          className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-mono"
+                          className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-base sm:text-xs font-mono"
                         >
                           <option value="">Chuyên đề Part {selectedPart}: Tất cả dạng câu hỏi</option>
                           {topicsForSelectedPart.map((tp) => (
@@ -1436,7 +1449,7 @@ function ToeicCatalogContent({
                           value={selectedPartDomain}
                           onChange={(e) => setSelectedPartDomain(e.target.value)}
                           aria-label="Lọc lĩnh vực ETS"
-                          className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-xs font-mono"
+                          className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2.5 py-2 text-base sm:text-xs font-mono"
                         >
                           <option value="">Lĩnh vực ETS: Tất cả 13 ngành thương mại</option>
                           {ETS_13_BUSINESS_DOMAINS.map((dom) => (
@@ -1534,7 +1547,7 @@ function ToeicCatalogContent({
                             setSelectedCount(Math.min(maxAllowed, Math.max(isClusterPart ? 3 : 1, n)));
                           }
                         }}
-                        className="w-24 rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1 text-xs font-mono"
+                        className="w-28 sm:w-24 rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 sm:py-1 text-base sm:text-xs font-mono"
                       />
                     </div>
                   </div>
@@ -1602,14 +1615,94 @@ function ToeicCatalogContent({
               </div>
             )}
 
-            <div className="rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <div className="rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
               <span className="text-slate-600 dark:text-slate-400">
-                Cần xem lại quy tắc bản chất, bảng Paraphrase 3 cột hoặc lỗi giao thoa tiếng Việt trước khi làm bài?
+                Cần xem lại lý thuyết có nút nghe từng câu, sơ đồ SVG hoặc ôn 1.294 thẻ Họ Từ FSRS trước khi làm đề?
               </span>
-              <Link href="/toeic/learn" className="inline-flex items-center gap-1.5 font-bold text-slate-900 dark:text-white hover:underline">
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <span>Mở Giáo Trình 32 Chương →</span>
-              </Link>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link href="/toeic/learn?view=encyclopedia" className="inline-flex items-center gap-1.5 font-bold text-slate-900 dark:text-white hover:underline">
+                  <BookOpen className="h-3.5 w-3.5 text-amber-600" />
+                  <span>Đại Bách Khoa 47 Chương →</span>
+                </Link>
+                <Link href="/toeic/learn?view=speaking-writing" className="inline-flex items-center gap-1.5 font-bold text-slate-900 dark:text-amber-400 hover:underline">
+                  <Mic className="h-3.5 w-3.5" />
+                  <span>Nói 30 Ngày &amp; Writing →</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'speaking_writing' && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <article className="rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-1.5 rounded-xs border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-800 dark:text-slate-200">
+                    <Mic className="h-3.5 w-3.5" />
+                    <span>PHÒNG THI MÔ PHỎNG ETS · 11 CÂU · THANG 0–200</span>
+                  </div>
+                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-[1.42]">
+                    Thi Thử TOEIC Speaking 11 Câu Chuẩn Đồng Hồ IIG
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Đủ 5 phần thi hiện hành: Q1–Q2 Read Aloud (45s/45s), Q3–Q4 Tả 2 Tranh (45s/30s), Q5–Q7 Phản xạ nhanh (3s chuẩn bị), Q8–Q10 Bảng biểu lịch trình và Q11 Lập luận 60 giây kèm bài mẫu đối chiếu Level 6 (140đ) vs Level 8 (200đ).
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-xs text-slate-500 tabular-nums">3 bộ đề doanh nghiệp · Bấm giờ tự động</span>
+                  <Link
+                    href="/toeic/speaking"
+                    className="inline-flex items-center gap-1.5 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-950 px-4 py-2.5 min-h-[42px] font-mono text-xs font-extrabold text-white"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>Vào Phòng Thi 11 Câu →</span>
+                  </Link>
+                </div>
+              </article>
+
+              <article className="rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-1.5 rounded-xs border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-900 dark:text-amber-300">
+                    <PenTool className="h-3.5 w-3.5" />
+                    <span>STUDIO HẰNG NGÀY · AUTO-WPM · 24 ẢNH THẬT WEBP</span>
+                  </div>
+                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-[1.42]">
+                    Luyện Nói 30 Ngày (4/3/2), Tả Tranh 5 Vùng &amp; Writing Q1–Q8
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    Tự động đo tốc độ WPM &amp; số nhịp khựng &gt; 0,8s trực tiếp từ đỉnh âm tiết micro (không cần nhập số từ), phủ lưới 5 vùng không gian lên ảnh thật cho Q3–Q4, và rèn viết câu theo ảnh Q1–Q5, Email Q6–Q7 cùng khung 4 ô bài luận Q8 320+ từ.
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-xs text-slate-500 tabular-nums">
+                    Đã hoàn thành: {encSummary.speakingDays}/30 ngày
+                  </span>
+                  <Link
+                    href="/toeic/learn?view=speaking-writing"
+                    className="inline-flex items-center gap-1.5 rounded-xs border border-slate-900 dark:border-amber-400 bg-white dark:bg-amber-500 px-4 py-2.5 min-h-[42px] font-mono text-xs font-extrabold text-slate-900 dark:text-slate-950 hover:bg-slate-50"
+                  >
+                    <span>Mở Studio Nói &amp; Writing →</span>
+                  </Link>
+                </div>
+              </article>
+            </div>
+
+            <div className="rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
+              <span className="text-slate-600 dark:text-slate-300">
+                Muốn học bài bản lý thuyết Tập 9 (Speaking 200), Tập 10 (Writing 200) và Tập 11 (160 cụm diễn ngôn Nói–Viết C1)?
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link href="/toeic/learn?view=encyclopedia&ch=ch36" className="px-3 py-1.5 rounded-xs border border-slate-300 dark:border-slate-700 font-bold hover:bg-slate-50 dark:hover:bg-slate-800">
+                  Tập 9: Ch36–39 (Speaking) →
+                </Link>
+                <Link href="/toeic/learn?view=encyclopedia&ch=ch40" className="px-3 py-1.5 rounded-xs border border-slate-300 dark:border-slate-700 font-bold hover:bg-slate-50 dark:hover:bg-slate-800">
+                  Tập 10: Ch40–43 (Writing) →
+                </Link>
+                <Link href="/toeic/learn?view=encyclopedia&ch=ch46" className="px-3 py-1.5 rounded-xs border border-slate-300 dark:border-slate-700 font-bold hover:bg-slate-50 dark:hover:bg-slate-800">
+                  Tập 11: 160 Cụm C1 →
+                </Link>
+              </div>
             </div>
           </div>
         )}

@@ -159,51 +159,53 @@ export default function ToeicSpeakingPage() {
   const activeBadge = getQuestionTypeBadge(activeQuestion.questionType);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans pb-16">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-800 bg-slate-950/90 px-4 backdrop-blur sm:px-8">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/toeic"
-            className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors py-1 px-2 rounded-lg hover:bg-slate-800/60"
-          >
-            <ChevronLeft className="size-4" /> TOEIC Hub
-          </Link>
-          <span className="text-slate-700">/</span>
+    <div className="min-h-[100svh] bg-slate-950 text-slate-100 font-sans pb-16 overflow-x-clip">
+      {/* Sub-Toolbar below ToeicEcosystemTopBar (Two-Way Studio <-> 11-Q Simulator Bridge) */}
+      <div className="border-b border-slate-800 bg-slate-900">
+        <div className="mx-auto max-w-7xl px-4 py-2.5 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <Link
+              href="/toeic/learn?view=speaking-writing"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xs border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono text-xs font-bold text-amber-300 hover:bg-slate-800 transition-colors"
+            >
+              <ChevronLeft className="size-3.5" />
+              <span>Studio Nói 30 Ngày &amp; Lưới 5 Vùng</span>
+            </Link>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm sm:text-base text-white flex items-center gap-1.5 leading-[1.42]">
+                <Mic className="size-4 text-amber-400" /> Phòng Thi TOEIC Speaking 11 Câu
+              </span>
+              <span className="text-[11px] font-mono tabular-nums uppercase px-2 py-0.5 rounded-xs bg-slate-800 text-slate-200 border border-slate-700">
+                11 Câu · Thang 0–200
+              </span>
+            </div>
+          </div>
+
           <div className="flex items-center gap-2">
-            <span className="font-bold text-sm sm:text-base text-indigo-400 flex items-center gap-1.5">
-              <Award className="size-4" /> TOEIC Speaking Lab
-            </span>
-            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">
-              11 Questions • Score 0 - 200
-            </span>
+            {examMode === 'practice' ? (
+              <Button
+                size="sm"
+                onClick={startSimulation}
+                className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-xs min-h-[40px] px-3.5 font-extrabold"
+              >
+                <Play className="size-3.5 mr-1 fill-current" /> Bắt đầu thi thử bấm giờ (11 câu)
+              </Button>
+            ) : (
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={stopSimulation}
+                className="font-mono text-xs min-h-[40px] px-3.5 font-bold"
+              >
+                <Square className="size-3.5 mr-1" /> Thoát chế độ thi thử
+              </Button>
+            )}
           </div>
         </div>
+      </div>
 
-        <div className="flex items-center gap-2">
-          {examMode === 'practice' ? (
-            <Button
-              size="sm"
-              onClick={startSimulation}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs h-8 font-semibold shadow-md shadow-indigo-900/40"
-            >
-              <Play className="size-3.5 mr-1" /> Thi thử tính giờ (Real Exam)
-            </Button>
-          ) : (
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={stopSimulation}
-              className="text-xs h-8 font-semibold"
-            >
-              <Square className="size-3.5 mr-1" /> Thoát thi thử
-            </Button>
-          )}
-        </div>
-      </header>
-
-      {/* Main Container */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      {/* Main Container aligned to max-w-7xl */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         {/* Test Selector Tabs & Overview */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -261,7 +263,7 @@ export default function ToeicSpeakingPage() {
                     }
                   }}
                   disabled={examMode === 'simulation'}
-                  className={`size-8 rounded-lg text-xs font-mono font-bold flex items-center justify-center transition-all ${
+                  className={`min-h-[40px] min-w-[40px] rounded-xs text-xs font-mono tabular-nums font-bold flex items-center justify-center transition-all ${
                     isCurrent
                       ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950 scale-105'
                       : recordedTranscripts[q.questionNumber]
@@ -292,7 +294,7 @@ export default function ToeicSpeakingPage() {
               <span className={`size-3 rounded-full ${simPhase === 'speak' ? 'bg-red-500 animate-ping' : 'bg-amber-400 animate-pulse'}`} />
               <div>
                 <div className="font-bold text-sm text-white uppercase tracking-wider">
-                  {simPhase === 'prep' ? '🕒 Thời gian chuẩn bị (Preparation Time)' : '🎙️ Đang ghi âm bài nói (Speak Now)'}
+                  {simPhase === 'prep' ? 'Thời gian chuẩn bị (Preparation Time)' : 'Đang ghi âm bài nói (Speak Now)'}
                 </div>
                 <div className="text-xs text-slate-400">
                   Câu hỏi {activeQuestion.questionNumber} / 11 • {activeQuestion.titleVi}
@@ -302,7 +304,7 @@ export default function ToeicSpeakingPage() {
 
             <div className="flex items-center gap-2 font-mono">
               <span className="text-xs text-slate-400 uppercase">Còn lại:</span>
-              <span className={`text-3xl font-bold tracking-wider ${simPhase === 'speak' ? 'text-red-400' : 'text-amber-400'}`}>
+              <span className={`text-3xl font-bold tabular-nums tracking-wider ${simPhase === 'speak' ? 'text-red-400' : 'text-amber-400'}`}>
                 {formatTimer(timerSeconds)}
               </span>
             </div>

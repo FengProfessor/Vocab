@@ -98,6 +98,10 @@ export function ToeicWordFamilyStudio({
   const [isFlipped, setIsFlipped] = useState<boolean>(false);
   const [audioClozeMode, setAudioClozeMode] = useState<boolean>(true);
   const [sprintSeed, setSprintSeed] = useState<number>(0);
+  const [sprintOutcomes, setSprintOutcomes] = useState<Array<'known' | 'review' | null>>(
+    () => Array(10).fill(null)
+  );
+  const [isSprintComplete, setIsSprintComplete] = useState<boolean>(false);
 
   // 10-Question Active Quiz state
   const [quizItems, setQuizItems] = useState<GeneratedQuizItem[]>([]);
@@ -220,9 +224,14 @@ export function ToeicWordFamilyStudio({
     [filteredCards, safePage]
   );
 
-  const handleSprintGrade = (grade: 'known' | 'review') => {
+  const handleSprintGrade = useCallback((grade: 'known' | 'review') => {
     if (!currentSprintCard) return;
     onSetCardSrs(currentSprintCard.id, grade);
+    setSprintOutcomes((prev) => {
+      const next = [...prev];
+      next[sprintIdx] = grade;
+      return next;
+    });
     setIsFlipped(false);
     if (sprintIdx + 1 < sprintDeck.length) {
       const nextCard = sprintDeck[sprintIdx + 1];
@@ -231,10 +240,51 @@ export function ToeicWordFamilyStudio({
         playToeicSentenceAudio(nextCard.exampleEn, { accent: 'US', rate: 0.96 });
       }
     } else {
-      setSprintIdx(0);
-      setSprintSeed((s) => s + 1);
+      setIsSprintComplete(true);
     }
-  };
+  }, [audioClozeMode, currentSprintCard, onSetCardSrs, sprintDeck, sprintIdx]);
+
+  const handleStartNextSprint = useCallback(() => {
+    setIsSprintComplete(false);
+    setSprintIdx(0);
+    setIsFlipped(false);
+    setSprintOutcomes(Array(10).fill(null));
+    setSprintSeed((s) => s + 1);
+  }, []);
+
+  useEffect(() => {
+    if (studioTab !== 'sprint' || isSprintComplete || !currentSprintCard) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        setIsFlipped((prev) => !prev);
+      } else if (e.key === '1') {
+        e.preventDefault();
+        handleSprintGrade('review');
+      } else if (e.key === '2') {
+        e.preventDefault();
+        handleSprintGrade('known');
+      } else if (e.key.toLowerCase() === 'a' || e.key.toLowerCase() === 'r') {
+        if (currentSprintCard.exampleEn) {
+          e.preventDefault();
+          playToeicSentenceAudio(currentSprintCard.exampleEn, { accent: 'US', rate: 0.95 });
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [currentSprintCard, handleSprintGrade, isSprintComplete, studioTab]);
 
   if (isLoading) {
     return (
@@ -319,32 +369,146 @@ export function ToeicWordFamilyStudio({
         </div>
       </div>
 
-      {/* Category Filter Strip (Shared across all 3 tabs) */}
-      <div className="flex flex-wrap gap-1.5">
-        {VOCAB_CATEGORY_OPTIONS.map((cat) => (
-          <button
-            key={cat.id}
-            type="button"
-            onClick={() => {
-              setSelectedCat(cat.id);
+      {/* Compact Category Filter: Mobile <select> (text-base, zero zoom) + Desktop Single-Row Scroll Rail */}
+      <div>
+        <div className="flex items-center gap-2 sm:hidden">
+          <select
+            aria-label="Chọn nhóm từ vựng FSRS"
+            value={selectedCat}
+            onChange={(e) => {
+              setSelectedCat(e.target.value as VocabCategorySlug);
               setSprintIdx(0);
               setIsFlipped(false);
+              setIsSprintComplete(false);
+              setSprintOutcomes(Array(10).fill(null));
               setPage(1);
             }}
-            className={`px-2.5 py-1.5 rounded-xs border font-mono text-xs font-bold transition cursor-pointer tabular-nums ${
-              selectedCat === cat.id
-                ? 'border-amber-600 bg-amber-500 text-slate-950'
-                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-400'
-            }`}
+            className="h-11 w-full rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-base font-semibold text-slate-900 dark:text-slate-100"
           >
-            {cat.shortLabel} ({cat.countHint})
-          </button>
-        ))}
+            {VOCAB_CATEGORY_OPTIONS.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.shortLabel} ({cat.countHint})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="hidden sm:flex flex-nowrap items-center gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {VOCAB_CATEGORY_OPTIONS.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => {
+                setSelectedCat(cat.id);
+                setSprintIdx(0);
+                setIsFlipped(false);
+                setIsSprintComplete(false);
+                setSprintOutcomes(Array(10).fill(null));
+                setPage(1);
+              }}
+              className={`shrink-0 whitespace-nowrap px-3 py-1.5 min-h-[38px] rounded-xs border font-mono text-xs font-bold transition cursor-pointer tabular-nums ${
+                selectedCat === cat.id
+                  ? 'border-slate-900 bg-slate-900 text-white dark:border-amber-400 dark:bg-amber-500 dark:text-slate-950'
+                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-400'
+              }`}
+            >
+              {cat.shortLabel} ({cat.countHint})
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* ── MODE 1: 10-CARD DAILY FSRS SPRINT + AUDIO CLOZE ── */}
-      {studioTab === 'sprint' && currentSprintCard && (
-        <div className="p-5 sm:p-8 rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5 max-w-3xl mx-auto">
+      {/* ── MODE 1A: 10/10 SPRINT COMPLETION RECEIPT ── */}
+      {studioTab === 'sprint' && isSprintComplete && (
+        <div className="p-5 sm:p-7 rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5 max-w-3xl mx-auto">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <div className="font-mono text-xs font-extrabold uppercase text-emerald-700 dark:text-emerald-400">
+                Hoàn thành lượt ôn 10/10 thẻ FSRS hôm nay
+              </div>
+              <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-0.5 leading-[1.42]">
+                Đã cập nhật lịch nhắc ngắt quãng 1d → 3d → 7d → 21d → 45d
+              </h3>
+            </div>
+            <span className="px-3 py-1 rounded-xs bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 font-mono text-xs font-extrabold text-emerald-800 dark:text-emerald-300 tabular-nums">
+              Thuộc {sprintOutcomes.filter((o) => o === 'known').length}/{sprintDeck.length} thẻ
+            </span>
+          </div>
+
+          <div className="grid grid-cols-10 gap-1.5">
+            {sprintDeck.map((c, idx) => (
+              <span
+                key={c.id}
+                className={`h-2 rounded-xs ${
+                  sprintOutcomes[idx] === 'known' ? 'bg-emerald-500' : 'bg-amber-500'
+                }`}
+              />
+            ))}
+          </div>
+
+          {sprintDeck.some((_, idx) => sprintOutcomes[idx] === 'review') && (
+            <div className="p-3.5 rounded-xs border border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30 space-y-2">
+              <div className="font-mono text-xs font-bold text-amber-900 dark:text-amber-300">
+                Các từ/cụm bạn đánh dấu Chưa chắc trong lượt vừa rồi:
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {sprintDeck
+                  .filter((_, idx) => sprintOutcomes[idx] === 'review')
+                  .map((c) => (
+                    <span
+                      key={c.id}
+                      className="px-2.5 py-1 rounded-xs border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 font-mono text-xs font-bold text-slate-900 dark:text-slate-100"
+                    >
+                      {c.term}
+                    </span>
+                  ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <button
+              type="button"
+              onClick={handleStartNextSprint}
+              className="min-h-[44px] flex-1 px-4 py-2.5 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:text-slate-950 text-white font-mono text-xs font-extrabold cursor-pointer"
+            >
+              Tiếp tục lượt 10 thẻ mới →
+            </button>
+            <button
+              type="button"
+              onClick={() => setStudioTab('browser')}
+              className="min-h-[44px] flex-1 px-4 py-2.5 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer"
+            >
+              Mở Bàn Tra Cứu 1.294 Thẻ
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── MODE 1B: 10-CARD DAILY FSRS SPRINT + AUDIO CLOZE ── */}
+      {studioTab === 'sprint' && !isSprintComplete && currentSprintCard && (
+        <div className="p-5 sm:p-8 rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4 max-w-3xl mx-auto">
+          {/* 10-Segment Visual Progress Bar */}
+          <div className="grid grid-cols-10 gap-1.5" aria-label="Tiến độ 10 thẻ hôm nay">
+            {sprintDeck.map((c, idx) => {
+              const out = sprintOutcomes[idx];
+              const isCur = idx === sprintIdx;
+              return (
+                <span
+                  key={c.id}
+                  className={`h-1.5 rounded-xs transition-colors ${
+                    out === 'known'
+                      ? 'bg-emerald-500'
+                      : out === 'review'
+                        ? 'bg-amber-500'
+                        : isCur
+                          ? 'bg-slate-900 dark:bg-white'
+                          : 'bg-slate-200 dark:bg-slate-800'
+                  }`}
+                />
+              );
+            })}
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
             <div className="flex items-center gap-2 font-mono text-xs">
               <span className="px-2 py-0.5 rounded-xs bg-slate-900 text-white dark:bg-amber-400 dark:text-slate-950 font-bold tabular-nums">
@@ -512,6 +676,13 @@ export function ToeicWordFamilyStudio({
             >
               Mở {currentSprintCard.chBadge} →
             </button>
+          </div>
+
+          <div className="hidden md:flex items-center justify-center gap-4 pt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+            <span><kbd className="px-1.5 py-0.5 rounded-2xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">Space</kbd> Lật thẻ</span>
+            <span><kbd className="px-1.5 py-0.5 rounded-2xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">1</kbd> Chưa chắc</span>
+            <span><kbd className="px-1.5 py-0.5 rounded-2xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">2</kbd> Đã thuộc</span>
+            <span><kbd className="px-1.5 py-0.5 rounded-2xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">A</kbd> Nghe câu ví dụ</span>
           </div>
         </div>
       )}

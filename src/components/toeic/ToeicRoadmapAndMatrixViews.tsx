@@ -37,6 +37,28 @@ export function ToeicScoreBandRoadmapView({
 
   return (
     <div className="space-y-5 min-w-0">
+      {/* Unified Single-Source-of-Truth Bridge to the 4-Stage 47-Chapter Expedition Map */}
+      <section className="rounded-sm border border-slate-900 dark:border-amber-500/80 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="space-y-1">
+          <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+            Lộ Trình Chính Thức 4 Kỹ Năng · 4 Chặng · 8 Tuần / 4 Tuần Fast-Track
+          </div>
+          <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-[1.42]">
+            Bản Đồ Leo Đỉnh TOEIC 990 L&amp;R + 200 S&amp;W (47 Chương · 1.294 Thẻ FSRS · Khiên Cứu Hộ 3 Phút)
+          </h2>
+          <p className="text-xs text-slate-600 dark:text-slate-400">
+            Theo dõi trực tiếp phần trăm từng chặng, mở Khiên 3 Phút những ngày tăng ca bận rộn và kiểm tra 4 Cổng Đạt Chuẩn (Exit Gates).
+          </p>
+        </div>
+        <Link
+          href="/toeic/learn?view=syllabus"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:text-slate-950 px-4 py-2.5 min-h-[42px] font-mono text-xs font-extrabold text-white shrink-0"
+        >
+          <BookOpen className="h-3.5 w-3.5" />
+          <span>Mở Bản Đồ Tương Tác 4 Chặng →</span>
+        </Link>
+      </section>
+
       <section className="rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-4 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
           <div>
