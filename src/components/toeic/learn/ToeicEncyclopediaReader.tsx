@@ -1,0 +1,1177 @@
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  Cloud,
+  Eye,
+  EyeOff,
+  Layers,
+  ListTree,
+  Menu,
+  Pause,
+  Play,
+  RotateCcw,
+  Search,
+  Sparkles,
+  Timer,
+  X,
+} from 'lucide-react';
+import {
+  ENCYCLOPEDIA_CHAPTERS_META,
+  ENCYCLOPEDIA_TOTAL_QUESTIONS,
+  ENCYCLOPEDIA_TOTAL_VOCAB_CARDS,
+  ENCYCLOPEDIA_TOTAL_WORDS,
+  ENCYCLOPEDIA_VOLUMES,
+  getEncyclopediaChapterMeta,
+  type EncyclopediaChapterMeta,
+  type EncyclopediaChapterPayload,
+  type EncyclopediaSearchMatch,
+} from '@/lib/toeic-encyclopedia-meta';
+import {
+  fetchEncyclopediaChapter,
+  prefetchEncyclopediaChapterIdle,
+  searchEncyclopediaFullText,
+  type CloudSyncBadgeState,
+  type EncyclopediaProgressState,
+} from '@/lib/use-toeic-encyclopedia';
+import { TOPIC_LABELS_VI, buildBankPracticeRoute } from '@/lib/toeic-practice-types';
+
+export interface ToeicEncyclopediaReaderProps {
+  activeChapterId: string;
+  onSelectChapter: (chId: string) => void;
+  onOpenWordFamilyStudio: () => void;
+  progress: EncyclopediaProgressState;
+  syncBadge: CloudSyncBadgeState;
+  onToggleChapterCompleted: (chId: string) => void;
+  onRecordQuestionPick: (
+    uid: string,
+    optKey: string,
+    chId?: string,
+    totalInCh?: number,
+    chQuestionUids?: string[]
+  ) => void;
+  onResetChapterAnswers: (questionUids: string[]) => void;
+}
+
+const ENCYCLOPEDIA_PROSE_CSS = `
+.enc-prose {
+  color: #1a2337;
+  font-size: 0.975rem;
+  line-height: 1.78;
+  overflow-wrap: anywhere;
+}
+.dark .enc-prose {
+  color: #e2e8f0;
+}
+.enc-prose h2, .enc-prose .md-h2 {
+  font-size: 1.32rem;
+  font-weight: 800;
+  line-height: 1.44;
+  color: #0f172a;
+  margin-top: 2.1rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  scroll-margin-top: 7.5rem;
+}
+.dark .enc-prose h2, .dark .enc-prose .md-h2 {
+  color: #f8fafc;
+  border-bottom-color: #1e293b;
+}
+.enc-prose h3, .enc-prose .md-h3 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.46;
+  color: #1e3a5f;
+  margin-top: 1.55rem;
+  margin-bottom: 0.6rem;
+  scroll-margin-top: 7.5rem;
+}
+.dark .enc-prose h3, .dark .enc-prose .md-h3 {
+  color: #93c5fd;
+}
+.enc-prose h4, .enc-prose .md-h4 {
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.46;
+  color: #8c2d19;
+  margin-top: 1.2rem;
+  margin-bottom: 0.45rem;
+}
+.dark .enc-prose h4, .dark .enc-prose .md-h4 {
+  color: #fbbf24;
+}
+.enc-prose p, .enc-prose .md-p {
+  margin-bottom: 0.9rem;
+}
+.enc-prose ul, .enc-prose .md-ul {
+  list-style-type: disc;
+  padding-left: 1.4rem;
+  margin-bottom: 1rem;
+}
+.enc-prose ol, .enc-prose .md-ol {
+  list-style-type: decimal;
+  padding-left: 1.45rem;
+  margin-bottom: 1rem;
+}
+.enc-prose li {
+  margin-bottom: 0.38rem;
+  line-height: 1.72;
+}
+.enc-prose code, .enc-prose .md-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86em;
+  background-color: #f1f5f9;
+  color: #0f172a;
+  padding: 0.14rem 0.38rem;
+  border-radius: 3px;
+  border: 1px solid #cbd5e1;
+}
+.dark .enc-prose code, .dark .enc-prose .md-code {
+  background-color: #1e293b;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+.enc-prose blockquote, .enc-prose .md-quote {
+  border-left: 3px solid #1e3a5f;
+  background-color: #f8fafc;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  font-size: 0.93rem;
+  color: #1e293b;
+  border-radius: 0 4px 4px 0;
+}
+.dark .enc-prose blockquote, .dark .enc-prose .md-quote {
+  border-left-color: #f59e0b;
+  background-color: #0f172a;
+  color: #cbd5e1;
+}
+.enc-prose .md-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  margin: 1.1rem 0 1.35rem 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #ffffff;
+}
+.dark .enc-prose .md-table-wrap {
+  border-color: #334155;
+  background: #0f172a;
+}
+.enc-prose table, .enc-prose .md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.56;
+}
+.enc-prose thead th {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  font-weight: 700;
+  text-align: left;
+  padding: 0.62rem 0.75rem;
+  border-bottom: 1px solid #cbd5e1;
+  white-space: nowrap;
+}
+.dark .enc-prose thead th {
+  background-color: #1e293b;
+  color: #f8fafc;
+  border-bottom-color: #334155;
+}
+.enc-prose tbody td {
+  padding: 0.58rem 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+}
+.dark .enc-prose tbody td {
+  border-bottom-color: #1e293b;
+}
+.enc-prose tbody tr:nth-child(even) td {
+  background-color: #f8fafc;
+}
+.dark .enc-prose tbody tr:nth-child(even) td {
+  background-color: rgba(30, 41, 59, 0.42);
+}
+.enc-prose tbody tr:last-child td {
+  border-bottom: none;
+}
+.enc-prose .passage-box, .enc-passage-box {
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #1e3a5f;
+  border-radius: 4px;
+  padding: 1rem 1.15rem;
+  margin: 1rem 0 0.85rem 0;
+  overflow-x: auto;
+}
+.dark .enc-prose .passage-box, .dark .enc-passage-box {
+  background-color: #0f172a;
+  border-color: #334155;
+  border-left-color: #f59e0b;
+}
+`;
+
+function formatSeconds(sec: number): string {
+  const safe = Math.max(0, Math.floor(sec));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+export function ToeicEncyclopediaReader({
+  activeChapterId,
+  onSelectChapter,
+  onOpenWordFamilyStudio,
+  progress,
+  syncBadge,
+  onToggleChapterCompleted,
+  onRecordQuestionPick,
+  onResetChapterAnswers,
+}: ToeicEncyclopediaReaderProps) {
+  const [selectedVol, setSelectedVol] = useState<number | 'all'>('all');
+  const [isMobileRailOpen, setIsMobileRailOpen] = useState<boolean>(false);
+
+  // Active chapter payload state
+  const [chapter, setChapter] = useState<EncyclopediaChapterPayload | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState<number>(0);
+
+  // Full-book server search state
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [isComposing, setIsComposing] = useState<boolean>(false);
+  const [searchMatches, setSearchMatches] = useState<EncyclopediaSearchMatch[]>([]);
+  const [isSearching, setIsSearching] = useState<boolean>(false);
+  const pendingScrollUidRef = useRef<string | null>(null);
+
+  // Practice workbench controls
+  const [revealAllExplanations, setRevealAllExplanations] = useState<boolean>(false);
+  const [confirmReset, setConfirmReset] = useState<boolean>(false);
+  const [timerRemaining, setTimerRemaining] = useState<number>(300);
+  const [isTimerRunning, setIsTimerRunning] = useState<boolean>(false);
+
+  const currentMeta: EncyclopediaChapterMeta = useMemo(() => {
+    return getEncyclopediaChapterMeta(activeChapterId) || ENCYCLOPEDIA_CHAPTERS_META[0];
+  }, [activeChapterId]);
+
+  const { prevMeta, nextMeta } = useMemo(() => {
+    const idx = ENCYCLOPEDIA_CHAPTERS_META.findIndex((c) => c.id === currentMeta.id);
+    return {
+      prevMeta: idx > 0 ? ENCYCLOPEDIA_CHAPTERS_META[idx - 1] : undefined,
+      nextMeta:
+        idx >= 0 && idx < ENCYCLOPEDIA_CHAPTERS_META.length - 1
+          ? ENCYCLOPEDIA_CHAPTERS_META[idx + 1]
+          : undefined,
+    };
+  }, [currentMeta.id]);
+
+  // Load chapter payload with single-flight RAM cache + idle prefetch of next chapter
+  useEffect(() => {
+    let cancelled = false;
+    setIsLoading(true);
+    setLoadError(null);
+    setRevealAllExplanations(false);
+    setConfirmReset(false);
+    setIsTimerRunning(false);
+    setTimerRemaining(currentMeta.timerSec);
+
+    fetchEncyclopediaChapter(currentMeta.id)
+      .then((data) => {
+        if (cancelled) return;
+        setChapter(data);
+        setTimerRemaining(data.timerSec || currentMeta.timerSec);
+        setIsLoading(false);
+        if (nextMeta) {
+          prefetchEncyclopediaChapterIdle(nextMeta.id);
+        }
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setLoadError(err instanceof Error ? err.message : 'Không thể tải dữ liệu chương');
+        setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentMeta.id, currentMeta.timerSec, nextMeta, reloadTick]);
+
+  // Scroll to specific question UID after search jump
+  useEffect(() => {
+    if (!chapter || !pendingScrollUidRef.current) return;
+    const targetUid = pendingScrollUidRef.current;
+    pendingScrollUidRef.current = null;
+    const timer = setTimeout(() => {
+      const el = document.getElementById(`enc-q-${targetUid}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 90);
+    return () => clearTimeout(timer);
+  }, [chapter]);
+
+  // User-controlled practice countdown timer
+  useEffect(() => {
+    if (!isTimerRunning) return;
+    const id = setInterval(() => {
+      setTimerRemaining((prev) => {
+        if (prev <= 1) {
+          setIsTimerRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [isTimerRunning]);
+
+  // Debounced full-book server search across 138,095 words & 379 questions
+  useEffect(() => {
+    if (isComposing) return;
+    const trimmed = searchQuery.trim();
+    if (trimmed.length < 2) {
+      setSearchMatches([]);
+      setIsSearching(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setIsSearching(true);
+    const timer = setTimeout(() => {
+      searchEncyclopediaFullText(trimmed, controller.signal)
+        .then((list) => {
+          if (!controller.signal.aborted) {
+            setSearchMatches(list);
+            setIsSearching(false);
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setIsSearching(false);
+          }
+        });
+    }, 280);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery, isComposing]);
+
+  const completedSet = useMemo(
+    () => new Set(progress.completedChapters),
+    [progress.completedChapters]
+  );
+
+  const filteredChapters = useMemo(() => {
+    if (selectedVol === 'all') return ENCYCLOPEDIA_CHAPTERS_META;
+    return ENCYCLOPEDIA_CHAPTERS_META.filter((ch) => ch.vol === selectedVol);
+  }, [selectedVol]);
+
+  const chapterQuestionUids = useMemo(
+    () => (chapter ? chapter.questions.map((q) => q.uid) : []),
+    [chapter]
+  );
+
+  const chapterScoreStats = useMemo(() => {
+    if (!chapter) return { answered: 0, correct: 0, total: currentMeta.questionCount };
+    let answered = 0;
+    let correct = 0;
+    for (const q of chapter.questions) {
+      const picked = progress.answers[q.uid];
+      if (picked) {
+        answered += 1;
+        if (picked === q.answer) correct += 1;
+      }
+    }
+    return { answered, correct, total: chapter.questions.length };
+  }, [chapter, currentMeta.questionCount, progress.answers]);
+
+  const totalAnsweredAllChapters = useMemo(
+    () => Object.keys(progress.answers).length,
+    [progress.answers]
+  );
+
+  const practiceBankUrl = useMemo(() => {
+    return buildBankPracticeRoute({
+      part: currentMeta.targetPart,
+      limit: currentMeta.recommendedLimit,
+      mode: 'practice',
+      filterMode: 'unseen',
+      topic: currentMeta.canonicalTopic,
+      domain: currentMeta.domain,
+    });
+  }, [currentMeta]);
+
+  const handleJumpToChapter = useCallback(
+    (chId: string, targetUid?: string | null) => {
+      setIsMobileRailOpen(false);
+      if (targetUid) {
+        pendingScrollUidRef.current = targetUid;
+      }
+      if (chId === currentMeta.id && targetUid) {
+        const el = document.getElementById(`enc-q-${targetUid}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      onSelectChapter(chId);
+    },
+    [currentMeta.id, onSelectChapter]
+  );
+
+  const handleScrollToAnchor = useCallback((anchorId: string) => {
+    const el = document.getElementById(anchorId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const isCurrentCompleted = completedSet.has(currentMeta.id);
+  const topicLabelVi = TOPIC_LABELS_VI[currentMeta.canonicalTopic] || currentMeta.canonicalTopic;
+
+  // Shared Navigator Rail UI (used for Desktop Sticky Sidebar + Mobile Slide Drawer)
+  const renderNavigatorContent = () => (
+    <div className="flex flex-col h-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xs overflow-hidden">
+      {/* Rail Header & Overall Progress */}
+      <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+            Đại Bách Khoa · 8 Tập
+          </span>
+          <span className="font-mono text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded-xs bg-slate-900 text-white dark:bg-white dark:text-slate-900">
+            {completedSet.size}/{ENCYCLOPEDIA_CHAPTERS_META.length} chương
+          </span>
+        </div>
+
+        {/* Full-Book Instant Search */}
+        <div className="relative">
+          <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="search"
+            value={searchQuery}
+            onCompositionStart={() => setIsComposing(true)}
+            onCompositionEnd={(e) => {
+              setIsComposing(false);
+              setSearchQuery(e.currentTarget.value);
+            }}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Tìm trong 138.095 từ & 379 câu..."
+            aria-label="Tìm kiếm toàn văn Đại Bách Khoa TOEIC"
+            className="w-full pl-8 pr-7 py-1.5 text-base sm:text-xs rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-amber-400"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSearchMatches([]);
+              }}
+              aria-label="Xóa từ khóa tìm kiếm"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* Volume Filter Pills (Tất cả, T1..T8) */}
+        <div className="flex flex-wrap gap-1">
+          <button
+            type="button"
+            onClick={() => setSelectedVol('all')}
+            className={`px-2 py-1 rounded-xs font-mono text-[10px] font-bold transition cursor-pointer ${
+              selectedVol === 'all'
+                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-400'
+            }`}
+          >
+            Tất cả (35)
+          </button>
+          {ENCYCLOPEDIA_VOLUMES.map((v) => (
+            <button
+              key={v.vol}
+              type="button"
+              onClick={() => setSelectedVol(v.vol)}
+              title={v.label}
+              className={`px-2 py-1 rounded-xs font-mono text-[10px] font-bold transition cursor-pointer tabular-nums ${
+                selectedVol === v.vol
+                  ? 'bg-amber-600 text-white'
+                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-400'
+              }`}
+            >
+              T{v.vol}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Search Results Overlay OR 35-Chapter List */}
+      <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80">
+        {searchQuery.trim().length >= 2 ? (
+          <div className="p-2.5 space-y-1.5">
+            <div className="font-mono text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 px-1">
+              {isSearching
+                ? 'Đang quét 35 chương...'
+                : `Tìm thấy ${searchMatches.length} kết quả khớp`}
+            </div>
+            {!isSearching && searchMatches.length === 0 && (
+              <p className="text-xs text-slate-500 px-1 py-3">
+                Không tìm thấy cụm từ này trong 35 chương. Thử từ khóa ngắn hơn (ví dụ:{' '}
+                <code className="font-mono">subjunctive</code>, <code className="font-mono">part 7</code>,{' '}
+                <code className="font-mono">kin no phrase</code>).
+              </p>
+            )}
+            {searchMatches.map((m, idx) => (
+              <button
+                key={`${m.chId}-${m.targetUid || idx}`}
+                type="button"
+                onClick={() => handleJumpToChapter(m.chId, m.targetUid)}
+                className="w-full text-left p-2.5 rounded-xs border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-amber-500/60 bg-slate-50/70 dark:bg-slate-950/50 transition cursor-pointer space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                  <span className="font-bold text-amber-700 dark:text-amber-400">{m.badge}</span>
+                  {m.targetUid && (
+                    <span className="px-1.5 py-0.5 rounded-xs bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold">
+                      Câu hỏi
+                    </span>
+                  )}
+                </div>
+                <div className="text-xs font-bold text-slate-900 dark:text-slate-100 line-clamp-1">
+                  {m.title}
+                </div>
+                <div className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 leading-snug">
+                  {m.snippet}
+                </div>
+              </button>
+            ))}
+          </div>
+        ) : (
+          filteredChapters.map((ch, idx) => {
+            const isActive = ch.id === currentMeta.id;
+            const isDone = completedSet.has(ch.id);
+            const prevVol = idx > 0 ? filteredChapters[idx - 1].vol : null;
+            const showVolBanner = selectedVol === 'all' && ch.vol !== prevVol;
+            const volObj = showVolBanner
+              ? ENCYCLOPEDIA_VOLUMES.find((v) => v.vol === ch.vol)
+              : undefined;
+
+            return (
+              <React.Fragment key={ch.id}>
+                {volObj && (
+                  <div className="px-3 py-2 bg-slate-100/90 dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800">
+                    <div className="font-mono text-[10px] font-extrabold uppercase tracking-wider text-slate-800 dark:text-amber-400">
+                      {volObj.label}
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {volObj.subtitle}
+                    </div>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onMouseEnter={() => prefetchEncyclopediaChapterIdle(ch.id)}
+                  onClick={() => handleJumpToChapter(ch.id)}
+                  className={`w-full text-left px-3 py-2.5 transition flex items-start gap-2.5 cursor-pointer ${
+                    isActive
+                      ? 'bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950'
+                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-800 dark:text-slate-200'
+                  }`}
+                >
+                  <span
+                    className={`mt-0.5 font-mono text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded-xs shrink-0 ${
+                      isActive
+                        ? 'bg-white/15 text-white dark:bg-slate-950/15 dark:text-slate-950'
+                        : isDone
+                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'
+                          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                    }`}
+                  >
+                    {isDone ? '✓' : ch.num}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs font-semibold leading-snug line-clamp-2">
+                      {ch.shortTitle}
+                    </div>
+                    <div
+                      className={`mt-1 flex items-center gap-2 font-mono text-[10px] tabular-nums ${
+                        isActive
+                          ? 'text-slate-300 dark:text-slate-900/80'
+                          : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      <span>{(ch.wordCount / 1000).toFixed(1)}k từ</span>
+                      <span>·</span>
+                      <span>{ch.questionCount} câu</span>
+                      <span>·</span>
+                      <span>Part {ch.targetPart}</span>
+                    </div>
+                  </div>
+                </button>
+              </React.Fragment>
+            );
+          })
+        )}
+      </div>
+
+      {/* Quick Footer Switch to 1,134-Card Word Family Studio */}
+      <div className="p-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80">
+        <button
+          type="button"
+          onClick={() => {
+            setIsMobileRailOpen(false);
+            onOpenWordFamilyStudio();
+          }}
+          className="w-full min-h-[40px] px-3 py-2 rounded-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <Layers className="h-3.5 w-3.5 shrink-0" />
+          <span>Phòng Học Họ Từ · {ENCYCLOPEDIA_TOTAL_VOCAB_CARDS.toLocaleString('vi-VN')} Thẻ</span>
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="w-full">
+      <style dangerouslySetInnerHTML={{ __html: ENCYCLOPEDIA_PROSE_CSS }} />
+
+      {/* ── TOP SUMMARY LEDGER (Editorial Authority Spec Strip) ── */}
+      <div className="mb-5 p-3.5 sm:p-4 rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+          <div className="flex items-center gap-1.5 font-mono">
+            <span className="text-slate-500 dark:text-slate-400">Quy mô:</span>
+            <strong className="font-bold tabular-nums text-slate-900 dark:text-white">
+              8 Tập · 35 Chương · {ENCYCLOPEDIA_TOTAL_WORDS.toLocaleString('vi-VN')} từ
+            </strong>
+          </div>
+          <div className="flex items-center gap-1.5 font-mono">
+            <span className="text-slate-500 dark:text-slate-400">Tiến độ đọc:</span>
+            <strong className="font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+              {completedSet.size}/35 chương
+            </strong>
+          </div>
+          <div className="flex items-center gap-1.5 font-mono">
+            <span className="text-slate-500 dark:text-slate-400">Bài tập sách:</span>
+            <strong className="font-bold tabular-nums text-amber-700 dark:text-amber-400">
+              {totalAnsweredAllChapters}/{ENCYCLOPEDIA_TOTAL_QUESTIONS} câu đã giải
+            </strong>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs border font-mono text-[11px] font-semibold ${
+              syncBadge === 'synced'
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                : syncBadge === 'syncing'
+                  ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
+                  : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+            }`}
+          >
+            <Cloud className="h-3.5 w-3.5" />
+            <span>
+              {syncBadge === 'synced'
+                ? 'Đã đồng bộ Cloud'
+                : syncBadge === 'syncing'
+                  ? 'Đang lưu Cloud...'
+                  : 'Lưu tức thì trên máy'}
+            </span>
+          </span>
+
+          <button
+            type="button"
+            onClick={onOpenWordFamilyStudio}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xs border border-slate-900 dark:border-amber-400 bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-mono text-xs font-bold hover:opacity-90 transition cursor-pointer"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Mở 1.134 Thẻ Họ Từ &amp; SRS</span>
+          </button>
+        </div>
+      </div>
+
+      {/* ── 2-COLUMN DESKTOP WORKSPACE ── */}
+      <div className="flex items-start gap-6">
+        {/* Left Desktop Sticky Navigator */}
+        <aside className="hidden lg:block w-80 shrink-0 sticky top-28 h-[calc(100svh-8.5rem)]">
+          {renderNavigatorContent()}
+        </aside>
+
+        {/* Right Chapter Content & Interactive Workbench */}
+        <div className="flex-1 min-w-0 space-y-6">
+          {isLoading ? (
+            <div className="p-8 sm:p-12 rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
+              <div className="h-4 w-40 bg-slate-200 dark:bg-slate-800 rounded-xs animate-pulse" />
+              <div className="h-7 w-3/4 bg-slate-200 dark:bg-slate-800 rounded-xs animate-pulse" />
+              <div className="space-y-2.5 pt-4">
+                <div className="h-3.5 w-full bg-slate-100 dark:bg-slate-800/80 rounded-xs animate-pulse" />
+                <div className="h-3.5 w-11/12 bg-slate-100 dark:bg-slate-800/80 rounded-xs animate-pulse" />
+                <div className="h-3.5 w-4/5 bg-slate-100 dark:bg-slate-800/80 rounded-xs animate-pulse" />
+              </div>
+            </div>
+          ) : loadError || !chapter ? (
+            <div className="p-6 rounded-xs border border-rose-300 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 space-y-3">
+              <div className="font-mono text-xs font-bold uppercase">
+                Lỗi tải chương {currentMeta.badge}
+              </div>
+              <p className="text-sm">{loadError || 'Không tìm thấy nội dung chương.'}</p>
+              <button
+                type="button"
+                onClick={() => setReloadTick((n) => n + 1)}
+                className="px-3.5 py-2 min-h-[40px] rounded-xs bg-slate-900 text-white font-mono text-xs font-bold cursor-pointer"
+              >
+                Tải lại chương này
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* 1. CHAPTER DOSSIER HEADER & QUICK TOC */}
+              <article className="rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                <div className="p-5 sm:p-7 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                      <span className="px-2 py-0.5 rounded-xs bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950 font-bold">
+                        {chapter.badge}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold tabular-nums">
+                        {chapter.wordCount.toLocaleString('vi-VN')} từ
+                      </span>
+                      <span className="px-2 py-0.5 rounded-xs border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold tabular-nums">
+                        {chapter.questions.length} câu thực hành
+                      </span>
+                      <span className="px-2 py-0.5 rounded-xs border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 font-semibold">
+                        Part {currentMeta.targetPart} · {topicLabelVi}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onToggleChapterCompleted(chapter.id)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xs border font-mono text-xs font-bold transition cursor-pointer ${
+                        isCurrentCompleted
+                          ? 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-500'
+                      }`}
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                      <span>{isCurrentCompleted ? 'Đã hoàn thành chương' : 'Đánh dấu hoàn thành'}</span>
+                    </button>
+                  </div>
+
+                  <div>
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {chapter.volTitle}
+                    </div>
+                    <h2 className="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.42]">
+                      {chapter.fullTitle}
+                    </h2>
+                  </div>
+
+                  {/* Quick jump banner for Vol 2 & Vol 8 Vocabulary / Word-Family Chapters */}
+                  {(chapter.vol === 8 || chapter.vol === 2) && (
+                    <div className="p-3 rounded-xs border border-amber-300 dark:border-amber-800/80 bg-amber-50/80 dark:bg-amber-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="text-xs text-slate-800 dark:text-amber-100">
+                        <strong>Chế độ học tương tác 1.134 thẻ:</strong> Toàn bộ Họ Từ A–Z, từ đơn C1 và
+                        200 cụm kết hợp của chương này đã có Flashcard phát âm Anh–Mỹ/Anh–Anh, che nghĩa
+                        Active Recall và tự sinh đề Quiz.
+                      </div>
+                      <button
+                        type="button"
+                        onClick={onOpenWordFamilyStudio}
+                        className="shrink-0 px-3 py-1.5 min-h-[38px] rounded-xs bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950 font-mono text-xs font-bold cursor-pointer"
+                      >
+                        Luyện Flashcard &amp; Quiz →
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Chapter In-Page TOC Chips */}
+                  {chapter.toc.length > 0 && (
+                    <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800">
+                      <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 mb-2">
+                        <ListTree className="h-3.5 w-3.5" />
+                        <span>Mục lục nhanh trong chương ({chapter.toc.length} mục)</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
+                        {chapter.toc
+                          .filter((item) => item.level <= 3)
+                          .map((item) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => handleScrollToAnchor(item.id)}
+                              className="text-left px-2.5 py-1 rounded-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-amber-500 text-xs text-slate-700 dark:text-slate-300 transition cursor-pointer"
+                            >
+                              {item.title}
+                            </button>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* 2. UNABRIDGED THEORY PROSE (60fps Zero-Span-Bloat Semantic HTML) */}
+                <div className="p-5 sm:p-8">
+                  <div
+                    className="enc-prose"
+                    dangerouslySetInnerHTML={{ __html: chapter.theoryHtml }}
+                  />
+                </div>
+              </article>
+
+              {/* 3. INTERACTIVE GRADED PRACTICE WORKBENCH */}
+              {chapter.questions.length > 0 && (
+                <section
+                  aria-label="Bài tập thực hành chấm điểm trực tiếp"
+                  className="rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
+                >
+                  {/* Sticky/Top Workbench Control Bar */}
+                  <div className="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                      <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                        Thực hành chuẩn ETS ngay sau lý thuyết
+                      </div>
+                      <h3 className="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">
+                        {chapter.practiceTitle || `Bài Tập Thực Hành ${chapter.badge}`}
+                      </h3>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {/* Score Pill */}
+                      <span className="px-2.5 py-1.5 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs font-bold tabular-nums">
+                        Đã làm {chapterScoreStats.answered}/{chapterScoreStats.total} · Đúng{' '}
+                        <span className="text-emerald-700 dark:text-emerald-400">
+                          {chapterScoreStats.correct}
+                        </span>
+                      </span>
+
+                      {/* User-Controlled Pacing Timer */}
+                      <div className="inline-flex items-center rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs">
+                        <span className="px-2.5 py-1.5 font-bold tabular-nums flex items-center gap-1 text-slate-800 dark:text-slate-200">
+                          <Timer className="h-3.5 w-3.5 text-amber-600" />
+                          {formatSeconds(timerRemaining)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setIsTimerRunning((v) => !v)}
+                          aria-label={isTimerRunning ? 'Tạm dừng đồng hồ' : 'Bắt đầu bấm giờ'}
+                          className="px-2 py-1.5 border-l border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                        >
+                          {isTimerRunning ? (
+                            <Pause className="h-3.5 w-3.5" />
+                          ) : (
+                            <Play className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsTimerRunning(false);
+                            setTimerRemaining(chapter.timerSec || 300);
+                          }}
+                          aria-label="Đặt lại đồng hồ"
+                          className="px-2 py-1.5 border-l border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      {/* Reveal All Explanations */}
+                      <button
+                        type="button"
+                        onClick={() => setRevealAllExplanations((v) => !v)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                      >
+                        {revealAllExplanations ? (
+                          <>
+                            <EyeOff className="h-3.5 w-3.5" />
+                            <span>Ẩn giải thích</span>
+                          </>
+                        ) : (
+                          <>
+                            <Eye className="h-3.5 w-3.5" />
+                            <span>Xem đáp án</span>
+                          </>
+                        )}
+                      </button>
+
+                      {/* Safe 2-Step Reset Chapter Answers */}
+                      {chapterScoreStats.answered > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!confirmReset) {
+                              setConfirmReset(true);
+                              return;
+                            }
+                            onResetChapterAnswers(chapterQuestionUids);
+                            setConfirmReset(false);
+                          }}
+                          className={`px-2.5 py-1.5 min-h-[36px] rounded-xs border font-mono text-xs font-bold cursor-pointer ${
+                            confirmReset
+                              ? 'border-rose-600 bg-rose-600 text-white'
+                              : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-400'
+                          }`}
+                        >
+                          {confirmReset ? 'Xác nhận xóa bài làm?' : 'Làm lại'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Question Cards */}
+                  <div className="divide-y divide-slate-200 dark:divide-slate-800">
+                    {chapter.questions.map((q) => {
+                      const picked = progress.answers[q.uid];
+                      const showResult = Boolean(picked) || revealAllExplanations;
+                      const isCorrect = picked === q.answer;
+
+                      return (
+                        <div key={q.uid} id={`enc-q-${q.uid}`} className="p-5 sm:p-6 space-y-4">
+                          {q.passageHtml && (
+                            <div
+                              className="enc-prose enc-passage-box"
+                              dangerouslySetInnerHTML={{ __html: q.passageHtml }}
+                            />
+                          )}
+
+                          <div className="flex items-start gap-3">
+                            <span className="font-mono text-xs font-extrabold tabular-nums px-2 py-1 rounded-xs bg-slate-900 text-white dark:bg-slate-800 dark:text-amber-400 shrink-0">
+                              Câu {q.num}
+                            </span>
+                            <div
+                              className="enc-prose flex-1 font-medium text-slate-900 dark:text-slate-100"
+                              dangerouslySetInnerHTML={{ __html: q.stemHtml }}
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-14">
+                            {q.options.map((opt) => {
+                              const isThisPicked = picked === opt.key;
+                              const isThisAnswer = q.answer === opt.key;
+
+                              let btnStyle =
+                                'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-500 dark:hover:border-slate-500 text-slate-800 dark:text-slate-200';
+                              if (showResult) {
+                                if (isThisAnswer) {
+                                  btnStyle =
+                                    'border-emerald-600 bg-emerald-50 text-emerald-950 dark:border-emerald-500 dark:bg-emerald-950/50 dark:text-emerald-200 font-semibold';
+                                } else if (isThisPicked && !isThisAnswer) {
+                                  btnStyle =
+                                    'border-rose-600 bg-rose-50 text-rose-950 dark:border-rose-500 dark:bg-rose-950/50 dark:text-rose-200';
+                                } else {
+                                  btnStyle =
+                                    'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400';
+                                }
+                              }
+
+                              return (
+                                <button
+                                  key={opt.key}
+                                  type="button"
+                                  disabled={Boolean(opt.disabled)}
+                                  onClick={() =>
+                                    onRecordQuestionPick(
+                                      q.uid,
+                                      opt.key,
+                                      chapter.id,
+                                      chapter.questions.length,
+                                      chapterQuestionUids
+                                    )
+                                  }
+                                  className={`min-h-[44px] px-3.5 py-2.5 rounded-xs border text-left text-sm transition flex items-start gap-2.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${btnStyle}`}
+                                >
+                                  <span className="font-mono text-xs font-extrabold shrink-0 mt-0.5">
+                                    ({opt.key})
+                                  </span>
+                                  <span
+                                    className="flex-1 leading-snug"
+                                    dangerouslySetInnerHTML={{ __html: opt.html }}
+                                  />
+                                  {showResult && isThisAnswer && (
+                                    <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {showResult && q.expHtml && (
+                            <div
+                              className={`sm:ml-14 p-4 rounded-xs border text-sm ${
+                                picked
+                                  ? isCorrect
+                                    ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-800/80 dark:bg-emerald-950/30'
+                                    : 'border-rose-300 bg-rose-50/70 dark:border-rose-800/80 dark:bg-rose-950/30'
+                                  : 'border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60'
+                              }`}
+                            >
+                              <div className="font-mono text-xs font-bold uppercase mb-1.5 text-slate-800 dark:text-slate-200">
+                                {picked
+                                  ? isCorrect
+                                    ? `Chính xác — Đáp án (${q.answer})`
+                                    : `Chưa khớp — Bạn chọn (${picked}) · Đáp án đúng (${q.answer})`
+                                  : `Giải thích chi tiết — Đáp án (${q.answer})`}
+                              </div>
+                              <div
+                                className="enc-prose text-sm"
+                                dangerouslySetInnerHTML={{ __html: q.expHtml }}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {/* 4. LIVE 1-CLICK BRIDGE TO LINGOPRO'S 23,437-QUESTION AUTHENTIC BANK */}
+              <section
+                aria-label="Cầu nối kho đề thực chiến LingoPro"
+                className="p-5 sm:p-6 rounded-xs border-2 border-slate-900 dark:border-amber-500/80 bg-white dark:bg-slate-900 flex flex-col md:flex-row md:items-center justify-between gap-4"
+              >
+                <div className="space-y-1.5">
+                  <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                    Cầu Nối Kho Đề Thực Chiến 23.437 Câu Có Audio &amp; Bấm Giờ
+                  </div>
+                  <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+                    Chuyển từ lý thuyết {chapter.badge} sang đề ETS thật: Part{' '}
+                    {currentMeta.targetPart} ({topicLabelVi})
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                    Hệ thống tự động lọc đúng các câu chưa làm thuộc chuyên đề{' '}
+                    <strong>{topicLabelVi}</strong> trong ngân hàng đề LingoPro để bạn kiểm chứng
+                    phản xạ ngay lập tức.
+                  </p>
+                </div>
+
+                <Link
+                  href={practiceBankUrl}
+                  className="shrink-0 min-h-[44px] px-4 py-2.5 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 font-mono text-xs font-extrabold flex items-center justify-center gap-2 transition"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  <span>
+                    Luyện ngay {currentMeta.recommendedLimit} câu Part {currentMeta.targetPart}
+                  </span>
+                </Link>
+              </section>
+
+              {/* 5. PREV / NEXT CHAPTER NAVIGATION FOOTER */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                {prevMeta ? (
+                  <button
+                    type="button"
+                    onMouseEnter={() => prefetchEncyclopediaChapterIdle(prevMeta.id)}
+                    onClick={() => handleJumpToChapter(prevMeta.id)}
+                    className="p-4 rounded-xs border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600 text-left transition cursor-pointer flex items-center gap-3"
+                  >
+                    <ArrowLeft className="h-4 w-4 text-slate-500 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="font-mono text-[10px] uppercase text-slate-500">
+                        Chương trước · {prevMeta.badge}
+                      </div>
+                      <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
+                        {prevMeta.shortTitle}
+                      </div>
+                    </div>
+                  </button>
+                ) : (
+                  <div />
+                )}
+
+                {nextMeta ? (
+                  <button
+                    type="button"
+                    onMouseEnter={() => prefetchEncyclopediaChapterIdle(nextMeta.id)}
+                    onClick={() => handleJumpToChapter(nextMeta.id)}
+                    className="p-4 rounded-xs border border-slate-900 dark:border-amber-500/70 bg-slate-900 dark:bg-slate-900 hover:bg-slate-800 text-white text-right transition cursor-pointer flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="font-mono text-[10px] uppercase text-amber-300">
+                        Chương tiếp theo · {nextMeta.badge}
+                      </div>
+                      <div className="text-xs sm:text-sm font-bold truncate">
+                        {nextMeta.shortTitle}
+                      </div>
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-amber-400 shrink-0" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onOpenWordFamilyStudio}
+                    className="p-4 rounded-xs border border-amber-500 bg-amber-500 hover:bg-amber-400 text-slate-950 text-right transition cursor-pointer flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="font-mono text-[10px] uppercase font-bold">
+                        Hoàn tất 35 chương lý thuyết
+                      </div>
+                      <div className="text-xs sm:text-sm font-extrabold truncate">
+                        Sang Phòng Học Họ Từ · 1.134 Thẻ SRS
+                      </div>
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0" />
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* ── MOBILE STICKY BOTTOM BAR ── */}
+      <div className="lg:hidden sticky bottom-0 z-40 mt-6 -mx-4 px-3 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs shadow-lg">
+        <div className="flex items-center gap-2 max-w-md mx-auto">
+          <button
+            type="button"
+            onClick={() => setIsMobileRailOpen(true)}
+            className="flex-1 min-h-[42px] px-3 py-2 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <Menu className="h-4 w-4" />
+            <span>35 Chương ({completedSet.size}/35)</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenWordFamilyStudio}
+            className="flex-1 min-h-[42px] px-3 py-2 rounded-xs bg-amber-500 text-slate-950 font-mono text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>1.134 Thẻ Họ Từ</span>
+          </button>
+        </div>
+      </div>
+
+      {/* ── MOBILE SLIDE-OVER CHAPTER & SEARCH DRAWER ── */}
+      {isMobileRailOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-slate-950/60"
+            onClick={() => setIsMobileRailOpen(false)}
+          />
+          <div className="relative z-10 w-[88vw] max-w-sm h-[100svh] bg-white dark:bg-slate-900 shadow-2xl flex flex-col">
+            <div className="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span className="font-mono text-xs font-extrabold uppercase">
+                Mục Lục 8 Tập · 35 Chương
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsMobileRailOpen(false)}
+                aria-label="Đóng mục lục"
+                className="p-1.5 rounded-xs text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 min-h-0">{renderNavigatorContent()}</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

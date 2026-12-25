@@ -11,12 +11,10 @@ import {
   Menu,
   Play,
   CheckCircle2,
-  HelpCircle,
-  Clock,
-  ShieldCheck,
   Award,
   ListOrdered,
   MonitorPlay,
+  Library,
 } from 'lucide-react';
 import {
   getAllModules,
@@ -32,6 +30,8 @@ import {
   ToeicLessonViewer,
   ToeicCourseSyllabus,
   ToeicCertificateModal,
+  ToeicEncyclopediaReader,
+  ToeicWordFamilyStudio,
 } from '@/components/toeic/learn';
 import {
   buildBankPracticeRoute,
@@ -39,8 +39,25 @@ import {
   buildTopicTargetedPracticeUrl,
   getLessonTopicConfig,
 } from '@/lib/toeic-practice-types';
+import {
+  ENCYCLOPEDIA_CHAPTERS_META,
+  ENCYCLOPEDIA_TOTAL_VOCAB_CARDS,
+  getEncyclopediaChapterMeta,
+} from '@/lib/toeic-encyclopedia-meta';
+import { useEncyclopediaProgress } from '@/lib/use-toeic-encyclopedia';
 
-type ViewMode = 'classroom' | 'syllabus';
+type ViewMode = 'encyclopedia' | 'word-family' | 'classroom' | 'syllabus';
+
+function resolveViewModeFromParams(
+  vParam: string | null,
+  lessonParam: string | null,
+  slugParam: string | null
+): ViewMode {
+  if (vParam === 'word-family') return 'word-family';
+  if (vParam === 'syllabus') return 'syllabus';
+  if (vParam === 'classroom' || Boolean(lessonParam) || Boolean(slugParam)) return 'classroom';
+  return 'encyclopedia';
+}
 
 function ToeicLearnContent() {
   const router = useRouter();
@@ -50,14 +67,32 @@ function ToeicLearnContent() {
   const allLessons = useMemo(() => getAllLessons(), []);
   const stats = useMemo(() => getCurriculumStats(), []);
 
-  // Determine view mode from URL (?view=syllabus or ?view=classroom)
-  const [viewMode, setViewMode] = useState<ViewMode>(() => {
-    const vParam = searchParams.get('view');
-    if (vParam === 'syllabus') return 'syllabus';
-    return 'classroom';
+  // Cloud-synced + offline-first Encyclopedia & 1,134-card SRS progress
+  const {
+    progress: encProgress,
+    syncBadge: encSyncBadge,
+    toggleChapterCompleted,
+    recordQuestionPick,
+    resetChapterAnswers,
+    setVocabCardSrs,
+    batchMarkVocabReview,
+    toggleVocabStar,
+  } = useEncyclopediaProgress();
+
+  const [viewMode, setViewMode] = useState<ViewMode>(() =>
+    resolveViewModeFromParams(
+      searchParams.get('view'),
+      searchParams.get('lesson'),
+      searchParams.get('slug')
+    )
+  );
+
+  const [activeChapterId, setActiveChapterId] = useState<string>(() => {
+    const chParam = searchParams.get('ch');
+    return (chParam && getEncyclopediaChapterMeta(chParam)?.id) || 'ch01';
   });
 
-  // Determine initial lesson from search params (?lesson=id or ?slug=slug)
+  // Determine initial compact classroom lesson from search params (?lesson=id or ?slug=slug)
   const initialLesson = useMemo(() => {
     const lessonParam = searchParams.get('lesson');
     const slugParam = searchParams.get('slug');
@@ -81,7 +116,7 @@ function ToeicLearnContent() {
   const [isHydrated, setIsHydrated] = useState<boolean>(false);
   const [isCertModalOpen, setIsCertModalOpen] = useState<boolean>(false);
 
-  // Hydrate completed lessons safely from localStorage
+  // Hydrate completed compact classroom lessons safely from localStorage
   useEffect(() => {
     setIsHydrated(true);
     try {
@@ -106,14 +141,19 @@ function ToeicLearnContent() {
     lastSyncedQueryRef.current = queryStr;
 
     const vParam = searchParams.get('view');
-    if (vParam === 'syllabus') {
-      setViewMode('syllabus');
-    } else if (vParam === 'classroom' || searchParams.get('lesson') || searchParams.get('slug')) {
-      setViewMode('classroom');
-    }
-
     const lessonParam = searchParams.get('lesson');
     const slugParam = searchParams.get('slug');
+    const chParam = searchParams.get('ch');
+
+    setViewMode(resolveViewModeFromParams(vParam, lessonParam, slugParam));
+
+    if (chParam) {
+      const chMeta = getEncyclopediaChapterMeta(chParam);
+      if (chMeta) {
+        setActiveChapterId(chMeta.id);
+      }
+    }
+
     if (lessonParam) {
       const found = getLessonById(lessonParam);
       if (found) {
@@ -127,65 +167,92 @@ function ToeicLearnContent() {
     }
   }, [searchParams]);
 
-  // Current active lesson object
+  // Current active compact classroom lesson object
   const currentLesson: TheoryLesson | undefined = useMemo(() => {
     return getLessonById(activeLessonId) || allLessons[0];
   }, [activeLessonId, allLessons]);
 
-  // Get adjacent lessons for next/prev navigation
   const { prevLesson, nextLesson } = useMemo(() => {
-    return currentLesson ? getAdjacentLessons(currentLesson.id) : { prevLesson: undefined, nextLesson: undefined };
+    return currentLesson
+      ? getAdjacentLessons(currentLesson.id)
+      : { prevLesson: undefined, nextLesson: undefined };
   }, [currentLesson]);
 
-  // Handle lesson selection & switch to classroom mode
+  const handleSelectEncyclopediaChapter = (chId: string) => {
+    const chMeta = getEncyclopediaChapterMeta(chId) || ENCYCLOPEDIA_CHAPTERS_META[0];
+    setActiveChapterId(chMeta.id);
+    setViewMode('encyclopedia');
+
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const url = new URL(window.location.href);
+      url.searchParams.set('view', 'encyclopedia');
+      url.searchParams.set('ch', chMeta.id);
+      url.searchParams.delete('lesson');
+      url.searchParams.delete('slug');
+      lastSyncedQueryRef.current = url.searchParams.toString();
+      router.replace(`${url.pathname}${url.search}`, { scroll: false });
+      document.title = `${chMeta.badge}: ${chMeta.shortTitle} — Đại Bách Khoa TOEIC 990 | LingoPro`;
+    }
+  };
+
+  // Handle compact classroom lesson selection & switch to classroom mode
   const handleSelectLesson = (lessonId: string) => {
     setActiveLessonId(lessonId);
     setViewMode('classroom');
     setIsMobileDrawerOpen(false);
 
-    // Smooth scroll to top of lesson content
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     const lesson = getLessonById(lessonId);
-    if (lesson) {
-      // Update URL cleanly via Next router so searchParams stay in sync with state
+    if (lesson && typeof window !== 'undefined') {
       const url = new URL(window.location.href);
+      url.searchParams.set('view', 'classroom');
       url.searchParams.set('lesson', lesson.id);
       url.searchParams.delete('slug');
-      url.searchParams.delete('view');
+      url.searchParams.delete('ch');
       lastSyncedQueryRef.current = url.searchParams.toString();
       router.replace(`${url.pathname}${url.search}`, { scroll: false });
-
-      // Update dynamic document title
       document.title = `${lesson.title} — Cẩm Nang Lý Thuyết & Chiến Thuật TOEIC | LingoPro`;
     }
   };
 
-  // Toggle view mode
+  // Toggle view mode across 4 integrated learning modes
   const handleSwitchViewMode = (mode: ViewMode) => {
     setViewMode(mode);
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       const url = new URL(window.location.href);
-      if (mode === 'syllabus') {
+      url.searchParams.delete('slug');
+
+      if (mode === 'encyclopedia') {
+        url.searchParams.set('view', 'encyclopedia');
+        url.searchParams.set('ch', activeChapterId);
+        url.searchParams.delete('lesson');
+      } else if (mode === 'word-family') {
+        url.searchParams.set('view', 'word-family');
+        url.searchParams.delete('lesson');
+        url.searchParams.delete('ch');
+      } else if (mode === 'syllabus') {
         url.searchParams.set('view', 'syllabus');
-        document.title = `Giáo Trình & Tiến Độ TOEIC — Khóa Học Toàn Diện | LingoPro`;
+        url.searchParams.delete('ch');
       } else {
-        url.searchParams.delete('view');
+        url.searchParams.set('view', 'classroom');
+        url.searchParams.delete('ch');
         if (currentLesson) {
           url.searchParams.set('lesson', currentLesson.id);
-          document.title = `${currentLesson.title} — Cẩm Nang Lý Thuyết & Chiến Thuật TOEIC | LingoPro`;
         }
       }
+
       lastSyncedQueryRef.current = url.searchParams.toString();
       router.replace(`${url.pathname}${url.search}`, { scroll: false });
     }
   };
 
-  // Handle checkpoint completion (auto-mark lesson complete if all done)
-  const handleCheckpointComplete = (checkpointId: string) => {
+  // Handle checkpoint completion (auto-mark compact lesson complete if all done)
+  const handleCheckpointComplete = () => {
     if (!currentLesson) return;
     try {
       const quizStorage = localStorage.getItem(`lingo_toeic_theory_quiz_${currentLesson.id}`);
@@ -196,12 +263,14 @@ function ToeicLearnContent() {
           answers !== null &&
           Object.keys(answers).length >= currentLesson.checkpoints.length
         ) {
-          // All checkpoints answered, mark lesson completed
-          setCompletedLessonIds(prev => {
+          setCompletedLessonIds((prev) => {
             const next = new Set(prev);
             next.add(currentLesson.id);
             try {
-              localStorage.setItem('lingo_toeic_completed_lessons', JSON.stringify(Array.from(next)));
+              localStorage.setItem(
+                'lingo_toeic_completed_lessons',
+                JSON.stringify(Array.from(next))
+              );
             } catch {
               // Ignore write error
             }
@@ -214,10 +283,9 @@ function ToeicLearnContent() {
     }
   };
 
-  // Toggle mark lesson as complete manually
   const handleToggleCompleteLesson = () => {
     if (!currentLesson) return;
-    setCompletedLessonIds(prev => {
+    setCompletedLessonIds((prev) => {
       const next = new Set(prev);
       if (next.has(currentLesson.id)) {
         next.delete(currentLesson.id);
@@ -233,14 +301,19 @@ function ToeicLearnContent() {
     });
   };
 
-  // Update dynamic document title on mount & lesson change
+  // Update dynamic document title on mount & mode change
   useEffect(() => {
-    if (viewMode === 'syllabus') {
+    if (viewMode === 'encyclopedia') {
+      const chMeta = getEncyclopediaChapterMeta(activeChapterId) || ENCYCLOPEDIA_CHAPTERS_META[0];
+      document.title = `${chMeta.badge}: ${chMeta.shortTitle} — Đại Bách Khoa TOEIC 990 | LingoPro`;
+    } else if (viewMode === 'word-family') {
+      document.title = `Phòng Học Họ Từ & Từ Vựng C1 (1.134 Thẻ SRS) — TOEIC 990 | LingoPro`;
+    } else if (viewMode === 'syllabus') {
       document.title = `Giáo Trình & Tiến Độ TOEIC — Khóa Học Toàn Diện | LingoPro`;
     } else if (currentLesson) {
       document.title = `${currentLesson.title} — Cẩm Nang Lý Thuyết & Chiến Thuật TOEIC | LingoPro`;
     }
-  }, [currentLesson, viewMode]);
+  }, [activeChapterId, currentLesson, viewMode]);
 
   if (!currentLesson) {
     return (
@@ -252,32 +325,48 @@ function ToeicLearnContent() {
 
   const isCurrentLessonCompleted = isHydrated && completedLessonIds.has(currentLesson.id);
   const completedCount = completedLessonIds.size;
-  const isCourseMastered = completedCount >= stats.totalLessons;
+  const encCompletedCount = encProgress.completedChapters.length;
+  const isCourseMastered =
+    completedCount >= stats.totalLessons || encCompletedCount >= ENCYCLOPEDIA_CHAPTERS_META.length;
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans flex flex-col justify-between">
       {/* ── 1. HIGH-AUTHORITY TECHNICAL HEADER ── */}
       <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 z-30 shadow-2xs">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
             {/* Breadcrumb & Subsystem Title */}
             <div>
               <div className="flex items-center gap-2 font-mono text-xs text-slate-500 dark:text-slate-400">
-                <Link href="/student" className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                <Link
+                  href="/student"
+                  className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                >
                   LingoPro
                 </Link>
                 <span>/</span>
-                <Link href="/toeic" className="hover:text-slate-900 dark:hover:text-white transition-colors">
+                <Link
+                  href="/toeic"
+                  className="hover:text-slate-900 dark:hover:text-white transition-colors"
+                >
                   Khảo Thí TOEIC
                 </Link>
                 <span>/</span>
                 <button
                   type="button"
-                  onClick={() => handleSwitchViewMode('syllabus')}
+                  onClick={() => handleSwitchViewMode('encyclopedia')}
                   className="text-slate-800 dark:text-slate-200 font-semibold hover:underline cursor-pointer"
                 >
-                  Lý Thuyết & Chiến Thuật
+                  Đại Bách Khoa &amp; Họ Từ 990
                 </button>
+                {viewMode === 'encyclopedia' && (
+                  <>
+                    <span>/</span>
+                    <span className="font-mono text-amber-600 dark:text-amber-400 font-bold uppercase">
+                      {activeChapterId}
+                    </span>
+                  </>
+                )}
                 {viewMode === 'classroom' && (
                   <>
                     <span>/</span>
@@ -288,47 +377,75 @@ function ToeicLearnContent() {
                 )}
               </div>
 
-              <div className="flex items-center gap-3 mt-1">
+              <div className="flex flex-wrap items-center gap-2.5 mt-1">
                 <h1 className="text-base sm:text-lg font-black tracking-tight uppercase text-slate-900 dark:text-white flex items-center gap-2">
-                  <BookOpen className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400" />
-                  <span>Chuyên Khóa Lý Thuyết & Chiến Thuật TOEIC</span>
+                  <BookOpen className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <span>Đại Bách Khoa Lý Thuyết, Họ Từ &amp; Chiến Thuật TOEIC 990</span>
                 </h1>
-                <span className="hidden sm:inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded-xs bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
-                  [{completedCount}/{stats.totalLessons} Bài Hoàn Thành]
+                <span className="hidden sm:inline-block font-mono text-[10px] font-bold tabular-nums px-2 py-0.5 rounded-xs bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+                  [{encCompletedCount}/35 Chương ·{' '}
+                  {Object.keys(encProgress.vocabSrs).length}/{ENCYCLOPEDIA_TOTAL_VOCAB_CARDS} Thẻ]
                 </span>
               </div>
             </div>
 
-            {/* Top View Mode Switcher & Quick Actions */}
-            <div className="flex flex-wrap items-center gap-2.5">
-              {/* Classroom vs Syllabus Toggle */}
-              <div className="inline-flex rounded-xs border border-slate-300 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800 font-mono text-xs">
+            {/* Top View Mode Switcher (4 Modes) & Quick Actions */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex flex-wrap rounded-xs border border-slate-300 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-800 font-mono text-xs gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchViewMode('encyclopedia')}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xs transition cursor-pointer font-bold ${
+                    viewMode === 'encyclopedia'
+                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                  title="Đọc trọn bộ Đại Bách Khoa 8 Tập · 35 Chương (138.095 từ)"
+                >
+                  <Library className="h-3.5 w-3.5 shrink-0" />
+                  <span>Đại Bách Khoa (35)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSwitchViewMode('word-family')}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xs transition cursor-pointer font-bold ${
+                    viewMode === 'word-family'
+                      ? 'bg-amber-500 text-slate-950 shadow-2xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                  title="Phòng học 1.134 thẻ Họ Từ A–Z, Flashcard phát âm US/UK, Tự sinh Quiz & Xuất Anki"
+                >
+                  <Layers className="h-3.5 w-3.5 shrink-0" />
+                  <span>Họ Từ &amp; SRS (1.134)</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => handleSwitchViewMode('classroom')}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-xs transition cursor-pointer font-bold ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xs transition cursor-pointer font-bold ${
                     viewMode === 'classroom'
                       ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
-                  title="Chế độ lớp học chuyên sâu từng bài"
+                  title="Chế độ lớp học tóm tắt 32 bài nhanh"
                 >
-                  <MonitorPlay className="h-3.5 w-3.5" />
-                  <span>Lớp Học</span>
+                  <MonitorPlay className="h-3.5 w-3.5 shrink-0" />
+                  <span>Tóm Tắt (32)</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleSwitchViewMode('syllabus')}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-xs transition cursor-pointer font-bold ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xs transition cursor-pointer font-bold ${
                     viewMode === 'syllabus'
                       ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
-                  title="Chế độ xem tổng quan giáo trình theo tuần"
+                  title="Chế độ xem tổng quan lộ trình tuần"
                 >
-                  <ListOrdered className="h-3.5 w-3.5" />
-                  <span>Giáo Trình</span>
+                  <ListOrdered className="h-3.5 w-3.5 shrink-0" />
+                  <span>Lộ Trình</span>
                 </button>
               </div>
 
@@ -336,7 +453,7 @@ function ToeicLearnContent() {
               <button
                 type="button"
                 onClick={() => setIsCertModalOpen(true)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-xs border font-mono text-xs font-semibold transition cursor-pointer ${
+                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xs border font-mono text-xs font-semibold transition cursor-pointer ${
                   isCourseMastered
                     ? 'border-amber-400 bg-amber-500 text-slate-950 font-bold hover:bg-amber-400'
                     : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
@@ -347,12 +464,12 @@ function ToeicLearnContent() {
                 <span className="hidden sm:inline">Chứng Chỉ</span>
               </button>
 
-              {/* In Classroom mode: Mark complete button */}
+              {/* In Compact Classroom mode: Mark complete button */}
               {viewMode === 'classroom' && (
                 <button
                   type="button"
                   onClick={handleToggleCompleteLesson}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xs border text-xs font-mono font-semibold transition-all cursor-pointer select-none ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xs border text-xs font-mono font-semibold transition-all cursor-pointer select-none ${
                     isCurrentLessonCompleted
                       ? 'border-emerald-400 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
                       : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-slate-600'
@@ -394,9 +511,9 @@ function ToeicLearnContent() {
                 className="flex-1 py-1.5 px-2 rounded-xs font-semibold flex items-center justify-center gap-1.5 transition bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-bold whitespace-nowrap"
               >
                 <BookOpen className="h-3.5 w-3.5 shrink-0 text-amber-400 dark:text-amber-600" />
-                <span className="font-bold">2. Giáo Trình &amp; SLA</span>
-                <span className="text-[10px] font-mono px-1 py-0.2 rounded-xs bg-white/20 dark:bg-slate-900/20 text-white dark:text-slate-900 font-bold shrink-0">
-                  [{stats.totalLessons}]
+                <span className="font-bold">2. Đại Bách Khoa &amp; Họ Từ</span>
+                <span className="text-[10px] font-mono px-1 py-0.2 rounded-xs bg-white/20 dark:bg-slate-900/20 text-white dark:text-slate-900 font-bold shrink-0 tabular-nums">
+                  [35 Ch · 1.134]
                 </span>
               </Link>
 
@@ -420,10 +537,29 @@ function ToeicLearnContent() {
         </div>
       </header>
 
-      {/* ── 2. MAIN BODY: CLASSROOM VS SYLLABUS VIEW ── */}
+      {/* ── 2. MAIN BODY: 4 INTEGRATED LEARNING WORKSPACES ── */}
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 flex-1 w-full">
-        {viewMode === 'syllabus' ? (
-          /* ── SYLLABUS DASHBOARD VIEW ── */
+        {viewMode === 'encyclopedia' ? (
+          <ToeicEncyclopediaReader
+            activeChapterId={activeChapterId}
+            onSelectChapter={handleSelectEncyclopediaChapter}
+            onOpenWordFamilyStudio={() => handleSwitchViewMode('word-family')}
+            progress={encProgress}
+            syncBadge={encSyncBadge}
+            onToggleChapterCompleted={toggleChapterCompleted}
+            onRecordQuestionPick={recordQuestionPick}
+            onResetChapterAnswers={resetChapterAnswers}
+          />
+        ) : viewMode === 'word-family' ? (
+          <ToeicWordFamilyStudio
+            progress={encProgress}
+            syncBadge={encSyncBadge}
+            onSetCardSrs={setVocabCardSrs}
+            onBatchMarkReview={batchMarkVocabReview}
+            onToggleStar={toggleVocabStar}
+            onOpenChapter={handleSelectEncyclopediaChapter}
+          />
+        ) : viewMode === 'syllabus' ? (
           <ToeicCourseSyllabus
             modules={modules}
             completedLessonIds={completedLessonIds}
@@ -432,9 +568,7 @@ function ToeicLearnContent() {
             onOpenCertificate={() => setIsCertModalOpen(true)}
           />
         ) : (
-          /* ── 2-COLUMN CLASSROOM LESSON WORKSPACE ── */
           <div className="flex items-start gap-8">
-            {/* Left Column: Persistent Desktop Navigator */}
             <aside className="hidden lg:block w-80 shrink-0 sticky top-28 max-h-[calc(100vh-8.5rem)]">
               <ToeicCurriculumNavigator
                 modules={modules}
@@ -445,7 +579,6 @@ function ToeicLearnContent() {
               />
             </aside>
 
-            {/* Right Column: Interactive Lesson Workspace (5 Tabs) */}
             <div className="flex-1 min-w-0">
               <ToeicLessonViewer
                 lesson={currentLesson}
@@ -459,11 +592,10 @@ function ToeicLearnContent() {
         )}
       </main>
 
-      {/* ── 3. MOBILE STICKY BOTTOM CONTROL BAR (In Classroom Mode) ── */}
+      {/* ── 3. MOBILE STICKY BOTTOM CONTROL BAR (In Compact Classroom Mode) ── */}
       {viewMode === 'classroom' && (
         <div className="lg:hidden sticky bottom-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs p-2.5 shadow-lg">
           <div className="flex items-center justify-between gap-2 max-w-md mx-auto">
-            {/* Drawer Toggle */}
             <button
               type="button"
               onClick={() => setIsMobileDrawerOpen(true)}
@@ -473,7 +605,6 @@ function ToeicLearnContent() {
               <span>Mục Lục ({stats.totalLessons})</span>
             </button>
 
-            {/* Instant Practice CTA */}
             <Link
               href={buildTopicTargetedPracticeUrl(
                 currentLesson.bridgeToPractice?.practiceUrl ||
@@ -488,13 +619,15 @@ function ToeicLearnContent() {
               className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xs bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-mono text-xs font-bold hover:bg-slate-800 dark:hover:bg-slate-100 transition shadow-xs"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
-              <span className="truncate">{currentLesson.bridgeToPractice?.ctaText || `Luyện Part ${currentLesson.targetPart}`}</span>
+              <span className="truncate">
+                {currentLesson.bridgeToPractice?.ctaText || `Luyện Part ${currentLesson.targetPart}`}
+              </span>
             </Link>
           </div>
         </div>
       )}
 
-      {/* ── 4. MOBILE DRAWER OVERLAY ── */}
+      {/* ── 4. MOBILE DRAWER OVERLAY (In Compact Classroom Mode) ── */}
       {viewMode === 'classroom' && (
         <ToeicCurriculumNavigator
           modules={modules}
@@ -510,7 +643,7 @@ function ToeicLearnContent() {
       <ToeicCertificateModal
         isOpen={isCertModalOpen}
         onClose={() => setIsCertModalOpen(false)}
-        totalLessonsCompleted={completedCount}
+        totalLessonsCompleted={Math.max(completedCount, encCompletedCount)}
         totalCheckpointsPassed={stats.totalCheckpoints}
       />
     </div>
@@ -525,10 +658,10 @@ function ToeicLearnLoadingSkeleton() {
           <BookOpen className="h-8 w-8 text-amber-600 animate-pulse" />
         </div>
         <div className="font-mono text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-          Đang tải giáo trình lý thuyết TOEIC...
+          Đang tải Đại Bách Khoa &amp; Họ Từ TOEIC 990...
         </div>
         <div className="text-xs text-slate-500">
-          Khởi tạo hệ thống bài học và bộ câu hỏi checkpoint
+          Khởi tạo 35 chương lý thuyết, 1.134 thẻ SRS và bộ câu hỏi thực hành
         </div>
       </div>
     </div>

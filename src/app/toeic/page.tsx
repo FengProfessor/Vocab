@@ -794,18 +794,27 @@ function ToeicCatalogContent({
                 Hệ Thống Chẩn Đoán, Giáo Trình SLA &amp; Khảo Thí TOEIC Quốc Tế
               </h1>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Chu trình khép kín 450 → 990: Chẩn đoán 3-Try · 32 Chương Lý thuyết · 26 Chuyên đề × 13 Lĩnh vực ETS · Phòng Thi Chuẩn 200 Câu.
+                Chu trình khép kín 450 → 990: Đại Bách Khoa 8 Tập · 35 Chương (138.095 từ) · 1.134 Thẻ Họ Từ SRS · 26 Chuyên đề × 13 Lĩnh vực ETS · Phòng Thi 200 Câu.
               </p>
             </div>
 
-            <Link
-              href="/toeic/learn"
-              className="inline-flex items-center gap-1.5 rounded-sm border border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-3 py-1.5 font-mono text-xs font-bold text-amber-900 dark:text-amber-300 hover:bg-amber-100 shrink-0 self-start lg:self-center"
-            >
-              <BookOpen className="h-3.5 w-3.5 shrink-0" />
-              <span>Giáo Trình 32 Chương &amp; 184 Flashcards</span>
-              <ArrowRight className="h-3 w-3 shrink-0" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-center">
+              <Link
+                href="/toeic/learn?view=encyclopedia"
+                className="inline-flex items-center gap-1.5 rounded-sm bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 px-3 py-1.5 min-h-[36px] font-mono text-xs font-bold text-white dark:text-slate-950 transition"
+              >
+                <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                <span>Đại Bách Khoa 35 Chương</span>
+                <ArrowRight className="h-3 w-3 shrink-0" />
+              </Link>
+              <Link
+                href="/toeic/learn?view=word-family"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-3 py-1.5 min-h-[36px] font-mono text-xs font-bold text-amber-900 dark:text-amber-300 hover:bg-amber-100 transition"
+              >
+                <Layers className="h-3.5 w-3.5 shrink-0" />
+                <span>Họ Từ &amp; SRS (1.134)</span>
+              </Link>
+            </div>
           </div>
 
           <div className="sm:hidden mt-4 flex items-center justify-between rounded-sm border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 px-3 py-1.5 text-[11px] font-mono divide-x divide-slate-200 dark:divide-slate-800">
@@ -870,7 +879,7 @@ function ToeicCatalogContent({
                 className="flex-1 py-1.5 sm:py-2 px-2.5 rounded-xs font-mono text-xs font-semibold flex items-center justify-center gap-1.5 transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               >
                 <BookOpen className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
-                <span>2. Giáo Trình &amp; SLA (32)</span>
+                <span>2. Đại Bách Khoa &amp; Họ Từ (35)</span>
               </Link>
 
               <button

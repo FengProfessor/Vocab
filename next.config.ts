@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
       './node_modules/google-auth-library/node_modules/gaxios/**/*',
       './node_modules/gcp-metadata/node_modules/gaxios/**/*',
     ],
-    '/api/toeic/**': ['./src/data/toeic/datasets/**/*'],
+    '/api/toeic/**': ['./src/data/toeic/datasets/**/*', './src/data/toeic/encyclopedia/**/*'],
     '/api/vstep/**': ['./src/data/vstep/*.json', './src/data/vstep/!(discovery)/**/*.json'],
     '/api/grammar': ['./scripts/grammar-gen/out/*.json'],
     '/api/grammar/**': ['./scripts/grammar-gen/out/*.json'],
