@@ -1,7 +1,24 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Grid,
+  Mic,
+  PenTool,
+  Play,
+  Square,
+  Timer,
+  Volume2,
+} from 'lucide-react';
+import {
+  playToeicSentenceAudio,
+  stopToeicAudio,
+} from '@/lib/use-toeic-encyclopedia';
 
 const STUDIO_CURRICULUM = {
   "daily30": [
@@ -471,7 +488,8 @@ const STUDIO_CURRICULUM = {
           "laptop"
         ],
         "trapHint": "Tuyệt đối KHÔNG tách thành 2 câu ('A man is sitting. He uses a laptop.' -> bị khóa trần 1/3 điểm) và không bỏ quên mạo từ a/the.",
-        "model": "A man in a business suit is typing on a laptop at the corner desk."
+        "model": "A man in a business suit is typing on a laptop at the corner desk.",
+        "imageUrl": "/toeic/encyclopedia/photos/wrt-w1.webp"
       },
       {
         "id": "w2",
@@ -486,7 +504,8 @@ const STUDIO_CURRICULUM = {
           "while"
         ],
         "trapHint": "Liên từ phụ thuộc 'while' phải nối mệnh đề hoặc cụm phân từ V-ing trong CÙNG 1 câu duy nhất, tránh lỗi comma splice.",
-        "model": "The consultant is smiling warmly while talking to a client across the counter."
+        "model": "The consultant is smiling warmly while talking to a client across the counter.",
+        "imageUrl": "/toeic/encyclopedia/photos/wrt-w2.webp"
       },
       {
         "id": "w3",
@@ -501,7 +520,8 @@ const STUDIO_CURRICULUM = {
           "beneath"
         ],
         "trapHint": "'beneath' là giới từ chỉ vị trí cần danh từ có hạn định từ theo sau (beneath the wooden table); danh từ đếm được 'box' phải có mạo từ hoặc chia số nhiều 'boxes'.",
-        "model": "Several cardboard boxes are stacked neatly beneath the long wooden table."
+        "model": "Several cardboard boxes are stacked neatly beneath the long wooden table.",
+        "imageUrl": "/toeic/encyclopedia/photos/wrt-w3.webp"
       },
       {
         "id": "w4",
@@ -516,7 +536,8 @@ const STUDIO_CURRICULUM = {
           "but"
         ],
         "trapHint": "'but' là liên từ đẳng lập nối 2 mệnh đề độc lập có dấu phẩy phía trước (S1 + V1, but S2 + V2).",
-        "model": "Commuters are waiting patiently at the shelter, but the shuttle bus has not arrived yet."
+        "model": "Commuters are waiting patiently at the shelter, but the shuttle bus has not arrived yet.",
+        "imageUrl": "/toeic/encyclopedia/photos/wrt-w4.webp"
       },
       {
         "id": "w5",
@@ -531,7 +552,8 @@ const STUDIO_CURRICULUM = {
           "carefully"
         ],
         "trapHint": "Chủ ngữ số ít phải chia động từ tương ứng (is reviewing / reviews) và trạng từ 'carefully' bổ nghĩa cho ngoại động từ 'review'.",
-        "model": "The senior accountant is reviewing the printed financial statement carefully at her desk."
+        "model": "The senior accountant is reviewing the printed financial statement carefully at her desk.",
+        "imageUrl": "/toeic/encyclopedia/photos/wrt-w5.webp"
       },
       {
         "id": "w6",
@@ -546,7 +568,8 @@ const STUDIO_CURRICULUM = {
           "corridor"
         ],
         "trapHint": "Nếu mở đầu bằng phân từ 'Carrying a thick folder,...', chủ ngữ ngay sau dấu phẩy bắt buộc phải là NGƯỜI cầm hồ sơ (tránh lỗi dangling participle).",
-        "model": "Carrying a thick binder of contracts, the administrative assistant is walking down the corridor."
+        "model": "Carrying a thick binder of contracts, the administrative assistant is walking down the corridor.",
+        "imageUrl": "/toeic/encyclopedia/photos/ch40-q6.webp"
       }
     ],
     "q6_7": [
@@ -698,9 +721,124 @@ const STUDIO_CURRICULUM = {
       "bad": "\\bapproach\\s+to\\s+(?:the\\s+client|the\\s+manager|us|you)\\b",
       "fix": "động từ approach + tân ngữ trực tiếp (bỏ 'to')"
     }
+  ],
+  "pictureSpeakingTasks": [
+    {
+      "id": "p1",
+      "title": "Đề 1 · Họp Chiến Lược & Biểu Đồ Tăng Trưởng",
+      "imageUrl": "/toeic/encyclopedia/photos/ch15-q3.webp",
+      "zones": [
+        {
+          "zone": "1. Toàn cảnh (3s)",
+          "cue": "This picture was taken in a modern corporate boardroom during a strategy presentation."
+        },
+        {
+          "zone": "2. Tiêu điểm giữa (9s)",
+          "cue": "At the center, a presenter in a blazer is standing beside a wall screen and pointing at a rising bar chart."
+        },
+        {
+          "zone": "3. Góc trái / Tiền cảnh (6s)",
+          "cue": "In the foreground, several colleagues are seated around a conference table with open laptops and notebooks."
+        },
+        {
+          "zone": "4. Góc phải / Hậu cảnh (7s)",
+          "cue": "Behind them, natural daylight is streaming through large glass windows overlooking the city."
+        },
+        {
+          "zone": "5. Chốt không khí (5s)",
+          "cue": "Overall, everyone appears deeply focused on reviewing the quarterly performance results."
+        }
+      ],
+      "model": "This picture was taken in a modern corporate boardroom during a strategy briefing. In the center, a presenter in business attire is standing beside a projection screen and pointing at an upward bar chart. Around the conference table in the foreground, her colleagues are listening attentively with laptops and printed handouts open in front of them. In the background, bright daylight shines through floor-to-ceiling windows. Overall, the team looks highly engaged in evaluating positive quarterly growth."
+    },
+    {
+      "id": "p2",
+      "title": "Đề 2 · Quầy Nông Sản Siêu Thị (2 Khách Hàng)",
+      "imageUrl": "/toeic/encyclopedia/photos/spk-supermarket.webp",
+      "zones": [
+        {
+          "zone": "1. Toàn cảnh (3s)",
+          "cue": "This photograph shows the fresh produce section inside a well-lit supermarket."
+        },
+        {
+          "zone": "2. Tiêu điểm giữa (9s)",
+          "cue": "In the middle of the frame, two shoppers are standing side by side inspecting fresh fruit on wooden display racks."
+        },
+        {
+          "zone": "3. Góc trái / Tiền cảnh (6s)",
+          "cue": "On the left, one customer is holding a shopping basket while reaching for ripe apples."
+        },
+        {
+          "zone": "4. Góc phải / Hậu cảnh (7s)",
+          "cue": "Along the right aisle, neatly stacked crates of oranges and leafy vegetables are arranged under clear price signs."
+        },
+        {
+          "zone": "5. Chốt không khí (5s)",
+          "cue": "Overall, it seems to be a calm and pleasant grocery shopping moment."
+        }
+      ],
+      "model": "This photograph captures the fresh produce aisle of a bright, tidy supermarket. In the center, a man and a woman are standing next to tiered wooden shelves and examining fresh fruit together. One of the shoppers is holding a basket while selecting apples from the display, while crates of oranges and green vegetables are neatly arranged further down the aisle. Overall, the store looks well stocked and offers a relaxed shopping atmosphere."
+    },
+    {
+      "id": "p3",
+      "title": "Đề 3 · Tư Vấn Khách Hàng Tại Quầy Giao Dịch",
+      "imageUrl": "/toeic/encyclopedia/photos/wrt-w2.webp",
+      "zones": [
+        {
+          "zone": "1. Toàn cảnh (3s)",
+          "cue": "This scene takes place at a customer consultation counter in a contemporary office."
+        },
+        {
+          "zone": "2. Tiêu điểm giữa (9s)",
+          "cue": "Across the counter, a female specialist is smiling warmly while explaining data on a tablet screen to a client."
+        },
+        {
+          "zone": "3. Góc trái / Tiền cảnh (6s)",
+          "cue": "On the desk surface, a digital tablet and service brochures are positioned within easy view of both people."
+        },
+        {
+          "zone": "4. Góc phải / Hậu cảnh (7s)",
+          "cue": "In the background, clean interior lighting and indoor plants create a welcoming reception area."
+        },
+        {
+          "zone": "5. Chốt không khí (5s)",
+          "cue": "Overall, the interaction looks professional, courteous, and productive."
+        }
+      ],
+      "model": "This picture was taken at a customer service desk inside a modern office lobby. In the center of the scene, a female consultant is smiling warmly and pointing at a chart on a tablet while speaking with a client across the counter. The client is leaning forward slightly to follow her explanation. Behind them, soft lighting and tidy shelving give the reception space a polished appearance. Overall, it appears to be a helpful one-on-one consultation."
+    },
+    {
+      "id": "p4",
+      "title": "Đề 4 · Bến Du Thuyền Bình Minh (Tranh Tĩnh Không Người)",
+      "imageUrl": "/toeic/encyclopedia/photos/ch15-q4.webp",
+      "zones": [
+        {
+          "zone": "1. Toàn cảnh (3s)",
+          "cue": "This outdoor photograph depicts a quiet harbor marina early in the morning with nobody in sight."
+        },
+        {
+          "zone": "2. Tiêu điểm giữa (9s)",
+          "cue": "In the center, several white sailboats and yachts are moored neatly in a row along a wooden pier."
+        },
+        {
+          "zone": "3. Góc trái / Tiền cảnh (6s)",
+          "cue": "In the foreground, calm water reflects the hulls and tall masts of the docked vessels."
+        },
+        {
+          "zone": "4. Góc phải / Hậu cảnh (7s)",
+          "cue": "Along the distant shoreline in the background, low coastal buildings sit beneath a clear morning sky."
+        },
+        {
+          "zone": "5. Chốt không khí (5s)",
+          "cue": "Overall, the harbor looks peaceful and well organized before daily activity begins."
+        }
+      ],
+      "model": "This outdoor photograph shows a tranquil marina along the coast with no people present. Extending across the center, several white boats are tied securely next to a long wooden dock. In the foreground, the calm surface of the water clearly reflects the masts and ropes, while coastal buildings and a gentle horizon can be seen in the distance. Overall, the scene conveys a peaceful morning atmosphere before any passengers arrive."
+    }
   ]
 } as const;
 
+type StudioModeKey = 'speaking' | 'picture_q3_4' | 'writing';
 type WritingTabKey = 'q1_5' | 'q6_7' | 'q8';
 
 interface AuditCheck {
@@ -715,11 +853,47 @@ interface WritingAuditResult {
   traps: string[];
 }
 
-interface Props {
+interface Q8FourBoxParts {
+  intro: string;
+  body1: string;
+  body2: string;
+  conclusion: string;
+}
+
+interface BrowserSpeechRecognitionInstance {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+export interface ToeicDailySpeakingWritingStudioProps {
   completedDays?: number[];
   onToggleDay?: (day: number) => void;
   onJumpToChapter?: (chapterId: string) => void;
 }
+
+const Q8_STARTER_CHIPS: Record<keyof Q8FourBoxParts, readonly string[]> = {
+  intro: [
+    "In today's rapidly evolving corporate landscape, organizations frequently debate whether ",
+    'I firmly believe that this approach delivers superior long-term value for two primary reasons.',
+  ],
+  body1: [
+    'First and foremost, implementing this policy significantly enhances operational efficiency. ',
+    'For instance, during a recent cross-functional rollout at my company last quarter, ',
+  ],
+  body2: [
+    'Admittedly, some critics contend that the initial transition may require extra coordination. ',
+    'Nevertheless, the sustained gains in employee retention and client satisfaction far outweigh these short-term adjustments.',
+  ],
+  conclusion: [
+    'In light of these operational and financial advantages, I am convinced that ',
+    'Ultimately, companies that adopt this strategy position themselves for durable growth.',
+  ],
+};
 
 function formatClock(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
@@ -728,14 +902,28 @@ function formatClock(sec: number): string {
   return `${m < 10 ? '0' + m : m}:${r < 10 ? '0' + r : r}`;
 }
 
+function countWordsPlain(s: string): number {
+  const t = s.trim();
+  return t ? t.split(/\s+/).filter(Boolean).length : 0;
+}
+
+function buildFadedFrameHint(fullFrame: string, roundSec: 60 | 45 | 30): string {
+  if (roundSec === 60) return fullFrame;
+  const words = fullFrame.trim().split(/\s+/);
+  if (roundSec === 45) {
+    return `${words.slice(0, 4).join(' ')} ... [Tự nối ý chính không đọc nguyên câu]`;
+  }
+  return '[Vòng 30s Phản xạ thi thật — Tự mở lời trong 1,5 giây không nhìn khung chữ]';
+}
+
 export function ToeicDailySpeakingWritingStudio({
   completedDays = [],
   onToggleDay,
   onJumpToChapter,
-}: Props) {
-  const [studioMode, setStudioMode] = useState<'speaking' | 'writing'>('speaking');
+}: ToeicDailySpeakingWritingStudioProps) {
+  const [studioMode, setStudioMode] = useState<StudioModeKey>('speaking');
 
-  // 30-Day Daily Speaking state
+  // 30-Day Daily Speaking + Q3-Q4 Picture Speaking shared WebAudio telemetry
   const [activeDay, setActiveDay] = useState<number>(1);
   const [streakSaver, setStreakSaver] = useState<boolean>(false);
   const [roundSec, setRoundSec] = useState<60 | 45 | 30>(60);
@@ -745,33 +933,52 @@ export function ToeicDailySpeakingWritingStudio({
   const [activeSpeechMs, setActiveSpeechMs] = useState<number>(0);
   const [hesitations, setHesitations] = useState<number>(0);
   const [launchLatencyMs, setLaunchLatencyMs] = useState<number | null>(null);
-  const [selfWords, setSelfWords] = useState<number>(65);
+  const [autoSyllables, setAutoSyllables] = useState<number>(0);
+  const [recognizedWords, setRecognizedWords] = useState<number>(0);
+  const [peekFrame30s, setPeekFrame30s] = useState<boolean>(false);
   const [audioUrl, setAudioUrl] = useState<string>('');
   const [flashCountdown, setFlashCountdown] = useState<number>(0);
   const [statusMsg, setStatusMsg] = useState<string>(
-    'Chu trình 11 phút/ngày: Nghe mẫu Shadowing -> Bật 3 cụm C1 trong 5 giây -> Thu âm nén 60s -> 45s -> 30s.'
+    'Chu trình 11 phút/ngày: Nghe mẫu Neural TTS -> Bật 3 cụm C1 trong 5 giây -> Thu âm nén 60s -> 45s -> 30s tự động đo WPM.'
   );
 
-  // Writing state
+  // Tab 2: Speaking Q3-Q4 30s Real Photo Arena state
+  const [picIdx, setPicIdx] = useState<number>(0);
+  const [show5ZoneGrid, setShow5ZoneGrid] = useState<boolean>(true);
+  const [showPicModel, setShowPicModel] = useState<boolean>(false);
+  const [picPrepRem, setPicPrepRem] = useState<number>(0);
+
+  // Tab 3: Writing state (with Q1-Q5 real photos & Q8 4-box builder)
   const [wrtTab, setWrtTab] = useState<WritingTabKey>('q1_5');
   const [wrtIdx, setWrtIdx] = useState<number>(0);
   const [wrtDrafts, setWrtDrafts] = useState<Record<string, string>>({});
   const [wrtRemSec, setWrtRemSec] = useState<number>(96);
   const [wrtRunning, setWrtRunning] = useState<boolean>(false);
   const [showModel, setShowModel] = useState<boolean>(false);
+  const [showQ15Hint, setShowQ15Hint] = useState<boolean>(false);
+  const [q8GuidedMode, setQ8GuidedMode] = useState<boolean>(true);
+  const [q8BoxesByTask, setQ8BoxesByTask] = useState<Record<string, Q8FourBoxParts>>({});
   const [lastAudit, setLastAudit] = useState<WritingAuditResult | null>(null);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const speechRecRef = useRef<BrowserSpeechRecognitionInstance | null>(null);
   const rafRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const prepTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const wrtTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const ttsAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const currentMission = useMemo(
     () => STUDIO_CURRICULUM.daily30.find((d) => d.day === activeDay) ?? STUDIO_CURRICULUM.daily30[0],
     [activeDay]
+  );
+
+  const currentPicTask = useMemo(
+    () =>
+      STUDIO_CURRICULUM.pictureSpeakingTasks[picIdx] ??
+      STUDIO_CURRICULUM.pictureSpeakingTasks[0],
+    [picIdx]
   );
 
   const stopRecordingSession = useCallback((finalize: boolean) => {
@@ -779,9 +986,21 @@ export function ToeicDailySpeakingWritingStudio({
       clearInterval(timerRef.current);
       timerRef.current = null;
     }
+    if (prepTimerRef.current) {
+      clearInterval(prepTimerRef.current);
+      prepTimerRef.current = null;
+    }
     if (rafRef.current) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
+    }
+    if (speechRecRef.current) {
+      try {
+        speechRecRef.current.stop();
+      } catch {
+        /* ignore */
+      }
+      speechRecRef.current = null;
     }
     if (recorderRef.current && recorderRef.current.state !== 'inactive') {
       try {
@@ -801,154 +1020,250 @@ export function ToeicDailySpeakingWritingStudio({
     setRecording(false);
     setRmsPct(0);
     if (finalize) {
-      setStatusMsg('Đã hoàn tất lượt ghi âm. Nghe lại bản thu đối chiếu với giọng mẫu TTS bên dưới.');
+      setStatusMsg('Đã hoàn tất lượt ghi âm. Tốc độ WPM đã được tính tự động từ chuỗi đỉnh âm tiết giọng nói của bạn!');
     }
   }, []);
 
   useEffect(() => {
     return () => {
       stopRecordingSession(false);
+      stopToeicAudio();
       if (wrtTimerRef.current) clearInterval(wrtTimerRef.current);
     };
   }, [stopRecordingSession]);
 
-  const playModelAudio = useCallback((text: string, accent: 'en-US' | 'en-GB' = 'en-US', rate = 0.96) => {
-    const clean = text.replace(/[/↗↘*`]/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!clean) return;
-    const url = `/api/tts?q=${encodeURIComponent(clean)}`;
-    if (ttsAudioRef.current) {
-      ttsAudioRef.current.pause();
-    }
-    const audio = new Audio(url);
-    audio.playbackRate = rate;
-    ttsAudioRef.current = audio;
-    audio.play().catch(() => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(clean);
-        u.lang = accent;
-        u.rate = rate;
-        window.speechSynthesis.speak(u);
-      }
-    });
-  }, []);
-
-  const startSpeakingRound = useCallback(async () => {
-    stopRecordingSession(false);
-    setRemSec(roundSec);
-    setActiveSpeechMs(0);
-    setHesitations(0);
-    setLaunchLatencyMs(null);
-
-    if (
-      typeof navigator === 'undefined' ||
-      !navigator.mediaDevices?.getUserMedia ||
-      typeof MediaRecorder === 'undefined'
-    ) {
-      setRecording(true);
-      setStatusMsg(
-        'Đang chạy đồng hồ 4/3/2 (Trình duyệt trong ứng dụng không mở API thu âm — mở bằng Chrome/Safari để thu âm & đo RMS).'
-      );
-      timerRef.current = setInterval(() => {
-        setRemSec((prev) => {
-          if (prev <= 1) {
-            stopRecordingSession(true);
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-      return;
-    }
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true },
+  const playModelAudio = useCallback(
+    (text: string, accent: 'en-US' | 'en-GB' = 'en-US', rate = 0.96) => {
+      const clean = text.replace(/[/↗↘*`]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!clean) return;
+      playToeicSentenceAudio(clean, {
+        accent: accent === 'en-GB' ? 'UK' : 'US',
+        rate,
       });
-      streamRef.current = stream;
+    },
+    []
+  );
 
-      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-        ? 'audio/webm;codecs=opus'
-        : MediaRecorder.isTypeSupported('audio/mp4')
-          ? 'audio/mp4'
-          : '';
-      const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-      const chunks: BlobPart[] = [];
-      rec.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-      };
-      rec.onstop = () => {
-        if (chunks.length > 0) {
-          const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
-          setAudioUrl((old) => {
-            if (old) URL.revokeObjectURL(old);
-            return URL.createObjectURL(blob);
-          });
-        }
-      };
-      rec.start(250);
-      recorderRef.current = rec;
+  const startTimedRecording = useCallback(
+    async (targetSeconds: number, startBanner: string) => {
+      stopRecordingSession(false);
+      stopToeicAudio();
+      setPicPrepRem(0);
+      setRemSec(targetSeconds);
+      setActiveSpeechMs(0);
+      setHesitations(0);
+      setLaunchLatencyMs(null);
+      setAutoSyllables(0);
+      setRecognizedWords(0);
 
-      const AC =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (AC) {
-        const ctx = new AC();
-        audioCtxRef.current = ctx;
-        const source = ctx.createMediaStreamSource(stream);
-        const analyser = ctx.createAnalyser();
-        analyser.fftSize = 512;
-        source.connect(analyser);
-        const buf = new Float32Array(analyser.fftSize);
-        const startAt = performance.now();
-        let lastAt = startAt;
-        let silenceMs = 0;
-        let spokeOnce = false;
-
-        const loop = () => {
-          const now = performance.now();
-          const dt = Math.min(100, Math.max(0, now - lastAt));
-          lastAt = now;
-          analyser.getFloatTimeDomainData(buf);
-          let sum = 0;
-          for (let i = 0; i < buf.length; i += 1) sum += buf[i] * buf[i];
-          const rms = Math.sqrt(sum / buf.length);
-          setRmsPct(Math.min(100, Math.round(rms * 420)));
-
-          if (rms >= 0.018) {
-            if (!spokeOnce) {
-              spokeOnce = true;
-              setLaunchLatencyMs(Math.round(now - startAt));
-            } else if (silenceMs >= 800) {
-              setHesitations((h) => h + 1);
+      if (
+        typeof navigator === 'undefined' ||
+        !navigator.mediaDevices?.getUserMedia ||
+        typeof MediaRecorder === 'undefined'
+      ) {
+        setRecording(true);
+        setStatusMsg(
+          'Đang chạy đồng hồ bấm giờ (Trình duyệt trong ứng dụng không mở API micro — mở bằng Chrome/Safari để thu âm & tự đo WPM).'
+        );
+        timerRef.current = setInterval(() => {
+          setRemSec((prev) => {
+            if (prev <= 1) {
+              stopRecordingSession(true);
+              return 0;
             }
-            silenceMs = 0;
-            setActiveSpeechMs((ms) => ms + dt);
-          } else if (spokeOnce) {
-            silenceMs += dt;
-          }
-          rafRef.current = requestAnimationFrame(loop);
-        };
-        rafRef.current = requestAnimationFrame(loop);
+            return prev - 1;
+          });
+        }, 1000);
+        return;
       }
 
-      setRecording(true);
-      setStatusMsg(`Đang ghi âm vòng ${roundSec}s — Mở câu ngay trong 1,5s đầu và giữ âm cuối rõ nét!`);
-      timerRef.current = setInterval(() => {
-        setRemSec((prev) => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true },
+        });
+        streamRef.current = stream;
+
+        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : MediaRecorder.isTypeSupported('audio/mp4')
+            ? 'audio/mp4'
+            : '';
+        const rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        const chunks: BlobPart[] = [];
+        rec.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+        rec.onstop = () => {
+          if (chunks.length > 0) {
+            const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+            setAudioUrl((old) => {
+              if (old) URL.revokeObjectURL(old);
+              return URL.createObjectURL(blob);
+            });
+          }
+        };
+        rec.start(250);
+        recorderRef.current = rec;
+
+        // Optional Web Speech live word tally when browser supports SpeechRecognition
+        const winAny = window as unknown as {
+          SpeechRecognition?: new () => BrowserSpeechRecognitionInstance;
+          webkitSpeechRecognition?: new () => BrowserSpeechRecognitionInstance;
+        };
+        const SR = winAny.SpeechRecognition || winAny.webkitSpeechRecognition;
+        if (SR) {
+          try {
+            const sr = new SR();
+            sr.lang = 'en-US';
+            sr.continuous = true;
+            sr.interimResults = true;
+            sr.onresult = (ev) => {
+              let transcript = '';
+              for (let i = 0; i < ev.results.length; i += 1) {
+                const item = ev.results[i];
+                if (item && item[0]) transcript += ` ${item[0].transcript}`;
+              }
+              const wc = countWordsPlain(transcript);
+              if (wc > 0) setRecognizedWords(wc);
+            };
+            sr.onerror = () => undefined;
+            sr.start();
+            speechRecRef.current = sr;
+          } catch {
+            // Ignore SpeechRecognition restriction; syllable-nucleus detector covers 100% of browsers
+          }
+        }
+
+        // De Jong & Wempe (2009) smoothed RMS intensity-peak syllable-nucleus detector ($0, 100% offline-safe)
+        const AC =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (AC) {
+          const ctx = new AC();
+          audioCtxRef.current = ctx;
+          const source = ctx.createMediaStreamSource(stream);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 512;
+          source.connect(analyser);
+          const buf = new Float32Array(analyser.fftSize);
+          const startAt = performance.now();
+          let lastAt = startAt;
+          let silenceMs = 0;
+          let spokeOnce = false;
+
+          let smoothEnv = 0;
+          let valleyEnv = 0;
+          let currentPeakEnv = 0;
+          let armedForPeak = false;
+          let lastNucleusAt = 0;
+
+          const loop = () => {
+            const now = performance.now();
+            const dt = Math.min(100, Math.max(0, now - lastAt));
+            lastAt = now;
+            analyser.getFloatTimeDomainData(buf);
+            let sum = 0;
+            for (let i = 0; i < buf.length; i += 1) sum += buf[i] * buf[i];
+            const rms = Math.sqrt(sum / buf.length);
+            smoothEnv = smoothEnv * 0.72 + rms * 0.28;
+            setRmsPct(Math.min(100, Math.round(smoothEnv * 440)));
+
+            // Syllable-nucleus peak-dip state machine
+            if (!armedForPeak) {
+              valleyEnv = Math.min(valleyEnv, smoothEnv);
+              if (smoothEnv >= 0.023 && smoothEnv - valleyEnv >= 0.0075) {
+                armedForPeak = true;
+                currentPeakEnv = smoothEnv;
+              }
+            } else if (smoothEnv > currentPeakEnv) {
+              currentPeakEnv = smoothEnv;
+            } else if (
+              smoothEnv <= currentPeakEnv * 0.80 ||
+              smoothEnv < 0.017
+            ) {
+              if (now - lastNucleusAt >= 125) {
+                lastNucleusAt = now;
+                setAutoSyllables((n) => n + 1);
+              }
+              armedForPeak = false;
+              valleyEnv = smoothEnv;
+              currentPeakEnv = 0;
+            }
+
+            if (rms >= 0.018) {
+              if (!spokeOnce) {
+                spokeOnce = true;
+                setLaunchLatencyMs(Math.round(now - startAt));
+              } else if (silenceMs >= 800) {
+                setHesitations((h) => h + 1);
+              }
+              silenceMs = 0;
+              setActiveSpeechMs((ms) => ms + dt);
+            } else if (spokeOnce) {
+              silenceMs += dt;
+            }
+            rafRef.current = requestAnimationFrame(loop);
+          };
+          rafRef.current = requestAnimationFrame(loop);
+        }
+
+        setRecording(true);
+        setStatusMsg(startBanner);
+        timerRef.current = setInterval(() => {
+          setRemSec((prev) => {
+            if (prev <= 1) {
+              stopRecordingSession(true);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+      } catch {
+        setStatusMsg(
+          'Không thể cấp quyền micro (nếu đang mở trong Zalo/Messenger WebView, hãy chọn Mở bằng Safari/Chrome).'
+        );
+      }
+    },
+    [stopRecordingSession]
+  );
+
+  const startSpeakingRound = useCallback(() => {
+    void startTimedRecording(
+      roundSec,
+      `Đang ghi âm vòng ${roundSec}s — Mở câu ngay trong 1,5s đầu, hệ thống đang tự đếm âm tiết & WPM!`
+    );
+  }, [roundSec, startTimedRecording]);
+
+  const startPicture30sExam = useCallback(
+    (with45sPrep: boolean) => {
+      stopRecordingSession(false);
+      if (!with45sPrep) {
+        void startTimedRecording(
+          30,
+          'Đang ghi âm Tả Tranh 30 giây chuẩn Q3–Q4 — Quét đúng 5 vùng không gian từ Toàn cảnh đến Không khí chốt câu!'
+        );
+        return;
+      }
+      setPicPrepRem(45);
+      setRemSec(30);
+      setStatusMsg('45 giây chuẩn bị Q3–Q4: Quét nhanh 5 vùng trên bức ảnh thật trước khi micro tự mở...');
+      prepTimerRef.current = setInterval(() => {
+        setPicPrepRem((prev) => {
           if (prev <= 1) {
-            stopRecordingSession(true);
+            if (prepTimerRef.current) clearInterval(prepTimerRef.current);
+            prepTimerRef.current = null;
+            void startTimedRecording(
+              30,
+              'Hết 45s chuẩn bị — Micro đã mở 30 giây! Mô tả trực tiếp bức ảnh theo 5 vùng!'
+            );
             return 0;
           }
           return prev - 1;
         });
       }, 1000);
-    } catch {
-      setStatusMsg(
-        'Không thể cấp quyền micro (nếu đang mở trong Zalo/Messenger WebView, hãy chọn Mở bằng Safari/Chrome).'
-      );
-    }
-  }, [roundSec, stopRecordingSession]);
+    },
+    [startTimedRecording, stopRecordingSession]
+  );
 
   const trigger5sChunkDrill = useCallback(() => {
     setFlashCountdown(5);
@@ -963,12 +1278,49 @@ export function ToeicDailySpeakingWritingStudio({
     }, 1000);
   }, []);
 
-  // Writing helpers
+  // Writing helpers + 4-Box Q8 Scaffolded Builder sync
   const wrtKey = `${wrtTab}_${wrtIdx}`;
   const currentDraft = wrtDrafts[wrtKey] ?? '';
-  const currentWordCount = useMemo(
-    () => (currentDraft.trim() ? currentDraft.trim().split(/\s+/).filter(Boolean).length : 0),
-    [currentDraft]
+  const currentWordCount = useMemo(() => countWordsPlain(currentDraft), [currentDraft]);
+
+  const currentQ8Boxes: Q8FourBoxParts = useMemo(
+    () =>
+      q8BoxesByTask[wrtKey] ?? {
+        intro: '',
+        body1: '',
+        body2: '',
+        conclusion: '',
+      },
+    [q8BoxesByTask, wrtKey]
+  );
+
+  const updateQ8Box = useCallback(
+    (partKey: keyof Q8FourBoxParts, val: string) => {
+      setQ8BoxesByTask((prev) => {
+        const base = prev[wrtKey] ?? { intro: '', body1: '', body2: '', conclusion: '' };
+        const nextBoxes = { ...base, [partKey]: val };
+        const mergedEssay = [
+          nextBoxes.intro.trim(),
+          nextBoxes.body1.trim(),
+          nextBoxes.body2.trim(),
+          nextBoxes.conclusion.trim(),
+        ]
+          .filter(Boolean)
+          .join('\n\n');
+        setWrtDrafts((dPrev) => ({ ...dPrev, [wrtKey]: mergedEssay }));
+        return { ...prev, [wrtKey]: nextBoxes };
+      });
+    },
+    [wrtKey]
+  );
+
+  const appendQ8Starter = useCallback(
+    (partKey: keyof Q8FourBoxParts, chip: string) => {
+      const existing = currentQ8Boxes[partKey];
+      const sep = existing && !existing.endsWith(' ') ? ' ' : '';
+      updateQ8Box(partKey, `${existing}${sep}${chip}`);
+    },
+    [currentQ8Boxes, updateQ8Box]
   );
 
   const switchWrtTab = useCallback((nextTab: WritingTabKey, nextIdx = 0) => {
@@ -981,6 +1333,7 @@ export function ToeicDailySpeakingWritingStudio({
     setWrtIdx(nextIdx);
     setWrtRemSec(nextTab === 'q1_5' ? 96 : nextTab === 'q6_7' ? 600 : 1800);
     setShowModel(false);
+    setShowQ15Hint(false);
     setLastAudit(null);
   }, []);
 
@@ -1106,17 +1459,19 @@ export function ToeicDailySpeakingWritingStudio({
     const paras = text.split(/\n\s*\n/).filter((p) => p.trim().length > 0).length;
     const len300 = wc >= 300;
     const hasThesis =
-      /(?:i firmly believe|i am convinced|in my view|i strongly agree|is superior because|outperforms)/i.test(text);
+      /(?:i firmly believe|i am convinced|in my view|i strongly agree|is superior because|outperforms|delivers superior)/i.test(
+        text
+      );
     const hasExample =
       /(?:for instance|for example|to illustrate|at my company|last quarter|last year)/i.test(text);
     const hasConcession = /(?:admittedly|although|while|nevertheless|nonetheless|even though)/i.test(text);
-    const hasConclusion = /(?:in conclusion|in light of these factors|to sum up|ultimately)/i.test(text);
+    const hasConclusion = /(?:in conclusion|in light of these|to sum up|ultimately)/i.test(text);
 
     checks.push({
       ok: len300,
       label: len300
         ? `Đạt ngưỡng độ dài sống còn 300+ từ (${wc} từ).`
-        : `Chưa đạt ngưỡng 300 từ (${wc}/300 từ) -> Rất khó chạm mốc 5/5 ETS Q8!`,
+        : `Chưa đạt ngưỡng 300 từ (${wc}/300 từ) -> Điền đủ 4 ô Mở · Thân 1 · Thân 2 · Kết để cán mốc 320 từ!`,
     });
     checks.push({
       ok: paras >= 4 && paras <= 5,
@@ -1135,7 +1490,7 @@ export function ToeicDailySpeakingWritingStudio({
       ok: hasExample,
       label: hasExample
         ? 'Thân bài có tín hiệu Ví dụ doanh nghiệp cụ thể (Corporate Micro-Case).'
-        : 'Cần thêm ví dụ thực tế công sở (For instance, during a recent project at my company...).',
+        : 'Cần thêm ví dụ thực tế công sở (For instance, during a recent rollout at my company...).',
     });
     checks.push({
       ok: hasConcession && hasConclusion,
@@ -1152,94 +1507,147 @@ export function ToeicDailySpeakingWritingStudio({
     setLastAudit({ scoreLabel: `${sc5} / 5 điểm ETS Q8`, wc, checks, traps });
   }, [currentDraft, currentWordCount, wrtIdx, wrtTab]);
 
+  // Automatic WPM computation from SpeechRecognition words OR De Jong & Wempe syllable nuclei (1.42 syllables/word)
+  const autoDetectedWords = useMemo(() => {
+    if (recognizedWords > 0) return recognizedWords;
+    return Math.max(0, Math.round(autoSyllables / 1.42));
+  }, [autoSyllables, recognizedWords]);
+
   const activeSec = Math.max(1, activeSpeechMs / 1000);
-  const estWpm = activeSpeechMs > 1500 ? Math.round((selfWords * 60) / activeSec) : 0;
+  const autoWpm =
+    activeSpeechMs > 1400 && autoDetectedWords > 0
+      ? Math.min(215, Math.round((autoDetectedWords * 60) / activeSec))
+      : 0;
   const isDayDone = completedDays.includes(currentMission.day);
 
   return (
-    <section className="bg-white border border-[#DEDAD0] rounded-sm p-4 sm:p-7 space-y-6">
-      <header className="border-b-2 border-[#131B2E] pb-4 flex flex-wrap items-start justify-between gap-3">
+    <section className="bg-white dark:bg-slate-900 border border-[#DEDAD0] dark:border-slate-800 rounded-sm p-4 sm:p-7 space-y-6">
+      <header className="border-b-2 border-[#131B2E] dark:border-amber-500 pb-4 flex flex-col lg:flex-row lg:items-start justify-between gap-3">
         <div>
-          <div className="text-xs font-bold uppercase tracking-wider text-[#8C2D19]">
-            Tập 9 · Tập 10 · Tập 11 Tương Tác · TOEIC Speaking &amp; Writing 200/200
+          <div className="text-xs font-bold uppercase tracking-wider text-[#8C2D19] dark:text-amber-400">
+            Tập 9 · Tập 10 · Tập 11 Sinh Động · Ảnh Đề Thi Thật &amp; Tự Đo WPM Âm Tiết
           </div>
-          <h2 className="font-serif text-2xl sm:text-[28px] font-bold text-[#131B2E] mt-0.5 leading-snug">
-            Phòng Luyện Nói Hằng Ngày 30 Ngày (4/3/2) &amp; Chấm Khung Writing ETS
+          <h2 className="font-serif text-2xl sm:text-[26px] font-bold text-[#131B2E] dark:text-white mt-0.5 leading-snug">
+            Phòng Luyện Nói 30 Ngày (4/3/2), Tả Tranh 30s &amp; Chấm Khung Writing ETS
           </h2>
-          <p className="text-xs sm:text-sm text-[#4A5568] mt-1">
-            Kết hợp trực tiếp giáo trình Tập 9–11 với bộ đo lưu loát WebAudio RMS ($0, không rò rỉ JSON), âm mẫu TTS và bộ quét 16 bẫy giới từ tiếng mẹ đẻ L1.
+          <p className="text-xs sm:text-sm text-[#4A5568] dark:text-slate-300 mt-1">
+            Tự động đo tốc độ WPM từ chuỗi đỉnh âm tiết micro (không cần nhập số từ thủ công), nghe mẫu Neural TTS tức thì, tả tranh thật trên lưới 5 vùng và viết luận Q8 theo khung 4 bước.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setStudioMode('speaking')}
-            className={`px-3.5 py-2 text-xs font-bold border rounded-sm min-h-[40px] ${
+            onClick={() => {
+              stopRecordingSession(false);
+              setStudioMode('speaking');
+            }}
+            className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer ${
               studioMode === 'speaking'
                 ? 'bg-[#8C2D19] text-white border-[#8C2D19]'
-                : 'bg-[#FAF9F5] text-[#131B2E] border-[#CFCAC0]'
+                : 'bg-[#FAF9F5] dark:bg-slate-800 text-[#131B2E] dark:text-slate-100 border-[#CFCAC0] dark:border-slate-700'
             }`}
           >
-            1. Luyện Nói 30 Ngày (11p · 4/3/2)
+            <Mic className="h-3.5 w-3.5" />
+            <span>1. Nói 30 Ngày (4/3/2)</span>
           </button>
           <button
             type="button"
-            onClick={() => setStudioMode('writing')}
-            className={`px-3.5 py-2 text-xs font-bold border rounded-sm min-h-[40px] ${
-              studioMode === 'writing'
-                ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
-                : 'bg-[#FAF9F5] text-[#131B2E] border-[#CFCAC0]'
+            onClick={() => {
+              stopRecordingSession(false);
+              setStudioMode('picture_q3_4');
+            }}
+            className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer ${
+              studioMode === 'picture_q3_4'
+                ? 'bg-amber-600 text-white border-amber-600'
+                : 'bg-[#FAF9F5] dark:bg-slate-800 text-[#131B2E] dark:text-slate-100 border-[#CFCAC0] dark:border-slate-700'
             }`}
           >
-            2. Phòng Chấm Writing Q1–Q8
+            <Grid className="h-3.5 w-3.5" />
+            <span>2. Tả Tranh 30s (Q3–Q4)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              stopRecordingSession(false);
+              setStudioMode('writing');
+            }}
+            className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer ${
+              studioMode === 'writing'
+                ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
+                : 'bg-[#FAF9F5] dark:bg-slate-800 text-[#131B2E] dark:text-slate-100 border-[#CFCAC0] dark:border-slate-700'
+            }`}
+          >
+            <PenTool className="h-3.5 w-3.5" />
+            <span>3. Writing Q1–Q8 Có Ảnh</span>
           </button>
           <Link
             href="/toeic/speaking"
-            className="px-3.5 py-2 text-xs font-bold bg-[#131B2E] text-[#FAF9F5] rounded-sm min-h-[40px] inline-flex items-center"
+            className="px-3 py-2 text-xs font-bold bg-[#131B2E] text-[#FAF9F5] rounded-sm min-h-[40px] inline-flex items-center"
           >
-            Thi Thử 11 Câu Speaking Full →
+            Phòng Thi 11 Câu →
           </Link>
         </div>
       </header>
 
-      {studioMode === 'speaking' ? (
-        <div className="space-y-5">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
-            <div className="p-3.5 bg-[#FAF9F5] border border-[#DEDAD0] rounded-sm">
-              <div className="text-[11px] font-bold uppercase text-[#4A5568]">Chuỗi 30 Ngày</div>
-              <div className="text-xl font-bold text-[#131B2E] mt-0.5">{completedDays.length} / 30 ngày</div>
+      {/* Shared 4-Metric Automatic Telemetry Strip for Speaking Modes */}
+      {(studioMode === 'speaking' || studioMode === 'picture_q3_4') && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
+          <div className="p-3.5 bg-[#FAF9F5] dark:bg-slate-950 border border-[#DEDAD0] dark:border-slate-800 rounded-sm">
+            <div className="text-[11px] font-bold uppercase text-[#4A5568] dark:text-slate-400">
+              Chuỗi 30 Ngày
             </div>
-            <div className="p-3.5 bg-[#FAF9F5] border border-[#DEDAD0] rounded-sm">
-              <div className="text-[11px] font-bold uppercase text-[#4A5568]">Tốc Độ Phát Âm Thực</div>
-              <div className="text-xl font-bold text-[#1E3A5F] mt-0.5">
-                {estWpm ? `${estWpm} WPM` : 'Đích: 130+ WPM'}
-              </div>
-            </div>
-            <div className="p-3.5 bg-[#FAF9F5] border border-[#DEDAD0] rounded-sm">
-              <div className="text-[11px] font-bold uppercase text-[#4A5568]">Nhịp Khựng &gt; 0,8s</div>
-              <div className="text-xl font-bold text-[#8C2D19] mt-0.5">{hesitations} lần</div>
-            </div>
-            <div className="p-3.5 bg-[#FAF9F5] border border-[#DEDAD0] rounded-sm">
-              <div className="text-[11px] font-bold uppercase text-[#4A5568]">Độ Trễ Mở Câu (&lt;=1,5s)</div>
-              <div className="text-xl font-bold text-[#131B2E] mt-0.5">
-                {launchLatencyMs !== null ? `${(launchLatencyMs / 1000).toFixed(2)}s` : '—'}
-              </div>
+            <div className="text-xl font-bold text-[#131B2E] dark:text-white mt-0.5">
+              {completedDays.length} / 30 ngày
             </div>
           </div>
+          <div className="p-3.5 bg-[#FAF9F5] dark:bg-slate-950 border border-[#DEDAD0] dark:border-slate-800 rounded-sm">
+            <div className="text-[11px] font-bold uppercase text-[#4A5568] dark:text-slate-400">
+              Tốc Độ Tự Động (Auto-WPM)
+            </div>
+            <div className="text-xl font-bold text-[#1E3A5F] dark:text-amber-400 mt-0.5">
+              {autoWpm ? `${autoWpm} WPM` : 'Đích: 130+ WPM'}
+            </div>
+            <div className="text-[10px] text-[#4A5568] dark:text-slate-400">
+              {autoSyllables > 0
+                ? `~${autoDetectedWords} từ (${autoSyllables} đỉnh âm tiết)`
+                : 'Tự đếm từ micro khi nói'}
+            </div>
+          </div>
+          <div className="p-3.5 bg-[#FAF9F5] dark:bg-slate-950 border border-[#DEDAD0] dark:border-slate-800 rounded-sm">
+            <div className="text-[11px] font-bold uppercase text-[#4A5568] dark:text-slate-400">
+              Nhịp Khựng &gt; 0,8s
+            </div>
+            <div className="text-xl font-bold text-[#8C2D19] dark:text-rose-400 mt-0.5">
+              {hesitations} lần
+            </div>
+          </div>
+          <div className="p-3.5 bg-[#FAF9F5] dark:bg-slate-950 border border-[#DEDAD0] dark:border-slate-800 rounded-sm">
+            <div className="text-[11px] font-bold uppercase text-[#4A5568] dark:text-slate-400">
+              Độ Trễ Mở Câu (&lt;=1,5s)
+            </div>
+            <div className="text-xl font-bold text-[#131B2E] dark:text-white mt-0.5">
+              {launchLatencyMs !== null ? `${(launchLatencyMs / 1000).toFixed(2)}s` : '—'}
+            </div>
+          </div>
+        </div>
+      )}
 
+      {/* ── MODE 1: 30-DAY DAILY 4/3/2 SPEAKING STUDIO ── */}
+      {studioMode === 'speaking' && (
+        <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase text-[#4A5568]">
+            <span className="text-xs font-bold uppercase text-[#4A5568] dark:text-slate-300">
               Chọn giáo án ngày (Tuần {currentMission.week} · {currentMission.label}):
             </span>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setStreakSaver((s) => !s)}
-                className={`px-3 py-1.5 text-xs font-semibold border rounded-sm min-h-[36px] ${
+                className={`px-3 py-1.5 text-xs font-semibold border rounded-sm min-h-[36px] cursor-pointer ${
                   streakSaver
                     ? 'bg-[#8C2D19] text-white border-[#8C2D19]'
-                    : 'bg-white text-[#131B2E] border-[#131B2E]'
+                    : 'bg-white dark:bg-slate-800 text-[#131B2E] dark:text-slate-100 border-[#131B2E] dark:border-slate-600'
                 }`}
               >
                 {streakSaver ? 'Đang bật: Giữ chuỗi cấp tốc 3 phút' : 'Chế độ chuẩn: 11 phút/ngày'}
@@ -1248,7 +1656,7 @@ export function ToeicDailySpeakingWritingStudio({
                 <button
                   type="button"
                   onClick={() => onJumpToChapter(currentMission.chId)}
-                  className="px-3 py-1.5 text-xs font-semibold border border-[#1E3A5F] text-[#1E3A5F] bg-white rounded-sm min-h-[36px]"
+                  className="px-3 py-1.5 text-xs font-semibold border border-[#1E3A5F] dark:border-amber-400 text-[#1E3A5F] dark:text-amber-300 bg-white dark:bg-slate-900 rounded-sm min-h-[36px] cursor-pointer"
                 >
                   Đọc sách Tập 11 ({currentMission.chId.toUpperCase()}) →
                 </button>
@@ -1268,13 +1676,14 @@ export function ToeicDailySpeakingWritingStudio({
                     stopRecordingSession(false);
                     setActiveDay(d.day);
                     setRemSec(roundSec);
+                    setPeekFrame30s(false);
                   }}
-                  className={`py-2 text-xs font-bold border rounded-sm min-h-[38px] ${
+                  className={`py-2 text-xs font-bold border rounded-sm min-h-[38px] cursor-pointer ${
                     act
-                      ? 'bg-[#131B2E] text-white border-[#131B2E]'
+                      ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 border-[#131B2E] dark:border-amber-500'
                       : done
-                        ? 'bg-[#EDF7F1] text-[#103D24] border-[#1F6E43]'
-                        : 'bg-[#FAF9F5] text-[#131B2E] border-[#DEDAD0] hover:bg-[#EFECE4]'
+                        ? 'bg-[#EDF7F1] dark:bg-emerald-950/60 text-[#103D24] dark:text-emerald-300 border-[#1F6E43]'
+                        : 'bg-[#FAF9F5] dark:bg-slate-800 text-[#131B2E] dark:text-slate-200 border-[#DEDAD0] dark:border-slate-700 hover:bg-[#EFECE4]'
                   }`}
                 >
                   {d.day < 10 ? `0${d.day}` : d.day}
@@ -1284,50 +1693,53 @@ export function ToeicDailySpeakingWritingStudio({
             })}
           </div>
 
-          <div className="p-4 bg-[#FAF9F5] border border-[#DEDAD0] rounded-sm space-y-2.5">
+          <div className="p-4 bg-[#FAF9F5] dark:bg-slate-950 border border-[#DEDAD0] dark:border-slate-800 rounded-sm space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase text-[#8C2D19]">
+              <span className="text-xs font-bold uppercase text-[#8C2D19] dark:text-amber-400">
                 Pha 1 ({streakSaver ? '60 giây' : '3 phút'}) · Shadowing Khóa Nhịp, Trọng Âm &amp; Ngữ Điệu
               </span>
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
-                  onClick={() => playModelAudio(currentMission.shadowSpeak, 'en-US', 0.88)}
-                  className="px-2.5 py-1 text-xs font-semibold bg-white border border-[#CFCAC0] rounded-sm min-h-[34px]"
+                  onClick={() => playModelAudio(currentMission.shadowSpeak, 'en-US', 0.86)}
+                  className="px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-800 border border-[#CFCAC0] dark:border-slate-700 rounded-sm min-h-[34px] inline-flex items-center gap-1 cursor-pointer"
                 >
-                  Nghe US 0.88x
+                  <Volume2 className="h-3.5 w-3.5" />
+                  <span>US Chậm 0.86x</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => playModelAudio(currentMission.shadowSpeak, 'en-US', 1.0)}
-                  className="px-2.5 py-1 text-xs font-semibold bg-[#131B2E] text-white rounded-sm min-h-[34px]"
+                  className="px-2.5 py-1 text-xs font-semibold bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 rounded-sm min-h-[34px] inline-flex items-center gap-1 cursor-pointer"
                 >
-                  Nghe US Chuẩn 1.0x
+                  <Volume2 className="h-3.5 w-3.5" />
+                  <span>Nghe Mẫu US 1.0x</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => playModelAudio(currentMission.shadowSpeak, 'en-GB', 0.96)}
-                  className="px-2.5 py-1 text-xs font-semibold bg-white border border-[#CFCAC0] rounded-sm min-h-[34px]"
+                  className="px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-800 border border-[#CFCAC0] dark:border-slate-700 rounded-sm min-h-[34px] inline-flex items-center gap-1 cursor-pointer"
                 >
-                  Nghe UK 0.96x
+                  <Volume2 className="h-3.5 w-3.5" />
+                  <span>Giọng UK</span>
                 </button>
               </div>
             </div>
-            <div className="p-3.5 bg-white border border-[#CFCAC0] border-l-4 border-l-[#8C2D19] font-serif text-base sm:text-lg font-bold text-[#131B2E]">
+            <div className="p-3.5 bg-white dark:bg-slate-900 border border-[#CFCAC0] dark:border-slate-800 border-l-4 border-l-[#8C2D19] font-serif text-base sm:text-lg font-bold text-[#131B2E] dark:text-slate-100">
               {currentMission.shadowDisplay}
             </div>
           </div>
 
           {!streakSaver && (
-            <div className="p-4 bg-white border border-[#DEDAD0] rounded-sm space-y-3">
+            <div className="p-4 bg-white dark:bg-slate-950 border border-[#DEDAD0] dark:border-slate-800 rounded-sm space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase text-[#1E3A5F]">
+                <span className="text-xs font-bold uppercase text-[#1E3A5F] dark:text-amber-300">
                   Pha 2 (3 Phút) · Bật Thành Câu Hoàn Chỉnh Với 3 Cụm C1 Trong 5 Giây
                 </span>
                 <button
                   type="button"
                   onClick={trigger5sChunkDrill}
-                  className="px-3 py-1.5 text-xs font-bold bg-[#1E3A5F] text-white rounded-sm min-h-[36px] tabular-nums"
+                  className="px-3 py-1.5 text-xs font-bold bg-[#1E3A5F] text-white rounded-sm min-h-[36px] tabular-nums cursor-pointer"
                 >
                   {flashCountdown > 0 ? `Phản xạ ngay: ${flashCountdown}s` : 'Đếm ngược 5 giây bật câu'}
                 </button>
@@ -1336,18 +1748,21 @@ export function ToeicDailySpeakingWritingStudio({
                 {currentMission.chunks.map((ck, idx) => (
                   <div
                     key={ck}
-                    className="p-3 bg-[#FAF9F5] border border-[#DEDAD0] rounded-sm flex items-center justify-between gap-2"
+                    className="p-3 bg-[#FAF9F5] dark:bg-slate-900 border border-[#DEDAD0] dark:border-slate-800 rounded-sm flex items-center justify-between gap-2"
                   >
                     <div>
-                      <div className="text-[10px] font-bold uppercase text-[#4A5568]">Cụm #{idx + 1}</div>
-                      <div className="text-sm font-bold text-[#131B2E]">{ck}</div>
+                      <div className="text-[10px] font-bold uppercase text-[#4A5568] dark:text-slate-400">
+                        Cụm #{idx + 1}
+                      </div>
+                      <div className="text-sm font-bold text-[#131B2E] dark:text-white">{ck}</div>
                     </div>
                     <button
                       type="button"
                       onClick={() => playModelAudio(ck, 'en-US', 0.96)}
-                      className="px-2.5 py-1 text-xs font-semibold bg-white border border-[#CFCAC0] rounded-sm"
+                      className="px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-[#CFCAC0] dark:border-slate-700 rounded-sm inline-flex items-center gap-1 cursor-pointer"
                     >
-                      Nghe
+                      <Volume2 className="h-3.5 w-3.5" />
+                      <span>Nghe</span>
                     </button>
                   </div>
                 ))}
@@ -1355,18 +1770,32 @@ export function ToeicDailySpeakingWritingStudio({
             </div>
           )}
 
-          <div className="p-4 sm:p-5 bg-[#F2EFE8] border border-[#CFCAC0] rounded-sm space-y-3.5">
+          <div className="p-4 sm:p-5 bg-[#F2EFE8] dark:bg-slate-950 border border-[#CFCAC0] dark:border-slate-800 rounded-sm space-y-3.5">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <span className="text-xs font-bold uppercase text-[#8C2D19]">
-                  Pha 3 ({streakSaver ? '2 phút' : '5 phút'}) · Thu Âm Nén Tốc Độ 4/3/2 (60s → 45s → 30s)
+              <div className="space-y-1">
+                <span className="text-xs font-bold uppercase text-[#8C2D19] dark:text-amber-400">
+                  Pha 3 ({streakSaver ? '2 phút' : '5 phút'}) · Thu Âm Nén Tốc Độ 4/3/2 (Xóa Khung Gợi Ý Dần 60s → 45s → 30s)
                 </span>
-                <h3 className="text-base font-bold text-[#131B2E] mt-1">
+                <h3 className="text-base font-bold text-[#131B2E] dark:text-white">
                   {currentMission.label}: {currentMission.topic}
                 </h3>
-                <p className="text-xs font-semibold text-[#1E3A5F] mt-0.5">
-                  Khung mở lời 1,5s: {currentMission.frame}
-                </p>
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#1E3A5F] dark:text-amber-300">
+                  <span>
+                    Khung mở lời 1,5s ({roundSec}s):{' '}
+                    {roundSec === 30 && peekFrame30s
+                      ? currentMission.frame
+                      : buildFadedFrameHint(currentMission.frame, roundSec)}
+                  </span>
+                  {roundSec === 30 && (
+                    <button
+                      type="button"
+                      onClick={() => setPeekFrame30s((v) => !v)}
+                      className="px-2 py-0.5 border border-slate-400 rounded-xs text-[11px] bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer"
+                    >
+                      {peekFrame30s ? 'Ẩn lại khung' : 'Xem nhanh gợi ý'}
+                    </button>
+                  )}
+                </div>
               </div>
               <div className="flex flex-wrap gap-1.5 tabular-nums">
                 {([60, 45, 30] as const).map((sec, i) => (
@@ -1377,11 +1806,12 @@ export function ToeicDailySpeakingWritingStudio({
                       stopRecordingSession(false);
                       setRoundSec(sec);
                       setRemSec(sec);
+                      setPeekFrame30s(false);
                     }}
-                    className={`px-3 py-1.5 text-xs font-bold border rounded-sm min-h-[38px] ${
+                    className={`px-3 py-1.5 text-xs font-bold border rounded-sm min-h-[38px] cursor-pointer ${
                       roundSec === sec
-                        ? 'bg-[#131B2E] text-white border-[#131B2E]'
-                        : 'bg-white text-[#131B2E] border-[#CFCAC0]'
+                        ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 border-[#131B2E] dark:border-amber-500'
+                        : 'bg-white dark:bg-slate-800 text-[#131B2E] dark:text-slate-200 border-[#CFCAC0] dark:border-slate-700'
                     }`}
                   >
                     Vòng {i + 1}: {sec}s
@@ -1390,99 +1820,341 @@ export function ToeicDailySpeakingWritingStudio({
               </div>
             </div>
 
-            <div className="p-3.5 bg-white border border-[#DEDAD0] rounded-sm flex flex-wrap items-center gap-3">
-              <div className="text-2xl font-bold text-[#131B2E] tabular-nums min-w-[78px]">
+            <div className="p-3.5 bg-white dark:bg-slate-900 border border-[#DEDAD0] dark:border-slate-800 rounded-sm flex flex-wrap items-center gap-3">
+              <div className="text-2xl font-bold text-[#131B2E] dark:text-white tabular-nums min-w-[78px]">
                 {formatClock(remSec)}
               </div>
               {!recording ? (
                 <button
                   type="button"
                   onClick={startSpeakingRound}
-                  className="px-4 py-2 text-xs font-bold bg-[#8C2D19] text-white rounded-sm min-h-[42px]"
+                  className="px-4 py-2 text-xs font-bold bg-[#8C2D19] text-white rounded-sm min-h-[42px] inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  Thu âm &amp; Đo nhịp ({roundSec}s)
+                  <Mic className="h-3.5 w-3.5" />
+                  <span>Thu âm &amp; Tự đo WPM ({roundSec}s)</span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => stopRecordingSession(true)}
-                  className="px-4 py-2 text-xs font-bold bg-[#9B2C2C] text-white rounded-sm min-h-[42px]"
+                  className="px-4 py-2 text-xs font-bold bg-[#9B2C2C] text-white rounded-sm min-h-[42px] inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  Dừng &amp; Phân tích
+                  <Square className="h-3 w-3 fill-current" />
+                  <span>Dừng &amp; Chốt WPM</span>
                 </button>
               )}
 
-              <div className="flex-1 min-w-[160px]">
-                <div className="text-[11px] font-semibold text-[#4A5568] mb-1">
-                  Biên độ micro trực tiếp (WebAudio RMS):
+              <div className="flex-1 min-w-[180px]">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-[#4A5568] dark:text-slate-400 mb-1 tabular-nums">
+                  <span>Biên độ giọng &amp; đỉnh âm tiết trực tiếp:</span>
+                  <span>{autoSyllables} âm tiết · {autoWpm ? `${autoWpm} WPM` : 'Đang lắng nghe'}</span>
                 </div>
-                <div className="h-2.5 w-full bg-[#E6E2D8] rounded-sm overflow-hidden">
+                <div className="h-2.5 w-full bg-[#E6E2D8] dark:bg-slate-800 rounded-sm overflow-hidden">
                   <div
                     className="h-full bg-[#1F6E43] transition-all duration-75"
                     style={{ width: `${rmsPct}%` }}
                   />
                 </div>
               </div>
-
-              <label className="flex items-center gap-1.5 text-xs font-semibold text-[#4A5568]">
-                <span>Số từ nói:</span>
-                <input
-                  type="number"
-                  min={15}
-                  max={220}
-                  value={selfWords}
-                  onChange={(e) => setSelfWords(Number(e.target.value) || 60)}
-                  className="w-16 px-2 py-1 border border-[#CFCAC0] rounded-sm text-base tabular-nums"
-                />
-              </label>
             </div>
 
-            <p className="text-xs font-semibold text-[#131B2E]">{statusMsg}</p>
+            <p className="text-xs font-semibold text-[#131B2E] dark:text-slate-200">{statusMsg}</p>
 
             {audioUrl && (
-              <div className="p-3 bg-white border border-[#1F6E43] rounded-sm flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#103D24]">
-                  Nghe lại bản thu của bạn (kiểm tra âm cuối -s/-ed &amp; trọng âm):
+              <div className="p-3 bg-white dark:bg-slate-900 border border-[#1F6E43] rounded-sm flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#103D24] dark:text-emerald-300">
+                  Nghe lại bản thu của bạn (đối chiếu âm cuối -s/-ed &amp; nhịp nhấn với giọng mẫu):
                 </span>
                 <audio controls src={audioUrl} className="h-9 max-w-full" />
               </div>
             )}
 
-            <div className="pt-2 border-t border-[#DEDAD0] flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-[#4A5568]">
+            <div className="pt-2 border-t border-[#DEDAD0] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs text-[#4A5568] dark:text-slate-400">
                 Hoàn tất đủ 3 vòng 60s → 45s → 30s để khóa phản xạ {currentMission.label}.
               </span>
               {onToggleDay && (
                 <button
                   type="button"
                   onClick={() => onToggleDay(currentMission.day)}
-                  className={`px-4 py-2 text-xs font-bold rounded-sm min-h-[40px] ${
-                    isDayDone ? 'bg-[#1F6E43] text-white' : 'bg-[#131B2E] text-white'
+                  className={`px-4 py-2 text-xs font-bold rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer ${
+                    isDayDone ? 'bg-[#1F6E43] text-white' : 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950'
                   }`}
                 >
-                  {isDayDone ? `✓ Đã hoàn thành ${currentMission.label}` : `Đánh dấu Hoàn thành ${currentMission.label}`}
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>
+                    {isDayDone
+                      ? `Đã hoàn thành ${currentMission.label}`
+                      : `Đánh dấu Hoàn thành ${currentMission.label}`}
+                  </span>
                 </button>
               )}
             </div>
           </div>
         </div>
-      ) : (
+      )}
+
+      {/* ── MODE 2: SPEAKING Q3-Q4 30-SECOND REAL PHOTO + 5-ZONE SPATIAL GRID ARENA ── */}
+      {studioMode === 'picture_q3_4' && (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {STUDIO_CURRICULUM.pictureSpeakingTasks.map((pt, idx) => (
+                <button
+                  key={pt.id}
+                  type="button"
+                  onClick={() => {
+                    stopRecordingSession(false);
+                    setPicIdx(idx);
+                    setShowPicModel(false);
+                    setRemSec(30);
+                  }}
+                  className={`px-3 py-1.5 text-xs font-bold border rounded-sm min-h-[38px] cursor-pointer ${
+                    picIdx === idx
+                      ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 border-[#131B2E] dark:border-amber-500'
+                      : 'bg-[#FAF9F5] dark:bg-slate-800 text-[#131B2E] dark:text-slate-200 border-[#DEDAD0] dark:border-slate-700'
+                  }`}
+                >
+                  {pt.title}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setShow5ZoneGrid((v) => !v)}
+                className="px-3 py-1.5 text-xs font-bold border border-[#1E3A5F] dark:border-amber-400 bg-white dark:bg-slate-900 text-[#1E3A5F] dark:text-amber-300 rounded-sm min-h-[36px] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Grid className="h-3.5 w-3.5" />
+                <span>{show5ZoneGrid ? 'Ẩn Lưới 5 Vùng Trên Ảnh' : 'Hiện Lưới 5 Vùng Không Gian'}</span>
+              </button>
+              {onJumpToChapter && (
+                <button
+                  type="button"
+                  onClick={() => onJumpToChapter('ch37')}
+                  className="px-3 py-1.5 text-xs font-semibold border border-[#131B2E] dark:border-slate-700 bg-white dark:bg-slate-800 rounded-sm min-h-[36px] cursor-pointer"
+                >
+                  Đọc Chương 37 (Tả Tranh 30s) →
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Left Column: Real Photograph + Toggleable 5-Zone Spatial Overlay */}
+            <div className="lg:col-span-7 space-y-3">
+              <div className="relative overflow-hidden rounded-sm border-2 border-[#131B2E] dark:border-slate-700 bg-slate-950">
+                <Image
+                  src={currentPicTask.imageUrl}
+                  alt={currentPicTask.title}
+                  width={640}
+                  height={480}
+                  unoptimized
+                  className="w-full h-auto block object-cover"
+                />
+                {show5ZoneGrid && (
+                  <svg
+                    viewBox="0 0 640 480"
+                    className="absolute inset-0 w-full h-full pointer-events-none"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="12"
+                      y="12"
+                      width="616"
+                      height="64"
+                      rx="4"
+                      fill="rgba(19,27,46,0.58)"
+                      stroke="#FBBF24"
+                      strokeWidth="1.5"
+                      strokeDasharray="5 4"
+                    />
+                    <text x="24" y="48" fill="#FEF3C7" fontSize="15" fontWeight="700">
+                      VÙNG 1 (0–3s): Toàn cảnh &amp; Địa điểm (This picture was taken in...)
+                    </text>
+
+                    <rect
+                      x="170"
+                      y="92"
+                      width="300"
+                      height="270"
+                      rx="6"
+                      fill="rgba(140,45,25,0.22)"
+                      stroke="#F59E0B"
+                      strokeWidth="2.5"
+                    />
+                    <text x="184" y="120" fill="#FFFFFF" fontSize="14" fontWeight="800">
+                      VÙNG 2 (3–12s): Tiêu điểm trung tâm
+                    </text>
+
+                    <rect
+                      x="12"
+                      y="92"
+                      width="146"
+                      height="270"
+                      rx="4"
+                      fill="rgba(30,58,95,0.34)"
+                      stroke="#93C5FD"
+                      strokeWidth="1.5"
+                    />
+                    <text x="22" y="120" fill="#E0F2FE" fontSize="13" fontWeight="700">
+                      VÙNG 3: Trái/Tiền
+                    </text>
+
+                    <rect
+                      x="482"
+                      y="92"
+                      width="146"
+                      height="270"
+                      rx="4"
+                      fill="rgba(30,58,95,0.34)"
+                      stroke="#93C5FD"
+                      strokeWidth="1.5"
+                    />
+                    <text x="492" y="120" fill="#E0F2FE" fontSize="13" fontWeight="700">
+                      VÙNG 4: Phải/Hậu
+                    </text>
+
+                    <rect
+                      x="12"
+                      y="376"
+                      width="616"
+                      height="92"
+                      rx="4"
+                      fill="rgba(16,61,36,0.58)"
+                      stroke="#6EE7B7"
+                      strokeWidth="1.5"
+                    />
+                    <text x="24" y="426" fill="#ECFDF5" fontSize="15" fontWeight="700">
+                      VÙNG 5 (25–30s): Chốt không khí &amp; Cảm nhận tổng thể (Overall, everyone looks...)
+                    </text>
+                  </svg>
+                )}
+              </div>
+
+              {/* 45s Prep / 30s Exam Recorder Bar */}
+              <div className="p-3.5 bg-[#F2EFE8] dark:bg-slate-950 border border-[#CFCAC0] dark:border-slate-800 rounded-sm space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="text-2xl font-bold text-[#131B2E] dark:text-white tabular-nums min-w-[78px]">
+                    {picPrepRem > 0 ? `CB ${picPrepRem}s` : formatClock(remSec)}
+                  </div>
+                  {!recording && picPrepRem === 0 ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => startPicture30sExam(true)}
+                        className="px-3.5 py-2 text-xs font-bold bg-[#1E3A5F] text-white rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Timer className="h-3.5 w-3.5" />
+                        <span>Thi chuẩn IIG (45s CB → 30s Nói)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => startPicture30sExam(false)}
+                        className="px-3.5 py-2 text-xs font-bold bg-[#8C2D19] text-white rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Mic className="h-3.5 w-3.5" />
+                        <span>Ghi âm ngay 30s</span>
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => stopRecordingSession(true)}
+                      className="px-4 py-2 text-xs font-bold bg-[#9B2C2C] text-white rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Square className="h-3 w-3 fill-current" />
+                      <span>Dừng lượt nói</span>
+                    </button>
+                  )}
+                </div>
+                <p className="text-xs font-semibold text-[#131B2E] dark:text-slate-200">{statusMsg}</p>
+                {audioUrl && (
+                  <audio controls src={audioUrl} className="h-9 w-full" />
+                )}
+              </div>
+            </div>
+
+            {/* Right Column: 5-Zone Click-to-Hear Prompts & Level-8 Model */}
+            <div className="lg:col-span-5 space-y-2.5">
+              <div className="text-xs font-bold uppercase text-[#8C2D19] dark:text-amber-400">
+                Khung 5 Nhịp Không Gian · Bấm Loa Nghe Mẫu Từng Câu
+              </div>
+              {currentPicTask.zones.map((z) => (
+                <div
+                  key={z.zone}
+                  className="p-3 rounded-sm border border-[#DEDAD0] dark:border-slate-800 bg-[#FAF9F5] dark:bg-slate-950 flex items-start justify-between gap-2"
+                >
+                  <div className="space-y-0.5">
+                    <div className="font-mono text-[11px] font-bold text-[#1E3A5F] dark:text-amber-300">
+                      {z.zone}
+                    </div>
+                    <p className="text-xs sm:text-sm text-[#131B2E] dark:text-slate-200 leading-snug">
+                      {z.cue}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => playModelAudio(z.cue, 'en-US', 0.96)}
+                    aria-label={`Nghe mẫu ${z.zone}`}
+                    className="p-2 rounded-xs border border-[#CFCAC0] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-amber-50 shrink-0 cursor-pointer"
+                  >
+                    <Volume2 className="h-4 w-4 text-[#8C2D19] dark:text-amber-300" />
+                  </button>
+                </div>
+              ))}
+
+              <div className="pt-2 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => playModelAudio(currentPicTask.model, 'en-US', 0.96)}
+                  className="px-3.5 py-2 text-xs font-bold bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 rounded-sm min-h-[40px] inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  <span>Nghe Bài Nói Mẫu 30s (Level 8 · 200/200)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowPicModel((v) => !v)}
+                  className="px-3 py-2 text-xs font-semibold border border-[#CFCAC0] dark:border-slate-700 bg-white dark:bg-slate-800 rounded-sm min-h-[40px] cursor-pointer"
+                >
+                  {showPicModel ? 'Ẩn kịch bản mẫu' : 'Xem chữ bài mẫu'}
+                </button>
+              </div>
+
+              {showPicModel && (
+                <div className="p-3.5 rounded-sm border border-[#1F6E43] bg-[#EDF7F1] dark:bg-emerald-950/40 text-xs sm:text-sm text-[#131B2E] dark:text-emerald-100 leading-relaxed">
+                  {currentPicTask.model}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── MODE 3: ETS WRITING Q1-Q8 WORKBENCH (WITH REAL PHOTOS & 4-BOX Q8 BUILDER) ── */}
+      {studioMode === 'writing' && (
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => switchWrtTab('q1_5')}
-              className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] ${
-                wrtTab === 'q1_5' ? 'bg-[#131B2E] text-white border-[#131B2E]' : 'bg-white border-[#CFCAC0]'
+              className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] cursor-pointer ${
+                wrtTab === 'q1_5'
+                  ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 border-[#131B2E] dark:border-amber-500'
+                  : 'bg-white dark:bg-slate-800 border-[#CFCAC0] dark:border-slate-700'
               }`}
             >
-              Q1–Q5 · Viết 1 Câu Theo Tranh (0–3đ)
+              Q1–Q5 · Viết 1 Câu Có Ảnh Thật (0–3đ)
             </button>
             <button
               type="button"
               onClick={() => switchWrtTab('q6_7')}
-              className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] ${
-                wrtTab === 'q6_7' ? 'bg-[#131B2E] text-white border-[#131B2E]' : 'bg-white border-[#CFCAC0]'
+              className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] cursor-pointer ${
+                wrtTab === 'q6_7'
+                  ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 border-[#131B2E] dark:border-amber-500'
+                  : 'bg-white dark:bg-slate-800 border-[#CFCAC0] dark:border-slate-700'
               }`}
             >
               Q6–Q7 · Phản Hồi Email 10 Phút (0–4đ)
@@ -1490,11 +2162,13 @@ export function ToeicDailySpeakingWritingStudio({
             <button
               type="button"
               onClick={() => switchWrtTab('q8')}
-              className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] ${
-                wrtTab === 'q8' ? 'bg-[#131B2E] text-white border-[#131B2E]' : 'bg-white border-[#CFCAC0]'
+              className={`px-3 py-2 text-xs font-bold border rounded-sm min-h-[40px] cursor-pointer ${
+                wrtTab === 'q8'
+                  ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950 border-[#131B2E] dark:border-amber-500'
+                  : 'bg-white dark:bg-slate-800 border-[#CFCAC0] dark:border-slate-700'
               }`}
             >
-              Q8 · Bài Luận 300+ Từ 30 Phút (0–5đ)
+              Q8 · Luận 300+ Từ Khung 4 Bước (0–5đ)
             </button>
           </div>
 
@@ -1504,8 +2178,10 @@ export function ToeicDailySpeakingWritingStudio({
                 key={item.id}
                 type="button"
                 onClick={() => switchWrtTab(wrtTab, idx)}
-                className={`px-2.5 py-1.5 text-xs font-semibold border rounded-sm ${
-                  wrtIdx === idx ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]' : 'bg-[#FAF9F5] border-[#DEDAD0]'
+                className={`px-2.5 py-1.5 text-xs font-semibold border rounded-sm cursor-pointer ${
+                  wrtIdx === idx
+                    ? 'bg-[#1E3A5F] text-white border-[#1E3A5F]'
+                    : 'bg-[#FAF9F5] dark:bg-slate-800 border-[#DEDAD0] dark:border-slate-700'
                 }`}
               >
                 {item.title}
@@ -1516,16 +2192,48 @@ export function ToeicDailySpeakingWritingStudio({
           {wrtTab === 'q1_5' && (() => {
             const t = STUDIO_CURRICULUM.writingTasks.q1_5[wrtIdx] ?? STUDIO_CURRICULUM.writingTasks.q1_5[0];
             return (
-              <div className="p-4 bg-[#F7F5EE] border border-[#D5D0C3] border-l-4 border-l-[#1E3A5F] rounded-sm space-y-1.5">
-                <div className="text-xs font-bold uppercase text-[#8C2D19]">Mô Tả Tranh &amp; Cặp Từ Bắt Buộc</div>
-                <p className="text-sm text-[#131B2E]">{t.scene}</p>
-                <div className="text-sm font-bold text-[#131B2E]">
-                  2 từ bắt buộc: 
-                  <code className="px-2 py-0.5 bg-white border border-[#131B2E] font-mono">
-                    {t.words.join(' / ')}
-                  </code>
+              <div className="p-4 bg-[#F7F5EE] dark:bg-slate-950 border border-[#D5D0C3] dark:border-slate-800 border-l-4 border-l-[#1E3A5F] rounded-sm grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <div className="md:col-span-6 overflow-hidden rounded-sm border border-slate-300 dark:border-slate-700 bg-slate-900">
+                  <Image
+                    src={t.imageUrl}
+                    alt={t.title}
+                    width={640}
+                    height={480}
+                    unoptimized
+                    className="w-full h-auto block object-cover"
+                  />
                 </div>
-                <p className="text-xs font-semibold text-[#8C2D19]">Lưu ý: {t.trapHint}</p>
+                <div className="md:col-span-6 space-y-2.5">
+                  <div className="text-xs font-bold uppercase text-[#8C2D19] dark:text-amber-400">
+                    Ảnh Đề Thi Thật TOEIC Writing Q1–Q5 · Viết Đúng 1 Câu
+                  </div>
+                  <div className="text-sm font-bold text-[#131B2E] dark:text-white">
+                    2 từ khóa bắt buộc:{' '}
+                    <code className="px-2.5 py-1 bg-white dark:bg-slate-800 border-2 border-[#131B2E] dark:border-amber-400 font-mono text-base">
+                      {t.words.join('  /  ')}
+                    </code>
+                  </div>
+                  <p className="text-xs font-semibold text-[#8C2D19] dark:text-rose-300">
+                    Bẫy chấm điểm ETS: {t.trapHint}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShowQ15Hint((v) => !v)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E3A5F] dark:text-amber-300 underline cursor-pointer"
+                  >
+                    {showQ15Hint ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    <span>
+                      {showQ15Hint
+                        ? 'Ẩn gợi ý tiếng Việt'
+                        : 'Bí ý tưởng? Xem gợi ý quan sát chi tiết khung hình'}
+                    </span>
+                  </button>
+                  {showQ15Hint && (
+                    <p className="text-xs text-[#4A5568] dark:text-slate-300 bg-white dark:bg-slate-900 p-2.5 rounded-xs border border-[#DEDAD0] dark:border-slate-800">
+                      {t.scene}
+                    </p>
+                  )}
+                </div>
               </div>
             );
           })()}
@@ -1533,12 +2241,14 @@ export function ToeicDailySpeakingWritingStudio({
           {wrtTab === 'q6_7' && (() => {
             const t = STUDIO_CURRICULUM.writingTasks.q6_7[wrtIdx] ?? STUDIO_CURRICULUM.writingTasks.q6_7[0];
             return (
-              <div className="p-4 bg-[#F7F5EE] border border-[#D5D0C3] border-l-4 border-l-[#1E3A5F] rounded-sm space-y-2">
-                <div className="text-xs font-mono text-[#4A5568]">
+              <div className="p-4 bg-[#F7F5EE] dark:bg-slate-950 border border-[#D5D0C3] dark:border-slate-800 border-l-4 border-l-[#1E3A5F] rounded-sm space-y-2">
+                <div className="text-xs font-mono text-[#4A5568] dark:text-slate-400">
                   From: {t.from} · Subject: <strong>{t.subject}</strong>
                 </div>
-                <p className="text-sm bg-white p-3 border border-[#DEDAD0]">{t.incoming}</p>
-                <ul className="list-disc pl-5 text-xs text-[#131B2E] space-y-1">
+                <p className="text-sm bg-white dark:bg-slate-900 p-3 border border-[#DEDAD0] dark:border-slate-800">
+                  {t.incoming}
+                </p>
+                <ul className="list-disc pl-5 text-xs text-[#131B2E] dark:text-slate-200 space-y-1">
                   {t.directives.map((d) => (
                     <li key={d}>{d}</li>
                   ))}
@@ -1550,12 +2260,38 @@ export function ToeicDailySpeakingWritingStudio({
           {wrtTab === 'q8' && (() => {
             const t = STUDIO_CURRICULUM.writingTasks.q8[wrtIdx] ?? STUDIO_CURRICULUM.writingTasks.q8[0];
             return (
-              <div className="p-4 bg-[#F7F5EE] border border-[#D5D0C3] border-l-4 border-l-[#1E3A5F] rounded-sm space-y-2">
-                <div className="text-xs font-bold uppercase text-[#8C2D19]">
-                  Đề Luận Quan Điểm Doanh Nghiệp (30 Phút · 300+ Từ)
+              <div className="p-4 bg-[#F7F5EE] dark:bg-slate-950 border border-[#D5D0C3] dark:border-slate-800 border-l-4 border-l-[#1E3A5F] rounded-sm space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-bold uppercase text-[#8C2D19] dark:text-amber-400">
+                    Đề Luận Quan Điểm Doanh Nghiệp (30 Phút · Đích 320+ Từ)
+                  </div>
+                  <div className="inline-flex rounded-xs border border-[#131B2E] dark:border-slate-700 overflow-hidden text-xs font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setQ8GuidedMode(true)}
+                      className={`px-2.5 py-1 cursor-pointer ${
+                        q8GuidedMode
+                          ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950'
+                          : 'bg-white dark:bg-slate-900 text-[#131B2E] dark:text-slate-300'
+                      }`}
+                    >
+                      Viết theo 4 bước (Dễ đạt 320 từ)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQ8GuidedMode(false)}
+                      className={`px-2.5 py-1 cursor-pointer ${
+                        !q8GuidedMode
+                          ? 'bg-[#131B2E] dark:bg-amber-500 text-white dark:text-slate-950'
+                          : 'bg-white dark:bg-slate-900 text-[#131B2E] dark:text-slate-300'
+                      }`}
+                    >
+                      1 khung chuẩn phòng thi
+                    </button>
+                  </div>
                 </div>
-                <p className="font-serif text-base font-bold text-[#131B2E]">{t.prompt}</p>
-                <ul className="list-disc pl-5 text-xs text-[#4A5568] space-y-1">
+                <p className="font-serif text-base font-bold text-[#131B2E] dark:text-white">{t.prompt}</p>
+                <ul className="list-disc pl-5 text-xs text-[#4A5568] dark:text-slate-300 space-y-1">
                   {t.checklist.map((c) => (
                     <li key={c}>{c}</li>
                   ))}
@@ -1566,47 +2302,130 @@ export function ToeicDailySpeakingWritingStudio({
 
           <div className="flex flex-wrap items-center justify-between gap-2 tabular-nums">
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 bg-[#F2EFE8] border border-[#CFCAC0] text-sm font-bold rounded-sm">
+              <span className="px-3 py-1 bg-[#F2EFE8] dark:bg-slate-800 border border-[#CFCAC0] dark:border-slate-700 text-sm font-bold rounded-sm">
                 {formatClock(wrtRemSec)}
               </span>
               <button
                 type="button"
                 onClick={toggleWrtTimer}
-                className="px-3 py-1.5 text-xs font-semibold border border-[#131B2E] bg-white rounded-sm"
+                className="px-3 py-1.5 text-xs font-semibold border border-[#131B2E] dark:border-slate-600 bg-white dark:bg-slate-900 rounded-sm cursor-pointer"
               >
                 {wrtRunning ? 'Tạm dừng' : 'Bấm giờ thi'}
               </button>
             </div>
-            <span className="text-xs font-bold text-[#1E3A5F]">Số từ hiện tại: {currentWordCount} từ</span>
+            <span className="text-xs font-bold text-[#1E3A5F] dark:text-amber-400">
+              Tổng số từ bài viết: {currentWordCount} từ
+              {wrtTab === 'q8' ? ' (Đích: 300–360 từ)' : ''}
+            </span>
           </div>
 
-          <textarea
-            rows={wrtTab === 'q1_5' ? 3 : wrtTab === 'q6_7' ? 10 : 14}
-            value={currentDraft}
-            spellCheck={false}
-            onChange={(e) =>
-              setWrtDrafts((prev) => ({
-                ...prev,
-                [wrtKey]: e.target.value,
-              }))
-            }
-            placeholder="Nhập bài viết tiếng Anh của bạn tại đây..."
-            className="w-full p-3 border border-[#CFCAC0] rounded-sm text-base leading-relaxed focus:outline-none focus:border-[#1E3A5F]"
-          />
+          {/* Q8 4-Box Scaffolded Builder OR Standard Textarea */}
+          {wrtTab === 'q8' && q8GuidedMode ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {(
+                [
+                  {
+                    key: 'intro',
+                    title: 'Bước 1 · Mở bài & Câu chốt Thesis',
+                    targetWords: 55,
+                    rows: 4,
+                    placeholder: 'Dẫn bối cảnh doanh nghiệp + chốt trực diện quan điểm (I firmly believe that...)...',
+                  },
+                  {
+                    key: 'body1',
+                    title: 'Bước 2 · Thân bài 1 + Ví dụ công ty cụ thể',
+                    targetWords: 115,
+                    rows: 6,
+                    placeholder: 'Luận điểm cốt lõi #1 + ví dụ thực tế (For instance, during a recent project at my company...)...',
+                  },
+                  {
+                    key: 'body2',
+                    title: 'Bước 3 · Thân bài 2 + Nhượng bộ C1 phản biện',
+                    targetWords: 105,
+                    rows: 6,
+                    placeholder: 'Nhượng bộ đối lập rồi bẻ lái khẳng định (Admittedly,... Nevertheless,...)...',
+                  },
+                  {
+                    key: 'conclusion',
+                    title: 'Bước 4 · Kết bài khóa luận điểm',
+                    targetWords: 45,
+                    rows: 4,
+                    placeholder: 'Tóm lược lợi ích chiến lược (In light of these advantages,...)...',
+                  },
+                ] as const
+              ).map((box) => {
+                const val = currentQ8Boxes[box.key];
+                const boxWc = countWordsPlain(val);
+                return (
+                  <div
+                    key={box.key}
+                    className="p-3.5 rounded-sm border border-[#CFCAC0] dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-950 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                      <span className="text-[#131B2E] dark:text-white">{box.title}</span>
+                      <span
+                        className={`font-mono tabular-nums ${
+                          boxWc >= box.targetWords
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-[#8C2D19] dark:text-amber-400'
+                        }`}
+                      >
+                        {boxWc}/{box.targetWords} từ
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-1">
+                      {Q8_STARTER_CHIPS[box.key].map((chip) => (
+                        <button
+                          key={chip}
+                          type="button"
+                          onClick={() => appendQ8Starter(box.key, chip)}
+                          className="text-left px-2 py-1 rounded-xs border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-[11px] font-medium text-slate-800 dark:text-amber-200 hover:bg-amber-100 cursor-pointer"
+                        >
+                          + {chip.slice(0, 44)}...
+                        </button>
+                      ))}
+                    </div>
+                    <textarea
+                      rows={box.rows}
+                      value={val}
+                      spellCheck={false}
+                      onChange={(e) => updateQ8Box(box.key, e.target.value)}
+                      placeholder={box.placeholder}
+                      className="w-full p-2.5 border border-[#CFCAC0] dark:border-slate-700 bg-white dark:bg-slate-900 rounded-sm text-base sm:text-sm leading-relaxed focus:outline-none focus:border-[#1E3A5F]"
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <textarea
+              rows={wrtTab === 'q1_5' ? 3 : wrtTab === 'q6_7' ? 10 : 14}
+              value={currentDraft}
+              spellCheck={false}
+              onChange={(e) =>
+                setWrtDrafts((prev) => ({
+                  ...prev,
+                  [wrtKey]: e.target.value,
+                }))
+              }
+              placeholder="Nhập bài viết tiếng Anh của bạn tại đây..."
+              className="w-full p-3 border border-[#CFCAC0] dark:border-slate-700 bg-white dark:bg-slate-900 rounded-sm text-base leading-relaxed focus:outline-none focus:border-[#1E3A5F]"
+            />
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={runWritingAudit}
-                className="px-4 py-2 text-xs font-bold bg-[#8C2D19] text-white rounded-sm min-h-[40px]"
+                className="px-4 py-2 text-xs font-bold bg-[#8C2D19] text-white rounded-sm min-h-[40px] cursor-pointer"
               >
                 Chấm Khung Rubric ETS &amp; Quét 16 Bẫy L1
               </button>
               <button
                 type="button"
                 onClick={() => setShowModel((s) => !s)}
-                className="px-4 py-2 text-xs font-bold bg-[#1E3A5F] text-white rounded-sm min-h-[40px]"
+                className="px-4 py-2 text-xs font-bold bg-[#1E3A5F] text-white rounded-sm min-h-[40px] cursor-pointer"
               >
                 {showModel ? 'Ẩn Bài Mẫu 200/200' : 'Xem Bài Mẫu Điểm Tối Đa 200/200'}
               </button>
@@ -1614,8 +2433,10 @@ export function ToeicDailySpeakingWritingStudio({
             {onJumpToChapter && (
               <button
                 type="button"
-                onClick={() => onJumpToChapter(wrtTab === 'q1_5' ? 'ch40' : wrtTab === 'q6_7' ? 'ch42' : 'ch43')}
-                className="px-3 py-2 text-xs font-semibold border border-[#131B2E] bg-white rounded-sm min-h-[40px]"
+                onClick={() =>
+                  onJumpToChapter(wrtTab === 'q1_5' ? 'ch40' : wrtTab === 'q6_7' ? 'ch42' : 'ch43')
+                }
+                className="px-3 py-2 text-xs font-semibold border border-[#131B2E] dark:border-slate-700 bg-white dark:bg-slate-800 rounded-sm min-h-[40px] cursor-pointer"
               >
                 Đọc chương sách Tập 10 tương ứng →
               </button>
@@ -1623,23 +2444,32 @@ export function ToeicDailySpeakingWritingStudio({
           </div>
 
           {lastAudit && (
-            <div className="p-4 bg-[#FAF9F5] border-2 border-[#131B2E] rounded-sm space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DEDAD0] pb-2">
-                <span className="text-xs font-bold uppercase text-[#8C2D19]">Kết Quả Kiểm Định Khung ETS</span>
-                <span className="text-sm font-bold text-[#131B2E] tabular-nums">
+            <div className="p-4 bg-[#FAF9F5] dark:bg-slate-950 border-2 border-[#131B2E] dark:border-amber-500 rounded-sm space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DEDAD0] dark:border-slate-800 pb-2">
+                <span className="text-xs font-bold uppercase text-[#8C2D19] dark:text-amber-400">
+                  Kết Quả Kiểm Định Khung ETS
+                </span>
+                <span className="text-sm font-bold text-[#131B2E] dark:text-white tabular-nums">
                   {lastAudit.scoreLabel} ({lastAudit.wc} từ)
                 </span>
               </div>
               <ul className="space-y-1 text-xs font-semibold">
                 {lastAudit.checks.map((c) => (
-                  <li key={c.label} className={c.ok ? 'text-[#103D24]' : 'text-[#742A2A]'}>
+                  <li
+                    key={c.label}
+                    className={
+                      c.ok
+                        ? 'text-[#103D24] dark:text-emerald-300'
+                        : 'text-[#742A2A] dark:text-rose-300'
+                    }
+                  >
                     {c.ok ? '✓ ' : '✗ '}
                     {c.label}
                   </li>
                 ))}
               </ul>
               {lastAudit.traps.length > 0 ? (
-                <div className="p-3 bg-[#FDF2F2] border border-[#9B2C2C] rounded-sm text-xs text-[#742A2A]">
+                <div className="p-3 bg-[#FDF2F2] dark:bg-rose-950/50 border border-[#9B2C2C] rounded-sm text-xs text-[#742A2A] dark:text-rose-200">
                   <strong>Cảnh báo lỗi giới từ / kết hợp từ L1:</strong>
                   <ul className="list-disc pl-4 mt-1 space-y-0.5">
                     {lastAudit.traps.map((t) => (
@@ -1648,7 +2478,7 @@ export function ToeicDailySpeakingWritingStudio({
                   </ul>
                 </div>
               ) : (
-                <div className="text-xs font-semibold text-[#103D24]">
+                <div className="text-xs font-semibold text-[#103D24] dark:text-emerald-300">
                   ✓ Không mắc 16 bẫy giới từ tiếng mẹ đẻ L1 phổ biến.
                 </div>
               )}
@@ -1659,11 +2489,21 @@ export function ToeicDailySpeakingWritingStudio({
             const list = STUDIO_CURRICULUM.writingTasks[wrtTab];
             const t = list[wrtIdx] ?? list[0];
             return (
-              <div className="p-4 bg-[#EDF7F1] border border-[#1F6E43] rounded-sm space-y-1.5">
-                <div className="text-xs font-bold uppercase text-[#103D24]">
-                  Bài Mẫu Chuẩn Điểm Tuyệt Đối ETS (Level 9 · 200/200)
+              <div className="p-4 bg-[#EDF7F1] dark:bg-emerald-950/40 border border-[#1F6E43] rounded-sm space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-bold uppercase text-[#103D24] dark:text-emerald-300">
+                    Bài Mẫu Chuẩn Điểm Tuyệt Đối ETS (Level 9 · 200/200)
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => playModelAudio(t.model, 'en-US', 0.96)}
+                    className="px-2.5 py-1 text-xs font-bold bg-[#103D24] text-white rounded-xs inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Volume2 className="h-3.5 w-3.5" />
+                    <span>Nghe đọc bài mẫu</span>
+                  </button>
                 </div>
-                <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-[#131B2E]">
+                <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-[#131B2E] dark:text-slate-100">
                   {t.model}
                 </pre>
               </div>

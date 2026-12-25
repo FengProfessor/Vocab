@@ -11,6 +11,8 @@ export interface EncyclopediaCloudProgress {
   vocabSrs: Record<string, 'known' | 'review'>;
   vocabStars: string[];
   speakingCompletedDays?: number[];
+  vocabDueAt?: Record<string, number>;
+  vocabStage?: Record<string, number>;
 }
 
 const NO_STORE_HEADERS = {
@@ -103,6 +105,40 @@ function sanitizeProgressPayload(raw: unknown): EncyclopediaCloudProgress | null
     }
   }
 
+  const vocabDueAt: Record<string, number> = {};
+  if (obj.vocabDueAt && typeof obj.vocabDueAt === 'object') {
+    const entries = Object.entries(obj.vocabDueAt as Record<string, unknown>).slice(0, 1600);
+    for (const [k, v] of entries) {
+      if (
+        typeof k === 'string' &&
+        k.length <= 24 &&
+        typeof v === 'number' &&
+        Number.isFinite(v) &&
+        v > 1_600_000_000_000 &&
+        v < 4_200_000_000_000
+      ) {
+        vocabDueAt[k] = Math.round(v);
+      }
+    }
+  }
+
+  const vocabStage: Record<string, number> = {};
+  if (obj.vocabStage && typeof obj.vocabStage === 'object') {
+    const entries = Object.entries(obj.vocabStage as Record<string, unknown>).slice(0, 1600);
+    for (const [k, v] of entries) {
+      if (
+        typeof k === 'string' &&
+        k.length <= 24 &&
+        typeof v === 'number' &&
+        Number.isInteger(v) &&
+        v >= 0 &&
+        v <= 6
+      ) {
+        vocabStage[k] = v;
+      }
+    }
+  }
+
   return {
     updatedAt: new Date().toISOString(),
     completedChapters: Array.from(new Set(completedChapters)),
@@ -110,6 +146,8 @@ function sanitizeProgressPayload(raw: unknown): EncyclopediaCloudProgress | null
     vocabSrs,
     vocabStars: Array.from(new Set(vocabStars)),
     speakingCompletedDays: Array.from(new Set(speakingCompletedDays)).sort((a, b) => a - b),
+    vocabDueAt,
+    vocabStage,
   };
 }
 
@@ -192,7 +230,7 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
     }
 
     const rawText = await req.text();
-    if (rawText.length > 52_000) {
+    if (rawText.length > 96_000) {
       return NextResponse.json(
         { success: false, error: 'Payload too large' },
         { status: 413, headers: NO_STORE_HEADERS }

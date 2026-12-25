@@ -16,3 +16,4 @@ export * from './ToeicInternationalMethodologyPanel';
 export * from './ToeicEncyclopediaReader';
 export * from './ToeicWordFamilyStudio';
 export * from './ToeicDailySpeakingWritingStudio';
+export * from './ToeicFourSkillsExpeditionRoadmap';

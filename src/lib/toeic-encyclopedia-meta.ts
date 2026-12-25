@@ -11,7 +11,11 @@ export interface EncyclopediaQuestionOption {
   key: string;
   html: string;
   disabled?: boolean;
+  speakText?: string;
 }
+
+export type EncyclopediaAudioMode = 'part1' | 'part2' | 'part34' | 'speaking_q8_10';
+export type EncyclopediaAudioAccent = 'US' | 'UK' | 'AU' | 'CA';
 
 export interface EncyclopediaQuestion {
   uid: string;
@@ -22,6 +26,15 @@ export interface EncyclopediaQuestion {
   options: EncyclopediaQuestionOption[];
   answer: string;
   expHtml: string;
+  imageUrl?: string | null;
+  sceneHintVi?: string | null;
+  audioMode?: EncyclopediaAudioMode | null;
+  audioAccent?: EncyclopediaAudioAccent | null;
+  audioPrompt?: string | null;
+  passageAudio?: string | null;
+  blindOptions?: boolean | null;
+  playTwice?: boolean | null;
+  blindPromptText?: string | null;
 }
 
 export interface EncyclopediaChapterPayload {
