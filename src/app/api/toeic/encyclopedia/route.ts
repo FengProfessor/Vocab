@@ -186,7 +186,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
     if (mode === 'chapter') {
       const chId = (req.nextUrl.searchParams.get('id') || 'ch01').trim().toLowerCase();
-      if (!/^ch(?:0[1-9]|[12][0-9]|3[0-5])$/.test(chId)) {
+      if (!/^ch(?:0[1-9]|[1-3][0-9]|4[0-7])$/.test(chId)) {
         return NextResponse.json({ success: false, error: 'Invalid chapter id' }, { status: 400 });
       }
       const preSerialized = store.chapterJsonById.get(chId);

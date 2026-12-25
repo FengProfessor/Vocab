@@ -46,6 +46,7 @@ export interface ToeicEncyclopediaReaderProps {
   activeChapterId: string;
   onSelectChapter: (chId: string) => void;
   onOpenWordFamilyStudio: () => void;
+  onOpenSpeakingWritingStudio?: () => void;
   progress: EncyclopediaProgressState;
   syncBadge: CloudSyncBadgeState;
   onToggleChapterCompleted: (chId: string) => void;
@@ -229,6 +230,7 @@ export function ToeicEncyclopediaReader({
   activeChapterId,
   onSelectChapter,
   onOpenWordFamilyStudio,
+  onOpenSpeakingWritingStudio,
   progress,
   syncBadge,
   onToggleChapterCompleted,
@@ -400,6 +402,7 @@ export function ToeicEncyclopediaReader({
   );
 
   const practiceBankUrl = useMemo(() => {
+    if (currentMeta.practiceHref) return currentMeta.practiceHref;
     return buildBankPracticeRoute({
       part: currentMeta.targetPart,
       limit: currentMeta.recommendedLimit,
@@ -443,7 +446,7 @@ export function ToeicEncyclopediaReader({
       <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
-            Đại Bách Khoa · 8 Tập
+            Đại Bách Khoa · 11 Tập
           </span>
           <span className="font-mono text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded-xs bg-slate-900 text-white dark:bg-white dark:text-slate-900">
             {completedSet.size}/{ENCYCLOPEDIA_CHAPTERS_META.length} chương
@@ -462,7 +465,7 @@ export function ToeicEncyclopediaReader({
               setSearchQuery(e.currentTarget.value);
             }}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm trong 138.095 từ & 379 câu..."
+            placeholder="Tìm trong 175.815 từ & 475 câu..."
             aria-label="Tìm kiếm toàn văn Đại Bách Khoa TOEIC"
             className="w-full pl-8 pr-7 py-1.5 text-base sm:text-xs rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-amber-400"
           />
@@ -481,7 +484,7 @@ export function ToeicEncyclopediaReader({
           )}
         </div>
 
-        {/* Volume Filter Pills (Tất cả, T1..T8) */}
+        {/* Volume Filter Pills (Tất cả, T1..T11) */}
         <div className="flex flex-wrap gap-1">
           <button
             type="button"
@@ -492,7 +495,7 @@ export function ToeicEncyclopediaReader({
                 : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-400'
             }`}
           >
-            Tất cả (35)
+            Tất cả (47)
           </button>
           {ENCYCLOPEDIA_VOLUMES.map((v) => (
             <button
@@ -684,13 +687,22 @@ export function ToeicEncyclopediaReader({
             </span>
           </span>
 
+          {onOpenSpeakingWritingStudio && (
+            <button
+              type="button"
+              onClick={onOpenSpeakingWritingStudio}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xs border border-rose-700 bg-rose-700 text-white font-mono text-xs font-bold hover:opacity-90 transition cursor-pointer"
+            >
+              <span>Luyện Nói 30 Ngày &amp; Writing</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenWordFamilyStudio}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-xs border border-slate-900 dark:border-amber-400 bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-mono text-xs font-bold hover:opacity-90 transition cursor-pointer"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            <span>Mở 1.134 Thẻ Họ Từ &amp; SRS</span>
+            <span>Mở 1.294 Thẻ Họ Từ &amp; Cụm C1</span>
           </button>
         </div>
       </div>
@@ -772,12 +784,12 @@ export function ToeicEncyclopediaReader({
                     </h2>
                   </div>
 
-                  {/* Quick jump banner for Vol 2 & Vol 8 Vocabulary / Word-Family Chapters */}
-                  {(chapter.vol === 8 || chapter.vol === 2) && (
+                  {/* Quick jump banner for Vol 2 & Vol 8 & Ch46-47 Vocabulary / Word-Family / C1 Chunks */}
+                  {(chapter.vol === 8 || chapter.vol === 2 || chapter.id === 'ch46' || chapter.id === 'ch47') && (
                     <div className="p-3 rounded-xs border border-amber-300 dark:border-amber-800/80 bg-amber-50/80 dark:bg-amber-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div className="text-xs text-slate-800 dark:text-amber-100">
-                        <strong>Chế độ học tương tác 1.134 thẻ:</strong> Toàn bộ Họ Từ A–Z, từ đơn C1 và
-                        200 cụm kết hợp của chương này đã có Flashcard phát âm Anh–Mỹ/Anh–Anh, che nghĩa
+                        <strong>Chế độ học tương tác 1.294 thẻ:</strong> Toàn bộ Họ Từ A–Z, từ đơn C1 và
+                        160 cụm diễn ngôn Nói–Viết C1 đã tích hợp Flashcard phát âm US/UK, che nghĩa
                         Active Recall và tự sinh đề Quiz.
                       </div>
                       <button
@@ -786,6 +798,23 @@ export function ToeicEncyclopediaReader({
                         className="shrink-0 px-3 py-1.5 min-h-[38px] rounded-xs bg-slate-900 dark:bg-amber-400 text-white dark:text-slate-950 font-mono text-xs font-bold cursor-pointer"
                       >
                         Luyện Flashcard &amp; Quiz →
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Quick jump banner for Vol 9, 10, 11 Speaking & Writing Studio */}
+                  {chapter.vol >= 9 && onOpenSpeakingWritingStudio && (
+                    <div className="p-3 rounded-xs border border-rose-300 dark:border-rose-800/80 bg-rose-50/80 dark:bg-rose-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="text-xs text-slate-800 dark:text-rose-100">
+                        <strong>Phòng thực hành Nói 30 Ngày (4/3/2 RMS) &amp; Chấm Khung Writing ETS:</strong>{' '}
+                        Thu âm trực tiếp vòng 60s → 45s → 30s đo nhịp khựng &gt;0,8s, hoặc soạn bài Q1–Q8 quét 16 bẫy giới từ L1.
+                      </div>
+                      <button
+                        type="button"
+                        onClick={onOpenSpeakingWritingStudio}
+                        className="shrink-0 px-3 py-1.5 min-h-[38px] rounded-xs bg-rose-800 text-white font-mono text-xs font-bold cursor-pointer"
+                      >
+                        Mở Phòng Luyện Nói &amp; Writing →
                       </button>
                     </div>
                   )}
@@ -1110,10 +1139,10 @@ export function ToeicEncyclopediaReader({
                   >
                     <div className="min-w-0 flex-1">
                       <div className="font-mono text-[10px] uppercase font-bold">
-                        Hoàn tất 35 chương lý thuyết
+                        Hoàn tất 47 chương 4 kỹ năng
                       </div>
                       <div className="text-xs sm:text-sm font-extrabold truncate">
-                        Sang Phòng Học Họ Từ · 1.134 Thẻ SRS
+                        Sang Phòng Học Họ Từ &amp; Cụm C1 · 1.294 Thẻ SRS
                       </div>
                     </div>
                     <ArrowRight className="h-4 w-4 shrink-0" />
@@ -1134,7 +1163,7 @@ export function ToeicEncyclopediaReader({
             className="flex-1 min-h-[42px] px-3 py-2 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <Menu className="h-4 w-4" />
-            <span>35 Chương ({completedSet.size}/35)</span>
+            <span>47 Chương ({completedSet.size}/47)</span>
           </button>
           <button
             type="button"
@@ -1142,7 +1171,7 @@ export function ToeicEncyclopediaReader({
             className="flex-1 min-h-[42px] px-3 py-2 rounded-xs bg-amber-500 text-slate-950 font-mono text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <BookOpen className="h-3.5 w-3.5" />
-            <span>1.134 Thẻ Họ Từ</span>
+            <span>1.294 Thẻ SRS</span>
           </button>
         </div>
       </div>
@@ -1157,7 +1186,7 @@ export function ToeicEncyclopediaReader({
           <div className="relative z-10 w-[88vw] max-w-sm h-[100svh] bg-white dark:bg-slate-900 shadow-2xl flex flex-col">
             <div className="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <span className="font-mono text-xs font-extrabold uppercase">
-                Mục Lục 8 Tập · 35 Chương
+                Mục Lục 11 Tập · 47 Chương
               </span>
               <button
                 type="button"

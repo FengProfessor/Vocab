@@ -794,7 +794,7 @@ function ToeicCatalogContent({
                 Hệ Thống Chẩn Đoán, Giáo Trình SLA &amp; Khảo Thí TOEIC Quốc Tế
               </h1>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                Chu trình khép kín 450 → 990: Đại Bách Khoa 8 Tập · 35 Chương (138.095 từ) · 1.134 Thẻ Họ Từ SRS · 26 Chuyên đề × 13 Lĩnh vực ETS · Phòng Thi 200 Câu.
+                Chu trình khép kín 4 kỹ năng (L&amp;R 990 + S&amp;W 200/200): Đại Bách Khoa 11 Tập · 47 Chương (175.815 từ) · 1.294 Thẻ Họ Từ &amp; Cụm C1 · Luyện Nói 30 Ngày (4/3/2) · Phòng Thi 200 Câu.
               </p>
             </div>
 
@@ -804,15 +804,21 @@ function ToeicCatalogContent({
                 className="inline-flex items-center gap-1.5 rounded-sm bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 px-3 py-1.5 min-h-[36px] font-mono text-xs font-bold text-white dark:text-slate-950 transition"
               >
                 <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                <span>Đại Bách Khoa 35 Chương</span>
+                <span>Đại Bách Khoa 47 Chương</span>
                 <ArrowRight className="h-3 w-3 shrink-0" />
+              </Link>
+              <Link
+                href="/toeic/learn?view=speaking-writing"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-rose-400 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/60 px-3 py-1.5 min-h-[36px] font-mono text-xs font-bold text-rose-900 dark:text-rose-300 hover:bg-rose-100 transition"
+              >
+                <span>Nói 30 Ngày &amp; Writing</span>
               </Link>
               <Link
                 href="/toeic/learn?view=word-family"
                 className="inline-flex items-center gap-1.5 rounded-sm border border-amber-400 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-3 py-1.5 min-h-[36px] font-mono text-xs font-bold text-amber-900 dark:text-amber-300 hover:bg-amber-100 transition"
               >
                 <Layers className="h-3.5 w-3.5 shrink-0" />
-                <span>Họ Từ &amp; SRS (1.134)</span>
+                <span>Họ Từ &amp; SRS (1.294)</span>
               </Link>
             </div>
           </div>

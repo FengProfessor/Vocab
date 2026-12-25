@@ -10,6 +10,7 @@ export interface EncyclopediaCloudProgress {
   answers: Record<string, string>;
   vocabSrs: Record<string, 'known' | 'review'>;
   vocabStars: string[];
+  speakingCompletedDays?: number[];
 }
 
 const NO_STORE_HEADERS = {
@@ -48,8 +49,8 @@ function sanitizeProgressPayload(raw: unknown): EncyclopediaCloudProgress | null
 
   const completedChapters: string[] = [];
   if (Array.isArray(obj.completedChapters)) {
-    for (const item of obj.completedChapters.slice(0, 40)) {
-      if (typeof item === 'string' && /^ch(?:0[1-9]|[12][0-9]|3[0-5])$/.test(item)) {
+    for (const item of obj.completedChapters.slice(0, 60)) {
+      if (typeof item === 'string' && /^ch(?:0[1-9]|[1-3][0-9]|4[0-7])$/.test(item)) {
         completedChapters.push(item);
       }
     }
@@ -57,7 +58,7 @@ function sanitizeProgressPayload(raw: unknown): EncyclopediaCloudProgress | null
 
   const answers: Record<string, string> = {};
   if (obj.answers && typeof obj.answers === 'object') {
-    const entries = Object.entries(obj.answers as Record<string, unknown>).slice(0, 450);
+    const entries = Object.entries(obj.answers as Record<string, unknown>).slice(0, 600);
     for (const [k, v] of entries) {
       if (
         typeof k === 'string' &&
@@ -72,7 +73,7 @@ function sanitizeProgressPayload(raw: unknown): EncyclopediaCloudProgress | null
 
   const vocabSrs: Record<string, 'known' | 'review'> = {};
   if (obj.vocabSrs && typeof obj.vocabSrs === 'object') {
-    const entries = Object.entries(obj.vocabSrs as Record<string, unknown>).slice(0, 1500);
+    const entries = Object.entries(obj.vocabSrs as Record<string, unknown>).slice(0, 1600);
     for (const [k, v] of entries) {
       if (
         typeof k === 'string' &&
@@ -86,9 +87,18 @@ function sanitizeProgressPayload(raw: unknown): EncyclopediaCloudProgress | null
 
   const vocabStars: string[] = [];
   if (Array.isArray(obj.vocabStars)) {
-    for (const item of obj.vocabStars.slice(0, 1500)) {
+    for (const item of obj.vocabStars.slice(0, 1600)) {
       if (typeof item === 'string' && item.length > 0 && item.length <= 24) {
         vocabStars.push(item);
+      }
+    }
+  }
+
+  const speakingCompletedDays: number[] = [];
+  if (Array.isArray(obj.speakingCompletedDays)) {
+    for (const item of obj.speakingCompletedDays.slice(0, 35)) {
+      if (typeof item === 'number' && Number.isInteger(item) && item >= 1 && item <= 30) {
+        speakingCompletedDays.push(item);
       }
     }
   }
@@ -99,6 +109,7 @@ function sanitizeProgressPayload(raw: unknown): EncyclopediaCloudProgress | null
     answers,
     vocabSrs,
     vocabStars: Array.from(new Set(vocabStars)),
+    speakingCompletedDays: Array.from(new Set(speakingCompletedDays)).sort((a, b) => a - b),
   };
 }
 

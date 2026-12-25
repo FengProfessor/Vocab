@@ -339,7 +339,7 @@ export function ToeicWordFamilyStudio({
     return (
       <div className="rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center space-y-2">
         <div className="font-mono text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-          Đang nạp kho 1.134 Thẻ Họ Từ &amp; Từ Vựng C1...
+          Đang nạp kho 1.294 Thẻ Họ Từ &amp; Cụm Nói–Viết C1...
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           Dữ liệu được truyền nén từ RAM cache của máy chủ LingoPro, không làm nặng trình duyệt.

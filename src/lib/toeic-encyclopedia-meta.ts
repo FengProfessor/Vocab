@@ -43,6 +43,8 @@ export interface EncyclopediaChapterPayload {
 export type VocabCategorySlug =
   | 'all'
   | 'family'
+  | 'spk'
+  | 'wrt'
   | 'adv'
   | 'verb'
   | 'adj'
@@ -88,6 +90,7 @@ export interface EncyclopediaChapterMeta {
   canonicalTopic: ToeicTopicSlug;
   domain?: ToeicBusinessDomain;
   recommendedLimit: number;
+  practiceHref?: string;
 }
 
 export interface EncyclopediaVolumeMeta {
@@ -97,9 +100,9 @@ export interface EncyclopediaVolumeMeta {
   subtitle: string;
 }
 
-export const ENCYCLOPEDIA_TOTAL_WORDS = 138095;
-export const ENCYCLOPEDIA_TOTAL_QUESTIONS = 379;
-export const ENCYCLOPEDIA_TOTAL_VOCAB_CARDS = 1134;
+export const ENCYCLOPEDIA_TOTAL_WORDS = 175815;
+export const ENCYCLOPEDIA_TOTAL_QUESTIONS = 475;
+export const ENCYCLOPEDIA_TOTAL_VOCAB_CARDS = 1294;
 
 export const ENCYCLOPEDIA_VOLUMES: readonly EncyclopediaVolumeMeta[] = [
   { vol: 1, label: 'Tập 1 · Ngữ Pháp Cú Pháp & Hệ Từ Loại C1', shortLabel: 'Tập 1', subtitle: 'Chương 01–07 · Cú pháp 5 giây & Đảo ngữ C1' },
@@ -110,6 +113,9 @@ export const ENCYCLOPEDIA_VOLUMES: readonly EncyclopediaVolumeMeta[] = [
   { vol: 6, label: 'Tập 6 · Part 7 Đoạn Kép & Đoạn Ba Đỉnh 990', shortLabel: 'Tập 6', subtitle: 'Chương 26–27 · Tam giác hóa Q176–Q200' },
   { vol: 7, label: 'Tập 7 · Kỷ Luật 75 Phút, 3-Try & Lộ Trình 1 Luồng', shortLabel: 'Tập 7', subtitle: 'Chương 28 · Phân bổ phút IIG & Hiro Maeda 3-Try' },
   { vol: 8, label: 'Tập 8 · Đại Từ Điển Họ Từ A–Z & Từ Đơn C1', shortLabel: 'Tập 8', subtitle: 'Chương 29–35 · 180 Word Families, 460 Từ đơn & 200 Cụm' },
+  { vol: 9, label: 'Tập 9 · Toàn Tập TOEIC Speaking Level 8 (200/200)', shortLabel: 'Tập 9', subtitle: 'Chương 36–39 · Q1–Q11 Chuẩn ETS 2026 & Bảng biểu ẩn chữ' },
+  { vol: 10, label: 'Tập 10 · Toàn Tập TOEIC Writing Level 9 (200/200)', shortLabel: 'Tập 10', subtitle: 'Chương 40–43 · Câu tranh Q1–5, Email 10p & Luận 300+ từ' },
+  { vol: 11, label: 'Tập 11 · Luyện Nói 30 Ngày (11p/Ngày) & 160 Cụm C1', shortLabel: 'Tập 11', subtitle: 'Chương 44–47 · Nén tốc độ 4/3/2 + 160 Cụm Nói & Viết C1' },
 ] as const;
 
 export const ENCYCLOPEDIA_CHAPTERS_META: readonly EncyclopediaChapterMeta[] = [
@@ -155,10 +161,27 @@ export const ENCYCLOPEDIA_CHAPTERS_META: readonly EncyclopediaChapterMeta[] = [
   { id: 'ch33', num: '33', vol: 8, volShort: 'T8', badge: 'Tập 8 · Chương 33', shortTitle: 'Từ Điển 120 Tính Từ Đơn Phân Hóa (4 Nhóm, Họ Từ, Giới Từ & Trái Nghĩa)', wordCount: 5709, questionCount: 10, timerSec: 300, targetPart: 5, canonicalTopic: 'c1-participle-preps', recommendedLimit: 20 },
   { id: 'ch34', num: '34', vol: 8, volShort: 'T8', badge: 'Tập 8 · Chương 34', shortTitle: '120 Danh Từ Đơn C1 & 30 Cặp Danh Từ Người vs Vật ([C] vs [U])', wordCount: 6035, questionCount: 10, timerSec: 300, targetPart: 5, canonicalTopic: 'pos-word-form', recommendedLimit: 20 },
   { id: 'ch35', num: '35', vol: 8, volShort: 'T8', badge: 'Tập 8 · Chương 35', shortTitle: '200 Cụm Kết Hợp Tần Suất Cao & Cầu Nối Paraphrase Theo 8 Kịch Bản', wordCount: 9894, questionCount: 10, timerSec: 300, targetPart: 5, canonicalTopic: 'executive-collocations', recommendedLimit: 20 },
+
+  { id: 'ch36', num: '36', vol: 9, volShort: 'T9', badge: 'Tập 9 · Chương 36', shortTitle: 'Âm Học Diễn Ngôn Nói, 12 Cụm Phụ Âm Cuối & Q1–Q2 Read Aloud (45s/45s)', wordCount: 2299, questionCount: 8, timerSec: 270, targetPart: 2, canonicalTopic: 'multi-accent-phonetics', recommendedLimit: 15, practiceHref: '/toeic/speaking' },
+  { id: 'ch37', num: '37', vol: 9, volShort: 'T9', badge: 'Tập 9 · Chương 37', shortTitle: 'Tả 2 Bức Tranh Trong 30 Giây (Q3–Q4 Mới): Khung 5 Nhịp & 40 Cụm Không Gian', wordCount: 2306, questionCount: 8, timerSec: 270, targetPart: 1, canonicalTopic: 'p1-passive-being', recommendedLimit: 6, practiceHref: '/toeic/speaking' },
+  { id: 'ch38', num: '38', vol: 9, volShort: 'T9', badge: 'Tập 9 · Chương 38', shortTitle: 'Phản Xạ 3 Giây Q5–Q7 & Bảng Biểu Audio-Only Q8–Q10 (Q10 Nghe 2 Lần)', wordCount: 2497, questionCount: 8, timerSec: 300, targetPart: 3, canonicalTopic: 'p34-graphic', recommendedLimit: 9, practiceHref: '/toeic/speaking' },
+  { id: 'ch39', num: '39', vol: 9, volShort: 'T9', badge: 'Tập 9 · Chương 39', shortTitle: 'Đỉnh Cao Q11 Express an Opinion (60s · 0–5): PREP-Concession & 6 Chuyện Đa Năng', wordCount: 2566, questionCount: 8, timerSec: 300, targetPart: 4, canonicalTopic: 'p4-talks', recommendedLimit: 12, practiceHref: '/toeic/speaking' },
+
+  { id: 'ch40', num: '40', vol: 10, volShort: 'T10', badge: 'Tập 10 · Chương 40', shortTitle: 'Thuật Toán Q1–Q5 Viết 1 Câu Theo Tranh Với 2 Từ Bắt Buộc & Khóa Lỗi Tách Câu', wordCount: 2059, questionCount: 8, timerSec: 300, targetPart: 5, canonicalTopic: 'participles-relatives', recommendedLimit: 20, practiceHref: '/toeic/learn?view=speaking-writing' },
+  { id: 'ch41', num: '41', vol: 10, volShort: 'T10', badge: 'Tập 10 · Chương 41', shortTitle: 'Kiến Trúc Email 10 Phút Q6–Q7 Khối I: Khung 5 Phần, Hành Vi Ngôn Từ & Hedging C1', wordCount: 2150, questionCount: 8, timerSec: 300, targetPart: 7, canonicalTopic: 'p7-correspondence', recommendedLimit: 15, practiceHref: '/toeic/learn?view=speaking-writing' },
+  { id: 'ch42', num: '42', vol: 10, volShort: 'T10', badge: 'Tập 10 · Chương 42', shortTitle: 'Email Q6–Q7 Khối II: 6 Kịch Bản Khó, 16 Bẫy Giới Từ L1 & Hồ Sơ 2/4 vs 4/4', wordCount: 2180, questionCount: 8, timerSec: 300, targetPart: 6, canonicalTopic: 'part6-cohesion', recommendedLimit: 16, practiceHref: '/toeic/learn?view=speaking-writing' },
+  { id: 'ch43', num: '43', vol: 10, volShort: 'T10', badge: 'Tập 10 · Chương 43', shortTitle: 'Bài Luận Q8 320–380 Từ (30 Phút): 4 Đoạn Ví Dụ Doanh Nghiệp & Nâng Cấp C1', wordCount: 2394, questionCount: 8, timerSec: 360, targetPart: 7, canonicalTopic: 'p7-inference-not-true', recommendedLimit: 15, practiceHref: '/toeic/learn?view=speaking-writing' },
+
+  { id: 'ch44', num: '44', vol: 11, volShort: 'T11', badge: 'Tập 11 · Chương 44', shortTitle: 'Phương Pháp 11 Phút (Shadowing · Bật Cụm 5s · Nén 4/3/2) & Giáo Án Ngày 01–15', wordCount: 2703, questionCount: 8, timerSec: 300, targetPart: 2, canonicalTopic: 'p2-indirect-pragmatic', recommendedLimit: 15, practiceHref: '/toeic/learn?view=speaking-writing' },
+  { id: 'ch45', num: '45', vol: 11, volShort: 'T11', badge: 'Tập 11 · Chương 45', shortTitle: 'Giáo Án Luyện Nói Ngày 16–30 (Họp Quốc Tế, Đàm Phán, Sự Cố) & 4 Chỉ Số Đầu Ra', wordCount: 2456, questionCount: 8, timerSec: 300, targetPart: 3, canonicalTopic: 'p3-three-speaker-implied', recommendedLimit: 9, practiceHref: '/toeic/learn?view=speaking-writing' },
+  { id: 'ch46', num: '46', vol: 11, volShort: 'T11', badge: 'Tập 11 · Chương 46', shortTitle: 'Từ Điển 80 Cụm Diễn Ngôn Nói Công Sở & TOEIC Speaking C1 Theo 5 Chức Năng', wordCount: 7215, questionCount: 8, timerSec: 300, targetPart: 3, canonicalTopic: 'p3-conversations', recommendedLimit: 12, practiceHref: '/toeic/learn?view=speaking-writing' },
+  { id: 'ch47', num: '47', vol: 11, volShort: 'T11', badge: 'Tập 11 · Chương 47', shortTitle: 'Từ Điển 80 Cụm Diễn Ngôn Viết Email Điều Hành & Luận Doanh Nghiệp C1 (Q6–Q8)', wordCount: 6895, questionCount: 8, timerSec: 300, targetPart: 7, canonicalTopic: 'executive-collocations', recommendedLimit: 20, practiceHref: '/toeic/learn?view=speaking-writing' },
 ] as const;
 
 export const VOCAB_CATEGORY_OPTIONS: ReadonlyArray<{ id: VocabCategorySlug; label: string; shortLabel: string; countHint: number }> = [
-  { id: 'all', label: 'Tất cả kho từ (1.134)', shortLabel: 'Tất cả', countHint: 1134 },
+  { id: 'all', label: 'Tất cả kho từ (1.294)', shortLabel: 'Tất cả', countHint: 1294 },
+  { id: 'spk', label: '80 Cụm Phản Xạ Nói C1 (Ch46)', shortLabel: '80 Cụm Nói C1', countHint: 80 },
+  { id: 'wrt', label: '80 Cụm Email & Luận C1 (Ch47)', shortLabel: '80 Cụm Viết C1', countHint: 80 },
   { id: 'family', label: 'Họ Từ A–Z & Cặp Cùng Gốc (Ch29–30)', shortLabel: 'Họ Từ A–Z', countHint: 200 },
   { id: 'adv', label: '100 Trạng Từ Đơn (Ch31)', shortLabel: 'Trạng từ', countHint: 100 },
   { id: 'verb', label: '120 Động Từ Đơn (Ch32)', shortLabel: 'Động từ', countHint: 120 },

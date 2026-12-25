@@ -15,3 +15,4 @@ export * from './ToeicCourseSyllabus';
 export * from './ToeicInternationalMethodologyPanel';
 export * from './ToeicEncyclopediaReader';
 export * from './ToeicWordFamilyStudio';
+export * from './ToeicDailySpeakingWritingStudio';

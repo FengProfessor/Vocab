@@ -114,7 +114,6 @@ export function playToeicWordAudio(rawWord: string, accent: 'US' | 'UK' = 'US'):
     .trim();
   if (!clean) return;
 
-  // Prefer native en-GB voice when user explicitly taps UK and speechSynthesis has voices
   if (accent === 'UK' && 'speechSynthesis' in window) {
     try {
       const voices = window.speechSynthesis.getVoices();
@@ -133,7 +132,6 @@ export function playToeicWordAudio(rawWord: string, accent: 'US' | 'UK' = 'US'):
     }
   }
 
-  // Primary path: LingoPro /api/tts neural MP3 (cached 1 year on Cloudflare Edge, works in mobile WebViews)
   try {
     if (!sharedAudioEl) {
       sharedAudioEl = new Audio();
@@ -174,6 +172,7 @@ export interface EncyclopediaProgressState {
   answers: Record<string, string>;
   vocabSrs: Record<string, 'known' | 'review'>;
   vocabStars: string[];
+  speakingCompletedDays?: number[];
 }
 
 const EMPTY_PROGRESS: EncyclopediaProgressState = {
@@ -181,6 +180,7 @@ const EMPTY_PROGRESS: EncyclopediaProgressState = {
   answers: {},
   vocabSrs: {},
   vocabStars: [],
+  speakingCompletedDays: [],
 };
 
 function readLocalProgress(): EncyclopediaProgressState {
@@ -194,6 +194,9 @@ function readLocalProgress(): EncyclopediaProgressState {
       answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
       vocabSrs: parsed.vocabSrs && typeof parsed.vocabSrs === 'object' ? parsed.vocabSrs : {},
       vocabStars: Array.isArray(parsed.vocabStars) ? parsed.vocabStars : [],
+      speakingCompletedDays: Array.isArray(parsed.speakingCompletedDays)
+        ? parsed.speakingCompletedDays
+        : [],
     };
   } catch {
     return EMPTY_PROGRESS;
@@ -268,16 +271,23 @@ export function useEncyclopediaProgress() {
             answers: { ...(remote.answers || {}), ...local.answers },
             vocabSrs: { ...(remote.vocabSrs || {}), ...local.vocabSrs },
             vocabStars: Array.from(new Set([...(remote.vocabStars || []), ...local.vocabStars])),
+            speakingCompletedDays: Array.from(
+              new Set([
+                ...(remote.speakingCompletedDays || []),
+                ...(local.speakingCompletedDays || []),
+              ])
+            ).sort((a, b) => a - b),
           };
           setProgress(merged);
           writeLocalProgress(merged);
           setSyncBadge(json.synced ? 'synced' : 'local');
 
-          // If local had extra items not yet on cloud, push merged state once
           const localHasExtra =
             Object.keys(merged.vocabSrs).length > Object.keys(remote.vocabSrs || {}).length ||
             Object.keys(merged.answers).length > Object.keys(remote.answers || {}).length ||
-            merged.completedChapters.length > (remote.completedChapters || []).length;
+            merged.completedChapters.length > (remote.completedChapters || []).length ||
+            (merged.speakingCompletedDays?.length || 0) >
+              (remote.speakingCompletedDays?.length || 0);
           if (localHasExtra) {
             scheduleCloudPush(merged);
           }
@@ -287,7 +297,8 @@ export function useEncyclopediaProgress() {
             local.completedChapters.length > 0 ||
             Object.keys(local.answers).length > 0 ||
             Object.keys(local.vocabSrs).length > 0 ||
-            local.vocabStars.length > 0;
+            local.vocabStars.length > 0 ||
+            (local.speakingCompletedDays?.length || 0) > 0;
           if (hasAnyLocal) {
             scheduleCloudPush(local);
           }
@@ -394,6 +405,21 @@ export function useEncyclopediaProgress() {
     [mutateProgress]
   );
 
+  const toggleSpeakingDayCompleted = useCallback(
+    (day: number) => {
+      mutateProgress((prev) => {
+        const set = new Set(prev.speakingCompletedDays || []);
+        if (set.has(day)) set.delete(day);
+        else set.add(day);
+        return {
+          ...prev,
+          speakingCompletedDays: Array.from(set).sort((a, b) => a - b),
+        };
+      });
+    },
+    [mutateProgress]
+  );
+
   return {
     progress,
     isHydrated,
@@ -404,5 +430,6 @@ export function useEncyclopediaProgress() {
     setVocabCardSrs,
     batchMarkVocabReview,
     toggleVocabStar,
+    toggleSpeakingDayCompleted,
   };
 }
