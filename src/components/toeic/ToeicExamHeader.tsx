@@ -2,6 +2,7 @@
 
 import React from 'react';
 import {
+  ArrowLeft,
   Clock,
   AlertTriangle,
   Pause,
@@ -29,6 +30,8 @@ export interface ToeicExamHeaderProps {
   onPause: () => void;
   onSubmit: () => void;
   onOpenPalette?: () => void;
+  onExit?: () => void;
+  exitLabel?: string;
   isPaused?: boolean;
   allowPause?: boolean;
   className?: string;
@@ -48,23 +51,36 @@ export function ToeicExamHeader({
   onPause,
   onSubmit,
   onOpenPalette,
+  onExit,
+  exitLabel = 'Thoát về Kho Đề',
   isPaused = false,
   allowPause = true,
   className = '',
 }: ToeicExamHeaderProps) {
-  const percentComplete =
-    totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
-
   const isListening = section === 'listening' || (currentPart && currentPart <= 4);
+  const showReadingClockMilestones = !isListening && totalQuestions >= 100;
 
   return (
     <header
-      className={`sticky top-0 z-30 flex h-12 w-full items-center justify-between border-b border-slate-200 bg-white px-3 sm:px-4 shadow-none dark:border-slate-800 dark:bg-slate-950 ${className}`}
+      className={`sticky top-0 z-30 flex h-12 w-full items-center justify-between border-b border-slate-200 bg-white px-2.5 sm:px-4 shadow-none dark:border-slate-800 dark:bg-slate-950 ${className}`}
     >
-      {/* Left: Title & Section / Part Badge */}
+      {/* Left: Safe Exit + Title & Section / Part Badge */}
       <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+        {onExit && (
+          <button
+            type="button"
+            onClick={onExit}
+            aria-label={exitLabel}
+            title={exitLabel}
+            className="inline-flex min-h-[44px] min-w-[44px] sm:min-w-0 sm:min-h-[34px] items-center justify-center gap-1 rounded-sm border border-slate-200 bg-slate-50 px-2 sm:px-2.5 py-1 font-mono text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden lg:inline">Kho đề</span>
+          </button>
+        )}
+
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-          <h1 className="hidden sm:block truncate text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 max-w-xs md:max-w-md">
+          <h1 className="hidden sm:block truncate py-[0.15em] -my-[0.15em] leading-[1.42] text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 max-w-xs md:max-w-md">
             {title}
           </h1>
 
@@ -83,10 +99,11 @@ export function ToeicExamHeader({
             )}
           </span>
 
-          {/* Part indicator */}
+          {/* Part indicator (< 420px uses compact Pn so 44x44 controls never overflow 390px) */}
           {currentPart && (
-            <span className="inline-flex rounded-sm border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 shrink-0">
-              Part {currentPart}
+            <span className="inline-flex rounded-sm border border-slate-200 bg-slate-100 px-1.5 min-[420px]:px-2 py-0.5 font-mono text-xs font-bold tabular-nums text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 shrink-0">
+              <span className="min-[420px]:hidden">P{currentPart}</span>
+              <span className="hidden min-[420px]:inline">Part {currentPart}</span>
             </span>
           )}
         </div>
@@ -114,13 +131,15 @@ export function ToeicExamHeader({
           >
             <Clock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="tabular-nums">{formattedTime}</span>
-            <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold hidden sm:inline">(Tự do)</span>
-            {!isListening && (
+            <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold hidden sm:inline">
+              (Tự do)
+            </span>
+            {showReadingClockMilestones && (
               <span
-                className="hidden xl:inline text-[10px] text-slate-500 dark:text-slate-400 border-l border-slate-300 dark:border-slate-700 pl-2 ml-1 tabular-nums"
-                title="Kỷ luật đồng hồ 75 phút Reading (Chương 28): chạm Q131 còn 65p · Q147 còn 57p · Q176 còn 32p · Q186 còn 20p"
+                className="hidden lg:inline text-[10px] text-slate-500 dark:text-slate-400 border-l border-slate-300 dark:border-slate-700 pl-2 ml-1 tabular-nums"
+                title="Kỷ luật đồng hồ 75 phút Reading (Chương 28): Q131 còn 65:00 · Q147 còn 57:00 · Q176 còn 31:00 · Q186 còn 20:00 · Rà soát còn 02:00"
               >
-                Mốc 75p: Q131(65p) · Q147(57p) · Q176(32p)
+                Mốc 75p: Q131(65p) · Q147(57p) · Q176(31p) · Q186(20p) · Rà(02p)
               </span>
             )}
           </div>
@@ -200,10 +219,11 @@ export function ToeicExamHeader({
         <button
           type="button"
           onClick={onSubmit}
-          className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 sm:gap-1.5 rounded-sm bg-slate-900 px-2.5 sm:px-3.5 py-1 text-xs font-bold text-white shadow-none transition hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white cursor-pointer"
+          className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 sm:gap-1.5 rounded-sm bg-slate-900 px-2 min-[420px]:px-2.5 sm:px-3.5 py-1 text-xs font-bold text-white shadow-none transition hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white cursor-pointer"
         >
-          <Send className="h-3 w-3" />
-          <span>Nộp bài</span>
+          <Send className="h-3 w-3 shrink-0" />
+          <span className="min-[420px]:hidden">Nộp</span>
+          <span className="hidden min-[420px]:inline">Nộp bài</span>
         </button>
       </div>
     </header>

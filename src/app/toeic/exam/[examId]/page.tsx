@@ -908,6 +908,12 @@ function ToeicExamRoomInner() {
           onPause={session.pauseExam}
           onSubmit={() => setIsSubmitModalOpen(true)}
           onOpenPalette={handleTogglePalette}
+          onExit={
+            currentMode === 'practice' && session.answeredCount === 0
+              ? () => router.push('/toeic')
+              : session.pauseExam
+          }
+          exitLabel={examId === 'bank' ? 'Thoát về Luyện Chuyên Đề' : 'Thoát về Kho Đề'}
           isPaused={session.isPaused}
           allowPause={true}
         />
@@ -916,7 +922,7 @@ function ToeicExamRoomInner() {
         <main className="relative flex-1 overflow-hidden flex flex-row">
           <div className="flex-1 min-w-0 h-full overflow-hidden">
             {isLoadingQuestions && questions.length === 0 ? (
-              <div className="flex h-[calc(100dvh-48px)] flex-col items-center justify-center gap-3 font-mono text-xs text-slate-500">
+              <div className="flex h-[calc(100svh-48px)] flex-col items-center justify-center gap-3 font-mono text-xs text-slate-500">
                 <Loader2 className="h-5 w-5 animate-spin text-emerald-600 dark:text-emerald-400" />
                 <span>Đang nạp dữ liệu bài thi {testTitle}...</span>
               </div>
@@ -963,14 +969,14 @@ function ToeicExamRoomInner() {
                   answered: session.answeredCount,
                   total: session.totalQuestions,
                 }}
-                className="h-[calc(100dvh-48px)]"
+                className="h-[calc(100svh-48px)]"
               />
             ) : null}
           </div>
 
           {/* Desktop Persistent Sidebar (Study4 style on >= 1280px / xl) */}
           {isDesktopSidebarOpen && (
-            <aside className="hidden xl:flex shrink-0 w-80 2xl:w-88 h-[calc(100dvh-48px)] border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 z-20 flex-col overflow-hidden">
+            <aside className="hidden xl:flex shrink-0 w-80 2xl:w-88 h-[calc(100svh-48px)] border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 z-20 flex-col overflow-hidden">
               <ToeicQuestionPalette
                 questions={questions}
                 answers={session.answers}
