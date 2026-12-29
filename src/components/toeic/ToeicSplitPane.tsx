@@ -816,7 +816,9 @@ export function ToeicSplitPane({
           <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
             Câu [{String(question.questionNumber).padStart(3, '0')}]
           </span>
-          <span className="text-[11px] sm:text-xs text-slate-500">/ {totalQuestions}</span>
+          <span className="text-[11px] sm:text-xs text-slate-500">
+            {question.questionNumber > totalQuestions ? `· Đề ${totalQuestions} câu` : `/ ${totalQuestions}`}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -1204,7 +1206,7 @@ export function ToeicSplitPane({
                 <span className="font-bold text-slate-800 dark:text-slate-200">
                   Part {cluster.part}: {cluster.part === 4 ? 'Bài nói' : 'Hội thoại'} câu [{cluster.startQuestionNumber} – {cluster.endQuestionNumber}]
                 </span>
-                <span className="text-slate-400">/ {totalQuestions}</span>
+                <span className="text-slate-400">{cluster.endQuestionNumber > totalQuestions ? `· Đề ${totalQuestions} câu` : `/ ${totalQuestions}`}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 {clusterQuestions.map((q) => {
@@ -1490,7 +1492,7 @@ export function ToeicSplitPane({
                     <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                       {cluster.part === 4 ? 'Bài nói' : 'Hội thoại'} câu [{cluster.startQuestionNumber} – {cluster.endQuestionNumber}]
                     </span>
-                    <span className="text-[11px] sm:text-xs text-slate-500">/ {totalQuestions}</span>
+                    <span className="text-[11px] sm:text-xs text-slate-500">{cluster.endQuestionNumber > totalQuestions ? `· Đề ${totalQuestions} câu` : `/ ${totalQuestions}`}</span>
                   </div>
 
                   <div className="flex items-center gap-1 font-mono text-xs">

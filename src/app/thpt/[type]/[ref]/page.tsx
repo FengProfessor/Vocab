@@ -8,7 +8,7 @@
  * exam = đề mini gộp nhiều dạng, chấm ≥80% mới pass.
  * Nội dung import trực tiếp từ content-v1.json (như bài phát âm). Xong → POST roadmap progress.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { completeRoadmapStep, setRoadmapCelebrateFlag } from '@/lib/roadmap-client';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -75,6 +75,7 @@ export default function ThptPlayerPage() {
   }, [type, ref]);
 
   const isExam = type === 'exam';
+  const draftKey = `thpt_drill_${type || ''}_${decodeURIComponent(ref || '')}`;
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [seq, setSeq] = useState<string[]>([]);
@@ -82,6 +83,38 @@ export default function ThptPlayerPage() {
   const [correct, setCorrect] = useState(0);
   const [finished, setFinished] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [draftRestored, setDraftRestored] = useState(false);
+
+  useEffect(() => {
+    setDraftRestored(false);
+    if (questions.length === 0) {
+      setDraftRestored(true);
+      return;
+    }
+    try {
+      const raw = sessionStorage.getItem(draftKey) || localStorage.getItem(draftKey);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved.index === 'number' && saved.index >= 0 && saved.index < questions.length) {
+          setIndex(saved.index);
+          setPicked(typeof saved.picked === 'string' ? saved.picked : null);
+          setSeq(Array.isArray(saved.seq) ? saved.seq : []);
+          setRevealed(Boolean(saved.revealed));
+          setCorrect(typeof saved.correct === 'number' ? saved.correct : 0);
+        }
+      }
+    } catch {}
+    setDraftRestored(true);
+  }, [draftKey, questions.length]);
+
+  useEffect(() => {
+    if (!draftRestored || questions.length === 0 || finished) return;
+    try {
+      const payload = JSON.stringify({ index, picked, seq, revealed, correct, updatedAt: Date.now() });
+      sessionStorage.setItem(draftKey, payload);
+      localStorage.setItem(draftKey, payload);
+    } catch {}
+  }, [draftRestored, draftKey, index, picked, seq, revealed, correct, finished, questions.length]);
 
   const q = questions[index];
 
@@ -105,6 +138,7 @@ export default function ThptPlayerPage() {
       return;
     }
     setFinished(true);
+    try { sessionStorage.removeItem(draftKey); localStorage.removeItem(draftKey); } catch {}
     const pct = Math.round((correct / Math.max(questions.length, 1)) * 100);
     // Đề mini cần ≥80% mới ghi hoàn thành; các bài luyện lẻ luôn ghi hoàn thành.
     if (stepId && (!isExam || pct >= 80)) {
@@ -128,7 +162,7 @@ export default function ThptPlayerPage() {
     const pct = Math.round((correct / questions.length) * 100);
     const passed = !isExam || pct >= 80;
     return (
-      <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col items-center justify-center gap-4 p-6 text-center">
+      <div className="mx-auto flex min-h-[70svh] max-w-lg flex-col items-center justify-center gap-4 p-6 text-center">
         <div className="text-6xl">{passed ? '🎉' : '💪'}</div>
         <h1 className="text-2xl font-bold">{isExam ? (passed ? 'Vượt đề mini!' : 'Chưa đạt') : 'Hoàn thành bài!'}</h1>
         <p className="text-lg">Đúng {correct}/{questions.length} — <b>{pct}%</b>{isExam ? (passed ? ' (≥80% đạt)' : ' (cần ≥80%)') : ''}</p>

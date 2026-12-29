@@ -1,8 +1,18 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Home, CheckCircle2, Sparkles, Volume2, MessageSquare, Layers, Mic, Brain } from 'lucide-react';
+import {
+  ChevronRight,
+  Home,
+  CheckCircle2,
+  Sparkles,
+  Volume2,
+  MessageSquare,
+  Layers,
+  Mic,
+  Brain,
+} from 'lucide-react';
 import type { SpeakingStageId } from '@/types/speaking-foundation';
 
 export interface StageNavInfo {
@@ -14,6 +24,8 @@ export interface StageNavInfo {
   tag: string;
   icon: React.ElementType;
 }
+
+export const FOUNDATION_PROGRESS_STORAGE_KEY = 'lp:speaking-foundation:v1';
 
 export const FOUNDATION_STAGES: StageNavInfo[] = [
   {
@@ -63,73 +75,95 @@ export const FOUNDATION_STAGES: StageNavInfo[] = [
   },
 ];
 
+export type StageProgressMap = Partial<
+  Record<
+    SpeakingStageId,
+    {
+      completed?: boolean;
+      percent?: number;
+      completedItems?: number;
+      totalItems?: number;
+    }
+  >
+>;
+
 export interface StageProgressNavProps {
-  /** The currently active stage ID, or undefined if on the overview hub */
   currentStage?: SpeakingStageId;
-  /** Optional completion record per stage */
-  stageProgress?: Partial<
-    Record<
-      SpeakingStageId,
-      {
-        completed?: boolean;
-        percent?: number;
-        completedItems?: number;
-        totalItems?: number;
-      }
-    >
-  >;
-  /** Optional custom CSS classes */
+  stageProgress?: StageProgressMap;
   className?: string;
-  /** Whether to show the top breadcrumbs trail */
   showBreadcrumbs?: boolean;
 }
 
-/**
- * StageProgressNav:
- * Responsive navigation bar with hierarchical breadcrumbs and 4-stage micro-learning tabs.
- * Designed with Technical Minimalist aesthetics, mobile thumb-zone compatibility,
- * and clear active/completion states.
- */
 export const StageProgressNav: React.FC<StageProgressNavProps> = ({
   currentStage,
   stageProgress = {},
   className = '',
   showBreadcrumbs = true,
 }) => {
+  const [persistedProgress, setPersistedProgress] = useState<StageProgressMap>({});
+
+  useEffect(() => {
+    const syncStoredProgress = () => {
+      try {
+        const raw = localStorage.getItem(FOUNDATION_PROGRESS_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as { stages?: StageProgressMap };
+        if (parsed?.stages && typeof parsed.stages === 'object') {
+          setPersistedProgress(parsed.stages);
+        }
+      } catch {
+        // ignore storage parse failures
+      }
+    };
+
+    syncStoredProgress();
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    window.addEventListener('storage', syncStoredProgress);
+    window.addEventListener('lp:foundation-progress', syncStoredProgress);
+    return () => {
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('storage', syncStoredProgress);
+        window.removeEventListener('lp:foundation-progress', syncStoredProgress);
+      }
+    };
+  }, []);
+
   const currentStageInfo = FOUNDATION_STAGES.find((s) => s.id === currentStage);
+  const mergedProgress: StageProgressMap = { ...persistedProgress, ...stageProgress };
 
   return (
     <div className={`w-full flex flex-col gap-3 ${className}`}>
-      {/* Breadcrumb Trail */}
       {showBreadcrumbs && (
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-1.5 text-xs text-slate-400 overflow-x-auto py-1 whitespace-nowrap scrollbar-none"
+          className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 overflow-x-auto py-1 whitespace-nowrap scrollbar-none"
         >
           <Link
             href="/student"
-            className="flex items-center gap-1 text-slate-400 hover:text-slate-200 transition-colors"
+            className="inline-flex min-h-[36px] items-center gap-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors"
           >
             <Home className="size-3.5" />
             <span>Học tập</span>
           </Link>
 
-          <ChevronRight className="size-3 text-slate-600 shrink-0" />
+          <ChevronRight className="size-3 text-slate-400 dark:text-slate-600 shrink-0" />
 
           <Link
             href="/student/speaking/foundation"
-            className={`transition-colors hover:text-slate-200 flex items-center gap-1 ${
-              !currentStage ? 'text-indigo-400 font-medium' : 'text-slate-400'
+            className={`inline-flex min-h-[36px] items-center gap-1 transition-colors hover:text-slate-900 dark:hover:text-slate-200 ${
+              !currentStage
+                ? 'text-indigo-600 dark:text-indigo-400 font-semibold'
+                : 'text-slate-600 dark:text-slate-400'
             }`}
           >
-            <Mic className="size-3.5 text-indigo-400" />
+            <Mic className="size-3.5 text-indigo-600 dark:text-indigo-400" />
             <span>Luyện nói Nền tảng</span>
           </Link>
 
           {currentStageInfo && (
             <>
-              <ChevronRight className="size-3 text-slate-600 shrink-0" />
-              <span className="text-white font-medium truncate max-w-[200px] sm:max-w-none">
+              <ChevronRight className="size-3 text-slate-400 dark:text-slate-600 shrink-0" />
+              <span className="text-slate-900 dark:text-white font-semibold truncate max-w-[200px] sm:max-w-none">
                 {currentStageInfo.shortTitle}
               </span>
             </>
@@ -137,33 +171,32 @@ export const StageProgressNav: React.FC<StageProgressNavProps> = ({
         </nav>
       )}
 
-      {/* Stage Navigation Pills / Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none snap-x">
         {FOUNDATION_STAGES.map((stage) => {
           const isActive = stage.id === currentStage;
-          const progress = stageProgress[stage.id];
+          const progress = mergedProgress[stage.id];
           const isCompleted = Boolean(progress?.completed);
           const percent = progress?.percent ?? (isCompleted ? 100 : 0);
           const IconComponent = stage.icon;
+          const stageLabel = stage.stageNumber < 0 ? 'Khởi động' : `Chặng ${stage.stageNumber}`;
 
           return (
             <Link
               key={stage.id}
               href={stage.href}
-              className={`snap-start shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border transition-all duration-200 text-left ${
+              className={`snap-start shrink-0 min-h-[52px] flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border transition-all duration-200 text-left ${
                 isActive
-                  ? 'bg-indigo-950/60 border-indigo-500/70 text-white shadow-sm shadow-indigo-950/40 ring-1 ring-indigo-500/30'
-                  : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200 hover:bg-slate-850'
+                  ? 'bg-indigo-950 border-indigo-500 text-white shadow-sm ring-1 ring-indigo-500/30'
+                  : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white'
               }`}
             >
-              {/* Icon / Status badge */}
               <div
-                className={`size-7 rounded-md flex items-center justify-center shrink-0 transition-colors ${
+                className={`size-8 rounded-md flex items-center justify-center shrink-0 transition-colors ${
                   isActive
                     ? 'bg-indigo-600 text-white shadow-inner'
                     : isCompleted
-                    ? 'bg-emerald-950/70 text-emerald-400 border border-emerald-800/50'
-                    : 'bg-slate-800 text-slate-400'
+                      ? 'bg-emerald-950 text-emerald-400 border border-emerald-700/60'
+                      : 'bg-slate-800 text-slate-300'
                 }`}
               >
                 {isCompleted ? (
@@ -173,31 +206,29 @@ export const StageProgressNav: React.FC<StageProgressNavProps> = ({
                 )}
               </div>
 
-              {/* Title & Tag */}
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
                   <span
                     className={`text-xs font-semibold whitespace-nowrap ${
-                      isActive ? 'text-white' : 'text-slate-300'
+                      isActive ? 'text-white' : 'text-slate-200'
                     }`}
                   >
-                    Chặng {stage.stageNumber}
+                    {stageLabel}
                   </span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
+                    className={`text-[10px] px-1.5 py-0.5 rounded font-mono ${
                       isActive
-                        ? 'bg-indigo-800/60 text-indigo-200 border border-indigo-700/50'
-                        : 'bg-slate-800/80 text-slate-400'
+                        ? 'bg-indigo-800/80 text-indigo-100 border border-indigo-600/60'
+                        : 'bg-slate-800 text-slate-300'
                     }`}
                   >
                     {stage.tag}
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-400 truncate max-w-[130px] sm:max-w-[170px]">
+                <span className="text-[11px] leading-snug text-slate-300 truncate max-w-[140px] sm:max-w-[180px]">
                   {stage.title.split(': ')[1] || stage.title}
                 </span>
 
-                {/* Micro progress indicator if available */}
                 {percent > 0 && (
                   <div className="w-full bg-slate-800 rounded-full h-1 mt-1 overflow-hidden">
                     <div

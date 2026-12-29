@@ -241,6 +241,7 @@ export function evaluateSafeHarborSpeech(
     let bestDist = Infinity;
 
     for (let i = 0; i < spokenWords.length; i++) {
+      if (claimedSpokenIndices.has(i)) continue;
       const sw = spokenWords[i];
 
       // Exact match

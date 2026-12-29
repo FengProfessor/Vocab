@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Brain,
@@ -83,6 +83,46 @@ function renderMixedExampleText(text: string, contextSentence?: string) {
 export default function SpeakingFoundationStageMindsetPage() {
   const [activeLessonId, setActiveLessonId] = useState(STAGE_MINDSET_LESSONS[0].id);
   const [pledgeChecked, setPledgeChecked] = useState<Record<string, boolean>>({});
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('lp:speaking-foundation:v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.mindset?.activeLessonId) setActiveLessonId(parsed.mindset.activeLessonId);
+        if (parsed?.mindset?.pledgeChecked && typeof parsed.mindset.pledgeChecked === 'object') {
+          setPledgeChecked(parsed.mindset.pledgeChecked);
+        }
+      }
+    } catch {}
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      const raw = localStorage.getItem('lp:speaking-foundation:v1');
+      const existing = raw ? JSON.parse(raw) : {};
+      const doneCount = Object.values(pledgeChecked).filter(Boolean).length;
+      const total = MINDSET_PLEDGES.length;
+      const next = {
+        ...existing,
+        mindset: { activeLessonId, pledgeChecked },
+        stages: {
+          ...(existing.stages || {}),
+          'stage-mindset': {
+            completed: total > 0 && doneCount === total,
+            percent: total > 0 ? Math.round((doneCount / total) * 100) : 0,
+            completedItems: doneCount,
+            totalItems: total,
+          },
+        },
+      };
+      localStorage.setItem('lp:speaking-foundation:v1', JSON.stringify(next));
+      window.dispatchEvent(new CustomEvent('lp:foundation-progress'));
+    } catch {}
+  }, [activeLessonId, pledgeChecked, hydrated]);
 
   const activeLesson =
     STAGE_MINDSET_LESSONS.find((l) => l.id === activeLessonId) || STAGE_MINDSET_LESSONS[0];

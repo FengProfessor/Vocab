@@ -100,6 +100,7 @@ export function openStudyDatabase(): Promise<IDBDatabase | null> {
       request.onblocked = () => {
         console.warn('[IndexedDB] Database open blocked by another connection');
         dbPromise = null;
+        resolve(null);
       };
     } catch (err) {
       console.warn('[IndexedDB] Exception opening database:', err);

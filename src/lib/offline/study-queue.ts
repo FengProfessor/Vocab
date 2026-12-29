@@ -1,3 +1,5 @@
+import { scheduleNext } from '@/lib/fsrs';
+import { mapQualityToRating, stabilityToLevel } from '@/lib/srs';
 /**
  * Offline Study Queue Management.
  * Manages prefetching, instant querying, and optimistic updates of vocabulary
@@ -14,6 +16,27 @@ import {
   getSyncMetadata,
 } from './db';
 import type { OfflineStudyWord, SyncMetadata } from './types';
+interface RawWordItemLike {
+  id: string;
+  classroom_id?: string | null;
+  word: string;
+  translation?: string | null;
+  ipa?: string | null;
+  pos?: string | null;
+  example?: string | null;
+  example_vi?: string | null;
+  synonyms?: string[] | null;
+  antonyms?: string[] | null;
+  image_url?: string | null;
+  familyWords?: OfflineStudyWord['familyWords'];
+  teacherNote?: string | null;
+  section?: string | null;
+  source?: string | null;
+  srs?: OfflineStudyWord['srs'] | null;
+  reviewCount?: number | null;
+  srsLevel?: number | null;
+}
+
 import { cacheWordAudio } from './audio-cache';
 import { getNetworkPolicy } from './network-policy';
 
@@ -64,7 +87,7 @@ export async function prefetchStudyQueue(
     let anyQueueUpdated = false;
 
     if (reviewRes.status === 'fulfilled' && reviewRes.value?.success && Array.isArray(reviewRes.value.data)) {
-      const reviewWords: OfflineStudyWord[] = reviewRes.value.data.map((item: Record<string, any>) => ({
+      const reviewWords: OfflineStudyWord[] = reviewRes.value.data.map((item: RawWordItemLike) => ({
         id: item.id,
         userId,
         classroom_id: item.classroom_id || classroomId || undefined,
@@ -95,7 +118,7 @@ export async function prefetchStudyQueue(
     }
 
     if (newRes.status === 'fulfilled' && newRes.value?.success && Array.isArray(newRes.value.data)) {
-      const newWords: OfflineStudyWord[] = newRes.value.data.map((item: Record<string, any>) => ({
+      const newWords: OfflineStudyWord[] = newRes.value.data.map((item: RawWordItemLike) => ({
         id: item.id,
         userId,
         classroom_id: item.classroom_id || classroomId || undefined,
@@ -209,23 +232,22 @@ export async function updateOfflineWordSrs(
     if (!word) return null;
 
     const now = new Date();
-    const isPassing = quality >= 3;
-    const intervalDays = isPassing ? Math.max(1, (word.srs?.interval_days || 1) * 2) : 1;
-    const nextReview = new Date(now.getTime() + intervalDays * 86400000);
+    const rating = mapQualityToRating(quality);
+    const nextSrs = scheduleNext(word.srs, rating, now);
 
-    word.reviewCount = (word.reviewCount || 0) + 1;
-    word.isDue = false;
+    word.reviewCount = nextSrs.review_count;
+    word.isDue = Date.parse(nextSrs.next_review_date) <= now.getTime();
     word.queueType = 'review';
-    word.srsLevel = isPassing ? Math.min(5, Math.max(1, (word.srsLevel || 0) + 1)) : 1;
+    word.srsLevel = stabilityToLevel(nextSrs.stability);
     word.srs = {
-      stability: word.srs ? word.srs.stability * (isPassing ? 1.2 : 0.8) : 1,
-      difficulty: word.srs ? word.srs.difficulty : 5,
-      interval_days: intervalDays,
-      review_count: (word.srs?.review_count || 0) + 1,
-      state: isPassing ? 2 : 1,
-      lapses: quality === 0 ? (word.srs?.lapses || 0) + 1 : (word.srs?.lapses || 0),
-      next_review_date: nextReview.toISOString(),
-      last_reviewed_at: now.toISOString(),
+      stability: nextSrs.stability,
+      difficulty: nextSrs.difficulty,
+      interval_days: nextSrs.interval_days,
+      review_count: nextSrs.review_count,
+      state: nextSrs.state,
+      lapses: nextSrs.lapses,
+      next_review_date: nextSrs.next_review_date,
+      last_reviewed_at: nextSrs.last_reviewed_at,
     };
 
     await putStudyWord(word);

@@ -26,6 +26,34 @@ import type {
 import { pauseIpaVideo } from '@/components/pronunciation/InteractiveIpaVideoPlayer';
 import { stopWordAudio } from '@/lib/audio';
 
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+}
+interface SpeechRecognitionResultLike {
+  isFinal: boolean;
+  0: SpeechRecognitionAlternativeLike;
+}
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
+interface SpeechRecognitionErrorEventLike {
+  error: string;
+}
+interface SpeechRecognitionInstanceLike {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  maxAlternatives: number;
+  onstart: (() => void) | null;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+type SpeechRecognitionConstructorLike = new () => SpeechRecognitionInstanceLike;
+
 export interface SafeHarborRecorderProps {
   /** The target phrase or sentence the learner should enunciate */
   targetSentence: string;
@@ -70,10 +98,25 @@ export const SafeHarborRecorder: React.FC<SafeHarborRecorderProps> = ({
   const [selfPracticed, setSelfPracticed] = useState<boolean>(false);
 
   // Recognition and media refs
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognitionInstanceLike | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const latestSpokenRef = useRef<string>('');
+  const evaluationRef = useRef<SafeHarborResult | null>(null);
+  const audioObjectUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    evaluationRef.current = evaluation;
+  }, [evaluation]);
+
+  useEffect(() => {
+    return () => {
+      if (audioObjectUrlRef.current) {
+        URL.revokeObjectURL(audioObjectUrlRef.current);
+        audioObjectUrlRef.current = null;
+      }
+    };
+  }, []);
 
   // Stop recording cleanup
   const stopAllRecording = useCallback(() => {
@@ -95,7 +138,7 @@ export const SafeHarborRecorder: React.FC<SafeHarborRecorderProps> = ({
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const w = window as any;
+    const w = window as unknown as { SpeechRecognition?: SpeechRecognitionConstructorLike; webkitSpeechRecognition?: SpeechRecognitionConstructorLike };
     const SpeechRecognitionClass = w.SpeechRecognition || w.webkitSpeechRecognition;
 
     if (!SpeechRecognitionClass) {
@@ -118,7 +161,7 @@ export const SafeHarborRecorder: React.FC<SafeHarborRecorderProps> = ({
         latestSpokenRef.current = '';
       };
 
-      rec.onresult = (event: any) => {
+      rec.onresult = (event: SpeechRecognitionEventLike) => {
         let interim = '';
         let final = '';
 
@@ -148,7 +191,7 @@ export const SafeHarborRecorder: React.FC<SafeHarborRecorderProps> = ({
         }
       };
 
-      rec.onerror = (event: any) => {
+      rec.onerror = (event: SpeechRecognitionErrorEventLike) => {
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
           setPermissionError('Vui lòng cho phép quyền truy cập micro trong trình duyệt để luyện nói.');
         } else if (event.error === 'no-speech') {
@@ -163,7 +206,7 @@ export const SafeHarborRecorder: React.FC<SafeHarborRecorderProps> = ({
         onRecordingStateChange?.(false);
 
         // Fallback: If recognition finished but final wasn't emitted while interim existed
-        if (latestSpokenRef.current && !evaluation) {
+        if (latestSpokenRef.current && !evaluationRef.current) {
           const evalRes = evaluateSafeHarborSpeech(
             latestSpokenRef.current,
             targetSentence,
@@ -192,7 +235,7 @@ export const SafeHarborRecorder: React.FC<SafeHarborRecorderProps> = ({
         } catch {}
       }
     };
-  }, [targetSentence, coreKeywords, onResult, onRecordingStateChange, evaluation]);
+  }, [targetSentence, coreKeywords, onResult, onRecordingStateChange]);
 
   // Start Voice Capture
   const handleStartRecording = async () => {
@@ -224,7 +267,13 @@ export const SafeHarborRecorder: React.FC<SafeHarborRecorderProps> = ({
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mediaRecorder = new MediaRecorder(stream);
+        const preferredMime =
+          typeof MediaRecorder !== 'undefined' && typeof MediaRecorder.isTypeSupported === 'function'
+            ? ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported(m)) || ''
+            : '';
+        const mediaRecorder = preferredMime
+          ? new MediaRecorder(stream, { mimeType: preferredMime })
+          : new MediaRecorder(stream);
         mediaRecorderRef.current = mediaRecorder;
         audioChunksRef.current = [];
 
@@ -235,8 +284,13 @@ export const SafeHarborRecorder: React.FC<SafeHarborRecorderProps> = ({
         };
 
         mediaRecorder.onstop = () => {
-          const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+          const blobType = mediaRecorder.mimeType || preferredMime || 'audio/mp4';
+          const audioBlob = new Blob(audioChunksRef.current, { type: blobType });
+          if (audioObjectUrlRef.current) {
+            URL.revokeObjectURL(audioObjectUrlRef.current);
+          }
           const url = URL.createObjectURL(audioBlob);
+          audioObjectUrlRef.current = url;
           setRecordedAudioUrl(url);
           stream.getTracks().forEach((t) => t.stop());
         };
@@ -252,12 +306,18 @@ export const SafeHarborRecorder: React.FC<SafeHarborRecorderProps> = ({
     }
   };
 
-  // Self-Practice Action: Always advances the student safely
+  // Self-Practice Action: Advances safely with honest self-practice feedback (not fake 100% AI score)
   const handleSelfPracticePass = () => {
-    const evalRes = evaluateSafeHarborSpeech(targetSentence, targetSentence, coreKeywords);
-    const detailed = evaluateSafeHarborSpeechDetailed(targetSentence, targetSentence, coreKeywords);
+    const baseDetailed = evaluateSafeHarborSpeechDetailed(targetSentence, targetSentence, coreKeywords);
+    const evalRes: SafeHarborResult = {
+      ...evaluateSafeHarborSpeech(targetSentence, targetSentence, coreKeywords),
+      score: 80,
+      passed: true,
+      tier: 'safe_pass',
+      feedbackVi: 'Đã ghi nhận lượt tự luyện đọc to. Khi thuận tiện, hãy bật Micro để AI chấm phát âm thực tế nhé!',
+    };
     setEvaluation(evalRes);
-    setDetailedEvaluation(detailed);
+    setDetailedEvaluation({ ...baseDetailed, ...evalRes });
     setSelfPracticed(true);
     setPermissionError(null);
     onResult?.(evalRes);

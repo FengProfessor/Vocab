@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
   Volume2,
@@ -42,6 +42,50 @@ export default function Stage0PhoneticsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [activeLessonId, setActiveLessonId] = useState<string>(lessons[0]?.id || 'stage-0-vowel-i-contrast');
   const [selectedWordForRecording, setSelectedWordForRecording] = useState<string | null>(null);
+  const [visitedLessonIds, setVisitedLessonIds] = useState<string[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('lp:speaking-foundation:v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.stage0?.activeLessonId) setActiveLessonId(parsed.stage0.activeLessonId);
+        if (Array.isArray(parsed?.stage0?.visitedLessonIds)) setVisitedLessonIds(parsed.stage0.visitedLessonIds);
+      }
+    } catch {}
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated || !activeLessonId) return;
+    setVisitedLessonIds((prev) => (prev.includes(activeLessonId) ? prev : [...prev, activeLessonId]));
+  }, [activeLessonId, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      const raw = localStorage.getItem('lp:speaking-foundation:v1');
+      const existing = raw ? JSON.parse(raw) : {};
+      const total = Math.max(1, lessons.length);
+      const done = Math.min(total, visitedLessonIds.length);
+      const next = {
+        ...existing,
+        stage0: { activeLessonId, visitedLessonIds },
+        stages: {
+          ...(existing.stages || {}),
+          'stage-0': {
+            completed: done >= total,
+            percent: Math.round((done / total) * 100),
+            completedItems: done,
+            totalItems: total,
+          },
+        },
+      };
+      localStorage.setItem('lp:speaking-foundation:v1', JSON.stringify(next));
+      window.dispatchEvent(new CustomEvent('lp:foundation-progress'));
+    } catch {}
+  }, [activeLessonId, visitedLessonIds, lessons.length, hydrated]);
 
   const filteredLessons = useMemo(() => {
     if (selectedCategory === 'all') return lessons;
