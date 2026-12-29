@@ -32,9 +32,6 @@ function getMonotonicTimestamp(): number {
   return Number(lastMonotonicTimestamp.toFixed(3));
 }
 
-/**
- * Appends a review mutation to the Write-Ahead Log (WAL) with status 'pending'.
- */
 export async function queueOfflineReview(
   userId: string,
   wordId: string,
@@ -63,10 +60,6 @@ export async function queueOfflineReview(
   return event;
 }
 
-/**
- * Replays all pending review events for a user in chronological order (FIFO).
- * Backend CAS and srs_review_events table handle deduplication.
- */
 export async function syncReviewQueue(userId: string): Promise<{
   flushedCount: number;
   duplicateCount: number;
@@ -76,17 +69,14 @@ export async function syncReviewQueue(userId: string): Promise<{
     return { flushedCount: 0, duplicateCount: 0, failedCount: 0 };
   }
 
-  // Prevent concurrent sync replays within the same JS execution context
   if (isSyncing) {
     return { flushedCount: 0, duplicateCount: 0, failedCount: 0 };
   }
 
-  // If network is known to be offline, return early
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
     return { flushedCount: 0, duplicateCount: 0, failedCount: 0 };
   }
 
-  // Prevent multi-tab duplicate replays using Web Locks API when available
   if (typeof navigator !== 'undefined' && navigator.locks?.request) {
     return await navigator.locks.request('lingopro_review_sync', async () => {
       return await executeSyncReviewQueue(userId);
@@ -149,22 +139,28 @@ async function executeSyncReviewQueue(userId: string): Promise<{
 
           ev.status = 'synced';
           await updateReviewEvent(ev);
-          // Prune synced event from WAL to keep database lightweight
           await deleteReviewEvent(ev.reviewId);
+        } else if (response.status === 401) {
+          // Session expired: restore 'pending' without burning retry budget and pause queue until re-auth
+          ev.status = 'pending';
+          ev.lastError = 'HTTP 401';
+          await updateReviewEvent(ev);
+          break;
         } else {
-          // Check if it's an unrecoverable client payload error (HTTP 400 or retryCount >= 10)
-          const isClientError = response.status === 400;
+          // Terminal per-card errors (400 malformed, 403 revoked classroom, 404 deleted word):
+          // mark 'failed' and CONTINUE flushing remaining valid cards instead of head-of-line blocking!
+          const isTerminalItemError =
+            response.status === 400 || response.status === 403 || response.status === 404;
           const nextRetry = (ev.retryCount || 0) + 1;
           ev.retryCount = nextRetry;
           ev.lastError = payload?.error || `HTTP ${response.status}`;
 
-          if (isClientError || nextRetry >= 10) {
+          if (isTerminalItemError || nextRetry >= 10) {
             ev.status = 'failed';
             await updateReviewEvent(ev);
             failedCount++;
           } else {
-            // Server error / temporary outage (HTTP 5xx, 502, 503, 504, 429):
-            // Keep pending and back off until next sync
+            // Transient server / rate-limit / conflict error (409, 429, 5xx): keep pending and pause
             ev.status = 'pending';
             await updateReviewEvent(ev);
             failedCount++;
@@ -172,7 +168,6 @@ async function executeSyncReviewQueue(userId: string): Promise<{
           }
         }
       } catch (err: unknown) {
-        // Network drop during sync — keep as pending and increment retry count
         const nextRetry = (ev.retryCount || 0) + 1;
         ev.retryCount = nextRetry;
         ev.lastError = err instanceof Error ? err.message : String(err);
@@ -183,8 +178,6 @@ async function executeSyncReviewQueue(userId: string): Promise<{
         }
         await updateReviewEvent(ev);
         failedCount++;
-
-        // Stop remaining replays until network stabilises
         break;
       }
     }
@@ -206,10 +199,6 @@ async function executeSyncReviewQueue(userId: string): Promise<{
   return { flushedCount, duplicateCount, failedCount };
 }
 
-/**
- * Registers global event listeners for network reconnection and tab focus
- * to automatically flush the WAL review queue.
- */
 export function initReviewSyncListeners(getUserId?: () => string | null): void {
   if (typeof window === 'undefined' || listenersRegistered) return;
   listenersRegistered = true;
@@ -224,10 +213,12 @@ export function initReviewSyncListeners(getUserId?: () => string | null): void {
         uid =
           localStorage.getItem('lp:last_user_id') ||
           sessionStorage.getItem('lp:last_user_id');
-      } catch {}
+      } catch {
+        // ignore storage access errors
+      }
     }
 
-    if (uid) {
+    if (uid && uid !== 'anonymous') {
       void syncReviewQueue(uid);
     }
   };
@@ -236,7 +227,6 @@ export function initReviewSyncListeners(getUserId?: () => string | null): void {
   window.addEventListener('focus', handleReconnect);
 }
 
-// Automatically register listeners on browser import
 if (typeof window !== 'undefined') {
   initReviewSyncListeners();
 }

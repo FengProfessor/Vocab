@@ -1,6 +1,7 @@
 /**
- * Cache ngắn (sessionStorage) cho newCount / reviewDueCount.
+ * Cache ngắn (sessionStorage + localStorage) cho newCount / reviewDueCount.
  * Stale-while-revalidate: paint số cũ ngay → fetch background → ghi đè.
+ * Bảo toàn cô lập tài khoản: tuyệt đối không quét wildcard sang key của user khác khi thiếu lp:last_user_id.
  */
 
 export type WordSummaryCache = {
@@ -18,13 +19,12 @@ const LAST_USER_ID_KEY = 'lp:last_user_id';
 const keyFor = (userId: string) => `lp:word-summary:${userId}`;
 
 export function readWordSummaryCache(userId: string): WordSummaryCache | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === 'undefined' || !userId) return null;
   try {
     const raw = sessionStorage.getItem(keyFor(userId)) || localStorage.getItem(keyFor(userId));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as WordSummaryCache;
     if (!parsed || typeof parsed.ts !== 'number') return null;
-    // Vẫn trả stale (kể cả hết TTL) — caller quyết định revalidate
     return parsed;
   } catch {
     return null;
@@ -32,28 +32,16 @@ export function readWordSummaryCache(userId: string): WordSummaryCache | null {
 }
 
 /**
- * Đọc cache của user đăng nhập gần nhất ngay tại Frame 0 (không cần đợi getSession async).
+ * Đọc cache của đúng user đăng nhập gần nhất ngay tại Frame 0.
+ * Không fallback quét wildcard lp:word-summary:* để chống lộ dữ liệu chéo tài khoản.
  */
 export function readLastWordSummaryCache(): WordSummaryCache | null {
   if (typeof window === 'undefined') return null;
   try {
-    const lastUserId = localStorage.getItem(LAST_USER_ID_KEY) || sessionStorage.getItem(LAST_USER_ID_KEY);
-    if (lastUserId) {
-      const cached = readWordSummaryCache(lastUserId);
-      if (cached) return cached;
-    }
-    // Fallback nếu không có lastUserId: tìm key lp:word-summary:* đầu tiên
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k?.startsWith('lp:word-summary:')) {
-        const raw = localStorage.getItem(k);
-        if (raw) {
-          const parsed = JSON.parse(raw) as WordSummaryCache;
-          if (parsed && typeof parsed.ts === 'number') return parsed;
-        }
-      }
-    }
-    return null;
+    const lastUserId =
+      localStorage.getItem(LAST_USER_ID_KEY) || sessionStorage.getItem(LAST_USER_ID_KEY);
+    if (!lastUserId) return null;
+    return readWordSummaryCache(lastUserId);
   } catch {
     return null;
   }
@@ -68,7 +56,7 @@ export function writeWordSummaryCache(
   userId: string,
   data: Omit<WordSummaryCache, 'ts'>,
 ): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !userId) return;
   try {
     const existing = readWordSummaryCache(userId);
     const hasNonZeroLevels =
@@ -101,7 +89,6 @@ export function invalidateWordSummaryCache(userId?: string | null): void {
       localStorage.removeItem(keyFor(userId));
       return;
     }
-    // Xóa mọi key lp:word-summary:* nếu không biết userId
     const keys: string[] = [];
     for (let i = 0; i < sessionStorage.length; i++) {
       const k = sessionStorage.key(i);
@@ -131,9 +118,10 @@ export const WORD_SUMMARY_EVENTS = {
 export function notifyWordSavedOptimistic(userId?: string | null): void {
   const cached = userId ? readWordSummaryCache(userId) : readLastWordSummaryCache();
   if (cached) {
-    const nextLevels = Array.isArray(cached.levelCounts) && cached.levelCounts.length >= 6
-      ? [cached.levelCounts[0] + 1, ...cached.levelCounts.slice(1)]
-      : cached.levelCounts;
+    const nextLevels =
+      Array.isArray(cached.levelCounts) && cached.levelCounts.length >= 6
+        ? [cached.levelCounts[0] + 1, ...cached.levelCounts.slice(1)]
+        : cached.levelCounts;
     const updated: WordSummaryCache = {
       ...cached,
       total: cached.total + 1,
@@ -152,9 +140,10 @@ export function notifyWordSavedOptimistic(userId?: string | null): void {
 export function notifyWordSaveRollback(userId?: string | null): void {
   const cached = userId ? readWordSummaryCache(userId) : readLastWordSummaryCache();
   if (cached) {
-    const nextLevels = Array.isArray(cached.levelCounts) && cached.levelCounts.length >= 6
-      ? [Math.max(0, cached.levelCounts[0] - 1), ...cached.levelCounts.slice(1)]
-      : cached.levelCounts;
+    const nextLevels =
+      Array.isArray(cached.levelCounts) && cached.levelCounts.length >= 6
+        ? [Math.max(0, cached.levelCounts[0] - 1), ...cached.levelCounts.slice(1)]
+        : cached.levelCounts;
     const updated: WordSummaryCache = {
       ...cached,
       total: Math.max(0, cached.total - 1),
@@ -185,4 +174,3 @@ export function notifyWordReviewedOptimistic(userId?: string | null): void {
     window.dispatchEvent(new CustomEvent(WORD_SUMMARY_EVENTS.REVIEWED));
   }
 }
-

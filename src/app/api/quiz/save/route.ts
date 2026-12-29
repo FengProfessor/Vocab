@@ -3,11 +3,22 @@ import { NextResponse } from 'next/server';
 import { type QuizType } from '@/lib/supabase';
 import { createServiceClient } from '@/lib/supabase-server';
 import { XP_PER_CORRECT_QUIZ } from '@/lib/gamification';
-import { getAuthUser, unauthorized, isNumberInRange, safeErrorResponse } from '@/lib/api-security';
+import {
+  checkRateLimitAsync,
+  rateLimitUnavailableResponse,
+  getAuthUser,
+  unauthorized,
+  isNumberInRange,
+  safeErrorResponse,
+} from '@/lib/api-security';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_QUIZ_QUESTIONS_FOR_XP = 100;
 
-async function getOrCreatePersonalClassroom(supabase: ReturnType<typeof createServiceClient>, userId: string): Promise<string> {
+async function getOrCreatePersonalClassroom(
+  supabase: ReturnType<typeof createServiceClient>,
+  userId: string,
+): Promise<string> {
   const { data: existing } = await supabase
     .from('classrooms')
     .select('id')
@@ -39,25 +50,30 @@ async function getOrCreatePersonalClassroom(supabase: ReturnType<typeof createSe
   return created.id;
 }
 
-/**
- * POST /api/quiz/save
- * Auth: Bearer JWT required. Body: { classroomId?, score, totalQuestions, quizType, wordIds? }
- */
 export async function POST(req: Request) {
   try {
     const auth = await getAuthUser(req);
     if (!auth) return unauthorized();
     const userId = auth.userId;
 
+    const rl = await checkRateLimitAsync(`quiz-save:${userId}`, 30, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'Too many quiz submissions. Please wait.' },
+        { status: 429, headers: { 'Retry-After': String(Math.ceil(rl.resetIn / 1000)), 'Cache-Control': 'private, no-store' } },
+      );
+    }
+
     const {
-      classroomId, score, totalQuestions,
+      classroomId,
+      score,
+      totalQuestions,
       quizType = 'vocabulary',
       wordIds,
     } = await req.json();
 
-    // Validate input ranges trước khi đụng DB
-    if (!isNumberInRange(totalQuestions, 1, 1000)) {
-      return NextResponse.json({ success: false, error: 'totalQuestions must be 1-1000' }, { status: 400 });
+    if (!isNumberInRange(totalQuestions, 1, 200)) {
+      return NextResponse.json({ success: false, error: 'totalQuestions must be 1-200' }, { status: 400 });
     }
     if (!isNumberInRange(score, 0, totalQuestions)) {
       return NextResponse.json({ success: false, error: 'score must be 0..totalQuestions' }, { status: 400 });
@@ -65,40 +81,35 @@ export async function POST(req: Request) {
     const validQuizType: QuizType = quizType === 'grammar' ? 'grammar' : 'vocabulary';
 
     let finalClassroomId = typeof classroomId === 'string' ? classroomId.trim() : '';
-
     const supabase = createServiceClient();
 
-    // Determine if the target classroom is missing, the literal string '__personal__', or non-UUID
-    let isPersonal = !finalClassroomId || finalClassroomId === '__personal__' || !UUID_REGEX.test(finalClassroomId);
-    if (finalClassroomId && UUID_REGEX.test(finalClassroomId)) {
-      const { data: cls } = await supabase
-        .from('classrooms')
-        .select('name')
-        .eq('id', finalClassroomId)
-        .maybeSingle();
-      if (cls?.name === '__personal__') {
-        isPersonal = true;
-      }
-    }
+    const hasUuidClass = Boolean(finalClassroomId && finalClassroomId !== '__personal__' && UUID_REGEX.test(finalClassroomId));
 
-    // For verbal assignments: if student is enrolled in a classroom, route quizzes
-    // to their enrolled classroom so the teacher dashboard captures their progress
-    if (isPersonal) {
-      const { data: enrollments } = await supabase
+    const [clsResult, enrollmentsResult] = await Promise.all([
+      hasUuidClass
+        ? supabase.from('classrooms').select('name').eq('id', finalClassroomId).maybeSingle()
+        : Promise.resolve({ data: null }),
+      supabase
         .from('enrollments')
         .select('classroom_id, joined_at')
         .eq('student_id', userId)
-        .order('joined_at', { ascending: false });
+        .order('joined_at', { ascending: false }),
+    ]);
 
+    let isPersonal = !hasUuidClass || clsResult.data?.name === '__personal__';
+
+    if (isPersonal) {
+      const enrollments = enrollmentsResult.data;
       if (enrollments && enrollments.length > 0) {
         if (enrollments.length === 1) {
           finalClassroomId = enrollments[0].classroom_id;
           isPersonal = false;
         } else {
-          // Multiple enrolled classrooms: if wordIds are provided, match against words in classrooms
           let matchedClassroomId: string | null = null;
           if (Array.isArray(wordIds) && wordIds.length > 0) {
-            const validWordIds = wordIds.filter((id): id is string => typeof id === 'string' && UUID_REGEX.test(id));
+            const validWordIds = wordIds
+              .filter((id): id is string => typeof id === 'string' && UUID_REGEX.test(id))
+              .slice(0, 200);
             if (validWordIds.length > 0) {
               const { data: sourceWords } = await supabase
                 .from('words')
@@ -138,12 +149,10 @@ export async function POST(req: Request) {
       }
     }
 
-    // Fallback: personal classroom = '__personal__' (if not enrolled in any class or still personal)
     if (!finalClassroomId || isPersonal) {
       finalClassroomId = await getOrCreatePersonalClassroom(supabase, userId);
     }
 
-    // accuracy là GENERATED column (score/total) — KHÔNG insert tay
     const { data, error } = await supabase
       .from('quiz_results')
       .insert({
@@ -157,9 +166,10 @@ export async function POST(req: Request) {
       .single();
 
     if (error) {
-      const dbMsg = typeof error === 'object' && error && 'message' in error
-        ? String((error as { message?: string }).message)
-        : 'db error';
+      const dbMsg =
+        typeof error === 'object' && error && 'message' in error
+          ? String((error as { message?: string }).message)
+          : 'db error';
       console.error('[QuizSave] insert failed:', dbMsg, error);
       return NextResponse.json(
         { success: false, error: 'Failed to save quiz results' },
@@ -167,17 +177,22 @@ export async function POST(req: Request) {
       );
     }
 
-    // Award XP + streak. Only award when score > 0 (award_xp raises DB exception on xp <= 0)
-    const xp = score * XP_PER_CORRECT_QUIZ;
+    const cappedScore = Math.min(score, MAX_QUIZ_QUESTIONS_FOR_XP);
+    const xp = cappedScore * XP_PER_CORRECT_QUIZ;
     if (xp > 0) {
       const { error: xpError } = await supabase.rpc('award_xp', { p_user_id: userId, p_xp: xp });
       if (xpError) console.error('[Gamification] award_xp failed:', xpError.message);
     }
 
-    return NextResponse.json({ success: true, data, xpAwarded: xp });
+    return NextResponse.json(
+      { success: true, data, xpAwarded: xp },
+      { headers: { 'Cache-Control': 'private, no-store' } },
+    );
   } catch (error: unknown) {
     const sessionFailure = sessionErrorResponse(error);
     if (sessionFailure) return sessionFailure;
+    const rlFailure = rateLimitUnavailableResponse(error);
+    if (rlFailure) return rlFailure;
     return safeErrorResponse(error, 'Internal Server Error');
   }
 }

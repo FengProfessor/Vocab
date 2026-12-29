@@ -5,7 +5,7 @@
  * part5 = Incomplete Sentences (MCQ ngữ pháp/từ vựng)
  * part6 = Text Completion (đọc đoạn văn + điền chỗ trống)
  * part7 = Reading Comprehension (đọc hiểu single/double/triple passage)
- * Decoupled from initial static bundle via dynamic import. Xong → POST roadmap progress.
+ * Fetch đề đã lọc sạch đáp án từ /api/toeic/part-drill (0KB JSON leak ra client bundle).
  */
 import { useState, useEffect, useCallback, useMemo, Suspense } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
@@ -17,55 +17,13 @@ import { ArrowLeft, CheckCircle2, Lightbulb, BookOpen, ChevronLeft, ChevronRight
 import Link from 'next/link';
 import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
 import { stripHtmlTags } from '@/components/toeic/ToeicSplitPane';
-import type {
-  ToeicPart5Item,
-  ToeicPart6Item,
-  ToeicPart7Item,
-  ToeicReadingContent,
-  ToeicFlatQ,
-} from '@/types/toeic';
 
-// ── Flatten helpers ──
-
-function part5ToQs(items: ToeicPart5Item[]): ToeicFlatQ[] {
-  return items.map((item) => ({
-    id: item.id,
-    part: 'part5' as const,
-    prompt: item.question,
-    options: item.options,
-    answer: item.answer || 'A',
-    explain: item.explain || '',
-  }));
-}
-
-function part6ToQs(item: ToeicPart6Item): ToeicFlatQ[] {
-  return item.blanks.map((b, i) => ({
-    id: `${item.id}-b${i}`,
-    part: 'part6' as const,
-    context: item.text,
-    prompt: `${item.title} — Chỗ trống (${b.index})`,
-    options: b.options,
-    answer: b.answer || 'A',
-    explain: b.explain || '',
-  }));
-}
-
-function part7ToQs(item: ToeicPart7Item): ToeicFlatQ[] {
-  const passage = item.passages ? item.passages.join('\n\n---\n\n') : item.passage;
-  return item.questions.map((q, i) => ({
-    id: `${item.id}-q${i}`,
-    part: 'part7' as const,
-    context: passage,
-    prompt: q.q,
-    options: q.options,
-    answer: q.answer || 'A',
-    explain: q.explain || '',
-  }));
-}
-
-/** Tìm items theo setId */
-function findBySet<T extends { setId: string }>(arr: T[], setId: string): T[] {
-  return arr.filter((x) => x.setId === setId);
+interface SanitizedDrillQuestion {
+  id: string;
+  part: 'part5' | 'part6' | 'part7';
+  context?: string;
+  prompt: string;
+  options: string[];
 }
 
 function extractOptionLetter(str: string): string {
@@ -73,12 +31,12 @@ function extractOptionLetter(str: string): string {
 }
 
 function isOptionMatch(opt: string, answer: string): boolean {
+  if (!answer) return false;
   const optLetter = extractOptionLetter(opt);
   const ansLetter = extractOptionLetter(answer);
   return optLetter === ansLetter || opt.trim().toLowerCase() === answer.trim().toLowerCase();
 }
 
-// ── Part label cho UI ──
 const PART_LABEL: Record<string, string> = {
   part5: 'Part 5 — Incomplete Sentences',
   part6: 'Part 6 — Text Completion',
@@ -89,6 +47,8 @@ interface QuestionAttemptState {
   picked: string;
   revealed: boolean;
   isCorrect: boolean;
+  answer?: string;
+  explain?: string;
 }
 
 export function ToeicPlayerSkeleton() {
@@ -99,26 +59,17 @@ export function ToeicPlayerSkeleton() {
       aria-busy="true"
       aria-label="Đang tải bài tập TOEIC..."
     >
-      {/* Header skeleton */}
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-md bg-muted" />
         <div className="h-3 flex-1 rounded-full bg-muted" />
         <div className="w-12 h-4 rounded bg-muted" />
       </div>
-
-      {/* Part badge skeleton */}
       <div className="flex items-center gap-2">
         <div className="w-24 h-5 rounded-full bg-muted" />
         <div className="w-40 h-4 rounded bg-muted" />
       </div>
-
-      {/* Passage / Context skeleton */}
       <div className="h-36 rounded-lg bg-muted/60" />
-
-      {/* Question prompt skeleton */}
       <div className="h-6 w-3/4 rounded bg-muted" />
-
-      {/* Options skeleton */}
       <div className="space-y-3">
         <div className="grid gap-2">
           <div className="h-12 rounded-md bg-muted/70" />
@@ -140,10 +91,10 @@ function ToeicPlayerInner() {
   const storageKey = `toeic_part_drill_${part || ''}_${decodeURIComponent(ref || '')}`;
 
   const [loading, setLoading] = useState(true);
+  const [checking, setChecking] = useState(false);
   const [title, setTitle] = useState('');
-  const [questions, setQuestions] = useState<ToeicFlatQ[]>([]);
+  const [questions, setQuestions] = useState<SanitizedDrillQuestion[]>([]);
 
-  // ── Player state ──
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -152,53 +103,26 @@ function ToeicPlayerInner() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    let isCancelled = false;
+    const controller = new AbortController();
 
     async function loadQuestions() {
       setLoading(true);
       try {
-        const mod = await import('@/data/toeic/content-toeic-reading-v1.json');
-        const content = mod.default as unknown as ToeicReadingContent;
+        const res = await fetch(
+          `/api/toeic/part-drill?part=${encodeURIComponent(part || '')}&ref=${encodeURIComponent(ref || '')}`,
+          { signal: controller.signal },
+        );
+        const data = (await res.json()) as {
+          success?: boolean;
+          title?: string;
+          questions?: SanitizedDrillQuestion[];
+        };
+        if (controller.signal.aborted) return;
 
-        if (isCancelled) return;
-
-        const partKey = (part || '').replace('-', '');
-        const decodedRef = decodeURIComponent(ref || '');
-        let loadedQs: ToeicFlatQ[] = [];
-
-        if (partKey === 'part5') {
-          const items = findBySet(content.part5 || [], decodedRef);
-          if (items.length > 0) {
-            setTitle(PART_LABEL.part5);
-            loadedQs = part5ToQs(items);
-          } else {
-            setTitle('');
-          }
-        } else if (partKey === 'part6') {
-          const items = findBySet(content.part6 || [], decodedRef);
-          if (items.length > 0) {
-            setTitle(PART_LABEL.part6);
-            loadedQs = items.flatMap(part6ToQs);
-          } else {
-            setTitle('');
-          }
-        } else if (partKey === 'part7') {
-          const singles = findBySet(content.part7_single || [], decodedRef);
-          const doubles = findBySet(content.part7_double ?? [], decodedRef);
-          const all = [...singles, ...doubles];
-          if (all.length > 0) {
-            setTitle(PART_LABEL.part7);
-            loadedQs = all.flatMap(part7ToQs);
-          } else {
-            setTitle('');
-          }
-        } else {
-          setTitle('');
-        }
-
+        const loadedQs = Array.isArray(data.questions) ? data.questions : [];
+        setTitle(data.title || '');
         setQuestions(loadedQs);
 
-        // Khôi phục tiến trình làm dở từ sessionStorage / localStorage
         if (loadedQs.length > 0 && typeof window !== 'undefined') {
           try {
             const raw = sessionStorage.getItem(storageKey) || localStorage.getItem(storageKey);
@@ -216,7 +140,7 @@ function ToeicPlayerInner() {
                 const currentQ = loadedQs[restoredIdx];
                 if (currentQ && restoredMap[currentQ.id]) {
                   setPicked(restoredMap[currentQ.id].picked);
-                  setRevealed(restoredMap[currentQ.id].revealed);
+                  setRevealed(Boolean(restoredMap[currentQ.id].revealed && restoredMap[currentQ.id].answer));
                 }
               }
             }
@@ -225,26 +149,22 @@ function ToeicPlayerInner() {
           }
         }
       } catch (err) {
-        console.error('[ToeicPlayer] Failed to load reading dataset dynamically:', err);
-        if (!isCancelled) {
+        if (!controller.signal.aborted) {
+          console.error('[ToeicPlayer] Failed to load sanitized drill set:', err);
           setTitle('');
           setQuestions([]);
         }
       } finally {
-        if (!isCancelled) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
     }
 
-    loadQuestions();
-
-    return () => {
-      isCancelled = true;
-    };
+    void loadQuestions();
+    return () => controller.abort();
   }, [part, ref, storageKey]);
 
-  // Tự động lưu tiến trình vào sessionStorage & localStorage
   useEffect(() => {
     if (loading || questions.length === 0 || finished) return;
     try {
@@ -262,7 +182,7 @@ function ToeicPlayerInner() {
 
   const correct = useMemo(
     () => Object.values(answersMap).filter((a) => a.revealed && a.isCorrect).length,
-    [answersMap]
+    [answersMap],
   );
 
   const navigateToQuestion = useCallback(
@@ -273,37 +193,63 @@ function ToeicPlayerInner() {
       const existing = targetQ ? answersMap[targetQ.id] : undefined;
       if (existing) {
         setPicked(existing.picked);
-        setRevealed(existing.revealed);
+        setRevealed(Boolean(existing.revealed && existing.answer));
       } else {
         setPicked(null);
         setRevealed(false);
       }
     },
-    [questions, answersMap]
+    [questions, answersMap],
   );
 
   const q = questions[index];
+  const currentAttempt = q ? answersMap[q.id] : undefined;
 
-  const checkAnswer = useCallback((): void => {
-    if (revealed || !q || picked === null) return;
-    const isCorrectAns = isOptionMatch(picked, q.answer);
-    setRevealed(true);
-    setAnswersMap((prev) => ({
-      ...prev,
-      [q.id]: {
-        picked,
-        revealed: true,
-        isCorrect: isCorrectAns,
-      },
-    }));
-  }, [revealed, q, picked]);
+  const checkAnswer = useCallback(async (): Promise<void> => {
+    if (revealed || checking || !q || picked === null) return;
+    setChecking(true);
+    try {
+      const res = await fetch('/api/toeic/part-drill', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          part: part || '',
+          ref: ref || '',
+          questionId: q.id,
+          picked,
+        }),
+      });
+      const graded = (await res.json()) as {
+        success?: boolean;
+        isCorrect?: boolean;
+        answer?: string;
+        explain?: string;
+      };
+      if (!res.ok || !graded.success) return;
+
+      setRevealed(true);
+      setAnswersMap((prev) => ({
+        ...prev,
+        [q.id]: {
+          picked,
+          revealed: true,
+          isCorrect: Boolean(graded.isCorrect),
+          answer: graded.answer || 'A',
+          explain: graded.explain || '',
+        },
+      }));
+    } catch (err) {
+      console.error('[ToeicPlayer] Failed to grade question:', err);
+    } finally {
+      setChecking(false);
+    }
+  }, [revealed, checking, q, picked, part, ref]);
 
   const nextQuestion = useCallback(async (): Promise<void> => {
     if (index + 1 < questions.length) {
       navigateToQuestion(index + 1);
       return;
     }
-    // Hết câu hỏi
     setFinished(true);
     try {
       sessionStorage.removeItem(storageKey);
@@ -323,7 +269,6 @@ function ToeicPlayerInner() {
     }
   }, [index, questions.length, navigateToQuestion, storageKey, correct, stepId, router]);
 
-  // Phím tắt bàn phím: 1-4 / A-D để chọn đáp án, Enter / Space để kiểm tra hoặc sang câu tiếp, Mũi tên trái/phải để chuyển câu
   useEffect(() => {
     if (loading || finished || !q) return;
 
@@ -359,9 +304,9 @@ function ToeicPlayerInner() {
       }
 
       if (e.key === 'Enter' || e.key === ' ') {
-        if (!revealed && picked !== null) {
+        if (!revealed && picked !== null && !checking) {
           e.preventDefault();
-          checkAnswer();
+          void checkAnswer();
         } else if (revealed) {
           e.preventDefault();
           void nextQuestion();
@@ -380,14 +325,12 @@ function ToeicPlayerInner() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [loading, finished, q, revealed, picked, index, questions.length, checkAnswer, nextQuestion, navigateToQuestion]);
+  }, [loading, finished, q, revealed, picked, checking, index, questions.length, checkAnswer, nextQuestion, navigateToQuestion]);
 
-  // ── Loading skeleton state ──
   if (loading) {
     return <ToeicPlayerSkeleton />;
   }
 
-  // ── Empty state (only after loading completed with 0 questions) ──
   if (questions.length === 0) {
     return (
       <div className="mx-auto max-w-lg p-6 text-center space-y-4">
@@ -416,12 +359,11 @@ function ToeicPlayerInner() {
     setFinished(false);
   };
 
-  // ── Finished state ──
   if (finished) {
     const pct = Math.round((correct / questions.length) * 100);
     const emoji = pct >= 80 ? '🎉' : pct >= 50 ? '💪' : '📚';
     return (
-      <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col items-center justify-center gap-4 p-6 text-center">
+      <div className="mx-auto flex min-h-[70svh] max-w-lg flex-col items-center justify-center gap-4 p-6 text-center">
         <div className="text-6xl">{emoji}</div>
         <h1 className="text-2xl font-bold">
           {pct >= 80 ? 'Xuất sắc!' : pct >= 50 ? 'Khá tốt!' : 'Cần luyện thêm!'}
@@ -429,7 +371,6 @@ function ToeicPlayerInner() {
         <p className="text-lg">
           Đúng <b>{correct}/{questions.length}</b> — <b>{pct}%</b>
         </p>
-        {/* Phân tích theo Part */}
         <div className="w-full rounded-lg bg-muted/50 p-4 text-left text-sm space-y-1.5">
           <p className="font-semibold text-muted-foreground">Phân tích theo phần:</p>
           {(['part5', 'part6', 'part7'] as const).map((p) => {
@@ -469,17 +410,17 @@ function ToeicPlayerInner() {
     );
   }
 
-  // ── Active question ──
   const answeredCount = Object.values(answersMap).filter((a) => a.revealed).length;
   const progressPct = Math.round((Math.max(answeredCount, index + (revealed ? 1 : 0)) / questions.length) * 100);
-  const isCorrect = revealed && q && picked ? isOptionMatch(picked, q.answer) : false;
+  const revealedAnswer = currentAttempt?.answer ?? '';
+  const revealedExplain = currentAttempt?.explain ?? '';
+  const isCorrect = Boolean(revealed && currentAttempt?.isCorrect);
 
   return (
     <div className="mx-auto max-w-2xl p-4 space-y-4">
-      {/* Header + progress bar */}
       <div className="flex items-center gap-3">
         <Link href={stepId ? '/journey' : '/toeic'}>
-          <Button variant="ghost" size="icon" title="Quay lại">
+          <Button variant="ghost" size="icon" title="Quay lại" className="min-h-[44px] min-w-[44px]">
             <ArrowLeft className="w-4 h-4" />
           </Button>
         </Link>
@@ -497,7 +438,7 @@ function ToeicPlayerInner() {
             variant="ghost"
             size="sm"
             onClick={resetDrill}
-            className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
+            className="min-h-[44px] px-2.5 text-xs text-muted-foreground hover:text-foreground"
             title="Làm lại từ đầu"
           >
             <RotateCcw className="w-3.5 h-3.5 mr-1" />
@@ -506,7 +447,6 @@ function ToeicPlayerInner() {
         )}
       </div>
 
-      {/* Question Strip — nhảy nhanh giữa các câu trong bộ bài */}
       {questions.length > 1 && (
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
           {questions.map((itemQ, idx) => {
@@ -527,7 +467,7 @@ function ToeicPlayerInner() {
                 key={itemQ.id}
                 type="button"
                 onClick={() => navigateToQuestion(idx)}
-                className={`h-7 min-w-[28px] px-1.5 rounded text-xs font-mono border transition-all shrink-0 cursor-pointer ${pillClass}`}
+                className={`min-h-[36px] min-w-[36px] px-2 rounded text-xs font-mono border transition-all shrink-0 cursor-pointer ${pillClass}`}
               >
                 {idx + 1}
               </button>
@@ -536,7 +476,6 @@ function ToeicPlayerInner() {
         </div>
       )}
 
-      {/* Part badge + keyboard hint */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center rounded-full bg-blue-100 dark:bg-blue-900/30 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300">
@@ -549,7 +488,6 @@ function ToeicPlayerInner() {
         </span>
       </div>
 
-      {/* Passage / Context */}
       {q.context && (
         <Card className="border-blue-200/50 dark:border-blue-800/30">
           <CardContent className="p-4 whitespace-pre-line text-sm leading-relaxed max-h-72 overflow-y-auto">
@@ -558,12 +496,10 @@ function ToeicPlayerInner() {
         </Card>
       )}
 
-      {/* Question */}
       <h1 className="text-base font-bold leading-relaxed">
         <ExamInteractiveText text={stripHtmlTags(q.prompt)} enabled={revealed} />
       </h1>
 
-      {/* Options — 2x2 Grid (1 2 / 3 4) on Mobile */}
       <div className="space-y-3">
         <div
           role="radiogroup"
@@ -571,7 +507,7 @@ function ToeicPlayerInner() {
           className="grid grid-cols-2 gap-2 sm:grid-cols-1 sm:gap-2"
         >
           {q.options.map((opt) => {
-            const isAnswer = isOptionMatch(opt, q.answer);
+            const isAnswer = revealed && isOptionMatch(opt, revealedAnswer);
             const isPicked = opt === picked;
 
             return (
@@ -583,7 +519,7 @@ function ToeicPlayerInner() {
                 tabIndex={revealed ? -1 : 0}
                 className={cn(
                   buttonVariants({ variant: 'outline' }),
-                  'justify-start h-auto py-2.5 px-3 text-xs sm:text-sm whitespace-normal text-left',
+                  'justify-start h-auto min-h-[44px] py-2.5 px-3 text-xs sm:text-sm whitespace-normal text-left',
                   revealed ? 'select-text cursor-default hover:bg-background dark:hover:bg-input/30' : 'select-none cursor-pointer',
                   !revealed && isPicked
                     ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
@@ -645,7 +581,6 @@ function ToeicPlayerInner() {
           })}
         </div>
 
-        {/* Explain */}
         {revealed && (
           <div
             className={`rounded-lg p-3 text-sm flex gap-2 items-start ${
@@ -656,19 +591,18 @@ function ToeicPlayerInner() {
           >
             <Lightbulb className="w-4 h-4 mt-0.5 shrink-0 text-amber-500" />
             <div className="flex-1 leading-relaxed">
-              <p>{stripHtmlTags(q.explain)}</p>
+              <p>{stripHtmlTags(revealedExplain)}</p>
             </div>
           </div>
         )}
 
-        {/* Action buttons + Prev/Next navigation */}
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="default"
             disabled={index === 0}
             onClick={() => navigateToQuestion(index - 1)}
-            className="px-3 shrink-0"
+            className="min-h-[44px] px-3 shrink-0"
             title="Câu trước (←)"
           >
             <ChevronLeft className="w-4 h-4 mr-1" /> Trước
@@ -677,14 +611,14 @@ function ToeicPlayerInner() {
           {!revealed ? (
             <Button
               variant="chunky"
-              className="flex-1"
-              disabled={picked === null}
-              onClick={checkAnswer}
+              className="flex-1 min-h-[44px]"
+              disabled={picked === null || checking}
+              onClick={() => void checkAnswer()}
             >
-              <CheckCircle2 className="w-4 h-4 mr-2" /> Kiểm tra
+              <CheckCircle2 className="w-4 h-4 mr-2" /> {checking ? 'Đang chấm...' : 'Kiểm tra'}
             </Button>
           ) : (
-            <Button variant="chunky" className="flex-1" onClick={() => void nextQuestion()}>
+            <Button variant="chunky" className="flex-1 min-h-[44px]" onClick={() => void nextQuestion()}>
               {index + 1 < questions.length ? (
                 <>
                   Câu tiếp theo <ChevronRight className="w-4 h-4 ml-1" />

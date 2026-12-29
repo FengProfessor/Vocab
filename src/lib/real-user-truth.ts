@@ -194,16 +194,17 @@ function pct(num: number, den: number): number {
 const TEST_DOMAIN_RE =
   /@(?:lingopro\.test|example\.(?:com|org|net)|test\.local|mailinator\.com)$|\.(?:test|local|invalid)$/;
 
-// Strict prefix boundary: matches "test_1@", "test.foo@", "e2e-bot@", "autolearn@"
-// Does NOT match "latest.news@", "attest@", "contest@", "protester@", "greatest@"
+// Strict delimiter-bounded token match: matches "test_1@", "onboarding-test@", "smoke-test@", "e2e-bot@", "nam+test@"
+// Does NOT match "latest.news@", "attest@", "contest@", "nam+contest@", "protester@", "greatest@"
 const TEST_LOCAL_PREFIX_RE =
-  /^(?:e2e\d*|test\d*|qa\d*|seed|bot|demo|autolearn)(?:[._+-]|$)/;
+  /(?:^|[._+-])(?:e2e\d*|test\d*|qa\d*|seed|bot|demo|smoke|staging|autolearn)(?:[._+-]|$)/;
 
 // Strict plus-alias tag boundary: matches "nam+test@gmail.com", "nam+e2e-2@gmail.com"
 // Does NOT match "nam+contest@gmail.com"
-const TEST_PLUS_TAG_RE = /\+(?:test|e2e|qa|bot|seed)(?:[._+-]|$)/;
+const TEST_PLUS_TAG_RE = /\+(?:test|e2e|qa|bot|seed|smoke|staging)(?:[._+-]|$)/;
 
-const AUTOLEARN_TOKEN_RE = /(?:^|[^a-z0-9])autolearn(?:$|[^a-z0-9])/;
+const AUTOLEARN_TOKEN_RE =
+  /(?:^|[^a-z0-9])autolearn(?:$|[^a-z0-9])|(?:^|\s)(?:học viên thử nghiệm|hoc vien thu nghiem)(?:\s|$)/;
 
 export function classifyAccountAuthenticity(
   identity: AccountIdentity,

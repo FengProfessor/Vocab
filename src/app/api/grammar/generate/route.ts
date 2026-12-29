@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRouter } from '@/lib/ai-router';
 import type { GrammarExample, GrammarLevel } from '@/lib/supabase';
+import { sessionErrorResponse } from '@/lib/session-response';
 import {
   checkRateLimitAsync,
+  getAuthUser,
   getClientIp,
   getRateLimitClientKey,
   safeErrorResponse,
   sanitizeForPrompt,
+  unauthorized,
 } from '@/lib/api-security';
 
-// Gemini call dùng AbortSignal.timeout(15000) → cần >15s. Hobby mặc định 10s sẽ kill sớm.
 export const maxDuration = 30;
 
 interface GenerateBody {
@@ -28,7 +30,7 @@ interface GeneratedLesson {
   };
 }
 
-const GRAMMAR_CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes classroom topic cache
+const GRAMMAR_CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_GRAMMAR_CACHE_ENTRIES = 200;
 const grammarLessonCache = new Map<string, { data: GeneratedLesson; expiresAt: number }>();
 const inflightGrammarGenerations = new Map<string, Promise<GeneratedLesson>>();
@@ -38,9 +40,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const ip = getClientIp(req);
     const clientKey = getRateLimitClientKey(req);
 
-    // Multi-layer rate limit:
-    // - 10 req/min per individual client/session (blocks single-user spam)
-    // - 360 req/min per shared classroom NAT IP (allows 100-300 students on school Wi-Fi)
+    // 1. Multi-layer rate limit first (classroom NAT safe)
     const [clientRl, ipRl] = await Promise.all([
       checkRateLimitAsync(`grammar-generate:${clientKey}`, 10, 60_000),
       checkRateLimitAsync(`grammar-generate-ip:${ip}`, 360, 60_000),
@@ -49,11 +49,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       const resetIn = !clientRl.allowed ? clientRl.resetIn : ipRl.resetIn;
       return NextResponse.json(
         { success: false, error: 'Too many requests. Please wait.' },
-        { status: 429, headers: { 'Retry-After': String(Math.ceil(resetIn / 1000)) } }
+        { status: 429, headers: { 'Retry-After': String(Math.ceil(resetIn / 1000)) } },
       );
     }
 
-    const body = await req.json() as GenerateBody;
+    // 2. Fast payload validation before auth/LLM
+    const body = (await req.json()) as GenerateBody;
     const { topic, level } = body;
 
     if (typeof topic !== 'string' || topic.trim().length === 0) {
@@ -62,26 +63,31 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     if (topic.length > 100) {
       return NextResponse.json({ success: false, error: 'topic must not exceed 100 characters' }, { status: 400 });
     }
+
+    // 3. Require authenticated student/teacher session before invoking AI quota
+    const auth = await getAuthUser(req);
+    if (!auth) return unauthorized();
+
     const validLevels: GrammarLevel[] = ['beginner', 'intermediate', 'advanced'];
     const resolvedLevel: GrammarLevel =
       typeof level === 'string' && validLevels.includes(level as GrammarLevel)
         ? (level as GrammarLevel)
         : 'intermediate';
 
-
-
-    const levelLabel = { beginner: 'cơ bản (A1-A2)', intermediate: 'trung cấp (B1-B2)', advanced: 'nâng cao (C1-C2)' }[resolvedLevel];
+    const levelLabel = {
+      beginner: 'cơ bản (A1-A2)',
+      intermediate: 'trung cấp (B1-B2)',
+      advanced: 'nâng cao (C1-C2)',
+    }[resolvedLevel];
 
     const safeTopic = sanitizeForPrompt(topic, 100);
     const cacheKey = `${resolvedLevel}:${safeTopic.trim().toLowerCase()}`;
 
-    // 1. Check short-TTL classroom topic cache
     const cached = grammarLessonCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
       return NextResponse.json({ success: true, data: cached.data });
     }
 
-    // 2. Single-flight deduplication when 100-300 students request the same topic concurrently
     let generationPromise = inflightGrammarGenerations.get(cacheKey);
     if (!generationPromise) {
       generationPromise = (async (): Promise<GeneratedLesson> => {
@@ -160,7 +166,10 @@ Yêu cầu:
           title: p.title as string,
           theory_vi: p.theory_vi as string,
           examples,
-          sections: typeof p.sections === 'object' && p.sections !== null ? p.sections as GeneratedLesson['sections'] : undefined,
+          sections:
+            typeof p.sections === 'object' && p.sections !== null
+              ? (p.sections as GeneratedLesson['sections'])
+              : undefined,
         };
 
         if (grammarLessonCache.size >= MAX_GRAMMAR_CACHE_ENTRIES) {
@@ -194,6 +203,8 @@ Yêu cầu:
       throw genErr;
     }
   } catch (err: unknown) {
+    const sessionFailure = sessionErrorResponse(err);
+    if (sessionFailure) return sessionFailure;
     return safeErrorResponse(err, 'Failed to generate grammar lesson');
   }
 }

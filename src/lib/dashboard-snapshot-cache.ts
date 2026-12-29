@@ -81,26 +81,8 @@ export function readLastProfileCache(): ShellProfile | null {
   if (typeof window === 'undefined') return null;
   try {
     const lastUserId = getLastUserId();
-    if (lastUserId) {
-      const cached = readProfileCache(lastUserId);
-      if (cached) return cached;
-    }
-    // Fallback: Quét tìm key lp:profile:* đầu tiên
-    for (const storage of getStorages()) {
-      for (let i = 0; i < storage.length; i++) {
-        const k = storage.key(i);
-        if (k && k.startsWith('lp:profile:')) {
-          const raw = storage.getItem(k);
-          if (raw) {
-            try {
-              const parsed = JSON.parse(raw) as ShellProfile;
-              if (parsed && typeof parsed.id === 'string') return parsed;
-            } catch {}
-          }
-        }
-      }
-    }
-    return null;
+    if (!lastUserId) return null;
+    return readProfileCache(lastUserId);
   } catch {
     return null;
   }
@@ -113,26 +95,8 @@ export function readLastGamificationCache(): UserGamification | null {
   if (typeof window === 'undefined') return null;
   try {
     const lastUserId = getLastUserId();
-    if (lastUserId) {
-      const cached = readGamificationCache(lastUserId);
-      if (cached) return cached;
-    }
-    // Fallback: Quét tìm key lp:gamification:* đầu tiên
-    for (const storage of getStorages()) {
-      for (let i = 0; i < storage.length; i++) {
-        const k = storage.key(i);
-        if (k && k.startsWith('lp:gamification:')) {
-          const raw = storage.getItem(k);
-          if (raw) {
-            try {
-              const parsed = JSON.parse(raw) as UserGamification;
-              if (parsed && typeof parsed.user_id === 'string') return parsed;
-            } catch {}
-          }
-        }
-      }
-    }
-    return null;
+    if (!lastUserId) return null;
+    return readGamificationCache(lastUserId);
   } catch {
     return null;
   }
@@ -145,26 +109,9 @@ export function readLastDashboardWordsCache(): Word[] | null {
   if (typeof window === 'undefined') return null;
   try {
     const lastUserId = getLastUserId();
-    if (lastUserId) {
-      const cached = readDashboardWordsCache(lastUserId);
-      if (cached && Array.isArray(cached) && cached.length > 0) return cached;
-    }
-    // Fallback: Quét tìm key lp:dashboard-words:* đầu tiên
-    for (const storage of getStorages()) {
-      for (let i = 0; i < storage.length; i++) {
-        const k = storage.key(i);
-        if (k && k.startsWith('lp:dashboard-words:')) {
-          const raw = storage.getItem(k);
-          if (raw) {
-            try {
-              const parsed = JSON.parse(raw) as Word[];
-              if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-            } catch {}
-          }
-        }
-      }
-    }
-    return null;
+    if (!lastUserId) return null;
+    const cached = readDashboardWordsCache(lastUserId);
+    return cached && Array.isArray(cached) && cached.length > 0 ? cached : null;
   } catch {
     return null;
   }
@@ -334,30 +281,15 @@ function safeWriteJson(key: string, value: unknown, userId?: string): void {
 
 function readByUserOrPrefix<T>(
   keyBuilder: (uid: string) => string,
-  prefix: string,
+  _prefix: string,
   validator?: (val: T) => boolean,
 ): T | null {
   if (typeof window === 'undefined') return null;
   try {
     const lastUserId = getLastUserId();
-    if (lastUserId) {
-      const cached = safeReadJson<T>(keyBuilder(lastUserId));
-      if (cached && (!validator || validator(cached))) return cached;
-    }
-    for (const storage of getStorages()) {
-      for (let i = 0; i < storage.length; i++) {
-        const k = storage.key(i);
-        if (k && k.startsWith(prefix)) {
-          const raw = storage.getItem(k);
-          if (raw) {
-            try {
-              const parsed = JSON.parse(raw) as T;
-              if (parsed && (!validator || validator(parsed))) return parsed;
-            } catch {}
-          }
-        }
-      }
-    }
+    if (!lastUserId) return null;
+    const cached = safeReadJson<T>(keyBuilder(lastUserId));
+    if (cached && (!validator || validator(cached))) return cached;
     return null;
   } catch {
     return null;
@@ -456,21 +388,10 @@ export function writeLibraryCatalogCache(payload: Omit<LibraryCatalogSnapshot, '
 
 export function readLastRoadmapCache<T = Record<string, unknown>>(track: string, userId?: string | null): T[] | null {
   if (typeof window === 'undefined' || !track) return null;
-  const uid = userId || getLastUserId() || 'anon';
+  const uid = userId || getLastUserId();
+  if (!uid) return null;
   const snap = safeReadJson<{ nodes: T[]; updatedAt: number }>(keyForRoadmap(uid, track));
   if (snap && Array.isArray(snap.nodes) && snap.nodes.length > 0) return snap.nodes;
-  // Fallback scan for any user's cached track if getLastUserId wasn't set yet
-  for (const storage of getStorages()) {
-    for (let i = 0; i < storage.length; i++) {
-      const k = storage.key(i);
-      if (k && k.startsWith('lp:roadmap:') && k.endsWith(`:${track}`)) {
-        const parsed = safeReadJson<{ nodes: T[]; updatedAt: number }>(k);
-        if (parsed && Array.isArray(parsed.nodes) && parsed.nodes.length > 0) {
-          return parsed.nodes;
-        }
-      }
-    }
-  }
   return null;
 }
 
