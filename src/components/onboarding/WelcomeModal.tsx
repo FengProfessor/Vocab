@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useOnboarding } from './OnboardingProvider';
 import { Mascot } from '@/components/gamification/Mascot';
@@ -28,17 +29,26 @@ const PREVIEW_MOBILE = [
 
 export function WelcomeModal() {
   const { isActive, currentStep, next, skip, userName } = useOnboarding();
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const update = () => setIsMobile(window.innerWidth < 768);
+    update();
+    if (typeof window.addEventListener !== 'function') return;
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
 
   if (!isActive || currentStep.id !== 'welcome') return null;
 
-  const displayName = userName?.split(' ')[0] || 'bạn';
-  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const displayName = userName?.trim().split(/\s+/).filter(Boolean).slice(-1)[0] || 'bạn';
   const PREVIEW = isMobile ? PREVIEW_MOBILE : PREVIEW_DESKTOP;
 
   return createPortal(
     <div className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-slate-900/70 p-3 backdrop-blur-sm onboarding-fade-in sm:p-4">
       <div
-        className="relative my-auto w-full max-w-md max-h-[min(640px,calc(100dvh-24px))] overflow-y-auto rounded-[28px] border-b-8 border-indigo-200 bg-white shadow-2xl onboarding-zoom-in"
+        className="relative my-auto w-full max-w-md max-h-[min(640px,calc(100svh-24px))] overflow-y-auto rounded-[28px] border-b-8 border-indigo-200 bg-white shadow-2xl onboarding-zoom-in"
         onClick={(e) => e.stopPropagation()}
       >
         <button

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Search } from 'lucide-react';
+import { Menu, Search } from 'lucide-react';
 import type { Profile, UserGamification } from '@/lib/supabase';
 import { Mascot, type MascotMood } from '@/components/gamification/Mascot';
 import { NotificationBell } from '@/components/NotificationBell';
@@ -39,14 +39,15 @@ export function DashboardHeader({
   classroomId,
   onOpenReview,
 }: DashboardHeaderProps) {
-  const firstName = profile?.full_name?.split(' ')[0] || 'bạn';
+  const nameParts = profile?.full_name?.trim().split(/\s+/).filter(Boolean);
+  const firstName = (nameParts && nameParts.length > 0 ? nameParts[nameParts.length - 1] : '') || 'bạn';
 
   return (
     <div className="flex items-center justify-between gap-2 pt-0.5">
       <div className="flex min-w-0 items-center gap-2.5">
         <Mascot mood={mascotMood} size="sm" />
         <div className="flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-2">
-          <h2 className="truncate text-base font-black leading-tight text-foreground sm:text-[17px]">
+          <h2 className="truncate py-0.5 text-base font-black leading-snug text-foreground sm:text-[17px]">
             {greeting}, {firstName}! 👋
           </h2>
           <span className="hidden truncate text-[11.5px] font-semibold text-muted-foreground md:inline">
@@ -73,15 +74,28 @@ export function DashboardHeader({
         </div>
 
         {/* Mobile quick controls (StudentShell sets hideMobileHeader on /student) */}
-        <div className="flex items-center gap-1.5 md:hidden">
+        <div className="flex items-center gap-1 md:hidden">
           <Link
             href="/dictionary"
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-2xs transition-colors hover:bg-slate-50 hover:text-indigo-600 active:scale-95"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-2xs transition-colors hover:bg-slate-50 hover:text-indigo-600 active:scale-95"
             title="Tra từ điển nhanh"
             aria-label="Tra từ điển nhanh"
           >
             <Search className="h-4 w-4 shrink-0" />
           </Link>
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('lp:open-mobile-drawer'));
+              }
+            }}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 active:scale-95"
+            title="Mở menu điều hướng"
+            aria-label="Mở menu điều hướng"
+          >
+            <Menu className="h-4 w-4 shrink-0" />
+          </button>
           <NotificationBell
             dueCount={reviewDueCount}
             grammarDueCount={0}

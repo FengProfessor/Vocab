@@ -950,7 +950,7 @@ function ToeicCatalogContent({
         </div>
       </section>
 
-      <main className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 min-w-0 overflow-x-clip">
+      <main className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 min-w-0 overflow-x-hidden supports-[overflow:clip]:overflow-x-clip">
         {activeTab === 'roadmap' && (
           <ToeicScoreBandRoadmapView selectedBand={selectedBand} onSelectBand={setSelectedBand} />
         )}

@@ -1053,7 +1053,7 @@ export default function DictionaryPage() {
   return (
     <StudentShell title={activeTab === 'word' ? 'Tra từ điển' : 'Dịch câu'} contentClassName="p-0">
       {/* overflow-x-hidden: mitigation layout overflow text dài */}
-      <div className="w-full min-w-0 min-h-[calc(100dvh-var(--header-h)-var(--safe-top))] bg-background overflow-x-hidden">
+      <div className="w-full min-w-0 min-h-[calc(100svh-var(--header-h)-var(--safe-top))] bg-background overflow-x-hidden supports-[overflow:clip]:overflow-x-clip">
       {/*
         Không dùng sub-header sticky thứ 2 (trùng title shell → che ô nhập).
         Sticky = đúng form search, dính dưới shell header.

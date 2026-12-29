@@ -655,11 +655,22 @@ export function StudentShell({
       navSections
         .map((section) => ({
           ...section,
-          items: section.items.filter((item) => !item.footerDup),
+          items: section.items.filter((item) => !item.footerDup || item.href.startsWith('/review')),
         }))
         .filter((section) => section.items.length > 0),
     [navSections],
   );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    const handleOpenDrawer = () => setIsMenuOpen(true);
+    window.addEventListener('lp:open-mobile-drawer', handleOpenDrawer);
+    return () => {
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('lp:open-mobile-drawer', handleOpenDrawer);
+      }
+    };
+  }, []);
 
   const onboardingIdFor = (href: string): string | undefined => {
     if (href.startsWith('/grammar')) return 'grammar';
@@ -1149,9 +1160,9 @@ export function StudentShell({
 
       <main
         className={cn(
-          'flex min-h-dvh min-w-0 flex-1 flex-col',
+          'flex min-h-[100svh] min-w-0 flex-1 flex-col',
           showChrome && 'md:pl-[248px]',
-          effectiveImmersive && 'min-h-[100dvh]',
+          effectiveImmersive && 'min-h-[100svh]',
         )}
       >
         {/* Flash sale Pro (kết thúc khóa) — chỉ hiện cho user free, trên banner quota */}
@@ -1215,7 +1226,7 @@ export function StudentShell({
               {/* Quick Dictionary Search button — visible on both mobile and desktop */}
               <Link
                 href="/dictionary"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:bg-slate-100 hover:text-indigo-600 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3 sm:py-1.5 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:bg-slate-100 hover:text-indigo-600 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3 sm:py-1.5 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                 title="Tra từ điển nhanh"
                 aria-label="Tra từ điển nhanh"
               >
@@ -1260,7 +1271,7 @@ export function StudentShell({
                     {initials}
                   </span>
                   <span className="hidden max-w-[120px] truncate text-[13.5px] font-extrabold text-[#0f172a] sm:block dark:text-slate-200">
-                    {effectiveProfile?.full_name?.split(' ')[0] || 'bạn'}
+                    {effectiveProfile?.full_name?.trim().split(/\s+/).filter(Boolean).slice(-1)[0] || 'bạn'}
                   </span>
                   <ChevronDown
                     className={`h-[15px] w-[15px] text-slate-400 transition-transform duration-200 ${isProfileOpen ? 'rotate-180' : ''}`}

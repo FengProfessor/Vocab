@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
+import { readLastProfileCache } from '@/lib/dashboard-snapshot-cache';
 import {
   GROUP_SEATS_DEFAULT,
   GROUP_SEATS_MAX,
@@ -76,13 +77,12 @@ interface CompareRow {
 
 /** Bảng so sánh Thường (Free) vs Pro — kiểu ChatGPT ✓ / − */
 const PRO_COMPARE: readonly CompareRow[] = [
-  { feature: 'Flashcard & SRS', free: 'check', paid: 'check' },
-  { feature: 'Lộ trình học', free: 'check', paid: 'check' },
-  { feature: 'Vào lớp bằng mã mời', free: 'check', paid: 'check' },
-  { feature: 'Lưu từ mới / tháng', free: '200', paid: 'Không giới hạn' },
-  { feature: 'AI: tra từ + phân tích câu', free: '5/ngày', paid: 'Không giới hạn' },
-  { feature: 'Ngữ pháp, quiz, điền từ', free: 'dash', paid: 'check' },
-  { feature: 'Thống kê tiến độ chi tiết', free: 'dash', paid: 'check' },
+  { feature: 'Flashcard FSRS & Vào lớp mã mời', free: 'check', paid: 'check' },
+  { feature: 'Lộ trình CEFR tiêu chuẩn', free: 'A0–A1', paid: 'Toàn bộ A0–B2' },
+  { feature: 'Lưu từ mới vào Sổ từ / tháng', free: '200 từ', paid: 'Không giới hạn' },
+  { feature: 'AI tra từ đa nghĩa & phân tích câu', free: '5 lượt/ngày', paid: 'Không giới hạn' },
+  { feature: 'Ngữ pháp 308 bài & Quiz luyện tập', free: 'Cơ bản', paid: 'Toàn bộ + AI tạo bài' },
+  { feature: 'Thống kê tiến độ & chẩn đoán lỗ hổng', free: 'Tổng quan', paid: 'Chuyên sâu' },
 ];
 
 /** Thường vs Nhóm (cùng quyền Pro + quản lý ghế) */
@@ -103,7 +103,7 @@ function UpgradePageContent() {
 
   const [currentPlan, setCurrentPlan] = useState<Plan>('free');
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [periodMonths, setPeriodMonths] = useState(() =>
     isCohortProPromoActive() ? COHORT_PRO_PROMO_DEFAULT_MONTHS : 12,
   );
@@ -148,54 +148,59 @@ function UpgradePageContent() {
     }
   }, [searchParams]);
 
-  // Flash sale khóa — tick để tắt UI khi hết hạn
+  // Kiểm tra khuyến mãi định kỳ mỗi 30s (không re-render toàn trang mỗi 1s)
   useEffect(() => {
-    const tick = () => setCohortPromoOn(isCohortProPromoActive());
+    const tick = () => {
+      const next = isCohortProPromoActive();
+      setCohortPromoOn((prev) => (prev === next ? prev : next));
+    };
     tick();
-    const id = window.setInterval(tick, 1000);
+    const id = window.setInterval(tick, 30_000);
     return () => window.clearInterval(id);
   }, []);
 
+  // Frame 0 non-blocking hydration từ snapshot cache + revalidate ngầm /api/profile
   useEffect(() => {
     let cancelled = false;
+    const snap = readLastProfileCache();
+    if (snap) {
+      setIsAuthenticated(true);
+      if (snap.plan) setCurrentPlan(snap.plan as Plan);
+      if (snap.plan_expires_at) setExpiresAt(snap.plan_expires_at);
+    }
+    if (isPreview) return;
 
     (async () => {
-      // preview=1: xem UI không login (design / screenshot)
-      if (isPreview) {
-        if (!cancelled) setIsLoading(false);
-        return;
+      try {
+        const res = await fetch('/api/profile', {
+          headers: { 'X-LingoPro-Request': '1' },
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
+        if (cancelled) return;
+        if (res.status === 401 || res.status === 403) {
+          setIsAuthenticated(false);
+          return;
+        }
+        if (!res.ok) return;
+        const json = (await res.json()) as {
+          success?: boolean;
+          data?: { plan?: Plan; plan_expires_at?: string | null };
+        };
+        if (!cancelled && json?.success && json.data) {
+          setIsAuthenticated(true);
+          setCurrentPlan((json.data.plan as Plan) ?? 'free');
+          setExpiresAt(json.data.plan_expires_at ?? null);
+        }
+      } catch {
+        // Giữ nguyên giao diện bảng giá tĩnh khi mạng chập chờn
       }
-
-      const {
-        data: { user },
-        error,
-      } = await supabase.auth.getUser();
-
-      if (cancelled || error) return;
-
-      if (!user) {
-        const returnUrl = window.location.pathname + window.location.search;
-        router.replace(`/auth?redirectTo=${encodeURIComponent(returnUrl)}`);
-        return;
-      }
-
-      const { data } = await supabase
-        .from('profiles')
-        .select('plan, plan_expires_at')
-        .eq('id', user.id)
-        .single();
-
-      if (cancelled) return;
-
-      setCurrentPlan((data?.plan as Plan) ?? 'free');
-      setExpiresAt(data?.plan_expires_at ?? null);
-      setIsLoading(false);
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [router, isPreview]);
+  }, [isPreview]);
 
   // Clear mã % mua gói khi đổi kỳ hạn / mode (quà live không dùng state này)
   useEffect(() => {
@@ -401,6 +406,15 @@ function UpgradePageContent() {
   };
 
   const handleSubmit = async () => {
+    if (!isAuthenticated && !isPreview) {
+      const returnUrl = window.location.pathname + window.location.search;
+      router.push(`/auth?redirectTo=${encodeURIComponent(returnUrl)}`);
+      return;
+    }
+    if (BANK_INFO.accountNumber.includes('xxx') || !BANK_INFO.accountNumber.trim()) {
+      toast.error(`Cổng VietQR đang bảo trì cấu hình. Vui lòng liên hệ ${SUPPORT_CONTACT.name} (${SUPPORT_CONTACT.phoneDisplay}) để kích hoạt nhanh.`);
+      return;
+    }
     setIsSubmitting(true);
     const appliedCode = ((couponValid?.code ?? couponCode).trim()).toUpperCase();
     try {
@@ -463,18 +477,12 @@ function UpgradePageContent() {
     toast.success('Đã copy');
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center bg-[#faf9f5]">
-        <Loader2 className="h-7 w-7 animate-spin text-[#1a1915]/40" />
-      </div>
-    );
-  }
+
 
   // ── Success ──────────────────────────────────────────
   if (orderCreated && (orderCreated.status === 'paid' || orderCreated.amount === 0)) {
     return (
-      <div className="min-h-dvh bg-[#faf9f5] text-[#1a1915]">
+      <div className="min-h-[100svh] bg-[#faf9f5] text-[#1a1915]">
         <ShellHeader currentLabel="Đã kích hoạt" />
         <WluWelcomeModal open={showWluModal} onClose={() => setShowWluModal(false)} />
         <main className="mx-auto max-w-lg px-4 py-16 sm:px-6">
@@ -517,7 +525,7 @@ function UpgradePageContent() {
     const transferNote = `LINGOPRO ${orderCreated.orderId.slice(0, 8).toUpperCase()}`;
 
     return (
-      <div className="min-h-dvh bg-[#faf9f5] text-[#1a1915]">
+      <div className="min-h-[100svh] bg-[#faf9f5] text-[#1a1915]">
         <ShellHeader currentLabel="Thanh toán" />
         <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
           <div className="grid gap-6 lg:grid-cols-2">
@@ -804,7 +812,7 @@ function UpgradePageContent() {
   );
 
   return (
-    <div className="min-h-dvh bg-[#faf9f5] text-[#1a1915]">
+    <div className="min-h-[100svh] bg-[#faf9f5] text-[#1a1915]">
       <ShellHeader
         currentLabel={
           currentPlan !== 'free'
@@ -842,7 +850,7 @@ function UpgradePageContent() {
         {SHOW_GIFT_REDEEM ? (
           <section
             id="nhan-qua"
-            className="mx-auto mt-6 max-w-lg scroll-mt-24 rounded-2xl border border-[#d7bb76]/50 bg-gradient-to-br from-[#fff9eb] to-white p-4 shadow-sm sm:p-5 lg:mt-8"
+            className="mx-auto mt-4 max-w-lg scroll-mt-24 rounded-2xl border border-[#d7bb76]/50 bg-gradient-to-br from-[#fff9eb] to-white p-4 shadow-sm sm:p-5 lg:mt-8"
           >
             {giftDone ? (
               <div className="text-center">
@@ -870,7 +878,7 @@ function UpgradePageContent() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9a7b2f]">
-                      Quà tặng / Khai Giảng 05/09
+                      Mã quà tặng học viên
                     </p>
                     <h2 className="mt-0.5 text-base font-semibold tracking-tight sm:text-lg">
                       Kích hoạt quà tặng Pro
@@ -906,7 +914,7 @@ function UpgradePageContent() {
         ) : null}
 
         {SHOW_GIFT_REDEEM ? (
-          <div className="mx-auto mt-8 max-w-lg border-t border-[#e8e6dc] pt-6 text-center lg:max-w-none">
+          <div className="mx-auto mt-5 max-w-lg border-t border-[#e8e6dc] pt-4 text-center lg:max-w-none">
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#8a8778]">
               Hoặc mua gói Pro / Nhóm
             </p>
@@ -1170,7 +1178,7 @@ export default function UpgradePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-dvh items-center justify-center bg-[#faf9f5]">
+        <div className="flex min-h-[100svh] items-center justify-center bg-[#faf9f5]">
           <Loader2 className="h-7 w-7 animate-spin text-[#1a1915]/40" />
         </div>
       }

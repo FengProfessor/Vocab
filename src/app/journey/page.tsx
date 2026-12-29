@@ -126,34 +126,10 @@ export default function JourneyPage() {
   const [busyStep, setBusyStep] = useState<string | null>(null);
   const [milestonePopup, setMilestonePopup] = useState<MilestonePopupPayload | null>(null);
 
-  // Vocab foundation track progress from localStorage
-  const [completedVocabPacks, setCompletedVocabPacks] = useState<string[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const rawCompleted = localStorage.getItem('vocab_station_completed_packs');
-      return rawCompleted ? JSON.parse(rawCompleted) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [completedVocabTopics, setCompletedVocabTopics] = useState<string[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const rawTopics = localStorage.getItem('vocab_station_completed_topics');
-      return rawTopics ? JSON.parse(rawTopics) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [_masteredVocabWords, setMasteredVocabWords] = useState<string[]>(() => {
-    if (typeof window === 'undefined') return [];
-    try {
-      const rawMastered = localStorage.getItem('vocab_station_mastered_words');
-      return rawMastered ? JSON.parse(rawMastered) : [];
-    } catch {
-      return [];
-    }
-  });
+  // Vocab foundation track progress synced after hydration via useEffect (prevents React #418)
+  const [completedVocabPacks, setCompletedVocabPacks] = useState<string[]>([]);
+  const [completedVocabTopics, setCompletedVocabTopics] = useState<string[]>([]);
+  const [_masteredVocabWords, setMasteredVocabWords] = useState<string[]>([]);
 
   useEffect(() => {
     const handleSync = () => {

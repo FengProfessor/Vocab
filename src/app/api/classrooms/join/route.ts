@@ -1,4 +1,4 @@
-import { sessionErrorResponse } from '@/lib/session-response';
+import { PRIVATE_SESSION_HEADERS, sessionErrorResponse } from '@/lib/session-response';
 import { getWebUser } from '@/lib/server-auth-session';
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
@@ -49,8 +49,17 @@ export async function POST(req: NextRequest) {
       .insert({ classroom_id: classroom.id, student_id: user.id });
 
     if (enrollError) {
+      if (enrollError.code === '23505') {
+        return NextResponse.json(
+          { success: false, error: 'Already enrolled in this classroom' },
+          { status: 409, headers: PRIVATE_SESSION_HEADERS },
+        );
+      }
       console.error('[Join] Enroll error:', enrollError.message);
-      return NextResponse.json({ success: false, error: 'Failed to join classroom' }, { status: 500 });
+      return NextResponse.json(
+        { success: false, error: 'Failed to join classroom' },
+        { status: 500, headers: PRIVATE_SESSION_HEADERS },
+      );
     }
 
     invalidateUserClassroomScopeCache(user.id);

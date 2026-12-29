@@ -39,6 +39,9 @@ function toInitials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+const CLASSROOM_LEADERBOARD_TTL_MS = 20_000;
+const classroomLeaderboardCache = new Map<string, { data: LeaderboardEntry[]; classroomName: string; expiresAt: number }>();
+
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -80,6 +83,20 @@ export async function GET(
       }
     }
 
+    const lbCacheKey = `${classroomId}:${period}`;
+    const cachedLb = classroomLeaderboardCache.get(lbCacheKey);
+    if (cachedLb && Date.now() < cachedLb.expiresAt) {
+      return NextResponse.json(
+        {
+          success: true,
+          data: cachedLb.data,
+          period,
+          classroomName: cachedLb.classroomName,
+        },
+        { headers: { 'Cache-Control': 'private, no-store' } },
+      );
+    }
+
     // Lấy danh sách student_id trong classroom
     const { data: enrollments, error: enrollErr } = await supabase
       .from('enrollments')
@@ -115,14 +132,14 @@ export async function GET(
         .in('user_id', studentIds),
       fetchAllRows((f, t) => supabase
         .from('srs_progress')
-        .select('user_id, word_id, words!inner(classroom_id)')
+        .select('user_id, word_id, last_reviewed_at, words!inner(classroom_id)')
         .eq('words.classroom_id', classroomId)
         .in('user_id', studentIds)
         .gte('review_count', 1)
         .range(f, t)),
       fetchAllRows((f, t) => supabase
         .from('quiz_results')
-        .select('user_id, accuracy')
+        .select('user_id, accuracy, score, created_at')
         .eq('classroom_id', classroomId)
         .in('user_id', studentIds)
         .range(f, t)),
@@ -145,19 +162,32 @@ export async function GET(
       (gamifRows ?? []).map((g) => [g.user_id as string, g as GamifRow])
     );
 
-    // Count words learned per user (srsRows đã scope theo classroom qua inner join)
+    const periodStartIso = periodStart ? `${periodStart}T00:00:00.000Z` : null;
+
+    // Count words learned & period-scoped SRS XP
     const wordsLearnedMap = new Map<string, number>();
+    const periodSrsXpMap = new Map<string, number>();
     for (const row of srsRows ?? []) {
       const uid = row.user_id as string;
       wordsLearnedMap.set(uid, (wordsLearnedMap.get(uid) ?? 0) + 1);
+      const reviewedIso = typeof row.last_reviewed_at === 'string' ? row.last_reviewed_at : null;
+      if (periodStartIso && reviewedIso && reviewedIso >= periodStartIso) {
+        periodSrsXpMap.set(uid, (periodSrsXpMap.get(uid) ?? 0) + 10);
+      }
     }
 
-    // Avg accuracy per user
+    // Avg accuracy & period-scoped Quiz XP
     const accuracyMap = new Map<string, { sum: number; count: number }>();
+    const periodQuizXpMap = new Map<string, number>();
     for (const row of quizRows ?? []) {
       const uid = row.user_id as string;
       const existing = accuracyMap.get(uid) ?? { sum: 0, count: 0 };
       accuracyMap.set(uid, { sum: existing.sum + (row.accuracy as number), count: existing.count + 1 });
+      const createdIso = typeof row.created_at === 'string' ? row.created_at : null;
+      if (periodStartIso && createdIso && createdIso >= periodStartIso) {
+        const quizScore = typeof row.score === 'number' ? Math.max(0, row.score) : 0;
+        periodQuizXpMap.set(uid, (periodQuizXpMap.get(uid) ?? 0) + quizScore * 10);
+      }
     }
 
     // Xây dựng danh sách leaderboard
@@ -165,25 +195,16 @@ export async function GET(
       const uid = p.id as string;
       const gamif = gamifMap.get(uid);
 
-      // Tính XP theo period
       let xp = 0;
       if (period === 'all') {
         xp = gamif?.total_xp ?? 0;
-      } else if (period === 'week' || period === 'month') {
-        // Dùng today_xp nếu last_active_date trong kỳ, else 0
-        // Đơn giản hóa: dùng today_xp cho week, total_xp cho month/all
-        // Thực tế cần bảng lịch sử XP theo ngày — hiện tại dùng total_xp làm proxy
-        if (period === 'week') {
-          // Nếu user active trong 7 ngày qua, dùng total_xp (proxy)
-          // TODO: khi có bảng xp_history thì dùng sum(xp) WHERE date >= periodStart
-          const lastActive = gamif?.last_active_date;
-          const isActive = lastActive && lastActive >= (periodStart ?? '');
-          xp = isActive ? (gamif?.total_xp ?? 0) : 0;
-        } else {
-          const lastActive = gamif?.last_active_date;
-          const isActive = lastActive && lastActive >= (periodStart ?? '');
-          xp = isActive ? (gamif?.total_xp ?? 0) : 0;
-        }
+      } else {
+        const earnedInClassPeriod = (periodSrsXpMap.get(uid) ?? 0) + (periodQuizXpMap.get(uid) ?? 0);
+        const todayBonus =
+          gamif?.today_date && periodStart && gamif.today_date >= periodStart
+            ? (gamif.today_xp ?? 0)
+            : 0;
+        xp = Math.max(earnedInClassPeriod, todayBonus);
       }
 
       const acc = accuracyMap.get(uid);
@@ -212,6 +233,13 @@ export async function GET(
       rank: i + 1,
       ...e,
     }));
+
+    if (classroomLeaderboardCache.size >= 100) classroomLeaderboardCache.clear();
+    classroomLeaderboardCache.set(lbCacheKey, {
+      data: leaderboard,
+      classroomName: classroom.name as string,
+      expiresAt: Date.now() + CLASSROOM_LEADERBOARD_TTL_MS,
+    });
 
     return NextResponse.json(
       {
