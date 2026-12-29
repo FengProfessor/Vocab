@@ -3,23 +3,67 @@ import { getClientIp } from '@/lib/api-security';
 import { assertScrapeQuota, QUOTA } from '@/lib/anti-scrape';
 
 /**
- * Proxy TTS neural miễn phí cho phát âm từ vựng.
- * Cascade:
- *   1) Google Translate TTS (neural, rõ, hỗ trợ cụm từ)
- *   2) Youdao US voice (fallback)
- *
- * Client: GET /api/tts?q=earn%20money
- * Cache CDN 7 ngày — cùng 1 từ không gọi lại nguồn gốc.
+ * Proxy TTS neural miễn phí cho phát âm từ vựng & câu giao tiếp.
+ * Hỗ trợ câu dài tới 450 ký tự bằng cách tách theo ranh giới câu <= 175 ký tự
+ * và ghép nối luồng MP3 liên tục (khắc phục lỗi HTTP 400 trên câu chào AI Speaking Tutor).
  */
 
 export const runtime = 'nodejs';
-// Không force-dynamic: CDN Vercel cache GET theo Cache-Control (s-maxage) bên dưới
 
-const MAX_LEN = 180;
+const MAX_LEN = 450;
+const CHUNK_LEN = 175;
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36';
 
-async function fetchGoogleTts(text: string): Promise<ArrayBuffer | null> {
+function splitTtsSegments(text: string): string[] {
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  if (normalized.length <= CHUNK_LEN) return [normalized];
+
+  const sentences = normalized.split(/(?<=[.!?।;])\s+/);
+  const segments: string[] = [];
+  let current = '';
+
+  for (const sentence of sentences) {
+    if (!sentence) continue;
+    if (!current) {
+      if (sentence.length <= CHUNK_LEN) {
+        current = sentence;
+      } else {
+        // Fallback word-level split for single long sentence
+        const words = sentence.split(' ');
+        for (const w of words) {
+          if ((current + ' ' + w).trim().length <= CHUNK_LEN) {
+            current = (current + ' ' + w).trim();
+          } else {
+            if (current) segments.push(current);
+            current = w.slice(0, CHUNK_LEN);
+          }
+        }
+      }
+    } else if ((current + ' ' + sentence).length <= CHUNK_LEN) {
+      current = `${current} ${sentence}`;
+    } else {
+      segments.push(current);
+      if (sentence.length <= CHUNK_LEN) {
+        current = sentence;
+      } else {
+        current = '';
+        for (const w of sentence.split(' ')) {
+          if ((current + ' ' + w).trim().length <= CHUNK_LEN) {
+            current = (current + ' ' + w).trim();
+          } else {
+            if (current) segments.push(current);
+            current = w.slice(0, CHUNK_LEN);
+          }
+        }
+      }
+    }
+  }
+  if (current) segments.push(current);
+  return segments;
+}
+
+async function fetchGoogleTtsSegment(text: string): Promise<ArrayBuffer | null> {
   const url =
     'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' +
     encodeURIComponent(text);
@@ -35,7 +79,6 @@ async function fetchGoogleTts(text: string): Promise<ArrayBuffer | null> {
     });
     if (!res.ok) return null;
     const buf = await res.arrayBuffer();
-    // GTTS rỗng/HTML lỗi thường < 500 bytes
     if (buf.byteLength < 500) return null;
     return buf;
   } catch {
@@ -43,8 +86,7 @@ async function fetchGoogleTts(text: string): Promise<ArrayBuffer | null> {
   }
 }
 
-async function fetchYoudaoTts(text: string): Promise<ArrayBuffer | null> {
-  // type=2 = US English
+async function fetchYoudaoTtsSegment(text: string): Promise<ArrayBuffer | null> {
   const url =
     'https://dict.youdao.com/dictvoice?type=2&audio=' + encodeURIComponent(text);
   try {
@@ -62,6 +104,24 @@ async function fetchYoudaoTts(text: string): Promise<ArrayBuffer | null> {
   }
 }
 
+async function synthesizeFullText(text: string): Promise<Uint8Array | null> {
+  const segments = splitTtsSegments(text);
+  const buffers = await Promise.all(
+    segments.map(async (seg) => (await fetchGoogleTtsSegment(seg)) ?? (await fetchYoudaoTtsSegment(seg))),
+  );
+  if (buffers.some((b) => !b)) return null;
+
+  const valid = buffers as ArrayBuffer[];
+  const totalBytes = valid.reduce((acc, b) => acc + b.byteLength, 0);
+  const combined = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const b of valid) {
+    combined.set(new Uint8Array(b), offset);
+    offset += b.byteLength;
+  }
+  return combined;
+}
+
 export async function GET(req: NextRequest) {
   const q = (req.nextUrl.searchParams.get('q') || '').trim();
   if (!q) {
@@ -71,25 +131,22 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'q too long' }, { status: 400 });
   }
 
-  // Chỉ cho phép chữ/số/dấu câu học tập — chặn URL injection
   if (/https?:|<|>|javascript:/i.test(q)) {
     return NextResponse.json({ error: 'invalid q' }, { status: 400 });
   }
 
-  // Chống cào audio hàng loạt / q ngẫu nhiên đốt egress (route không auth)
   const denied = await assertScrapeQuota(`tts:${getClientIp(req)}`, QUOTA.tts);
   if (denied) return denied;
 
-  const buf = (await fetchGoogleTts(q)) ?? (await fetchYoudaoTts(q));
-  if (!buf) {
+  const audioBytes = await synthesizeFullText(q);
+  if (!audioBytes) {
     return NextResponse.json({ error: 'tts unavailable' }, { status: 502 });
   }
 
-  return new NextResponse(buf, {
+  return new NextResponse(Buffer.from(audioBytes), {
     status: 200,
     headers: {
       'Content-Type': 'audio/mpeg',
-      // Browser + Cloudflare CDN cache: từ vựng lặp lại được cache tại Edge 1 năm
       'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, stale-while-revalidate=86400, immutable',
       'CDN-Cache-Control': 'public, s-maxage=31536000',
       'Cloudflare-CDN-Cache-Control': 'public, s-maxage=31536000',

@@ -1,12 +1,11 @@
 /**
  * Vocab Topics Lightweight Catalog & Dynamic Loader
- * 
+ *
  * Provides:
- * 1. Synchronous lightweight topic index for topic switcher dropdown & headers (0 heavy data, ~9.6KB).
- * 2. Asynchronous on-demand loader for individual topic word lists via:
- *    - Tier 1: Server API endpoint /api/vocab/topic?id=... (~15KB gzipped payload).
- *    - Tier 2: Resilient fallback to dynamic chunk import('@/lib/vocab-stages').
- * 3. In-memory topic cache to ensure 0-redundancy network calls on re-selection.
+ * 1. Synchronous lightweight topic index for topic switcher dropdown & headers (~14KB JSON, zero word arrays).
+ * 2. Asynchronous on-demand loader for individual topic word lists via /api/vocab/topic?id=...
+ *    without bundling the 2.7MB vocab-stages-v1.json dataset into client chunks.
+ * 3. In-memory topic cache with in-flight request deduplication.
  */
 
 import vocabTopicsIndexData from '@/data/roadmap/vocab-topics-index.json';
@@ -28,70 +27,54 @@ export type { VocabStageItem, VocabStageTopic };
 
 const topicsIndex = vocabTopicsIndexData as VocabTopicMeta[];
 const topicMemoryCache = new Map<string, VocabStageTopic>();
+const topicInflightCache = new Map<string, Promise<VocabStageTopic | null>>();
 
-/**
- * Returns all 36 topic metadata entries for dropdown listing.
- * Lightweight index only (~9.6KB JSON), zero word lists.
- */
 export function getAllVocabTopicsIndex(): VocabTopicMeta[] {
   return topicsIndex;
 }
 
-/**
- * Backward-compatible alias for getAllVocabTopicsIndex.
- */
 export function getAllVocabTopics(): VocabTopicMeta[] {
   return topicsIndex;
 }
 
-/**
- * Synchronously look up topic metadata by topic ID.
- */
+export function getVocabTopicsByStage(stage: 1 | 2 | 3): VocabTopicMeta[] {
+  return topicsIndex.filter((t) => t.stage === stage);
+}
+
 export function getVocabTopicMeta(topicId: string): VocabTopicMeta | null {
   if (!topicId) return null;
   const norm = topicId.trim().toLowerCase();
   return topicsIndex.find((t) => t.id.toLowerCase() === norm) ?? null;
 }
 
-/**
- * Load full topic data (including words array) on demand.
- * Cached in memory after first load.
- */
 export async function loadVocabTopic(topicId: string): Promise<VocabStageTopic | null> {
   if (!topicId) return null;
   const norm = topicId.trim().toLowerCase();
 
-  // Return from in-memory cache if already loaded
-  if (topicMemoryCache.has(norm)) {
-    return topicMemoryCache.get(norm)!;
-  }
+  const hit = topicMemoryCache.get(norm);
+  if (hit) return hit;
 
-  // Tier 1: Fetch single topic payload from Server API route (~15KB gzipped vs 1.49MB chunk)
-  try {
-    const res = await fetch(`/api/vocab/topic?id=${encodeURIComponent(norm)}`);
-    if (res.ok) {
-      const data = await res.json();
-      if (data?.topic && Array.isArray(data.topic.words)) {
-        const fullTopic = data.topic as VocabStageTopic;
-        topicMemoryCache.set(norm, fullTopic);
-        return fullTopic;
+  const inflight = topicInflightCache.get(norm);
+  if (inflight) return inflight;
+
+  const reqPromise = (async (): Promise<VocabStageTopic | null> => {
+    try {
+      const res = await fetch(`/api/vocab/topic?id=${encodeURIComponent(norm)}`);
+      if (res.ok) {
+        const data = (await res.json()) as { topic?: VocabStageTopic };
+        if (data?.topic && Array.isArray(data.topic.words)) {
+          topicMemoryCache.set(norm, data.topic);
+          return data.topic;
+        }
       }
+    } catch (err) {
+      console.warn('[loadVocabTopic] API route fetch failed:', err);
     }
-  } catch (err) {
-    console.warn('[loadVocabTopic] API route fetch failed, falling back to dynamic import:', err);
-  }
+    return null;
+  })().finally(() => {
+    topicInflightCache.delete(norm);
+  });
 
-  // Tier 2: Resilient fallback to lazy dynamic chunk import
-  try {
-    const { getVocabTopic } = await import('@/lib/vocab-stages');
-    const topic = getVocabTopic(norm);
-    if (topic) {
-      topicMemoryCache.set(norm, topic);
-      return topic;
-    }
-  } catch (err) {
-    console.error('[loadVocabTopic] Dynamic import fallback failed:', err);
-  }
-
-  return null;
+  topicInflightCache.set(norm, reqPromise);
+  return reqPromise;
 }

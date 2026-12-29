@@ -178,7 +178,7 @@ const CategoryCarousel: React.FC<CategoryCarouselProps> = ({ category, topics })
   const description = CATEGORY_DESCRIPTIONS[category];
 
   return (
-    <section className="border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-none shadow-none p-4 sm:p-5">
+    <section className="min-w-0 overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-none shadow-none p-4 sm:p-5">
       {/* Category Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100 dark:border-slate-800">
         <div>
@@ -304,7 +304,7 @@ export default function SpeakingTopicLibraryPage() {
       title="Thư Viện Chủ Đề Nói (250+ Topics)"
       contentClassName="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8"
     >
-      <div className="space-y-6 sm:space-y-8">
+      <div className="min-w-0 max-w-full overflow-x-clip space-y-6 sm:space-y-8">
         {/* Breadcrumb Navigation */}
         <nav
           className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono"
@@ -326,22 +326,22 @@ export default function SpeakingTopicLibraryPage() {
         <MasterSpeakingRoadmap currentStage="topics" />
 
         {/* Beginner Orientation Callout Banner */}
-        <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-950/20 text-xs text-amber-200/90 flex items-start gap-3 shadow-md">
-          <Sparkles className="size-4.5 text-amber-400 shrink-0 mt-0.5" />
-          <div className="space-y-1 flex-1">
-            <div className="flex items-center gap-2 font-bold text-amber-300">
-              <span>💡 Hướng dẫn chọn chủ đề theo trình độ:</span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 uppercase font-mono font-bold">
+        <div className="p-3.5 rounded-none border border-amber-300 dark:border-amber-700/60 bg-amber-50/80 dark:bg-amber-950/30 text-xs text-slate-800 dark:text-amber-100 flex items-start gap-3 shadow-none">
+          <Sparkles className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <div className="space-y-1 flex-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 font-bold text-amber-900 dark:text-amber-300">
+              <span>Hướng dẫn chọn chủ đề theo trình độ:</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded-none border border-amber-300 dark:border-amber-700 bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 uppercase font-mono font-bold">
                 Bước 3 Thực Chiến
               </span>
             </div>
-            <p className="text-[11px] leading-relaxed text-slate-300">
-              Thư viện 250+ chủ đề là <strong>Bước 3 (Thực chiến ngữ cảnh)</strong> giúp bạn mở rộng vốn từ. Nếu bạn là người mất gốc (A0-A1) hoặc chưa quen ghép khung câu, hãy hoàn thành{' '}
-              <Link href="/student/speaking/foundation" className="text-amber-400 underline font-semibold hover:text-amber-300">
+            <p className="text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
+              Thư viện 250+ chủ đề là <strong>Bước 3 (Thực chiến ngữ cảnh)</strong> giúp bạn mở rộng vốn từ. Nếu bạn mới bắt đầu (A0-A1) hoặc chưa quen ghép khung câu, hãy hoàn thành{' '}
+              <Link href="/student/speaking/foundation" className="text-amber-800 dark:text-amber-400 underline font-semibold hover:opacity-80">
                 Bước 1: Khóa Nền Tảng A0-A1
               </Link>{' '}
               và{' '}
-              <Link href="/student/speaking/curriculum" className="text-indigo-400 underline font-semibold hover:text-indigo-300">
+              <Link href="/student/speaking/curriculum" className="text-indigo-700 dark:text-indigo-400 underline font-semibold hover:opacity-80">
                 Bước 2: Lộ Trình 32 Bài Chuẩn Hóa
               </Link>{' '}
               để nói tự tin mà không lo dịch thầm!

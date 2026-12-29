@@ -14,10 +14,36 @@ const PUBLIC_CHALLENGE_CACHE_HEADERS = {
 };
 let challengeTableMissingUntil = 0;
 const challengesCache = new Map<string, { challenges: unknown[]; expiresAt: number }>();
+const challengesInflight = new Map<string, Promise<unknown[]>>();
 
 function isMissingChallengeTableError(error: { code?: string | null; message?: string | null } | null): boolean {
   if (!error) return false;
   return error.code === 'PGRST205' || /Could not find the table/i.test(error.message ?? '');
+}
+
+async function fetchChallengesRows(status: string | null, includeAll: boolean): Promise<unknown[]> {
+  const supabase = createServiceClient();
+  let query = supabase.from('challenges').select('*, challenge_participants(count)');
+  if (status) {
+    query = query.eq('status', status);
+  } else if (!includeAll) {
+    query = query.neq('status', 'draft');
+  }
+
+  const { data, error } = await query.order('created_at', { ascending: false });
+  if (error) {
+    if (isMissingChallengeTableError(error)) {
+      challengeTableMissingUntil = Date.now() + CHALLENGE_MISSING_BACKOFF_MS;
+      console.info('[Challenges] challenge tables absent; suppressing lookup for 1h');
+      return [];
+    }
+    throw error;
+  }
+
+  return (data || []).map((c: Record<string, unknown> & { challenge_participants?: { count?: number }[] }) => ({
+    ...c,
+    participant_count: c.challenge_participants?.[0]?.count ?? 0,
+  }));
 }
 
 export async function GET(req: NextRequest) {
@@ -31,44 +57,34 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: true, challenges: [] }, cacheHeaders);
     }
 
+    if (includeAll) {
+      const challenges = await fetchChallengesRows(status, true);
+      return NextResponse.json({ success: true, challenges }, cacheHeaders);
+    }
+
     const cacheKey = `status:${status ?? '__non_draft__'}`;
-    if (!includeAll) {
-      const hit = challengesCache.get(cacheKey);
-      if (hit && Date.now() < hit.expiresAt) {
-        return NextResponse.json({ success: true, challenges: hit.challenges }, cacheHeaders);
-      }
+    const hit = challengesCache.get(cacheKey);
+    if (hit && Date.now() < hit.expiresAt) {
+      return NextResponse.json({ success: true, challenges: hit.challenges }, cacheHeaders);
     }
 
-    const supabase = createServiceClient();
-
-    let query = supabase.from('challenges').select('*, challenge_participants(count)');
-    if (status) {
-      query = query.eq('status', status);
-    } else if (!includeAll) {
-      query = query.neq('status', 'draft');
+    let pending = challengesInflight.get(cacheKey);
+    if (!pending) {
+      pending = fetchChallengesRows(status, false)
+        .then((challenges) => {
+          if (Date.now() >= challengeTableMissingUntil) {
+            if (challengesCache.size >= 32) challengesCache.clear();
+            challengesCache.set(cacheKey, { challenges, expiresAt: Date.now() + CHALLENGE_CACHE_TTL_MS });
+          }
+          return challenges;
+        })
+        .finally(() => {
+          challengesInflight.delete(cacheKey);
+        });
+      challengesInflight.set(cacheKey, pending);
     }
 
-    const { data, error } = await query.order('created_at', { ascending: false });
-    if (error) {
-      if (isMissingChallengeTableError(error)) {
-        challengeTableMissingUntil = Date.now() + CHALLENGE_MISSING_BACKOFF_MS;
-        console.info('[Challenges] challenge tables absent; suppressing lookup for 1h');
-        return NextResponse.json({ success: true, challenges: [] }, cacheHeaders);
-      }
-      throw error;
-    }
-
-    // Transform participant count for frontend
-    const challenges = (data || []).map((c: Record<string, unknown> & { challenge_participants?: { count?: number }[] }) => ({
-      ...c,
-      participant_count: c.challenge_participants?.[0]?.count ?? 0,
-    }));
-
-    if (!includeAll) {
-      if (challengesCache.size >= 32) challengesCache.clear();
-      challengesCache.set(cacheKey, { challenges, expiresAt: Date.now() + CHALLENGE_CACHE_TTL_MS });
-    }
-
+    const challenges = await pending;
     return NextResponse.json({ success: true, challenges }, cacheHeaders);
   } catch (error) {
     const sessionFailure = sessionErrorResponse(error);

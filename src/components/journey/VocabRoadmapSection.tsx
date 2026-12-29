@@ -28,12 +28,13 @@ import {
   type FoundationVerbPack,
 } from '@/lib/roadmap';
 import {
-  getVocabStages,
-  getVocabStage,
-  getVocabTopic,
+  getVocabTopicsByStage,
+  getVocabTopicMeta,
+  loadVocabTopic,
+  type VocabTopicMeta,
   type VocabStageTopic,
   type VocabStageItem,
-} from '@/lib/vocab-stages';
+} from '@/lib/vocab-topics';
 
 const emptySubscribe = () => () => {};
 
@@ -153,7 +154,7 @@ function getInitialStage(): 1 | 2 | 3 {
     const sp = new URLSearchParams(window.location.search);
     const topicParam = sp.get('topic');
     if (topicParam) {
-      const found = getVocabTopic(topicParam);
+      const found = getVocabTopicMeta(topicParam);
       if (found) return found.stage;
     }
     const stageParam = sp.get('stage');
@@ -184,7 +185,7 @@ function getInitialTopicId(): string | null {
     const sp = new URLSearchParams(window.location.search);
     const topicParam = sp.get('topic');
     if (topicParam) {
-      const found = getVocabTopic(topicParam);
+      const found = getVocabTopicMeta(topicParam);
       if (found) return found.id;
     }
   } catch {
@@ -199,10 +200,23 @@ export function VocabRoadmapSection({ onSelectPack }: VocabRoadmapSectionProps) 
   const [expandedTopicId, setExpandedTopicId] = useState<string | null>(getInitialTopicId);
   const [playingWord, setPlayingWord] = useState<string | null>(null);
 
-  // Load datasets
+  // Load lightweight index (~14KB) synchronously; fetch expanded topic words on demand
   const verbPacks = useMemo(() => getFoundationVerbPacks(), []);
-  const _stagesData = useMemo(() => getVocabStages(), []);
-  const currentStageData = useMemo(() => getVocabStage(selectedStage), [selectedStage]);
+  const currentStageTopics = useMemo(() => getVocabTopicsByStage(selectedStage), [selectedStage]);
+  const [loadedTopicsMap, setLoadedTopicsMap] = useState<Record<string, VocabStageTopic>>({});
+
+  useEffect(() => {
+    if (!expandedTopicId || loadedTopicsMap[expandedTopicId]) return;
+    let cancelled = false;
+    void loadVocabTopic(expandedTopicId).then((full) => {
+      if (!cancelled && full) {
+        setLoadedTopicsMap((prev) => ({ ...prev, [expandedTopicId]: full }));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [expandedTopicId, loadedTopicsMap]);
 
   // Track progress from localStorage with dynamic sync
   const [completedPacks, setCompletedPacks] = useState<Set<string>>(() =>
@@ -429,32 +443,28 @@ export function VocabRoadmapSection({ onSelectPack }: VocabRoadmapSectionProps) 
       ? Math.min(100, Math.round((bedrockMasteredCount / bedrockLemmas.length) * 100))
       : 0;
 
-  // Calculate progress for current stage
+  // Calculate progress for current stage without loading 2.7MB word bank upfront
   const stageStats = useMemo(() => {
-    const targetWords = currentStageData?.wordCount || 1000;
-    let stageWordsList: string[] = [];
+    const topicsTotalWords = currentStageTopics.reduce((acc, t) => acc + (t.wordCount || 0), 0);
+    const targetWords = (selectedStage === 1 ? bedrockLemmas.length : 0) + topicsTotalWords || 1000;
 
-    if (selectedStage === 1) {
-      // 100 verbs + 900 topic words
-      const topicWords = (currentStageData?.topics || []).flatMap((t) =>
-        t.words.map((w) => w.word.toLowerCase())
-      );
-      stageWordsList = [...bedrockLemmas, ...topicWords];
-    } else {
-      stageWordsList = (currentStageData?.topics || []).flatMap((t) =>
-        t.words.map((w) => w.word.toLowerCase())
-      );
+    let masteredInStage = selectedStage === 1 ? bedrockMasteredCount : 0;
+    for (const meta of currentStageTopics) {
+      const full = loadedTopicsMap[meta.id];
+      if (full) {
+        masteredInStage += full.words.filter((w) => masteredWords.has(w.word.toLowerCase())).length;
+      } else if (completedTopics.has(meta.id)) {
+        masteredInStage += meta.wordCount;
+      }
     }
 
-    const masteredInStage = stageWordsList.filter((w) => masteredWords.has(w)).length;
     const pct = Math.min(100, Math.round((masteredInStage / targetWords) * 100));
-
     return {
       masteredCount: masteredInStage,
       totalCount: targetWords,
       progressPct: pct,
     };
-  }, [selectedStage, bedrockLemmas, currentStageData, masteredWords]);
+  }, [selectedStage, bedrockLemmas.length, bedrockMasteredCount, currentStageTopics, loadedTopicsMap, masteredWords, completedTopics]);
 
   const handleStageSelect = (sNum: 1 | 2 | 3) => {
     setSelectedStage(sNum);
@@ -929,10 +939,10 @@ export function VocabRoadmapSection({ onSelectPack }: VocabRoadmapSectionProps) 
               12 Chủ Đề Chặng {selectedStage}
             </span>
             <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
-              {(currentStageData?.topics || []).length} chủ đề
+              {currentStageTopics.length} chủ đề
             </span>
           </div>
-          {(currentStageData?.topics || []).some((t) => t.id === expandedTopicId) && (
+          {currentStageTopics.some((t) => t.id === expandedTopicId) && (
             <button
               type="button"
               onClick={() => setExpandedTopicId(null)}
@@ -944,11 +954,15 @@ export function VocabRoadmapSection({ onSelectPack }: VocabRoadmapSectionProps) 
         </div>
 
         <div className="space-y-1.5">
-          {(currentStageData?.topics || []).map((topic: VocabStageTopic) => {
+          {currentStageTopics.map((topicMeta: VocabTopicMeta) => {
+            const fullTopic = loadedTopicsMap[topicMeta.id];
+            const topic = { ...topicMeta, words: fullTopic?.words ?? [] };
             const isExpanded = expandedTopicId === topic.id;
-            const topicWordsInMastered = topic.words.filter((w) =>
-              masteredWords.has(w.word.toLowerCase())
-            ).length;
+            const topicWordsInMastered = fullTopic
+              ? fullTopic.words.filter((w) => masteredWords.has(w.word.toLowerCase())).length
+              : completedTopics.has(topic.id)
+                ? topic.wordCount
+                : 0;
             const isTopicDone =
               completedTopics.has(topic.id) ||
               (topic.wordCount > 0 && topicWordsInMastered >= topic.wordCount);

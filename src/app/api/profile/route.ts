@@ -1,7 +1,13 @@
-import { sessionErrorResponse } from '@/lib/session-response';
+import { PRIVATE_SESSION_HEADERS, sessionErrorResponse } from '@/lib/session-response';
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
-import { getAuthUser, unauthorized, safeErrorResponse } from '@/lib/api-security';
+import {
+  checkRateLimitAsync,
+  rateLimitUnavailableResponse,
+  getAuthUser,
+  unauthorized,
+  safeErrorResponse,
+} from '@/lib/api-security';
 import {
   DISPLAY_NAME_MAX,
   DISPLAY_NAME_MIN,
@@ -15,12 +21,19 @@ import {
 } from '@/lib/entitlement';
 import { getWordSaveUsage } from '@/lib/entitlement-server';
 
+const PROFILE_COLUMNS =
+  'id, email, full_name, avatar_url, role, plan, plan_expires_at, daily_goal, notification_hour, province, city, created_at, updated_at';
+
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
     const auth = await getAuthUser(req, { allowShortCache: true });
     if (!auth) return unauthorized();
     const supabase = createServiceClient();
-    const { data, error: dbErr } = await supabase.from('profiles').select('*').eq('id', auth.userId).single();
+    const { data, error: dbErr } = await supabase
+      .from('profiles')
+      .select(PROFILE_COLUMNS)
+      .eq('id', auth.userId)
+      .single();
     if (dbErr) return safeErrorResponse(dbErr, 'Không tải được hồ sơ');
 
     const rawPlan = (data?.plan as Plan | undefined) ?? 'free';
@@ -29,26 +42,31 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const remainingDays = getRemainingDays(expiresAt);
     const wordUsage = await getWordSaveUsage(supabase, auth.userId, effectivePlan, data?.created_at);
 
-    return NextResponse.json({
-      success: true,
-      data,
-      entitlement: {
-        rawPlan,
-        effectivePlan,
-        expiresAt,
-        remainingDays,
-        wordQuota: {
-          used: wordUsage.used,
-          lifetime: wordUsage.lifetime,
-          limit: wordUsage.limit ?? (effectivePlan === 'free' ? FREE_WORD_SAVE_MONTHLY_LIMIT : null),
-          remaining: wordUsage.remaining,
+    return NextResponse.json(
+      {
+        success: true,
+        data,
+        entitlement: {
+          rawPlan,
+          effectivePlan,
+          expiresAt,
+          remainingDays,
+          wordQuota: {
+            used: wordUsage.used,
+            lifetime: wordUsage.lifetime,
+            limit: wordUsage.limit ?? (effectivePlan === 'free' ? FREE_WORD_SAVE_MONTHLY_LIMIT : null),
+            remaining: wordUsage.remaining,
+          },
         },
+        meta: { displayNameMin: DISPLAY_NAME_MIN, displayNameMax: DISPLAY_NAME_MAX },
       },
-      meta: { displayNameMin: DISPLAY_NAME_MIN, displayNameMax: DISPLAY_NAME_MAX },
-    });
+      { headers: PRIVATE_SESSION_HEADERS },
+    );
   } catch (err: unknown) {
     const sessionFailure = sessionErrorResponse(err);
     if (sessionFailure) return sessionFailure;
+    const rlFailure = rateLimitUnavailableResponse(err);
+    if (rlFailure) return rlFailure;
     return safeErrorResponse(err, 'Không tải được hồ sơ');
   }
 }
@@ -57,15 +75,27 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
   try {
     const auth = await getAuthUser(req);
     if (!auth) return unauthorized();
+
+    const rl = await checkRateLimitAsync(`profile-put:${auth.userId}`, 20, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'Quá nhiều yêu cầu cập nhật hồ sơ. Vui lòng chờ.' },
+        { status: 429, headers: { ...PRIVATE_SESSION_HEADERS, 'Retry-After': String(Math.ceil(rl.resetIn / 1000)) } },
+      );
+    }
+
     const supabase = createServiceClient();
 
-    const body = await req.json() as Record<string, unknown>;
+    const body = (await req.json()) as Record<string, unknown>;
     const updates: Record<string, unknown> = {};
 
     if (typeof body.full_name === 'string') {
       const checked = validateDisplayName(body.full_name);
       if (!checked.ok) {
-        return NextResponse.json({ success: false, error: checked.error }, { status: 400 });
+        return NextResponse.json(
+          { success: false, error: checked.error },
+          { status: 400, headers: PRIVATE_SESSION_HEADERS },
+        );
       }
       updates.full_name = checked.name;
     }
@@ -97,15 +127,22 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
     }
 
     if (Object.keys(updates).length === 0) {
-      return NextResponse.json({ success: false, error: 'No valid fields to update' }, { status: 400 });
+      return NextResponse.json(
+        { success: false, error: 'No valid fields to update' },
+        { status: 400, headers: PRIVATE_SESSION_HEADERS },
+      );
     }
 
-    const { data, error: dbErr } = await supabase.from('profiles').update(updates).eq('id', auth.userId).select().single();
+    const { data, error: dbErr } = await supabase
+      .from('profiles')
+      .update(updates)
+      .eq('id', auth.userId)
+      .select(PROFILE_COLUMNS)
+      .single();
     if (dbErr) return safeErrorResponse(dbErr, 'Không cập nhật được hồ sơ');
 
-    // Đồng bộ tên lên room_presence nếu có bảng
     if (typeof updates.full_name === 'string') {
-      await supabase
+      void supabase
         .from('room_presence')
         .update({
           display_name: updates.full_name,
@@ -114,7 +151,7 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
         .eq('user_id', auth.userId);
     }
 
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json({ success: true, data }, { headers: PRIVATE_SESSION_HEADERS });
   } catch (err: unknown) {
     const sessionFailure = sessionErrorResponse(err);
     if (sessionFailure) return sessionFailure;

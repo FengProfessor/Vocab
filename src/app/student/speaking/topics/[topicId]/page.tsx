@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ChevronLeft, ArrowRight, RotateCcw, AlertTriangle, BookOpen, Volume2, Sparkles } from 'lucide-react';
+import { ChevronLeft, ArrowRight, AlertTriangle, Loader2 } from 'lucide-react';
 import { StudentShell } from '@/components/student/StudentShell';
 import {
   SplitPaneLayout,
@@ -12,10 +12,10 @@ import {
   type SpeakingStimulusData,
   type SpeakingEvaluationFeedback,
 } from '@/components/speaking/split-pane';
-import { getTopicById, allTopicLibraryItems } from '@/data/speaking/topic-library';
+import type { TopicLibraryItem } from '@/types/speaking-topic-library';
 import { createSTTService, type ISTTService, type STTRecognitionResult } from '@/lib/speaking/stt';
 import { useAudioRecorder } from '@/hooks/use-audio-recorder';
-import { speak, silenceSpeech } from '@/lib/study';
+import { silenceSpeech } from '@/lib/study';
 import { trackFeatureEvent } from '@/lib/feature-analytics';
 
 export default function SpeakingTopicDetailPage() {
@@ -23,12 +23,10 @@ export default function SpeakingTopicDetailPage() {
   const router = useRouter();
   const topicId = params?.topicId as string;
 
-  const topic = useMemo(() => {
-    if (!topicId) return undefined;
-    return getTopicById(topicId);
-  }, [topicId]);
+  const [topic, setTopic] = useState<TopicLibraryItem | null>(null);
+  const [nextTopic, setNextTopic] = useState<{ id: string; titleEn: string } | null>(null);
+  const [loadingTopic, setLoadingTopic] = useState(true);
 
-  // STT & Recorder state
   const [isRecording, setIsRecording] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState('');
   const [finalTranscript, setFinalTranscript] = useState('');
@@ -46,7 +44,32 @@ export default function SpeakingTopicDetailPage() {
     reset: resetAudioRecorder,
   } = useAudioRecorder({ maxDurationSeconds: 120 });
 
-  // Init STT engine
+  useEffect(() => {
+    if (!topicId) {
+      setLoadingTopic(false);
+      return;
+    }
+    const controller = new AbortController();
+    setLoadingTopic(true);
+    fetch(`/api/speaking/topics?id=${encodeURIComponent(topicId)}`, { signal: controller.signal })
+      .then((r) => r.json())
+      .then((data: { success?: boolean; topic?: TopicLibraryItem; nextTopic?: { id: string; titleEn: string } | null }) => {
+        if (controller.signal.aborted) return;
+        setTopic(data?.success && data.topic ? data.topic : null);
+        setNextTopic(data?.nextTopic ?? null);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setTopic(null);
+          setNextTopic(null);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingTopic(false);
+      });
+    return () => controller.abort();
+  }, [topicId]);
+
   useEffect(() => {
     const service = createSTTService('auto', {
       lang: 'en-US',
@@ -61,7 +84,6 @@ export default function SpeakingTopicDetailPage() {
     };
   }, []);
 
-  // Evaluation calculation when student completes recording
   const evaluateSpeech = useCallback(
     (transcriptText: string) => {
       if (!topic || !transcriptText.trim()) return;
@@ -105,11 +127,11 @@ export default function SpeakingTopicDetailPage() {
           score >= 80
             ? 'Bạn đã vận dụng tốt các từ vựng mục tiêu trong ngữ cảnh hội thoại này!'
             : score >= 60
-            ? 'Khá tốt! Bạn đã đưa được các từ khóa chính vào câu nói. Hãy thử ghép thêm các cụm hành động gợi ý.'
-            : 'Hãy nghe lại mẫu câu và thử đặt câu hoàn chỉnh chứa các từ khóa gợi ý bên dưới nhé.',
+              ? 'Khá tốt! Bạn đã đưa được các từ khóa chính vào câu nói. Hãy thử ghép thêm các cụm hành động gợi ý.'
+              : 'Hãy nghe lại mẫu câu và thử đặt câu hoàn chỉnh chứa các từ khóa gợi ý bên dưới nhé.',
       });
     },
-    [topic]
+    [topic],
   );
 
   const handleStartRecording = async () => {
@@ -165,7 +187,6 @@ export default function SpeakingTopicDetailPage() {
         await stt.stop();
       }
 
-      // Delay briefly to capture any lagging transcripts
       setTimeout(() => {
         const fullTranscript = `${finalTranscript} ${interimTranscript}`.trim();
         evaluateSpeech(fullTranscript);
@@ -184,15 +205,15 @@ export default function SpeakingTopicDetailPage() {
     setIsRecording(false);
   };
 
-  // Find next topic in library
-  const nextTopic = useMemo(() => {
-    if (!topic) return null;
-    const currentIndex = allTopicLibraryItems.findIndex((t) => t.id === topic.id);
-    if (currentIndex >= 0 && currentIndex < allTopicLibraryItems.length - 1) {
-      return allTopicLibraryItems[currentIndex + 1];
-    }
-    return allTopicLibraryItems[0];
-  }, [topic]);
+  if (loadingTopic) {
+    return (
+      <StudentShell title="Đang tải chủ đề luyện nói...">
+        <div className="flex min-h-[60svh] items-center justify-center">
+          <Loader2 className="size-6 animate-spin text-slate-400" />
+        </div>
+      </StudentShell>
+    );
+  }
 
   if (!topic) {
     return (
@@ -210,7 +231,7 @@ export default function SpeakingTopicDetailPage() {
           <div className="pt-4">
             <Link
               href="/student/speaking/topics"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 font-mono text-xs uppercase hover:opacity-90 transition-opacity"
+              className="inline-flex min-h-[44px] items-center gap-2 px-4 py-2 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 font-mono text-xs uppercase hover:opacity-90 transition-opacity"
             >
               <ChevronLeft className="size-4" /> Quay lại thư viện chủ đề
             </Link>
@@ -220,7 +241,6 @@ export default function SpeakingTopicDetailPage() {
     );
   }
 
-  // Visual cues
   const stimulusData: SpeakingStimulusData = {
     titleEn: topic.titleEn,
     titleVi: topic.titleVi,
@@ -234,7 +254,7 @@ export default function SpeakingTopicDetailPage() {
     situationVi: topic.situationVi,
     promptQuestionEn: topic.titleEn,
     cueCardBullets: topic.sampleDialogue?.map((turn) => {
-      const rec = turn as Record<string, string | undefined>;
+      const rec = turn as unknown as Record<string, string | undefined>;
       const vi = (turn.textVi || rec.translationVi || rec.vi || '').trim();
       return vi ? `${turn.speaker}: ${turn.text} (${vi})` : `${turn.speaker}: ${turn.text}`;
     }) || [
@@ -244,23 +264,22 @@ export default function SpeakingTopicDetailPage() {
     keyVocabulary: topic.keyVocabulary,
   };
 
-  // Compile starters from useful phrases and associated actions
   const actionPhrases = (topic.keyVocabulary || []).flatMap(
-    (v) => v.associatedActions?.map((a) => a.en) || []
+    (v) => v.associatedActions?.map((a) => a.en) || [],
   );
 
-  const rawPhrases = (topic.usefulPhrases || []).map((p) =>
-    typeof p === 'string' ? p : p.phrase || p.text || ''
-  ).filter(Boolean);
+  const rawPhrases = (topic.usefulPhrases || [])
+    .map((p) => (typeof p === 'string' ? p : p.phrase || p.text || ''))
+    .filter(Boolean);
 
   const starters = [...rawPhrases, ...actionPhrases].slice(0, 6);
 
-  const rawHints = (topic.usefulPhrases || []).map((p) =>
-    typeof p === 'string' ? p : p.meaningVi || p.phrase || p.text || ''
-  ).filter(Boolean);
+  const rawHints = (topic.usefulPhrases || [])
+    .map((p) => (typeof p === 'string' ? p : p.meaningVi || p.phrase || p.text || ''))
+    .filter(Boolean);
 
   const actionHints = (topic.keyVocabulary || []).flatMap(
-    (v) => v.associatedActions?.map((a) => `${v.term}: ${a.vi}`) || []
+    (v) => v.associatedActions?.map((a) => `${v.term}: ${a.vi}`) || [],
   );
 
   const hintsVi = [...rawHints, ...actionHints].slice(0, 5);
@@ -268,12 +287,11 @@ export default function SpeakingTopicDetailPage() {
 
   return (
     <StudentShell title={`Luyện nói: ${topic.titleEn}`}>
-      <div className="w-full flex flex-col h-[calc(100vh-4rem)] overflow-hidden">
-        {/* Sub-header Navigation */}
-        <div className="h-10 px-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between shrink-0 text-xs">
+      <div className="w-full flex flex-col h-[calc(100svh-4rem)] overflow-hidden">
+        <div className="min-h-[44px] px-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between shrink-0 text-xs">
           <Link
             href="/student/speaking/topics"
-            className="flex items-center gap-1 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 font-mono transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 font-mono transition-colors"
           >
             <ChevronLeft className="size-4" />
             <span>Thư viện chủ đề</span>
@@ -284,8 +302,9 @@ export default function SpeakingTopicDetailPage() {
             </span>
             {nextTopic && (
               <button
+                type="button"
                 onClick={() => router.push(`/student/speaking/topics/${nextTopic.id}`)}
-                className="flex items-center gap-1 font-mono text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline"
+                className="inline-flex min-h-[44px] items-center gap-1 font-mono text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline"
               >
                 <span>Chủ đề tiếp theo</span>
                 <ArrowRight className="size-3" />
@@ -294,7 +313,6 @@ export default function SpeakingTopicDetailPage() {
           </div>
         </div>
 
-        {/* Core Split-Pane Layout */}
         <div className="flex-1 overflow-hidden">
           <SplitPaneLayout
             ratio="50/50"
