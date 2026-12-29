@@ -40,7 +40,7 @@ class StoreError extends Error {}
 class LimitError extends Error {}
 let rateOutage = false;
 stubs['@/lib/server-session-store'] = {
-  SessionStoreUnavailableError: StoreError, FLOW_LIFETIME_MS: 600000, SESSION_LIFETIME_MS: 604800000,
+  SessionStoreUnavailableError: StoreError, FLOW_LIFETIME_MS: 600000, SESSION_LIFETIME_MS: 2592000000,
   createRecoveryRecord: async value => {
     if (storeFailure) throw new StoreError();
     const id = randomBytes(32).toString('base64url');
@@ -64,7 +64,7 @@ stubs['@/lib/server-session-store'] = {
   readSessionVault: async id => vaults.get(id) ?? null,
   createSessionVault: async value => {
     assert(!pending); const id = randomBytes(32).toString('base64url');
-    vaults.set(id, { vault: { ...value, createdAt: Date.now(), expiresAt: Date.now() + 604800000 }, revision: 'fixture' }); return id;
+    vaults.set(id, { vault: { ...value, createdAt: Date.now(), expiresAt: Date.now() + 2592000000 }, revision: 'fixture' }); return id;
   },
 };
 stubs['@/lib/distributed-rate-limit'] = { RateLimitUnavailableError: LimitError, checkRateLimitAsync: async key => {
@@ -172,7 +172,7 @@ try {
   const resetCookie = await context();
   const legacyVault = { vault: { userId: b, providerSessionId: sid, accessToken: jwt,
     refreshToken: 'synthetic-refresh', tokenExpiresAt: Date.now() + 3600000,
-    createdAt: Date.now(), expiresAt: Date.now() + 604800000 }, revision: 'fixture' };
+    createdAt: Date.now(), expiresAt: Date.now() + 2592000000 }, revision: 'fixture' };
   vaults.set('O'.repeat(43), legacyVault);
   vaults.set('A'.repeat(43), { ...legacyVault, vault: { ...legacyVault.vault, userId: a } });
   vaults.set('Z'.repeat(43), { ...legacyVault, vault: { ...legacyVault.vault, userId: a } });

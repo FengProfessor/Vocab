@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import {
   clientHint,
+  cookieHeader,
   requestCookie,
   sessionCookieName,
   SessionRequestError,
@@ -16,12 +17,20 @@ export async function GET(req: Request) {
     if (!session) {
       const rawCookie = req.headers.get('cookie') ?? '';
       const name = sessionCookieName();
-      if (rawCookie.includes(`${name}=`) && !requestCookie(req, name)) {
+      const hadSessionCookie = rawCookie
+        .split(';')
+        .some((v) => v.trim().startsWith(`${name}=`));
+      if (hadSessionCookie && !requestCookie(req, name)) {
         console.warn('[AuthSession] rejected: malformed_or_duplicate_cookie', clientHint(req));
       }
+      const headers: Record<string, string> = {
+        ...PRIVATE_SESSION_HEADERS,
+        ...(hadSessionCookie ? { 'Set-Cookie': cookieHeader(name, '', 0) } : {}),
+      };
+      return NextResponse.json({ session: null }, { status: 401, headers });
     }
-    return NextResponse.json({ session: session?.publicSession ?? null }, {
-      status: session ? 200 : 401, headers: PRIVATE_SESSION_HEADERS,
+    return NextResponse.json({ session: session.publicSession }, {
+      status: 200, headers: PRIVATE_SESSION_HEADERS,
     });
   } catch (error) {
     const category =

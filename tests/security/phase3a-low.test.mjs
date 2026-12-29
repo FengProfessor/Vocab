@@ -49,10 +49,10 @@ const presence = new Map([[caller, { id: caller }], [target, { id: target }]]);
 const resetEffects = () => { serviceClients = 0; reads.length = 0; writes.length = 0; };
 const snapshot = () => JSON.stringify({ coupons: [...coupons.entries()], presence: [...presence.entries()] });
 const store = {
-  SessionStoreUnavailableError: StoreError, SESSION_LIFETIME_MS: 604800000, FLOW_LIFETIME_MS: 600000,
+  SessionStoreUnavailableError: StoreError, SESSION_LIFETIME_MS: 2592000000, FLOW_LIFETIME_MS: 600000,
   readSessionVault: async () => {
     if (outage) throw new StoreError('synthetic-provider-secret-do-not-disclose');
-    return authenticated ? { revision: 'fixture', vault: { userId: caller, providerSessionId: sessionId, accessToken: token, refreshToken: 'synthetic-refresh', tokenExpiresAt: Date.now()+3600000, createdAt: Date.now(), expiresAt: Date.now()+604800000 } } : null;
+    return authenticated ? { revision: 'fixture', vault: { userId: caller, providerSessionId: sessionId, accessToken: token, refreshToken: 'synthetic-refresh', tokenExpiresAt: Date.now()+3600000, createdAt: Date.now(), expiresAt: Date.now()+2592000000 } } : null;
   },
   revokeSessionVault: async () => { authenticated = false; },
 };

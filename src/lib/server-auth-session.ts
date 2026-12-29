@@ -6,7 +6,7 @@ import type { AppSession, AppUser } from '@/lib/app-session-types';
 import {
   acquireSessionLease, createSessionVault, readSessionVault, releaseSessionLease,
   replaceSessionVault, revokeSessionVault, SessionStoreUnavailableError,
-  SESSION_LIFETIME_MS, type SessionVault,
+  SESSION_LIFETIME_MS, type SessionVault, type StoredSession,
 } from '@/lib/server-session-store';
 
 if (typeof window === 'undefined') {
@@ -220,13 +220,30 @@ async function checkProviderSessionActive(providerSessionUuid: string, userId: s
   return { data: null, error: new Error('session_state_retry_exhausted') };
 }
 
-export async function verifiedProviderUser(vault: Pick<SessionVault, 'accessToken' | 'userId' | 'providerSessionId'>): Promise<User> {
+class AccessTokenRefreshRequiredError extends Error {
+  constructor() {
+    super('Access token refresh required');
+    this.name = 'AccessTokenRefreshRequiredError';
+  }
+}
+
+export async function verifiedProviderUser(
+  vault: Pick<SessionVault, 'accessToken' | 'userId' | 'providerSessionId'>,
+  options?: { allowRefreshOnJwt401?: boolean },
+): Promise<User> {
   const [{ data, error }, { data: active, error: stateError }] = await Promise.all([
     serverAuthClient().client.auth.getUser(vault.accessToken),
     checkProviderSessionActive(vault.providerSessionId, vault.userId),
   ]);
+  if (typeof active === 'boolean' && !active) {
+    console.warn('[AuthSession] provider_check: session_inactive');
+    throw new SessionRequestError(401);
+  }
   if (error) {
     if (error.status === 401 || error.status === 403 || error.status === 400) {
+      if (options?.allowRefreshOnJwt401 && active === true) {
+        throw new AccessTokenRefreshRequiredError();
+      }
       console.warn('[AuthSession] provider_check: provider_auth_401');
       throw new SessionRequestError(401);
     }
@@ -241,10 +258,6 @@ export async function verifiedProviderUser(vault: Pick<SessionVault, 'accessToke
   if (stateError || typeof active !== 'boolean') {
     console.warn('[AuthSession] provider_check: session_state_error');
     throw new SessionStoreUnavailableError();
-  }
-  if (!active) {
-    console.warn('[AuthSession] provider_check: session_inactive');
-    throw new SessionRequestError(401);
   }
   return data.user;
 }
@@ -329,6 +342,85 @@ export function invalidateCachedSessionsForUser(userId: string): void {
   }
 }
 
+async function refreshStoredSession(
+  id: string,
+  initialStored: StoredSession,
+  hint: string,
+  forceRefresh: boolean,
+): Promise<StoredSession | null> {
+  const owner = await acquireSessionLease(id);
+  if (owner) {
+    try {
+      // Re-read after lock: another refresher may already have rotated credentials.
+      let stored = await readSessionVault(id, initialStored.vault.userId);
+      if (!stored) {
+        shortVerifiedCache.delete(id);
+        return null;
+      }
+      const needsRefresh =
+        stored.vault.tokenExpiresAt <= Date.now() + 60_000 ||
+        (forceRefresh && stored.revision === initialStored.revision);
+      if (needsRefresh) {
+        const { data, error } = await serverAuthClient().client.auth.refreshSession({
+          refresh_token: stored.vault.refreshToken,
+        });
+        if (error || !data.session?.expires_at) {
+          if (error && (error.status === 400 || error.status === 401 || error.status === 403)) {
+            shortVerifiedCache.delete(id);
+            console.warn('[AuthSession] rejected: refresh_denied', hint);
+            await revokeSessionVault(id);
+            return null;
+          }
+          throw new SessionStoreUnavailableError();
+        }
+        const nextProviderSessionId = providerSessionId(data.session.access_token);
+        if (
+          data.session.user &&
+          (data.session.user.id !== stored.vault.userId || !data.session.user.email_confirmed_at)
+        ) {
+          throw new SessionRequestError(401);
+        }
+        const next: SessionVault = {
+          ...stored.vault,
+          providerSessionId: nextProviderSessionId,
+          accessToken: data.session.access_token,
+          refreshToken: data.session.refresh_token,
+          tokenExpiresAt: data.session.expires_at * 1000,
+        };
+        // Persist rotated tokens BEFORE provider user verification so transient 503 never drops them.
+        if (!await replaceSessionVault(id, stored, owner, next)) {
+          // Mất lease/CAS không đồng nghĩa đăng xuất. Chỉ trả 401 nếu vault đã bị thu hồi.
+          if (!await readSessionVault(id, stored.vault.userId)) {
+            shortVerifiedCache.delete(id);
+            return null;
+          }
+          throw new SessionStoreUnavailableError();
+        }
+        stored = { vault: next, revision: stored.revision };
+      }
+      return stored;
+    } finally {
+      await releaseSessionLease(id, owner);
+    }
+  }
+  // Bounded wait; never retry a mutation automatically or fall back to an old bearer.
+  for (let attempt = 0; attempt < 20; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    const next = await readSessionVault(id, initialStored.vault.userId);
+    if (!next) {
+      shortVerifiedCache.delete(id);
+      return null;
+    }
+    if (
+      next.vault.tokenExpiresAt > Date.now() + 60_000 &&
+      (!forceRefresh || next.revision !== initialStored.revision)
+    ) {
+      return next;
+    }
+  }
+  throw new SessionStoreUnavailableError();
+}
+
 async function verifySessionById(id: string, hint = 'unknown'): Promise<VerifiedAppSession | null> {
   try {
     let stored = await readSessionVault(id);
@@ -337,68 +429,27 @@ async function verifySessionById(id: string, hint = 'unknown'): Promise<Verified
       console.warn('[AuthSession] rejected: vault_not_found', hint);
       return null;
     }
+    let didRefresh = false;
     if (stored.vault.tokenExpiresAt <= Date.now() + 60_000) {
-      const owner = await acquireSessionLease(id);
-      if (owner) {
-        try {
-          // Re-read after lock: another refresher may already have rotated credentials.
-          stored = await readSessionVault(id, stored.vault.userId);
-          if (!stored) {
-            shortVerifiedCache.delete(id);
-            return null;
-          }
-          if (stored.vault.tokenExpiresAt <= Date.now() + 60_000) {
-            const { data, error } = await serverAuthClient().client.auth.refreshSession({
-              refresh_token: stored.vault.refreshToken,
-            });
-            if (error || !data.session?.expires_at) {
-              if (error && (error.status === 400 || error.status === 401 || error.status === 403)) {
-                shortVerifiedCache.delete(id);
-                console.warn('[AuthSession] rejected: refresh_denied', hint);
-                await revokeSessionVault(id); return null;
-              }
-              throw new SessionStoreUnavailableError();
-            }
-            const next = {
-              ...stored.vault,
-              providerSessionId: providerSessionId(data.session.access_token),
-              accessToken: data.session.access_token,
-              refreshToken: data.session.refresh_token,
-              tokenExpiresAt: data.session.expires_at * 1000,
-            };
-            await verifiedProviderUser(next);
-            if (!await replaceSessionVault(id, stored, owner, next)) {
-              // Mất lease/CAS không đồng nghĩa đăng xuất. Chỉ trả 401 nếu vault đã bị thu hồi.
-              if (!await readSessionVault(id, stored.vault.userId)) {
-                shortVerifiedCache.delete(id);
-                return null;
-              }
-              throw new SessionStoreUnavailableError();
-            }
-          }
-        } finally {
-          await releaseSessionLease(id, owner);
-        }
+      const refreshed = await refreshStoredSession(id, stored, hint, false);
+      if (!refreshed) return null;
+      stored = refreshed;
+      didRefresh = true;
+    }
+    let user: User;
+    try {
+      user = await verifiedProviderUser(stored.vault, { allowRefreshOnJwt401: !didRefresh });
+    } catch (err) {
+      if (err instanceof AccessTokenRefreshRequiredError && !didRefresh) {
+        const refreshed = await refreshStoredSession(id, stored, hint, true);
+        if (!refreshed) return null;
+        stored = refreshed;
+        didRefresh = true;
+        user = await verifiedProviderUser(stored.vault, { allowRefreshOnJwt401: false });
       } else {
-        // Bounded wait; never retry a mutation automatically or fall back to an old bearer.
-        for (let attempt = 0; attempt < 20; attempt++) {
-          await new Promise(resolve => setTimeout(resolve, 100));
-          const next = await readSessionVault(id, stored.vault.userId);
-          if (!next) {
-            shortVerifiedCache.delete(id);
-            return null;
-          }
-          if (next.vault.tokenExpiresAt > Date.now() + 60_000) { stored = next; break; }
-        }
-        if (stored.vault.tokenExpiresAt <= Date.now() + 60_000) throw new SessionStoreUnavailableError();
-      }
-      stored = await readSessionVault(id, stored.vault.userId);
-      if (!stored) {
-        shortVerifiedCache.delete(id);
-        return null;
+        throw err;
       }
     }
-    const user = await verifiedProviderUser(stored.vault);
     // Concurrent logout while provider requests were pending must also be denied.
     if (!await readSessionVault(id, stored.vault.userId)) {
       shortVerifiedCache.delete(id);

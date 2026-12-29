@@ -13,13 +13,30 @@ export default function AuthRedirectGate() {
   const router = useRouter();
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session }, error }) => {
-      if (session) {
-        router.replace('/student');
-      } else if (!error) {
-        clearDashboardSnapshotCache();
+    let cancelled = false;
+    const retryDelays = [1200, 2500];
+
+    void (async () => {
+      for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+        const { data: { session }, error } = await supabase.auth.getSession();
+        if (cancelled) return;
+        if (session) {
+          router.replace('/student');
+          return;
+        }
+        if (!error) {
+          clearDashboardSnapshotCache();
+          return;
+        }
+        if (attempt < retryDelays.length) {
+          await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
+        }
       }
-    });
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [router]);
 
   return null;

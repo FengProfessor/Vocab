@@ -22,6 +22,7 @@ import {
   ExternalLink,
   Copy,
   Gift,
+  RefreshCw,
 } from 'lucide-react';
 import type { UserRole } from '@/lib/supabase';
 import { toast } from 'sonner';
@@ -92,6 +93,8 @@ export default function AuthPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [inApp, setInApp] = useState<ReturnType<typeof detectInAppBrowser> | null>(null);
   const [hasReferralGift, setHasReferralGift] = useState(false);
+  const [sessionRecoverWarning, setSessionRecoverWarning] = useState(false);
+  const [retryingSession, setRetryingSession] = useState(false);
   const [checkingExistingSession, setCheckingExistingSession] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     const params = new URLSearchParams(window.location.search);
@@ -184,33 +187,53 @@ export default function AuthPage() {
 
   useEffect(() => {
     let cancelled = false;
+    const retryDelays = [1200, 2500];
 
     const safetyTimer = window.setTimeout(() => {
       if (!cancelled) {
+        if (readLastProfileCache()) {
+          setSessionRecoverWarning(true);
+        }
         setCheckingExistingSession(false);
       }
-    }, 5000);
+    }, 12_000);
 
     const t = window.setTimeout(() => {
       void (async () => {
-        const {
-          data: { session },
-          error,
-        } = await supabase.auth.getSession();
-        if (cancelled) return;
-        if (!session) {
-          if (!error) {
-            clearDashboardSnapshotCache();
+        for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+          const {
+            data: { session },
+            error,
+          } = await supabase.auth.getSession();
+          if (cancelled) return;
+          if (session) {
+            window.clearTimeout(safetyTimer);
+            setSessionRecoverWarning(false);
+            if (new URLSearchParams(window.location.search).get('role') === 'teacher') {
+              void supabase.rpc('claim_teacher_role').then(({ error: roleErr }) => {
+                if (roleErr) console.warn('[Auth] claim_teacher_role:', roleErr.message);
+              });
+            }
+            window.location.replace(destFromSession(session.user));
+            return;
           }
-          setCheckingExistingSession(false);
-          return;
+          if (!error) {
+            window.clearTimeout(safetyTimer);
+            clearDashboardSnapshotCache();
+            setSessionRecoverWarning(false);
+            setCheckingExistingSession(false);
+            return;
+          }
+          if (attempt < retryDelays.length) {
+            await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
+            if (cancelled) return;
+          }
         }
-        if (new URLSearchParams(window.location.search).get('role') === 'teacher') {
-          void supabase.rpc('claim_teacher_role').then(({ error: roleErr }) => {
-            if (roleErr) console.warn('[Auth] claim_teacher_role:', roleErr.message);
-          });
+        window.clearTimeout(safetyTimer);
+        if (readLastProfileCache()) {
+          setSessionRecoverWarning(true);
         }
-        window.location.replace(destFromSession(session.user));
+        setCheckingExistingSession(false);
       })();
     }, 0);
     return () => {
@@ -219,6 +242,35 @@ export default function AuthPage() {
       window.clearTimeout(t);
     };
   }, []);
+
+  const handleRetrySessionRecovery = async () => {
+    setRetryingSession(true);
+    try {
+      const {
+        data: { session },
+        error,
+      } = await supabase.auth.getSession();
+      if (session) {
+        setSessionRecoverWarning(false);
+        if (new URLSearchParams(window.location.search).get('role') === 'teacher') {
+          void supabase.rpc('claim_teacher_role').then(({ error: roleErr }) => {
+            if (roleErr) console.warn('[Auth] claim_teacher_role:', roleErr.message);
+          });
+        }
+        window.location.replace(destFromSession(session.user));
+        return;
+      }
+      if (!error) {
+        clearDashboardSnapshotCache();
+        setSessionRecoverWarning(false);
+        toast.info('Phiên cũ đã hết hạn. Vui lòng đăng nhập lại.');
+        return;
+      }
+      toast.error('Máy chủ xác thực vẫn đang chậm. Vui lòng thử lại sau vài giây.');
+    } finally {
+      setRetryingSession(false);
+    }
+  };
 
   /** Chuẩn hóa lỗi Supabase auth → tiếng Việt, gợi ý Google khi rate limit email. */
   const formatAuthError = (raw: string): string => {
@@ -476,7 +528,12 @@ export default function AuthPage() {
   };
 
   if (checkingExistingSession) {
-    return <div className="min-h-dvh bg-[#f6efe6]" aria-hidden />;
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-[#f6efe6] text-[#5e4b40]">
+        <Loader2 className="h-7 w-7 animate-spin text-[#b5502f]" />
+        <p className="text-sm font-bold">Đang khôi phục phiên đăng nhập…</p>
+      </div>
+    );
   }
 
   // text-base (16px) — tránh iOS zoom khi focus
@@ -628,6 +685,30 @@ export default function AuthPage() {
                   </button>
                 ))}
               </div>
+
+              {sessionRecoverWarning && (
+                <div className="mb-4 space-y-2.5 rounded-2xl border border-amber-400/40 bg-amber-500/15 p-3.5 text-amber-50 sm:mb-5">
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+                    <p className="text-xs font-semibold leading-relaxed">
+                      Máy chủ xác thực đang phản hồi chậm — phiên đăng nhập trước đó có thể vẫn còn hiệu lực.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { void handleRetrySessionRecovery(); }}
+                    disabled={retryingSession}
+                    className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-amber-400 px-4 text-xs font-black text-[#241710] transition-all active:scale-[0.98] disabled:opacity-60"
+                  >
+                    {retryingSession ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <RefreshCw className="h-3.5 w-3.5" />
+                    )}
+                    {retryingSession ? 'Đang thử khôi phục…' : 'Thử khôi phục phiên'}
+                  </button>
+                </div>
+              )}
 
               {debugError && (
                 <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-rose-400/25 bg-rose-500/15 p-3 sm:mb-5 sm:p-4">

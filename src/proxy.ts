@@ -11,6 +11,8 @@ import type { NextRequest } from 'next/server';
  *   - Chrome Extension (chrome-extension://*)
  */
 
+const SESSION_COOKIE_KEY_RE = /^[A-Za-z0-9_-]{43}$/;
+
 const ALLOWED_ORIGINS = [
   'https://lingopro.online',
   'https://www.lingopro.online',
@@ -47,6 +49,22 @@ export function proxy(request: NextRequest) {
     if (!url.pathname.startsWith('/challenge-landing')) {
       url.pathname = `/challenge-landing${url.pathname === '/' ? '' : url.pathname}`;
       return NextResponse.rewrite(url);
+    }
+  }
+
+  // Fast cookie-aware redirect on / so returning users skip landing page flash
+  if (request.method === 'GET' && url.pathname === '/' && !url.searchParams.has('stay')) {
+    const cookieName =
+      process.env.NODE_ENV === 'production' ? '__Host-lingopro-session' : 'lingopro-session-dev';
+    const cookieValue = request.cookies.get(cookieName)?.value;
+    if (cookieValue && SESSION_COOKIE_KEY_RE.test(cookieValue)) {
+      const dest = request.nextUrl.clone();
+      dest.pathname = '/student';
+      dest.search = '';
+      const response = NextResponse.redirect(dest, 307);
+      response.headers.set('Cache-Control', 'private, no-store');
+      response.headers.set('Vary', 'Cookie');
+      return response;
     }
   }
 

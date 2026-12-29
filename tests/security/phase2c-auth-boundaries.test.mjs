@@ -45,8 +45,8 @@ let lease = null, flow = null;
 let refreshCasMode = 'normal';
 class StoreError extends Error {}
 const store = {
-  SessionStoreUnavailableError: StoreError, SESSION_LIFETIME_MS: 604800000, FLOW_LIFETIME_MS: 600000,
-  createSessionVault: async input => { if (outage) throw new StoreError(); record = { vault: { ...input, createdAt: Date.now(), expiresAt: Date.now()+604800000 }, revision: 'r1' }; return randomBytes(32).toString('base64url'); },
+  SessionStoreUnavailableError: StoreError, SESSION_LIFETIME_MS: 2592000000, FLOW_LIFETIME_MS: 600000,
+  createSessionVault: async input => { if (outage) throw new StoreError(); record = { vault: { ...input, createdAt: Date.now(), expiresAt: Date.now()+2592000000 }, revision: 'r1' }; return randomBytes(32).toString('base64url'); },
   readSessionVault: async () => { if (outage) throw new StoreError(); return record; },
   revokeSessionVault: async () => { if (outage) throw new StoreError(); record = null; },
   acquireSessionLease: async () => { if (lease) return null; lease = 'owner'; return lease; },
@@ -80,7 +80,7 @@ try {
   stubs['@/lib/api-security'] = { checkRateLimitAsync: async () => ({allowed:true}), getClientIp: () => 'test-ip', rateLimitUnavailableResponse: () => null };
   const first = await auth.createVerifiedAppSession(request('/api/auth/login', 'POST'), providerSession);
   assert(!first.setCookie.startsWith('__Host-lingopro-session='+ 'N'.repeat(43)), 'fresh login must rotate the supplied opaque id');
-  assert.match(first.setCookie, /__Host-lingopro-session=.*; Path=\/; HttpOnly; SameSite=Lax; Max-Age=604800; Secure/);
+  assert.match(first.setCookie, /__Host-lingopro-session=.*; Path=\/; HttpOnly; SameSite=Lax; Max-Age=2592000; Secure/);
   assert(!JSON.stringify(first.publicSession).includes('synthetic-refresh-secret'));
   assert(!JSON.stringify(first.publicSession).includes('access_token'));
   assert(!JSON.stringify(first.publicSession).includes('provider_token'));
@@ -166,6 +166,101 @@ try {
   await auth.logoutAppSession(request('/api/auth/logout','POST'));
   releaseUser({data:{user},error:null}); assert.equal(await overlapping,null,'logout during pending provider verification must fail closed');
   authClient.auth.getUser=originalGetUser;
+
+  // Regression 1: rotated refresh token persisted to Redis BEFORE post-refresh verifiedProviderUser (503 must not lose token)
+  {
+    active = true; authError = null; outage = false; refreshCasMode = 'normal';
+    await auth.createVerifiedAppSession(request('/api/auth/login', 'POST'), providerSession);
+    record.vault.tokenExpiresAt = Date.now() - 1;
+    const origRefresh = authClient.auth.refreshSession;
+    const origGetUser = authClient.auth.getUser;
+    const rotatedRefresh = 'rotated-refresh-token';
+    const rotatedAccess = jwt();
+    const refreshesBefore = refreshes;
+    authClient.auth.refreshSession = async () => {
+      refreshes++;
+      return { data: { session: { user, access_token: rotatedAccess, refresh_token: rotatedRefresh, expires_at: Math.floor(Date.now() / 1000) + 3600 } }, error: null };
+    };
+    let failGetUserOnce = true;
+    authClient.auth.getUser = async () => {
+      if (failGetUserOnce) { failGetUserOnce = false; return { data: { user: null }, error: { status: 503 } }; }
+      return { data: { user }, error: null };
+    };
+    await assert.rejects(auth.verifiedAppSession(request()), StoreError, 'post-refresh provider 503 must surface outage');
+    assert.equal(record.vault.refreshToken, rotatedRefresh, 'rotated refresh token must be persisted before provider verification');
+    assert.equal(refreshes, refreshesBefore + 1);
+    const recovered = await auth.verifiedAppSession(request());
+    assert.equal(recovered.user.id, uuid, 'next check must succeed using persisted rotated token');
+    assert.equal(refreshes, refreshesBefore + 1, 'next check must not refresh again');
+    authClient.auth.refreshSession = origRefresh;
+    authClient.auth.getUser = origGetUser;
+  }
+
+  // Regression 2: stale JWT 401 while provider session is still active triggers one refresh instead of revoking
+  {
+    active = true; authError = null; outage = false; refreshCasMode = 'normal';
+    const oldAccess = `header.${Buffer.from(JSON.stringify({ session_id: sid, ver: 'old' })).toString('base64url')}.synthetic`;
+    const newAccess = `header.${Buffer.from(JSON.stringify({ session_id: sid, ver: 'new' })).toString('base64url')}.synthetic`;
+    record = {
+      vault: {
+        userId: uuid, providerSessionId: sid, accessToken: oldAccess,
+        refreshToken: 'old-refresh-token', tokenExpiresAt: Date.now() + 3600_000,
+        createdAt: Date.now(), expiresAt: Date.now() + 2592000000,
+      },
+      revision: 'r1',
+    };
+    const origRefresh = authClient.auth.refreshSession;
+    const origGetUser = authClient.auth.getUser;
+    const refreshesBefore = refreshes;
+    authClient.auth.refreshSession = async () => {
+      refreshes++;
+      return { data: { session: { user, access_token: newAccess, refresh_token: 'fresh-refresh-token', expires_at: Math.floor(Date.now() / 1000) + 3600 } }, error: null };
+    };
+    authClient.auth.getUser = async token => {
+      if (token === oldAccess) return { data: { user: null }, error: { status: 401 } };
+      return { data: { user }, error: null };
+    };
+    const verified = await auth.verifiedAppSession(request());
+    assert.equal(verified.user.id, uuid, 'stale JWT 401 with active session must refresh and succeed');
+    assert.equal(refreshes, refreshesBefore + 1);
+    assert.equal(record.vault.accessToken, newAccess);
+    assert.equal(record.vault.refreshToken, 'fresh-refresh-token');
+    authClient.auth.refreshSession = origRefresh;
+    authClient.auth.getUser = origGetUser;
+  }
+
+  // Regression 3: inactive provider session (active === false) with getUser 401 revokes immediately with 0 refreshes
+  {
+    active = false; authError = { status: 401 }; outage = false; refreshCasMode = 'normal';
+    record = {
+      vault: {
+        userId: uuid, providerSessionId: sid, accessToken: jwt(),
+        refreshToken: 'revoked-refresh-token', tokenExpiresAt: Date.now() + 3600_000,
+        createdAt: Date.now(), expiresAt: Date.now() + 2592000000,
+      },
+      revision: 'r1',
+    };
+    const refreshesBefore = refreshes;
+    assert.equal(await auth.verifiedAppSession(request()), null);
+    assert.equal(refreshes, refreshesBefore, 'inactive session must never trigger refresh');
+    assert.equal(record, null, 'inactive session vault must be revoked immediately');
+    active = true; authError = null;
+  }
+
+  // Regression 4: /api/auth/session clears stale cookie on confirmed 401, never on 503 outage
+  {
+    const sessionRoute = await load('src/app/api/auth/session/route.ts');
+    record = null; outage = false;
+    const deniedRes = await sessionRoute.GET(request('/api/auth/session', 'GET'));
+    assert.equal(deniedRes.status, 401);
+    const clearCookie = deniedRes.headers.get('Set-Cookie') ?? '';
+    assert.match(clearCookie, /^__Host-lingopro-session=;.*Max-Age=0/);
+    outage = true;
+    const outageRes = await sessionRoute.GET(request('/api/auth/session', 'GET'));
+    assert.equal(outageRes.status, 503);
+    assert.equal(outageRes.headers.get('Set-Cookie'), null, '503 outage must never clear session cookie');
+    outage = false;
+  }
   console.log('[P2C] Actual server auth/routes: cookie/DTO/fixation/CSRF/revocation/replay/refresh/OAuth/signup/RLS boundary/outage PASS');
 
   // Browser facade must discard an earlier session read after logout; no storage token writes.

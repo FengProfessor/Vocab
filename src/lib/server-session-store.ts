@@ -28,9 +28,9 @@ export class SessionStoreUnavailableError extends Error {
   }
 }
 
-export const SESSION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+export const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
 export const FLOW_LIFETIME_MS = 10 * 60 * 1000;
-export const SESSION_LEASE_MS = 20_000;
+export const SESSION_LEASE_MS = 25_000;
 const ID_RE = /^[A-Za-z0-9_-]{43}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
