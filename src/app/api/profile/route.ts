@@ -21,8 +21,15 @@ import {
 } from '@/lib/entitlement';
 import { getWordSaveUsage } from '@/lib/entitlement-server';
 
-const PROFILE_COLUMNS =
-  'id, email, full_name, avatar_url, role, plan, plan_expires_at, daily_goal, notification_hour, province, city, created_at, updated_at';
+function sanitizeProfileDto(row: Record<string, unknown> | null | undefined): Record<string, unknown> | null {
+  if (!row) return null;
+  const {
+    gemini_api_key: _geminiApiKey,
+    fcm_token: _fcmToken,
+    ...safe
+  } = row;
+  return safe;
+}
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
@@ -31,7 +38,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     const supabase = createServiceClient();
     const { data, error: dbErr } = await supabase
       .from('profiles')
-      .select(PROFILE_COLUMNS)
+      .select('*')
       .eq('id', auth.userId)
       .single();
     if (dbErr) return safeErrorResponse(dbErr, 'Không tải được hồ sơ');
@@ -45,7 +52,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json(
       {
         success: true,
-        data,
+        data: sanitizeProfileDto(data as Record<string, unknown>),
         entitlement: {
           rawPlan,
           effectivePlan,
@@ -137,7 +144,7 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
       .from('profiles')
       .update(updates)
       .eq('id', auth.userId)
-      .select(PROFILE_COLUMNS)
+      .select('*')
       .single();
     if (dbErr) return safeErrorResponse(dbErr, 'Không cập nhật được hồ sơ');
 
@@ -151,10 +158,15 @@ export async function PUT(req: NextRequest): Promise<NextResponse> {
         .eq('user_id', auth.userId);
     }
 
-    return NextResponse.json({ success: true, data }, { headers: PRIVATE_SESSION_HEADERS });
+    return NextResponse.json(
+      { success: true, data: sanitizeProfileDto(data as Record<string, unknown>) },
+      { headers: PRIVATE_SESSION_HEADERS },
+    );
   } catch (err: unknown) {
     const sessionFailure = sessionErrorResponse(err);
     if (sessionFailure) return sessionFailure;
+    const rlFailure = rateLimitUnavailableResponse(err);
+    if (rlFailure) return rlFailure;
     return safeErrorResponse(err, 'Không cập nhật được hồ sơ');
   }
 }
