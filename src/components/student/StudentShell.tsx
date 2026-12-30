@@ -1338,6 +1338,7 @@ export function StudentShell({
 
         <div
           className={cn(
+            'w-full min-w-0',
             contentClassName ??
               'mx-auto w-full max-w-[1080px] px-4 py-5 pb-10 sm:px-7 sm:py-6',
             showBottomNav && 'pb-mobile-nav',
