@@ -38,13 +38,29 @@ export type {
 
 // ── Catalog Index Interfaces ──
 
+export type ToeicSource =
+  | 'estudyme'
+  | 'study4'
+  | 'ets_pro'
+  | 'ets2027'
+  | 'ets2026'
+  | 'ets2025'
+  | 'ets2024'
+  | 'ets2023'
+  | 'ets2022'
+  | 'ets2021'
+  | 'ets2020'
+  | 'ets2019'
+  | 'hacker3'
+  | 'hacker2';
+
 export interface ToeicCatalogTestItem {
   id: string;
   displayId: string;
   title: string;
   questionCount: number;
   durationMinutes: number;
-  source: 'estudyme' | 'study4' | 'ets2024' | 'ets2026';
+  source: ToeicSource;
   badge: string;
 }
 
@@ -286,6 +302,32 @@ if (catalogIndex && catalogIndex.practiceParts) {
 /**
  * In-memory test cache to prevent repetitive JSON disk reads.
  */
+const MAX_TEST_CACHE = 32;
+const MAX_SANITIZED_CACHE = 32;
+
+function getLru<K, V>(cache: Map<K, V>, key: K): V | undefined {
+  const value = cache.get(key);
+  if (value !== undefined) {
+    cache.delete(key);
+    cache.set(key, value);
+  }
+  return value;
+}
+
+function setLru<K, V>(cache: Map<K, V>, key: K, value: V, maxSize: number): void {
+  if (cache.has(key)) {
+    cache.delete(key);
+  } else if (cache.size >= maxSize) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) cache.delete(oldestKey);
+  }
+  cache.set(key, value);
+}
+
+const SUPPORTED_ETS_YEARS = new Set([
+  '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026', '2027',
+]);
+
 const testCache = new Map<string, ToeicUnifiedQuestion[]>();
 
 function cloneUnifiedQuestions(questions: ToeicUnifiedQuestion[]): ToeicUnifiedQuestion[] {
@@ -773,8 +815,9 @@ export function adaptStudy4ToUnified(raw: any, testId: string): ToeicUnifiedQues
  */
 function loadEstudymeFullTest(testNumber: number): ToeicUnifiedQuestion[] {
   const cacheKey = `estudyme-test-${testNumber}`;
-  if (testCache.has(cacheKey)) {
-    return cloneUnifiedQuestions(testCache.get(cacheKey)!);
+  const cachedEstudyme = getLru(testCache, cacheKey);
+  if (cachedEstudyme) {
+    return cloneUnifiedQuestions(cachedEstudyme);
   }
 
   let fname = `test-${testNumber}.json`;
@@ -796,7 +839,7 @@ function loadEstudymeFullTest(testNumber: number): ToeicUnifiedQuestion[] {
     isFullTest: true,
   });
 
-  testCache.set(cacheKey, questions);
+  setLru(testCache, cacheKey, questions, MAX_TEST_CACHE);
   return cloneUnifiedQuestions(questions);
 }
 
@@ -805,8 +848,9 @@ function loadEstudymeFullTest(testNumber: number): ToeicUnifiedQuestion[] {
  */
 function loadEstudymePracticeTest(item: ToeicCatalogPracticeItem): ToeicUnifiedQuestion[] {
   const cacheKey = item.id.toLowerCase();
-  if (testCache.has(cacheKey)) {
-    return cloneUnifiedQuestions(testCache.get(cacheKey)!);
+  const cachedPractice = getLru(testCache, cacheKey);
+  if (cachedPractice) {
+    return cloneUnifiedQuestions(cachedPractice);
   }
 
   if (!item.file) return [];
@@ -824,7 +868,7 @@ function loadEstudymePracticeTest(item: ToeicCatalogPracticeItem): ToeicUnifiedQ
     part: item.part as ToeicPart,
   });
 
-  testCache.set(cacheKey, questions);
+  setLru(testCache, cacheKey, questions, MAX_TEST_CACHE);
   return cloneUnifiedQuestions(questions);
 }
 
@@ -833,8 +877,9 @@ function loadEstudymePracticeTest(item: ToeicCatalogPracticeItem): ToeicUnifiedQ
  */
 function loadStudy4Test(testId: string): ToeicUnifiedQuestion[] {
   const cacheKey = `study4-${testId}`;
-  if (testCache.has(cacheKey)) {
-    return cloneUnifiedQuestions(testCache.get(cacheKey)!);
+  const cachedStudy4 = getLru(testCache, cacheKey);
+  if (cachedStudy4) {
+    return cloneUnifiedQuestions(cachedStudy4);
   }
 
   const fullPath =
@@ -851,21 +896,25 @@ function loadStudy4Test(testId: string): ToeicUnifiedQuestion[] {
   const data = JSON.parse(content);
   const questions = adaptStudy4ToUnified(data, testId);
 
-  testCache.set(cacheKey, questions);
+  setLru(testCache, cacheKey, questions, MAX_TEST_CACHE);
   return cloneUnifiedQuestions(questions);
 }
 
 /**
- * Loads an ETS 2024 or ETS 2026 authentic test (1 to 10).
- * Supports test IDs: 'ets-2024-01' .. 'ets-2024-10', 'ets-2026-01' .. 'ets-2026-10',
- * as well as unpadded 'ets-2024-1', uppercase 'ETS-2024-01', etc.
+ * Loads an ETS authentic test for years 2019–2027 (1 to 10).
+ * Supports test IDs: 'ets-2027-01' .. 'ets-2019-10', unpadded 'ets-2024-1', uppercase 'ETS-2027-01', etc.
  */
-export function loadEtsTest(year: '2024' | '2026' | string, testNumber: number): ToeicUnifiedQuestion[] {
-  const yearStr = String(year).includes('2026') ? '2026' : '2024';
+export function loadEtsTest(
+  year: '2019' | '2020' | '2021' | '2022' | '2023' | '2024' | '2025' | '2026' | '2027' | string,
+  testNumber: number
+): ToeicUnifiedQuestion[] {
+  const yearMatch = String(year).match(/(2019|202[0-7])/);
+  const yearStr = yearMatch && SUPPORTED_ETS_YEARS.has(yearMatch[1]) ? yearMatch[1] : '2024';
   const pad = String(testNumber).padStart(2, '0');
   const cacheKey = `ets-${yearStr}-${pad}`;
-  if (testCache.has(cacheKey)) {
-    return cloneUnifiedQuestions(testCache.get(cacheKey)!);
+  const cachedEts = getLru(testCache, cacheKey);
+  if (cachedEts) {
+    return cloneUnifiedQuestions(cachedEts);
   }
 
   const folder = `ets_${yearStr}`;
@@ -883,7 +932,7 @@ export function loadEtsTest(year: '2024' | '2026' | string, testNumber: number):
     const data = JSON.parse(content);
     const questions: ToeicUnifiedQuestion[] = Array.isArray(data.questions) ? data.questions : [];
     if (questions.length > 0) {
-      testCache.set(cacheKey, questions);
+      setLru(testCache, cacheKey, questions, MAX_TEST_CACHE);
       return cloneUnifiedQuestions(questions);
     }
   } catch (err) {
@@ -894,6 +943,42 @@ export function loadEtsTest(year: '2024' | '2026' | string, testNumber: number):
 }
 
 /**
+ * Loads a Hacker TOEIC 2 or 3 full 200-question test.
+ * Returns [] cleanly if the test file does not exist (e.g. excluded hacker-3-04 or hacker-2-08).
+ */
+export function loadHackerTest(book: '2' | '3' | 2 | 3 | string, testNumber: number): ToeicUnifiedQuestion[] {
+  const bookNum = String(book).includes('2') ? '2' : '3';
+  const pad = String(testNumber).padStart(2, '0');
+  const cacheKey = `hacker-${bookNum}-${pad}`;
+  const cachedHacker = getLru(testCache, cacheKey);
+  if (cachedHacker) {
+    return cloneUnifiedQuestions(cachedHacker);
+  }
+
+  const fullPath = getCrawlerDataPath(`hacker_${bookNum}`, `hacker_${bookNum}_test_${pad}.json`);
+  if (!fullPath) {
+    return [];
+  }
+
+  const fsModule = getNodeFs();
+  if (!fsModule) return [];
+
+  try {
+    const content = fsModule.readFileSync(fullPath, 'utf8');
+    const data = JSON.parse(content);
+    const questions: ToeicUnifiedQuestion[] = Array.isArray(data.questions) ? data.questions : [];
+    if (questions.length > 0) {
+      setLru(testCache, cacheKey, questions, MAX_TEST_CACHE);
+      return cloneUnifiedQuestions(questions);
+    }
+  } catch (err) {
+    console.error(`Error loading Hacker test ${cacheKey}:`, err);
+  }
+
+  return [];
+}
+
+/**
  * Loads an ETS-PRO authentic 200-question test (1 to 20).
  * Supports test IDs: 'ets-pro-01' .. 'ets-pro-20', 'ETS-PRO-01' .. 'ETS-PRO-20',
  * 'ets_pro_test_01' .. '20', etc.
@@ -901,8 +986,9 @@ export function loadEtsTest(year: '2024' | '2026' | string, testNumber: number):
 export function loadEtsProTest(testNumber: number): ToeicUnifiedQuestion[] {
   const pad = String(testNumber).padStart(2, '0');
   const cacheKey = `ets-pro-${pad}`;
-  if (testCache.has(cacheKey)) {
-    return cloneUnifiedQuestions(testCache.get(cacheKey)!);
+  const cachedPro = getLru(testCache, cacheKey);
+  if (cachedPro) {
+    return cloneUnifiedQuestions(cachedPro);
   }
 
   const folder = 'ets_pro';
@@ -920,7 +1006,7 @@ export function loadEtsProTest(testNumber: number): ToeicUnifiedQuestion[] {
     const data = JSON.parse(content);
     const questions: ToeicUnifiedQuestion[] = Array.isArray(data.questions) ? data.questions : [];
     if (questions.length > 0) {
-      testCache.set(cacheKey, questions);
+      setLru(testCache, cacheKey, questions, MAX_TEST_CACHE);
       return cloneUnifiedQuestions(questions);
     }
   } catch (err) {
@@ -936,8 +1022,9 @@ export function loadEtsProTest(testNumber: number): ToeicUnifiedQuestion[] {
 export function loadEts990Test(testNumber: number = 1): ToeicUnifiedQuestion[] {
   const pad = String(testNumber).padStart(2, '0');
   const cacheKey = `ets-990-${pad}`;
-  if (testCache.has(cacheKey)) {
-    return cloneUnifiedQuestions(testCache.get(cacheKey)!);
+  const cached990 = getLru(testCache, cacheKey);
+  if (cached990) {
+    return cloneUnifiedQuestions(cached990);
   }
 
   const fullPath = getCrawlerDataPath('ets_990', `ets_990_rc_${pad}.json`);
@@ -953,7 +1040,7 @@ export function loadEts990Test(testNumber: number = 1): ToeicUnifiedQuestion[] {
     const data = JSON.parse(content);
     const questions: ToeicUnifiedQuestion[] = Array.isArray(data.questions) ? data.questions : [];
     if (questions.length > 0) {
-      testCache.set(cacheKey, questions);
+      setLru(testCache, cacheKey, questions, MAX_TEST_CACHE);
       return cloneUnifiedQuestions(questions);
     }
   } catch (err) {
@@ -977,8 +1064,9 @@ const INTL_TOPIC_BANK_FILES = [
  */
 export function loadIntlTopicBankTest(): ToeicUnifiedQuestion[] {
   const cacheKey = 'intl-topic-bank';
-  if (testCache.has(cacheKey)) {
-    return cloneUnifiedQuestions(testCache.get(cacheKey)!);
+  const cachedIntl = getLru(testCache, cacheKey);
+  if (cachedIntl) {
+    return cloneUnifiedQuestions(cachedIntl);
   }
 
   const fsModule = getNodeFs();
@@ -1025,7 +1113,7 @@ export function loadIntlTopicBankTest(): ToeicUnifiedQuestion[] {
   }
 
   if (questions.length > 0) {
-    testCache.set(cacheKey, questions);
+    setLru(testCache, cacheKey, questions, MAX_TEST_CACHE);
   }
   return cloneUnifiedQuestions(questions);
 }
@@ -1074,14 +1162,24 @@ export function loadAnyToeicTest(testId?: unknown): ToeicUnifiedQuestion[] {
     }
   }
 
-  // 1.5. Authentic ETS 2024 & ETS 2026 Full Tests
+  // 1.5. Authentic ETS Full Tests (2019..2027)
   const etsMatch =
-    rawStr.match(/^ets[-_]?(2024|2026)[-_]?(?:test[-_]?)?(\d{1,2})$/i);
+    rawStr.match(/^ets[-_]?(2019|202[0-7])[-_]?(?:test[-_]?)?(\d{1,2})$/i);
   if (etsMatch) {
-    const year = etsMatch[1] as '2024' | '2026';
+    const year = etsMatch[1];
     const num = parseInt(etsMatch[2], 10);
     if (num >= 1 && num <= 10) {
       return loadEtsTest(year, num);
+    }
+  }
+
+  // 1.6. Hacker TOEIC 2 & 3 Full Tests
+  const hackerMatch = rawStr.match(/^hacker[-_]?([23])[-_]?(?:test[-_]?)?(\d{1,2})$/i);
+  if (hackerMatch) {
+    const book = hackerMatch[1] as '2' | '3';
+    const num = parseInt(hackerMatch[2], 10);
+    if (num >= 1 && num <= 10) {
+      return loadHackerTest(book, num);
     }
   }
 
@@ -2324,7 +2422,7 @@ export function loadSanitizedToeicTestBundle(testId: string): {
   clusters: ToeicSanitizedQuestionCluster[];
 } | null {
   const cleanId = decodeURIComponent(testId).trim();
-  let cached = sanitizedTestBundleCache.get(cleanId);
+  let cached = getLru(sanitizedTestBundleCache, cleanId);
   if (!cached) {
     const rawQuestions = loadAnyToeicTest(cleanId);
     if (rawQuestions.length === 0) return null;
@@ -2335,7 +2433,7 @@ export function loadSanitizedToeicTestBundle(testId: string): {
       questions: sanitizedQuestions,
       clusters: sanitizedClusters,
     };
-    sanitizedTestBundleCache.set(cleanId, cached);
+    setLru(sanitizedTestBundleCache, cleanId, cached, MAX_SANITIZED_CACHE);
   }
   return {
     questions: cached.questions.map(cloneSanitizedQuestion),

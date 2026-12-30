@@ -221,10 +221,15 @@ interface TestCatalogMeta {
   };
 }
 
+const ETS_YEAR_LIST = ['2027', '2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019'] as const;
+const ETS_SOURCE_SET = new Set<string>(ETS_YEAR_LIST.map((y) => `ets${y}`));
+const HACKER_SOURCES = new Set<string>(['hacker3', 'hacker2']);
+const TIER_A_INITIAL_LIMIT = 24;
+
 function isTierAAuthenticTest(test: ToeicCatalogTestItem): boolean {
   const src = String(test.source);
   if (test.id === 'ets-990-01') return true;
-  if (src === 'ets2026' || src === 'ets2024' || src === 'ets_pro') {
+  if (ETS_SOURCE_SET.has(src) || HACKER_SOURCES.has(src) || src === 'ets_pro') {
     return test.questionCount === 200;
   }
   return false;
@@ -243,6 +248,17 @@ function getTestMeta(test: ToeicCatalogTestItem): TestCatalogMeta {
       },
     };
   }
+  if (src === 'ets2027') {
+    return {
+      tier: 'tier_a_authentic',
+      seriesLabel: 'Chuẩn ETS 2027 · Đáp án & Transcript chuẩn',
+      badge: {
+        label: 'Mới nhất 2027',
+        icon: 'sparkles',
+        color: 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/80',
+      },
+    };
+  }
   if (src === 'ets2026') {
     return {
       tier: 'tier_a_authentic',
@@ -254,14 +270,37 @@ function getTestMeta(test: ToeicCatalogTestItem): TestCatalogMeta {
       },
     };
   }
-  if (src === 'ets2024') {
+  if (ETS_SOURCE_SET.has(src)) {
+    const year = src.replace('ets', '');
     return {
       tier: 'tier_a_authentic',
-      seriesLabel: 'Chuẩn ETS 2024',
+      seriesLabel: `Chuẩn ETS ${year} · Đáp án & Transcript chuẩn`,
       badge: {
-        label: 'Bộ chuẩn 2024',
+        label: `Bộ chuẩn ${year}`,
         icon: 'star',
         color: 'text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/50 border-sky-200 dark:border-sky-800/80',
+      },
+    };
+  }
+  if (src === 'hacker3') {
+    return {
+      tier: 'tier_a_authentic',
+      seriesLabel: 'Hacker TOEIC 3 · Đáp án & Transcript chuẩn',
+      badge: {
+        label: 'Hacker 3',
+        icon: 'flame',
+        color: 'text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border-indigo-200 dark:border-indigo-800/80',
+      },
+    };
+  }
+  if (src === 'hacker2') {
+    return {
+      tier: 'tier_a_authentic',
+      seriesLabel: 'Hacker TOEIC 2 · Đáp án & Transcript chuẩn',
+      badge: {
+        label: 'Hacker 2',
+        icon: 'flame',
+        color: 'text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/50 border-violet-200 dark:border-violet-800/80',
       },
     };
   }
@@ -298,8 +337,40 @@ interface UserExamStatus {
 type PageSearchParams = Record<string, string | string[] | undefined>;
 type HubTab = 'roadmap' | 'full_test' | 'practice_parts' | 'speaking_writing' | 'review_flagged';
 type PracticeDimension = 'part' | 'topic' | 'domain';
-type ListeningSeriesFilter = 'all' | 'ets2026' | 'ets2024' | 'ets_pro_a' | 'ets_pro_b' | 'sim_core' | 'comp_200q';
-type FullTestFilter = 'all' | '200q' | 'ets2026' | 'ets2024' | 'ets_pro' | 'estudyme' | 'study4';
+type ListeningSeriesFilter =
+  | 'all'
+  | 'ets2027'
+  | 'ets2026'
+  | 'ets2025'
+  | 'ets2024'
+  | 'ets2023'
+  | 'ets2022'
+  | 'ets2021'
+  | 'ets2020'
+  | 'ets2019'
+  | 'hacker3'
+  | 'hacker2'
+  | 'ets_pro_a'
+  | 'ets_pro_b'
+  | 'sim_core'
+  | 'comp_200q';
+type FullTestFilter =
+  | 'all'
+  | '200q'
+  | 'ets2027'
+  | 'ets2026'
+  | 'ets2025'
+  | 'ets2024'
+  | 'ets2023'
+  | 'ets2022'
+  | 'ets2021'
+  | 'ets2020'
+  | 'ets2019'
+  | 'hacker3'
+  | 'hacker2'
+  | 'ets_pro'
+  | 'estudyme'
+  | 'study4';
 
 function firstParam(value: string | string[] | undefined): string | null {
   if (Array.isArray(value)) return value[0] ?? null;
@@ -413,16 +484,22 @@ function ToeicCatalogContent({
     }
   }, []);
   const [testFilter, setTestFilter] = useState<FullTestFilter>('all');
+  const [showAllTierA, setShowAllTierA] = useState<boolean>(false);
   const [showTierBSupplemental, setShowTierBSupplemental] = useState<boolean>(false);
   const [showQuarantinedPartial, setShowQuarantinedPartial] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [displayLayout, setDisplayLayout] = useState<'list' | 'grid'>('list');
   const [userExamStatus, setUserExamStatus] = useState<Record<string, UserExamStatus>>({});
 
+  useEffect(() => {
+    setShowAllTierA(false);
+  }, [testFilter, searchQuery]);
+
   const getTestsForListeningSeries = useCallback((series: ListeningSeriesFilter) => {
     const all = catalog.fullTests || [];
-    if (series === 'ets2026') return all.filter((t) => t.source === 'ets2026' && t.questionCount === 200);
-    if (series === 'ets2024') return all.filter((t) => t.source === 'ets2024' && t.questionCount === 200);
+    if (ETS_SOURCE_SET.has(series) || HACKER_SOURCES.has(series)) {
+      return all.filter((t) => String(t.source) === series && t.questionCount === 200);
+    }
     if (series === 'ets_pro_a') return all.filter((t) => String(t.source) === 'ets_pro').slice(0, 10);
     if (series === 'ets_pro_b') return all.filter((t) => String(t.source) === 'ets_pro').slice(10, 20);
     if (series === 'sim_core') return all.filter((t) => t.source === 'estudyme').slice(0, 5);
@@ -612,11 +689,7 @@ function ToeicCatalogContent({
   const filteredTests = useMemo(() => {
     let list = catalog.fullTests || [];
     if (testFilter === '200q') list = list.filter((t) => t.questionCount === 200);
-    else if (testFilter === 'ets2024') list = list.filter((t) => t.source === 'ets2024');
-    else if (testFilter === 'ets2026') list = list.filter((t) => t.source === 'ets2026');
-    else if (testFilter === 'ets_pro') list = list.filter((t) => String(t.source) === 'ets_pro');
-    else if (testFilter === 'estudyme') list = list.filter((t) => t.source === 'estudyme');
-    else if (testFilter === 'study4') list = list.filter((t) => t.source === 'study4');
+    else if (testFilter !== 'all') list = list.filter((t) => String(t.source) === testFilter);
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
@@ -630,7 +703,21 @@ function ToeicCatalogContent({
     return list;
   }, [testFilter, searchQuery]);
 
+  const sourceCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const t of catalog.fullTests || []) {
+      const key = String(t.source);
+      counts[key] = (counts[key] || 0) + 1;
+    }
+    return counts;
+  }, []);
+
   const tierATests = useMemo(() => filteredTests.filter((t) => getTestMeta(t).tier === 'tier_a_authentic'), [filteredTests]);
+  const isTierACapped = testFilter === 'all' && !searchQuery.trim() && !showAllTierA && tierATests.length > TIER_A_INITIAL_LIMIT;
+  const visibleTierATests = useMemo(
+    () => (isTierACapped ? tierATests.slice(0, TIER_A_INITIAL_LIMIT) : tierATests),
+    [isTierACapped, tierATests]
+  );
   const tierB200Tests = useMemo(() => filteredTests.filter((t) => getTestMeta(t).tier === 'tier_b_200q'), [filteredTests]);
   const quarantinedPartialTests = useMemo(() => filteredTests.filter((t) => getTestMeta(t).tier === 'quarantine_partial'), [filteredTests]);
 
@@ -645,9 +732,9 @@ function ToeicCatalogContent({
   const effectiveCount = isClusterPart ? Math.max(3, Math.round(selectedCount / 3) * 3) : Math.max(1, selectedCount);
   const estimatedTimeMinutes = Math.max(2, Math.ceil((effectiveCount * (currentPartMeta.secondsPerQuestion || 30)) / 60));
 
-  const totalCatalogQuestions = catalog.totalQuestions || 23437;
+  const totalCatalogQuestions = catalog.totalQuestions || 39930;
   const totalQuestionsFormatted = totalCatalogQuestions.toLocaleString('vi-VN');
-  const totalFullTestsCount = catalog.fullTests?.length || catalog.totalFullTests || 82;
+  const totalFullTestsCount = catalog.fullTests?.length || catalog.totalFullTests || 165;
   const full200Count = useMemo(() => (catalog.fullTests || []).filter((t) => t.questionCount === 200).length, []);
   const tierATotalCount = useMemo(() => (catalog.fullTests || []).filter((t) => isTierAAuthenticTest(t)).length, []);
   const totalPracticeQuestions = useMemo(() => PART_DEFINITIONS.reduce((acc, p) => acc + p.questionCount, 0), []);
@@ -989,12 +1076,15 @@ function ToeicCatalogContent({
                 {([
                   ['all', `Phân tầng chuẩn (${totalFullTestsCount})`],
                   ['200q', `Đủ 200 câu (${full200Count})`],
-                  ['ets2026', 'Bộ 2026 (11)'],
-                  ['ets2024', 'Bộ 2024 (10)'],
-                  ['ets_pro', 'ETS Pro (20)'],
-                  ['estudyme', 'Mô phỏng (21)'],
-                  ['study4', 'Tổng hợp (20)'],
-                ] as const).map(([fKey, fLabel]) => (
+                  ...ETS_YEAR_LIST.filter((y) => (sourceCounts[`ets${y}`] || 0) > 0).map(
+                    (y) => [`ets${y}` as FullTestFilter, `ETS ${y} (${sourceCounts[`ets${y}`]})`] as const
+                  ),
+                  ...((sourceCounts.hacker3 || 0) > 0 ? [['hacker3', `Hacker 3 (${sourceCounts.hacker3})`] as const] : []),
+                  ...((sourceCounts.hacker2 || 0) > 0 ? [['hacker2', `Hacker 2 (${sourceCounts.hacker2})`] as const] : []),
+                  ['ets_pro', `ETS Pro (${sourceCounts.ets_pro || 0})`],
+                  ['estudyme', `Mô phỏng (${sourceCounts.estudyme || 0})`],
+                  ['study4', `Tổng hợp (${sourceCounts.study4 || 0})`],
+                ] as ReadonlyArray<readonly [FullTestFilter, string]>).map(([fKey, fLabel]) => (
                   <button
                     key={fKey}
                     type="button"
@@ -1053,7 +1143,16 @@ function ToeicCatalogContent({
                     Khuyên dùng để bấm giờ 120 phút &amp; quy đổi điểm 10–990 chính xác
                   </span>
                 </div>
-                {renderTestRows(tierATests, true)}
+                {renderTestRows(visibleTierATests, true)}
+                {isTierACapped && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllTierA(true)}
+                    className="w-full rounded-sm border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70 py-2.5 px-4 font-mono text-xs font-bold text-slate-700 dark:text-slate-300 transition cursor-pointer"
+                  >
+                    Hiển thị tất cả {tierATests.length} đề Tầng A (còn {tierATests.length - TIER_A_INITIAL_LIMIT} đề)
+                  </button>
+                )}
               </section>
             )}
 
@@ -1061,7 +1160,7 @@ function ToeicCatalogContent({
               <section className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-slate-800 rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs">
                 <div className="p-3.5 sm:p-4 space-y-1">
                   <div className="font-mono text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400">
-                    Khi nào thi Tầng A (ETS 2026 · ETS 2024 · ETS Pro · Battle 990)
+                    Khi nào thi Tầng A (ETS 2019–2027 · Hacker 2 &amp; 3 · ETS Pro · Battle 990)
                   </div>
                   <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                     Dùng khi cần chốt mốc điểm quy đổi chuẩn 10–990 mỗi tuần, ép tốc độ 75 phút Reading hoặc đối chiếu bản dịch song ngữ 100% trong 20 đề ETS Pro.
@@ -1340,18 +1439,21 @@ function ToeicCatalogContent({
                     <div className="space-y-2.5 rounded-sm border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3">
                       <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-slate-900 dark:text-white">
                         <Headphones className="h-3.5 w-3.5 text-sky-600" />
-                        <span>Bộ Sưu Tập Nghe Chuẩn Xác Thực (ETS 2024–2026 &amp; ETS Pro):</span>
+                        <span>Bộ Sưu Tập Nghe Chuẩn Xác Thực (ETS 2019–2027 · Hacker 2 &amp; 3 · ETS Pro):</span>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {([
                           ['all', 'Toàn kho Nghe'],
-                          ['ets2026', 'ETS 2026 (10)'],
-                          ['ets2024', 'ETS 2024 (10)'],
+                          ...ETS_YEAR_LIST.filter((y) => (sourceCounts[`ets${y}`] || 0) > 0).map(
+                            (y) => [`ets${y}` as ListeningSeriesFilter, `ETS ${y} (${catalog.fullTests.filter((t) => String(t.source) === `ets${y}` && t.questionCount === 200).length})`] as const
+                          ),
+                          ...((sourceCounts.hacker3 || 0) > 0 ? [['hacker3', `Hacker 3 (${sourceCounts.hacker3})`] as const] : []),
+                          ...((sourceCounts.hacker2 || 0) > 0 ? [['hacker2', `Hacker 2 (${sourceCounts.hacker2})`] as const] : []),
                           ['ets_pro_a', 'ETS Pro 01–10'],
                           ['ets_pro_b', 'ETS Pro 11–20'],
                           ['sim_core', 'Mô phỏng 01–05'],
                           ['comp_200q', 'Tổng hợp 200Q (7)'],
-                        ] as const).map(([seriesKey, label]) => (
+                        ] as ReadonlyArray<readonly [ListeningSeriesFilter, string]>).map(([seriesKey, label]) => (
                           <button
                             key={seriesKey}
                             type="button"
@@ -1403,16 +1505,31 @@ function ToeicCatalogContent({
                           className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 sm:py-1 text-base sm:text-xs font-mono truncate"
                         >
                           <option value="" disabled>-- Chọn đề thi cụ thể --</option>
-                          <optgroup label="Bộ Đề 2026 (10 đề)">
-                            {catalog.fullTests.filter((t) => t.source === 'ets2026' && t.questionCount === 200).map((t) => (
-                              <option key={t.id} value={t.id}>[{t.displayId}] {t.title}</option>
-                            ))}
-                          </optgroup>
-                          <optgroup label="Bộ Đề 2024 (10 đề)">
-                            {catalog.fullTests.filter((t) => t.source === 'ets2024').map((t) => (
-                              <option key={t.id} value={t.id}>[{t.displayId}] {t.title}</option>
-                            ))}
-                          </optgroup>
+                          {ETS_YEAR_LIST.map((yr) => {
+                            const yearTests = catalog.fullTests.filter((t) => String(t.source) === `ets${yr}` && t.questionCount === 200);
+                            if (yearTests.length === 0) return null;
+                            return (
+                              <optgroup key={yr} label={`Bộ Đề ETS ${yr} (${yearTests.length} đề)`}>
+                                {yearTests.map((t) => (
+                                  <option key={t.id} value={t.id}>[{t.displayId}] {t.title}</option>
+                                ))}
+                              </optgroup>
+                            );
+                          })}
+                          {catalog.fullTests.some((t) => String(t.source) === 'hacker3') && (
+                            <optgroup label={`Hacker TOEIC 3 (${sourceCounts.hacker3 || 0} đề)`}>
+                              {catalog.fullTests.filter((t) => String(t.source) === 'hacker3').map((t) => (
+                                <option key={t.id} value={t.id}>[{t.displayId}] {t.title}</option>
+                              ))}
+                            </optgroup>
+                          )}
+                          {catalog.fullTests.some((t) => String(t.source) === 'hacker2') && (
+                            <optgroup label={`Hacker TOEIC 2 (${sourceCounts.hacker2 || 0} đề)`}>
+                              {catalog.fullTests.filter((t) => String(t.source) === 'hacker2').map((t) => (
+                                <option key={t.id} value={t.id}>[{t.displayId}] {t.title}</option>
+                              ))}
+                            </optgroup>
+                          )}
                           <optgroup label="Bộ Đề Thực Chiến ETS Pro (20 đề)">
                             {catalog.fullTests.filter((t) => String(t.source) === 'ets_pro').map((t) => (
                               <option key={t.id} value={t.id}>[{t.displayId}] {t.title}</option>

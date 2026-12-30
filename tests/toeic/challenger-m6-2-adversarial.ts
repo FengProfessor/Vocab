@@ -341,8 +341,8 @@ export async function runChallengerM62Tests(runner: TestRunner) {
 
     const etsProTests = catalog.fullTests.filter((t: any) => t.source === 'ets_pro');
     expect(etsProTests.length).toBe(20);
-    expect(catalog.totalFullTests).toBe(81);
-    expect(catalog.totalQuestions).toBe(23175);
+    expect(catalog.totalFullTests).toBe(165);
+    expect(catalog.totalQuestions).toBe(39930);
 
     for (let i = 1; i <= 20; i++) {
       const pad = String(i).padStart(2, '0');

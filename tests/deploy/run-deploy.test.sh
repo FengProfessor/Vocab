@@ -204,3 +204,88 @@ PREBUILT_BUNDLE="$prebuilt_bad/bad-bundle.tar.gz" bash "$repo_root/deploy/run-de
 [[ "$status" == 1 ]]
 ! grep -q '^activate ' "$prebuilt_bad/deploy.log"
 printf 'PASS prebuilt-sha-mismatch\n'
+
+# ── TOEIC persistent media pack sync tests (offline via local file:// manifest) ──
+sha256_file() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  else
+    shasum -a 256 "$1" | awk '{print $1}'
+  fi
+}
+
+setup_media_case() {
+  local case_dir="$1"
+  mkdir -p "$case_dir/build/deploy" "$case_dir/build/public" "$case_dir/build/src/data" \
+    "$case_dir/live/.next/standalone" "$case_dir/packsrc/audio/toeic/ets-2027/test-01" \
+    "$case_dir/packsrc/images/toeic/ets-2027/test-01" "$case_dir/cache"
+  printf 'old env\n' > "$case_dir/live/.env"
+  printf 'old local env\n' > "$case_dir/live/.env.local"
+  touch "$case_dir/live/.next/standalone/server.js" "$case_dir/build/public/icon.png" \
+    "$case_dir/build/src/data/data.json"
+  printf 'mp3-bytes' > "$case_dir/packsrc/audio/toeic/ets-2027/test-01/q01.mp3"
+  printf 'webp-bytes' > "$case_dir/packsrc/images/toeic/ets-2027/test-01/q01.webp"
+  tar -cf "$case_dir/ets-2027.tar" -C "$case_dir/packsrc" audio/toeic/ets-2027 images/toeic/ets-2027
+  cp "$prebuilt_root/build/deploy/prepare-source.sh" "$case_dir/build/deploy/prepare-source.sh"
+  cp "$prebuilt_root/build/deploy/activate-release.sh" "$case_dir/build/deploy/activate-release.sh"
+}
+
+media_case="$test_root/media-sync-first-install"
+setup_media_case "$media_case"
+media_sha="$(sha256_file "$media_case/ets-2027.tar")"
+printf '# pack\tsha256\turl\nets-2027\t%s\tfile://%s\n' "$media_sha" "$media_case/ets-2027.tar" \
+  > "$media_case/build/deploy/toeic-media-manifest.tsv"
+export TEST_SCENARIO='media-sync-first-install' TEST_DEPLOY_LOG="$media_case/deploy.log"
+ALLOW_LOCAL_MEDIA_MANIFEST=1 TOEIC_MEDIA_CACHE_DIR="$media_case/cache" \
+  bash "$repo_root/deploy/run-deploy.sh" "$expected_sha" "$media_case/build" "$media_case/live" \
+  > "$media_case/run.log" 2>&1
+[[ -f "$media_case/build/.next/standalone/public/audio/toeic/ets-2027/test-01/q01.mp3" ]]
+[[ -f "$media_case/build/.next/standalone/public/images/toeic/ets-2027/test-01/q01.webp" ]]
+grep -q "^activate $media_case/build $media_case/live $expected_sha$" "$media_case/deploy.log"
+printf 'PASS media-sync-first-install\n'
+
+# Cache hit: delete source tar and re-run deploy with identical manifest
+rm -f -- "$media_case/ets-2027.tar"
+rm -rf -- "$media_case/build/.next/standalone/public"
+: > "$media_case/deploy.log"
+ALLOW_LOCAL_MEDIA_MANIFEST=1 TOEIC_MEDIA_CACHE_DIR="$media_case/cache" \
+  bash "$repo_root/deploy/run-deploy.sh" "$expected_sha" "$media_case/build" "$media_case/live" \
+  > "$media_case/run-cache.log" 2>&1
+grep -q 'TOEIC media pack cache hit: ets-2027' "$media_case/run-cache.log"
+[[ -f "$media_case/build/.next/standalone/public/audio/toeic/ets-2027/test-01/q01.mp3" ]]
+[[ -f "$media_case/build/.next/standalone/public/images/toeic/ets-2027/test-01/q01.webp" ]]
+printf 'PASS media-sync-cache-hit\n'
+
+media_bad_sha="$test_root/media-sync-sha-mismatch"
+setup_media_case "$media_bad_sha"
+printf '# pack\tsha256\turl\nets-2027\t%s\tfile://%s\n' \
+  '0000000000000000000000000000000000000000000000000000000000000000' "$media_bad_sha/ets-2027.tar" \
+  > "$media_bad_sha/build/deploy/toeic-media-manifest.tsv"
+export TEST_SCENARIO='media-sync-sha-mismatch' TEST_DEPLOY_LOG="$media_bad_sha/deploy.log"
+status=0
+ALLOW_LOCAL_MEDIA_MANIFEST=1 TOEIC_MEDIA_CACHE_DIR="$media_bad_sha/cache" \
+  bash "$repo_root/deploy/run-deploy.sh" "$expected_sha" "$media_bad_sha/build" "$media_bad_sha/live" \
+  > "$media_bad_sha/run.log" 2>&1 || status=$?
+[[ "$status" == 1 ]]
+! grep -q '^activate ' "$media_bad_sha/deploy.log"
+grep -q 'SHA-256 mismatch' "$media_bad_sha/run.log"
+printf 'PASS media-sync-sha-mismatch\n'
+
+media_trav="$test_root/media-sync-path-traversal"
+setup_media_case "$media_trav"
+mkdir -p "$media_trav/evilsrc/sub"
+printf 'evil' > "$media_trav/evilsrc/escape.txt"
+tar -cf "$media_trav/evil.tar" -C "$media_trav/evilsrc" --transform='s|^escape.txt|../escape.txt|' escape.txt 2>/dev/null || \
+  python3 -c "import tarfile, io; tf=tarfile.open('$media_trav/evil.tar','w'); ti=tarfile.TarInfo('../escape.txt'); ti.size=4; tf.addfile(ti, io.BytesIO(b'evil')); tf.close()"
+evil_sha="$(sha256_file "$media_trav/evil.tar")"
+printf '# pack\tsha256\turl\nets-2027\t%s\tfile://%s\n' "$evil_sha" "$media_trav/evil.tar" \
+  > "$media_trav/build/deploy/toeic-media-manifest.tsv"
+export TEST_SCENARIO='media-sync-path-traversal' TEST_DEPLOY_LOG="$media_trav/deploy.log"
+status=0
+ALLOW_LOCAL_MEDIA_MANIFEST=1 TOEIC_MEDIA_CACHE_DIR="$media_trav/cache" \
+  bash "$repo_root/deploy/run-deploy.sh" "$expected_sha" "$media_trav/build" "$media_trav/live" \
+  > "$media_trav/run.log" 2>&1 || status=$?
+[[ "$status" == 1 ]]
+! grep -q '^activate ' "$media_trav/deploy.log"
+grep -q 'traversal rejected' "$media_trav/run.log"
+printf 'PASS media-sync-path-traversal\n'

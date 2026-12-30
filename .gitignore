@@ -138,4 +138,9 @@ scripts/node_modules/
 /Microsoft/
 /docs/operations/vps-production-host.md
 
+# Persistent TOEIC binary media packs (hosted in GitHub Release toeic-media-v1, synced on VPS by deploy/run-deploy.sh)
+public/audio/toeic/
+public/images/toeic/
+scripts/toeic/cache/
+
 

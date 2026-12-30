@@ -14,13 +14,29 @@
 import fs from 'fs';
 import path from 'path';
 
+export type ToeicSource =
+  | 'estudyme'
+  | 'study4'
+  | 'ets_pro'
+  | 'ets2027'
+  | 'ets2026'
+  | 'ets2025'
+  | 'ets2024'
+  | 'ets2023'
+  | 'ets2022'
+  | 'ets2021'
+  | 'ets2020'
+  | 'ets2019'
+  | 'hacker3'
+  | 'hacker2';
+
 export interface ToeicCatalogTestItem {
   id: string;
   displayId: string;
   title: string;
   questionCount: number;
   durationMinutes: number;
-  source: 'estudyme' | 'study4' | 'ets2024' | 'ets2026';
+  source: ToeicSource;
   badge: string;
 }
 
@@ -89,6 +105,21 @@ function resolveDatasetDir(rootDir: string, primaryRel: string, fallbackRel: str
 
 export function generateToeicCatalogIndex(rootDir: string = process.cwd()): ToeicCatalogIndex {
   const fullTests: ToeicCatalogTestItem[] = [];
+
+  // ── 0. ETS-990 Master Reading Pack (preserved at index 0 to match origin/main) ──
+  const ets990Path = path.join(rootDir, 'src/data/toeic/datasets/ets_990/ets_990_rc_01.json');
+  if (fs.existsSync(ets990Path)) {
+    const data990 = JSON.parse(fs.readFileSync(ets990Path, 'utf8'));
+    fullTests.push({
+      id: 'ets-990-01',
+      displayId: 'ETS-990-01',
+      title: 'Đề Thực Chiến Reading 990 Master — Vol. 01 (Part 5–7 C1)',
+      questionCount: data990.questionCount || (Array.isArray(data990.questions) ? data990.questions.length : 100),
+      durationMinutes: data990.durationMinutes || 75,
+      source: 'ets2026',
+      badge: '990 MASTER',
+    });
+  }
 
   // ── 1. Estudyme Full Tests (21 tests x 200Q = 4,200 questions) ──
   const ftDir = resolveDatasetDir(
@@ -178,45 +209,75 @@ export function generateToeicCatalogIndex(rootDir: string = process.cwd()): Toei
   fullTests.push(...s4Tests200);
   fullTests.push(...s4TestsOther);
 
-  // ── 3. ETS 2024 Full Tests (10 tests x 200Q = 2,000 questions) ──
-  const ets2024Dir = path.join(rootDir, 'src/data/toeic/datasets/ets_2024');
-  if (fs.existsSync(ets2024Dir)) {
-    for (let i = 1; i <= 10; i++) {
-      const numStr = i < 10 ? `0${i}` : String(i);
-      const filePath = path.join(ets2024Dir, `ets_2024_test_${numStr}.json`);
-      if (fs.existsSync(filePath)) {
-        const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-        fullTests.push({
-          id: `ets-2024-${numStr}`,
-          displayId: `ETS-2024-${numStr}`,
-          title: `Đề thi 2024 — Test ${numStr}`,
-          questionCount: data.questionCount || (data.questions ? data.questions.length : 200),
-          durationMinutes: data.durationMinutes || 120,
-          source: 'ets2024',
-          badge: 'Năm 2024',
-        });
-      }
+  // ── 3. Multi-Year ETS Full Tests (2027..2019) ──
+  const ETS_YEARS = [2027, 2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019] as const;
+  for (const year of ETS_YEARS) {
+    const etsDir = path.join(rootDir, `src/data/toeic/datasets/ets_${year}`);
+    if (!fs.existsSync(etsDir)) continue;
+    const files = fs
+      .readdirSync(etsDir)
+      .filter((f) => new RegExp(`^ets_${year}_test_\\d+\\.json$`).test(f))
+      .sort(naturalSort);
+    for (const f of files) {
+      const data = JSON.parse(fs.readFileSync(path.join(etsDir, f), 'utf8'));
+      const numMatch = f.match(/test_(\d+)\.json$/);
+      const numStr = numMatch ? numMatch[1].padStart(2, '0') : String(data.testNumber || 1).padStart(2, '0');
+      fullTests.push({
+        id: data.testId || `ets-${year}-${numStr}`,
+        displayId: data.displayId || `ETS-${year}-${numStr}`,
+        title: `Đề thi ${year} — Test ${numStr}`,
+        questionCount: data.questionCount || (data.questions ? data.questions.length : 200),
+        durationMinutes: data.durationMinutes || 120,
+        source: `ets${year}` as ToeicSource,
+        badge: `Năm ${year}`,
+      });
     }
   }
 
-  // ── 4. ETS 2026 Full Tests (10 tests x 200Q = 2,000 questions) ──
-  const ets2026Dir = path.join(rootDir, 'src/data/toeic/datasets/ets_2026');
-  if (fs.existsSync(ets2026Dir)) {
-    for (let i = 1; i <= 10; i++) {
-      const numStr = i < 10 ? `0${i}` : String(i);
-      const filePath = path.join(ets2026Dir, `ets_2026_test_${numStr}.json`);
-      if (fs.existsSync(filePath)) {
-        const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-        fullTests.push({
-          id: `ets-2026-${numStr}`,
-          displayId: `ETS-2026-${numStr}`,
-          title: `Đề thi 2026 — Test ${numStr}`,
-          questionCount: data.questionCount || (data.questions ? data.questions.length : 200),
-          durationMinutes: data.durationMinutes || 120,
-          source: 'ets2026',
-          badge: 'Năm 2026',
-        });
-      }
+  // ── 4. ETS PRO Full Tests (20 tests x 200Q = 4,000 questions) ──
+  const etsProDir = path.join(rootDir, 'src/data/toeic/datasets/ets_pro');
+  if (fs.existsSync(etsProDir)) {
+    const proFiles = fs
+      .readdirSync(etsProDir)
+      .filter((f) => /^ets_pro_test_\d+\.json$/.test(f))
+      .sort(naturalSort);
+    for (const f of proFiles) {
+      const data = JSON.parse(fs.readFileSync(path.join(etsProDir, f), 'utf8'));
+      const numMatch = f.match(/test_(\d+)\.json$/);
+      const numStr = numMatch ? numMatch[1].padStart(2, '0') : String(data.testNumber || 1).padStart(2, '0');
+      fullTests.push({
+        id: data.testId || `ets-pro-${numStr}`,
+        displayId: data.displayId || `ETS-PRO-${numStr}`,
+        title: data.title || `Series Khảo Thí Chuẩn ETS Format - Bộ Đề Thực Chiến Tinh Hoa - Test ${numStr}`,
+        questionCount: data.questionCount || (data.questions ? data.questions.length : 200),
+        durationMinutes: data.durationMinutes || 120,
+        source: 'ets_pro',
+        badge: 'ETS Pro',
+      });
+    }
+  }
+
+  // ── 5. Hacker TOEIC 3 & Hacker TOEIC 2 Full Tests (9 + 9 tests x 200Q = 3,600 questions) ──
+  for (const book of [3, 2] as const) {
+    const hackerDir = path.join(rootDir, `src/data/toeic/datasets/hacker_${book}`);
+    if (!fs.existsSync(hackerDir)) continue;
+    const hFiles = fs
+      .readdirSync(hackerDir)
+      .filter((f) => new RegExp(`^hacker_${book}_test_\\d+\\.json$`).test(f))
+      .sort(naturalSort);
+    for (const f of hFiles) {
+      const data = JSON.parse(fs.readFileSync(path.join(hackerDir, f), 'utf8'));
+      const numMatch = f.match(/test_(\d+)\.json$/);
+      const numStr = numMatch ? numMatch[1].padStart(2, '0') : String(data.testNumber || 1).padStart(2, '0');
+      fullTests.push({
+        id: data.testId || `hacker-${book}-${numStr}`,
+        displayId: data.displayId || `HACKER-${book}-${numStr}`,
+        title: data.title || `Hacker TOEIC ${book} — Test ${numStr}`,
+        questionCount: data.questionCount || (data.questions ? data.questions.length : 200),
+        durationMinutes: data.durationMinutes || 120,
+        source: `hacker${book}` as ToeicSource,
+        badge: `Hacker ${book}`,
+      });
     }
   }
 
@@ -315,6 +376,6 @@ if (process.argv[1]?.endsWith('generate-toeic-catalog.ts') || process.argv[1]?.e
   console.log(`Successfully generated TOEIC Catalog Index at: ${outputPath}`);
   console.log(`- File Size: ${kbSize} KB`);
   console.log(`- Total Questions: ${catalog.totalQuestions.toLocaleString()}`);
-  console.log(`- Total Full Tests: ${catalog.totalFullTests} (First 48 tests are 200Q)`);
+  console.log(`- Total Full Tests: ${catalog.totalFullTests} (${catalog.fullTests.filter((t) => t.questionCount === 200).length} tests are 200Q)`);
   console.log(`- Total Practice Sets: ${catalog.totalPracticeSets} across Parts 1-7`);
 }

@@ -148,6 +148,101 @@ rm -rf .next/standalone/public .next/standalone/src/data
 if [[ -d public ]]; then
   cp -al public .next/standalone/ 2>/dev/null || cp -r public .next/standalone/ 2>/dev/null || true
 fi
+
+compute_sha256() {
+  local target="$1"
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$target" | awk '{print $1}'
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$target" | awk '{print $1}'
+  else
+    echo '[Deploy] Neither sha256sum nor shasum is available' >&2
+    return 1
+  fi
+}
+
+sync_toeic_media_packs() {
+  local manifest_path="$1"
+  local media_cache_dir="${TOEIC_MEDIA_CACHE_DIR:-$HOME/Vocab-media/toeic}"
+  local packs_dir="$media_cache_dir/.packs"
+  mkdir -p "$packs_dir" "$media_cache_dir/audio/toeic" "$media_cache_dir/images/toeic"
+
+  local raw_line pack sha256 url marker tmp_tar actual_sha entry
+  while IFS= read -r raw_line || [[ -n "$raw_line" ]]; do
+    raw_line="${raw_line%$'\r'}"
+    [[ -z "$raw_line" || "$raw_line" == \#* ]] && continue
+    IFS=$'\t' read -r pack sha256 url <<< "$raw_line"
+
+    if [[ ! "$pack" =~ ^[a-z0-9-]+$ ]] || [[ ! "$sha256" =~ ^[0-9a-f]{64}$ ]] || [[ -z "$url" ]]; then
+      echo "[Deploy] Invalid TOEIC media manifest row for pack: ${pack:-<empty>}" >&2
+      return 1
+    fi
+
+    if [[ "$url" =~ ^https://github\.com/FengProfessor/Vocab/releases/download/ ]]; then
+      :
+    elif [[ "${ALLOW_LOCAL_MEDIA_MANIFEST:-0}" == '1' && "$url" =~ ^file:// ]]; then
+      :
+    else
+      echo "[Deploy] Disallowed TOEIC media URL for pack $pack" >&2
+      return 1
+    fi
+
+    marker="$packs_dir/${pack}.sha256"
+    if [[ -f "$marker" && "$(cat "$marker")" == "$sha256" && -d "$media_cache_dir/audio/toeic/$pack" && -d "$media_cache_dir/images/toeic/$pack" ]]; then
+      echo "[Deploy] TOEIC media pack cache hit: $pack"
+      continue
+    fi
+
+    echo "[Deploy] Fetching TOEIC media pack: $pack"
+    tmp_tar="$packs_dir/${pack}.tar.tmp"
+    rm -f -- "$tmp_tar"
+    if [[ "$url" == file://* ]]; then
+      local local_src="${url#file://}"
+      cp -f -- "$local_src" "$tmp_tar"
+    else
+      curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 300 "$url" -o "$tmp_tar"
+    fi
+
+    actual_sha="$(compute_sha256 "$tmp_tar")"
+    if [[ "$actual_sha" != "$sha256" ]]; then
+      echo "[Deploy] SHA-256 mismatch for TOEIC media pack $pack" >&2
+      rm -f -- "$tmp_tar"
+      return 1
+    fi
+
+    while IFS= read -r entry; do
+      entry="${entry#./}"
+      if [[ -z "$entry" ]]; then
+        continue
+      fi
+      if [[ "$entry" == /* || "$entry" == ..* || "$entry" == */../* || "$entry" == */.. ]]; then
+        echo "[Deploy] Tar path traversal rejected for pack $pack: $entry" >&2
+        rm -f -- "$tmp_tar"
+        return 1
+      fi
+      if [[ "$entry" != "audio/toeic/${pack}/"* && "$entry" != "images/toeic/${pack}/"* ]]; then
+        echo "[Deploy] Unexpected tar entry rejected for pack $pack: $entry" >&2
+        rm -f -- "$tmp_tar"
+        return 1
+      fi
+    done < <(tar -tf "$tmp_tar")
+
+    rm -rf -- "$media_cache_dir/audio/toeic/$pack" "$media_cache_dir/images/toeic/$pack"
+    tar -xf "$tmp_tar" -C "$media_cache_dir"
+    rm -f -- "$tmp_tar"
+    printf '%s\n' "$sha256" > "$marker"
+  done < "$manifest_path"
+
+  mkdir -p .next/standalone/public/audio/toeic .next/standalone/public/images/toeic
+  cp -al "$media_cache_dir/audio/toeic/." .next/standalone/public/audio/toeic/ 2>/dev/null || cp -r "$media_cache_dir/audio/toeic/." .next/standalone/public/audio/toeic/
+  cp -al "$media_cache_dir/images/toeic/." .next/standalone/public/images/toeic/ 2>/dev/null || cp -r "$media_cache_dir/images/toeic/." .next/standalone/public/images/toeic/
+  echo '[Deploy] TOEIC persistent media packs linked into standalone bundle'
+}
+
+if [[ -f "$staging_app_dir/deploy/toeic-media-manifest.tsv" && "${SKIP_TOEIC_MEDIA_SYNC:-0}" != '1' ]]; then
+  sync_toeic_media_packs "$staging_app_dir/deploy/toeic-media-manifest.tsv"
+fi
+
 if [[ -d src/data ]]; then
   mkdir -p .next/standalone/src
   cp -al src/data .next/standalone/src/ 2>/dev/null || cp -r src/data .next/standalone/src/ 2>/dev/null || true

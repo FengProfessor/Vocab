@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "totalQuestions": 23437,
-  "totalFullTests": 82,
+  "totalQuestions": 39930,
+  "totalFullTests": 165,
   "totalPracticeSets": 231,
   "fullTests": [
     {
@@ -341,10 +341,10 @@
       "id": "7005",
       "displayId": "TEST 7005",
       "title": "Bộ đề tuyển chọn 2 Test 6",
-      "questionCount": 145,
-      "durationMinutes": 87,
+      "questionCount": 200,
+      "durationMinutes": 120,
       "source": "study4",
-      "badge": "ETS Intensive 145Q"
+      "badge": "ETS Intensive 200Q"
     },
     {
       "id": "7006",
@@ -383,94 +383,94 @@
       "badge": "ETS Intensive 146Q"
     },
     {
-      "id": "ets-2024-01",
-      "displayId": "ETS-2024-01",
-      "title": "Đề thi 2024 — Test 01",
+      "id": "ets-2027-01",
+      "displayId": "ETS-2027-01",
+      "title": "Đề thi 2027 — Test 01",
       "questionCount": 200,
       "durationMinutes": 120,
-      "source": "ets2024",
-      "badge": "Năm 2024"
+      "source": "ets2027",
+      "badge": "Năm 2027"
     },
     {
-      "id": "ets-2024-02",
-      "displayId": "ETS-2024-02",
-      "title": "Đề thi 2024 — Test 02",
+      "id": "ets-2027-02",
+      "displayId": "ETS-2027-02",
+      "title": "Đề thi 2027 — Test 02",
       "questionCount": 200,
       "durationMinutes": 120,
-      "source": "ets2024",
-      "badge": "Năm 2024"
+      "source": "ets2027",
+      "badge": "Năm 2027"
     },
     {
-      "id": "ets-2024-03",
-      "displayId": "ETS-2024-03",
-      "title": "Đề thi 2024 — Test 03",
+      "id": "ets-2027-03",
+      "displayId": "ETS-2027-03",
+      "title": "Đề thi 2027 — Test 03",
       "questionCount": 200,
       "durationMinutes": 120,
-      "source": "ets2024",
-      "badge": "Năm 2024"
+      "source": "ets2027",
+      "badge": "Năm 2027"
     },
     {
-      "id": "ets-2024-04",
-      "displayId": "ETS-2024-04",
-      "title": "Đề thi 2024 — Test 04",
+      "id": "ets-2027-04",
+      "displayId": "ETS-2027-04",
+      "title": "Đề thi 2027 — Test 04",
       "questionCount": 200,
       "durationMinutes": 120,
-      "source": "ets2024",
-      "badge": "Năm 2024"
+      "source": "ets2027",
+      "badge": "Năm 2027"
     },
     {
-      "id": "ets-2024-05",
-      "displayId": "ETS-2024-05",
-      "title": "Đề thi 2024 — Test 05",
+      "id": "ets-2027-05",
+      "displayId": "ETS-2027-05",
+      "title": "Đề thi 2027 — Test 05",
       "questionCount": 200,
       "durationMinutes": 120,
-      "source": "ets2024",
-      "badge": "Năm 2024"
+      "source": "ets2027",
+      "badge": "Năm 2027"
     },
     {
-      "id": "ets-2024-06",
-      "displayId": "ETS-2024-06",
-      "title": "Đề thi 2024 — Test 06",
+      "id": "ets-2027-06",
+      "displayId": "ETS-2027-06",
+      "title": "Đề thi 2027 — Test 06",
       "questionCount": 200,
       "durationMinutes": 120,
-      "source": "ets2024",
-      "badge": "Năm 2024"
+      "source": "ets2027",
+      "badge": "Năm 2027"
     },
     {
-      "id": "ets-2024-07",
-      "displayId": "ETS-2024-07",
-      "title": "Đề thi 2024 — Test 07",
+      "id": "ets-2027-07",
+      "displayId": "ETS-2027-07",
+      "title": "Đề thi 2027 — Test 07",
       "questionCount": 200,
       "durationMinutes": 120,
-      "source": "ets2024",
-      "badge": "Năm 2024"
+      "source": "ets2027",
+      "badge": "Năm 2027"
     },
     {
-      "id": "ets-2024-08",
-      "displayId": "ETS-2024-08",
-      "title": "Đề thi 2024 — Test 08",
+      "id": "ets-2027-08",
+      "displayId": "ETS-2027-08",
+      "title": "Đề thi 2027 — Test 08",
       "questionCount": 200,
       "durationMinutes": 120,
-      "source": "ets2024",
-      "badge": "Năm 2024"
+      "source": "ets2027",
+      "badge": "Năm 2027"
     },
     {
-      "id": "ets-2024-09",
-      "displayId": "ETS-2024-09",
-      "title": "Đề thi 2024 — Test 09",
+      "id": "ets-2027-09",
+      "displayId": "ETS-2027-09",
+      "title": "Đề thi 2027 — Test 09",
       "questionCount": 200,
       "durationMinutes": 120,
-      "source": "ets2024",
-      "badge": "Năm 2024"
+      "source": "ets2027",
+      "badge": "Năm 2027"
     },
     {
-      "id": "ets-2024-10",
-      "displayId": "ETS-2024-10",
-      "title": "Đề thi 2024 — Test 10",
+      "id": "ets-2027-10",
+      "displayId": "ETS-2027-10",
+      "title": "Đề thi 2027 — Test 10",
       "questionCount": 200,
       "durationMinutes": 120,
-      "source": "ets2024",
-      "badge": "Năm 2024"
+      "source": "ets2027",
+      "badge": "Năm 2027"
     },
     {
       "id": "ets-2026-01",
@@ -563,13 +563,598 @@
       "badge": "Năm 2026"
     },
     {
+      "id": "ets-2025-01",
+      "displayId": "ETS-2025-01",
+      "title": "Đề thi 2025 — Test 01",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2025",
+      "badge": "Năm 2025"
+    },
+    {
+      "id": "ets-2025-02",
+      "displayId": "ETS-2025-02",
+      "title": "Đề thi 2025 — Test 02",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2025",
+      "badge": "Năm 2025"
+    },
+    {
+      "id": "ets-2025-03",
+      "displayId": "ETS-2025-03",
+      "title": "Đề thi 2025 — Test 03",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2025",
+      "badge": "Năm 2025"
+    },
+    {
+      "id": "ets-2025-04",
+      "displayId": "ETS-2025-04",
+      "title": "Đề thi 2025 — Test 04",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2025",
+      "badge": "Năm 2025"
+    },
+    {
+      "id": "ets-2025-05",
+      "displayId": "ETS-2025-05",
+      "title": "Đề thi 2025 — Test 05",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2025",
+      "badge": "Năm 2025"
+    },
+    {
+      "id": "ets-2025-06",
+      "displayId": "ETS-2025-06",
+      "title": "Đề thi 2025 — Test 06",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2025",
+      "badge": "Năm 2025"
+    },
+    {
+      "id": "ets-2025-07",
+      "displayId": "ETS-2025-07",
+      "title": "Đề thi 2025 — Test 07",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2025",
+      "badge": "Năm 2025"
+    },
+    {
+      "id": "ets-2025-08",
+      "displayId": "ETS-2025-08",
+      "title": "Đề thi 2025 — Test 08",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2025",
+      "badge": "Năm 2025"
+    },
+    {
+      "id": "ets-2025-09",
+      "displayId": "ETS-2025-09",
+      "title": "Đề thi 2025 — Test 09",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2025",
+      "badge": "Năm 2025"
+    },
+    {
+      "id": "ets-2025-10",
+      "displayId": "ETS-2025-10",
+      "title": "Đề thi 2025 — Test 10",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2025",
+      "badge": "Năm 2025"
+    },
+    {
+      "id": "ets-2024-01",
+      "displayId": "ETS-2024-01",
+      "title": "Đề thi 2024 — Test 01",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2024",
+      "badge": "Năm 2024"
+    },
+    {
+      "id": "ets-2024-02",
+      "displayId": "ETS-2024-02",
+      "title": "Đề thi 2024 — Test 02",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2024",
+      "badge": "Năm 2024"
+    },
+    {
+      "id": "ets-2024-03",
+      "displayId": "ETS-2024-03",
+      "title": "Đề thi 2024 — Test 03",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2024",
+      "badge": "Năm 2024"
+    },
+    {
+      "id": "ets-2024-04",
+      "displayId": "ETS-2024-04",
+      "title": "Đề thi 2024 — Test 04",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2024",
+      "badge": "Năm 2024"
+    },
+    {
+      "id": "ets-2024-05",
+      "displayId": "ETS-2024-05",
+      "title": "Đề thi 2024 — Test 05",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2024",
+      "badge": "Năm 2024"
+    },
+    {
+      "id": "ets-2024-06",
+      "displayId": "ETS-2024-06",
+      "title": "Đề thi 2024 — Test 06",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2024",
+      "badge": "Năm 2024"
+    },
+    {
+      "id": "ets-2024-07",
+      "displayId": "ETS-2024-07",
+      "title": "Đề thi 2024 — Test 07",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2024",
+      "badge": "Năm 2024"
+    },
+    {
+      "id": "ets-2024-08",
+      "displayId": "ETS-2024-08",
+      "title": "Đề thi 2024 — Test 08",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2024",
+      "badge": "Năm 2024"
+    },
+    {
+      "id": "ets-2024-09",
+      "displayId": "ETS-2024-09",
+      "title": "Đề thi 2024 — Test 09",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2024",
+      "badge": "Năm 2024"
+    },
+    {
+      "id": "ets-2024-10",
+      "displayId": "ETS-2024-10",
+      "title": "Đề thi 2024 — Test 10",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2024",
+      "badge": "Năm 2024"
+    },
+    {
+      "id": "ets-2023-01",
+      "displayId": "ETS-2023-01",
+      "title": "Đề thi 2023 — Test 01",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2023",
+      "badge": "Năm 2023"
+    },
+    {
+      "id": "ets-2023-02",
+      "displayId": "ETS-2023-02",
+      "title": "Đề thi 2023 — Test 02",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2023",
+      "badge": "Năm 2023"
+    },
+    {
+      "id": "ets-2023-03",
+      "displayId": "ETS-2023-03",
+      "title": "Đề thi 2023 — Test 03",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2023",
+      "badge": "Năm 2023"
+    },
+    {
+      "id": "ets-2023-04",
+      "displayId": "ETS-2023-04",
+      "title": "Đề thi 2023 — Test 04",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2023",
+      "badge": "Năm 2023"
+    },
+    {
+      "id": "ets-2023-05",
+      "displayId": "ETS-2023-05",
+      "title": "Đề thi 2023 — Test 05",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2023",
+      "badge": "Năm 2023"
+    },
+    {
+      "id": "ets-2023-06",
+      "displayId": "ETS-2023-06",
+      "title": "Đề thi 2023 — Test 06",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2023",
+      "badge": "Năm 2023"
+    },
+    {
+      "id": "ets-2023-07",
+      "displayId": "ETS-2023-07",
+      "title": "Đề thi 2023 — Test 07",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2023",
+      "badge": "Năm 2023"
+    },
+    {
+      "id": "ets-2023-08",
+      "displayId": "ETS-2023-08",
+      "title": "Đề thi 2023 — Test 08",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2023",
+      "badge": "Năm 2023"
+    },
+    {
+      "id": "ets-2023-09",
+      "displayId": "ETS-2023-09",
+      "title": "Đề thi 2023 — Test 09",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2023",
+      "badge": "Năm 2023"
+    },
+    {
+      "id": "ets-2023-10",
+      "displayId": "ETS-2023-10",
+      "title": "Đề thi 2023 — Test 10",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2023",
+      "badge": "Năm 2023"
+    },
+    {
+      "id": "ets-2022-01",
+      "displayId": "ETS-2022-01",
+      "title": "Đề thi 2022 — Test 01",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2022",
+      "badge": "Năm 2022"
+    },
+    {
+      "id": "ets-2022-02",
+      "displayId": "ETS-2022-02",
+      "title": "Đề thi 2022 — Test 02",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2022",
+      "badge": "Năm 2022"
+    },
+    {
+      "id": "ets-2022-03",
+      "displayId": "ETS-2022-03",
+      "title": "Đề thi 2022 — Test 03",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2022",
+      "badge": "Năm 2022"
+    },
+    {
+      "id": "ets-2022-04",
+      "displayId": "ETS-2022-04",
+      "title": "Đề thi 2022 — Test 04",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2022",
+      "badge": "Năm 2022"
+    },
+    {
+      "id": "ets-2022-05",
+      "displayId": "ETS-2022-05",
+      "title": "Đề thi 2022 — Test 05",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2022",
+      "badge": "Năm 2022"
+    },
+    {
+      "id": "ets-2022-06",
+      "displayId": "ETS-2022-06",
+      "title": "Đề thi 2022 — Test 06",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2022",
+      "badge": "Năm 2022"
+    },
+    {
+      "id": "ets-2022-07",
+      "displayId": "ETS-2022-07",
+      "title": "Đề thi 2022 — Test 07",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2022",
+      "badge": "Năm 2022"
+    },
+    {
+      "id": "ets-2022-08",
+      "displayId": "ETS-2022-08",
+      "title": "Đề thi 2022 — Test 08",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2022",
+      "badge": "Năm 2022"
+    },
+    {
+      "id": "ets-2022-09",
+      "displayId": "ETS-2022-09",
+      "title": "Đề thi 2022 — Test 09",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2022",
+      "badge": "Năm 2022"
+    },
+    {
+      "id": "ets-2022-10",
+      "displayId": "ETS-2022-10",
+      "title": "Đề thi 2022 — Test 10",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2022",
+      "badge": "Năm 2022"
+    },
+    {
+      "id": "ets-2021-01",
+      "displayId": "ETS-2021-01",
+      "title": "Đề thi 2021 — Test 01",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2021",
+      "badge": "Năm 2021"
+    },
+    {
+      "id": "ets-2021-02",
+      "displayId": "ETS-2021-02",
+      "title": "Đề thi 2021 — Test 02",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2021",
+      "badge": "Năm 2021"
+    },
+    {
+      "id": "ets-2021-03",
+      "displayId": "ETS-2021-03",
+      "title": "Đề thi 2021 — Test 03",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2021",
+      "badge": "Năm 2021"
+    },
+    {
+      "id": "ets-2021-04",
+      "displayId": "ETS-2021-04",
+      "title": "Đề thi 2021 — Test 04",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2021",
+      "badge": "Năm 2021"
+    },
+    {
+      "id": "ets-2021-05",
+      "displayId": "ETS-2021-05",
+      "title": "Đề thi 2021 — Test 05",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2021",
+      "badge": "Năm 2021"
+    },
+    {
+      "id": "ets-2020-01",
+      "displayId": "ETS-2020-01",
+      "title": "Đề thi 2020 — Test 01",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2020",
+      "badge": "Năm 2020"
+    },
+    {
+      "id": "ets-2020-02",
+      "displayId": "ETS-2020-02",
+      "title": "Đề thi 2020 — Test 02",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2020",
+      "badge": "Năm 2020"
+    },
+    {
+      "id": "ets-2020-03",
+      "displayId": "ETS-2020-03",
+      "title": "Đề thi 2020 — Test 03",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2020",
+      "badge": "Năm 2020"
+    },
+    {
+      "id": "ets-2020-04",
+      "displayId": "ETS-2020-04",
+      "title": "Đề thi 2020 — Test 04",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2020",
+      "badge": "Năm 2020"
+    },
+    {
+      "id": "ets-2020-05",
+      "displayId": "ETS-2020-05",
+      "title": "Đề thi 2020 — Test 05",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2020",
+      "badge": "Năm 2020"
+    },
+    {
+      "id": "ets-2020-06",
+      "displayId": "ETS-2020-06",
+      "title": "Đề thi 2020 — Test 06",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2020",
+      "badge": "Năm 2020"
+    },
+    {
+      "id": "ets-2020-07",
+      "displayId": "ETS-2020-07",
+      "title": "Đề thi 2020 — Test 07",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2020",
+      "badge": "Năm 2020"
+    },
+    {
+      "id": "ets-2020-08",
+      "displayId": "ETS-2020-08",
+      "title": "Đề thi 2020 — Test 08",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2020",
+      "badge": "Năm 2020"
+    },
+    {
+      "id": "ets-2020-09",
+      "displayId": "ETS-2020-09",
+      "title": "Đề thi 2020 — Test 09",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2020",
+      "badge": "Năm 2020"
+    },
+    {
+      "id": "ets-2020-10",
+      "displayId": "ETS-2020-10",
+      "title": "Đề thi 2020 — Test 10",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2020",
+      "badge": "Năm 2020"
+    },
+    {
+      "id": "ets-2019-01",
+      "displayId": "ETS-2019-01",
+      "title": "Đề thi 2019 — Test 01",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2019",
+      "badge": "Năm 2019"
+    },
+    {
+      "id": "ets-2019-02",
+      "displayId": "ETS-2019-02",
+      "title": "Đề thi 2019 — Test 02",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2019",
+      "badge": "Năm 2019"
+    },
+    {
+      "id": "ets-2019-03",
+      "displayId": "ETS-2019-03",
+      "title": "Đề thi 2019 — Test 03",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2019",
+      "badge": "Năm 2019"
+    },
+    {
+      "id": "ets-2019-04",
+      "displayId": "ETS-2019-04",
+      "title": "Đề thi 2019 — Test 04",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2019",
+      "badge": "Năm 2019"
+    },
+    {
+      "id": "ets-2019-05",
+      "displayId": "ETS-2019-05",
+      "title": "Đề thi 2019 — Test 05",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2019",
+      "badge": "Năm 2019"
+    },
+    {
+      "id": "ets-2019-06",
+      "displayId": "ETS-2019-06",
+      "title": "Đề thi 2019 — Test 06",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2019",
+      "badge": "Năm 2019"
+    },
+    {
+      "id": "ets-2019-07",
+      "displayId": "ETS-2019-07",
+      "title": "Đề thi 2019 — Test 07",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2019",
+      "badge": "Năm 2019"
+    },
+    {
+      "id": "ets-2019-08",
+      "displayId": "ETS-2019-08",
+      "title": "Đề thi 2019 — Test 08",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2019",
+      "badge": "Năm 2019"
+    },
+    {
+      "id": "ets-2019-09",
+      "displayId": "ETS-2019-09",
+      "title": "Đề thi 2019 — Test 09",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2019",
+      "badge": "Năm 2019"
+    },
+    {
+      "id": "ets-2019-10",
+      "displayId": "ETS-2019-10",
+      "title": "Đề thi 2019 — Test 10",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "ets2019",
+      "badge": "Năm 2019"
+    },
+    {
       "id": "ets-pro-01",
       "displayId": "ETS-PRO-01",
       "title": "Series Khảo Thí Chuẩn ETS Format - Bộ Đề Thực Chiến Tinh Hoa Vol 1 — Test 01",
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-02",
@@ -578,7 +1163,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-03",
@@ -587,7 +1172,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-04",
@@ -596,7 +1181,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-05",
@@ -605,7 +1190,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-06",
@@ -614,7 +1199,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-07",
@@ -623,7 +1208,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-08",
@@ -632,7 +1217,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-09",
@@ -641,7 +1226,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-10",
@@ -650,7 +1235,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-11",
@@ -659,7 +1244,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-12",
@@ -668,7 +1253,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-13",
@@ -677,7 +1262,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-14",
@@ -686,7 +1271,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-15",
@@ -695,7 +1280,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-16",
@@ -704,7 +1289,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-17",
@@ -713,7 +1298,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-18",
@@ -722,7 +1307,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-19",
@@ -731,7 +1316,7 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
     },
     {
       "id": "ets-pro-20",
@@ -740,7 +1325,169 @@
       "questionCount": 200,
       "durationMinutes": 120,
       "source": "ets_pro",
-      "badge": "ETS PRO"
+      "badge": "ETS Pro"
+    },
+    {
+      "id": "hacker-3-01",
+      "displayId": "HACKER-3-01",
+      "title": "Bộ Hacker 3 — Test 01",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker3",
+      "badge": "Hacker 3"
+    },
+    {
+      "id": "hacker-3-02",
+      "displayId": "HACKER-3-02",
+      "title": "Bộ Hacker 3 — Test 02",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker3",
+      "badge": "Hacker 3"
+    },
+    {
+      "id": "hacker-3-03",
+      "displayId": "HACKER-3-03",
+      "title": "Bộ Hacker 3 — Test 03",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker3",
+      "badge": "Hacker 3"
+    },
+    {
+      "id": "hacker-3-05",
+      "displayId": "HACKER-3-05",
+      "title": "Bộ Hacker 3 — Test 05",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker3",
+      "badge": "Hacker 3"
+    },
+    {
+      "id": "hacker-3-06",
+      "displayId": "HACKER-3-06",
+      "title": "Bộ Hacker 3 — Test 06",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker3",
+      "badge": "Hacker 3"
+    },
+    {
+      "id": "hacker-3-07",
+      "displayId": "HACKER-3-07",
+      "title": "Bộ Hacker 3 — Test 07",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker3",
+      "badge": "Hacker 3"
+    },
+    {
+      "id": "hacker-3-08",
+      "displayId": "HACKER-3-08",
+      "title": "Bộ Hacker 3 — Test 08",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker3",
+      "badge": "Hacker 3"
+    },
+    {
+      "id": "hacker-3-09",
+      "displayId": "HACKER-3-09",
+      "title": "Bộ Hacker 3 — Test 09",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker3",
+      "badge": "Hacker 3"
+    },
+    {
+      "id": "hacker-3-10",
+      "displayId": "HACKER-3-10",
+      "title": "Bộ Hacker 3 — Test 10",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker3",
+      "badge": "Hacker 3"
+    },
+    {
+      "id": "hacker-2-01",
+      "displayId": "HACKER-2-01",
+      "title": "Bộ Hacker 2 — Test 01",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker2",
+      "badge": "Hacker 2"
+    },
+    {
+      "id": "hacker-2-02",
+      "displayId": "HACKER-2-02",
+      "title": "Bộ Hacker 2 — Test 02",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker2",
+      "badge": "Hacker 2"
+    },
+    {
+      "id": "hacker-2-03",
+      "displayId": "HACKER-2-03",
+      "title": "Bộ Hacker 2 — Test 03",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker2",
+      "badge": "Hacker 2"
+    },
+    {
+      "id": "hacker-2-04",
+      "displayId": "HACKER-2-04",
+      "title": "Bộ Hacker 2 — Test 04",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker2",
+      "badge": "Hacker 2"
+    },
+    {
+      "id": "hacker-2-05",
+      "displayId": "HACKER-2-05",
+      "title": "Bộ Hacker 2 — Test 05",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker2",
+      "badge": "Hacker 2"
+    },
+    {
+      "id": "hacker-2-06",
+      "displayId": "HACKER-2-06",
+      "title": "Bộ Hacker 2 — Test 06",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker2",
+      "badge": "Hacker 2"
+    },
+    {
+      "id": "hacker-2-07",
+      "displayId": "HACKER-2-07",
+      "title": "Bộ Hacker 2 — Test 07",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker2",
+      "badge": "Hacker 2"
+    },
+    {
+      "id": "hacker-2-09",
+      "displayId": "HACKER-2-09",
+      "title": "Bộ Hacker 2 — Test 09",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker2",
+      "badge": "Hacker 2"
+    },
+    {
+      "id": "hacker-2-10",
+      "displayId": "HACKER-2-10",
+      "title": "Bộ Hacker 2 — Test 10",
+      "questionCount": 200,
+      "durationMinutes": 120,
+      "source": "hacker2",
+      "badge": "Hacker 2"
     }
   ],
   "practiceParts": {

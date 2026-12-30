@@ -130,7 +130,7 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Cache-Control', value: immutableYear }],
       },
       {
-        source: '/:path*.(webp|png|jpg|jpeg|gif|svg|ico|woff2|woff)',
+        source: '/:path*.(webp|png|jpg|jpeg|gif|svg|ico|woff2|woff|mp3)',
         headers: [{ key: 'Cache-Control', value: immutableYear }],
       },
       {
