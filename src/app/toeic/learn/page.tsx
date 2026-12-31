@@ -375,38 +375,27 @@ function ToeicLearnContent() {
 
   return (
     <div className="min-h-[100svh] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans flex flex-col justify-between overflow-x-clip">
-      {/* ── 1. SLIM CONTEXTUAL WORKSPACE BAR (Top global nav lives in ToeicEcosystemTopBar) ── */}
+      {/* ── 1. SLIM CONTEXTUAL UTILITY BAR (Primary 4-tab nav lives in ToeicEcosystemTopBar — no duplicate tabs) ── */}
       <div className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-        <div className="mx-auto max-w-7xl px-3 py-2 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {(
-              [
-                { id: 'encyclopedia' as ViewMode, label: 'Sách & Audio (47 Ch)', icon: Library, active: viewMode === 'encyclopedia' },
-                { id: 'word-family' as ViewMode, label: 'Ôn Từ FSRS (1.294)', icon: Layers, active: viewMode === 'word-family' },
-                { id: 'speaking-writing' as ViewMode, label: 'Studio Nói & Writing', icon: Mic, active: viewMode === 'speaking-writing' },
-                { id: 'syllabus' as ViewMode, label: 'Bản Đồ 4 Chặng', icon: ListOrdered, active: viewMode === 'syllabus' || viewMode === 'classroom' },
-              ] as const
-            ).map(({ id, label, icon: Icon, active }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => handleSwitchViewMode(id)}
-                className={`inline-flex min-h-[38px] items-center gap-1.5 px-3 py-1.5 rounded-xs font-mono text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                  active
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                    : 'border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span>{label}</span>
-              </button>
-            ))}
+        <div className="mx-auto max-w-7xl px-3 py-1.5 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 font-mono text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+            <span className="font-bold text-slate-900 dark:text-white">
+              {viewMode === 'encyclopedia'
+                ? 'Đại Bách Khoa 47 Chương'
+                : viewMode === 'word-family'
+                ? 'Họ Từ FSRS (1.294 thẻ)'
+                : viewMode === 'speaking-writing'
+                ? 'Studio Nói 30 Ngày & Writing Q1–Q8'
+                : viewMode === 'classroom'
+                ? '32 Bản Tóm Tắt Bỏ Túi'
+                : 'Lộ Trình 4 Chặng'}
+            </span>
+            <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-xs border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-[11px] font-semibold">
+              {encCompletedCount}/47 ch · {knownCardsCount} thẻ · {spkDaysCount}/30 nói
+            </span>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0 font-mono text-xs">
-            <span className="hidden xl:inline-flex items-center px-2.5 py-1 rounded-xs border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-[11px] font-semibold tabular-nums text-slate-700 dark:text-slate-300">
-              {encCompletedCount}/47 ch · {knownCardsCount} thẻ · {spkDaysCount}/30 nói
-            </span>
 
             {isMissionDismissed && viewMode === 'encyclopedia' && (
               <button
@@ -422,6 +411,7 @@ function ToeicLearnContent() {
             <button
               type="button"
               onClick={() => handleSwitchViewMode('classroom')}
+              aria-label="32 Bản Tóm Tắt Bỏ Túi"
               className={`inline-flex min-h-[36px] items-center gap-1 px-2.5 py-1 rounded-xs border font-semibold cursor-pointer ${
                 viewMode === 'classroom'
                   ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900 font-bold'
@@ -430,6 +420,7 @@ function ToeicLearnContent() {
               title="32 Bản Tóm Tắt Bỏ Túi (Ôn Nhanh 5 Phút Trước Giờ Thi)"
             >
               <MonitorPlay className="h-3.5 w-3.5 shrink-0" />
+              <span className="sm:hidden">Tóm tắt</span>
               <span className="hidden sm:inline">32 Bản Bỏ Túi</span>
             </button>
 
@@ -695,8 +686,14 @@ function ToeicLearnContent() {
       <ToeicCertificateModal
         isOpen={isCertModalOpen}
         onClose={() => setIsCertModalOpen(false)}
-        totalLessonsCompleted={Math.max(completedCount, encCompletedCount)}
-        totalCheckpointsPassed={stats.totalCheckpoints}
+        completedChapters={encCompletedCount}
+        totalChapters={ENCYCLOPEDIA_CHAPTERS_META.length}
+        knownVocabCards={knownCardsCount}
+        totalVocabCards={1294}
+        speakingDays={spkDaysCount}
+        totalSpeakingDays={30}
+        totalCheckpointsPassed={Object.keys(encProgress.answers || {}).length}
+        isMastered={isCourseMastered}
       />
     </div>
   );

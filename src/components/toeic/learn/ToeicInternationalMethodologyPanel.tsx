@@ -98,7 +98,7 @@ export function ToeicInternationalMethodologyPanel({
         <div
           role="tablist"
           aria-label="Công cụ phương pháp quốc tế"
-          className="flex p-0.5 rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 gap-1 font-mono text-xs shrink-0 overflow-x-auto"
+          className="flex p-0.5 rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 gap-1 font-mono text-xs shrink-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <button
             type="button"
@@ -152,8 +152,11 @@ export function ToeicInternationalMethodologyPanel({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <div className="lg:col-span-5 rounded-sm border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3.5 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold uppercase text-slate-800 dark:text-slate-200">
+                <span className="font-mono text-xs font-bold uppercase text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                   Nhập mốc làm bài thực tế
+                  <span className="px-1.5 py-0.5 rounded-xs bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 text-[10px] font-bold normal-case">
+                    Mẫu minh họa
+                  </span>
                 </span>
                 <div className="inline-flex rounded-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5 font-mono text-[11px]">
                   <button
@@ -299,7 +302,7 @@ export function ToeicInternationalMethodologyPanel({
                     className="inline-flex items-center gap-1.5 rounded-xs border border-slate-300 dark:border-slate-700 px-3 py-2 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
                     <BookCheck className="h-3.5 w-3.5" />
-                    <span>Mở giáo trình 32 chương</span>
+                    <span>Mở giáo trình 47 chương</span>
                   </Link>
                 )}
               </div>

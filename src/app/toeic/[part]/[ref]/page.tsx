@@ -17,6 +17,7 @@ import { ArrowLeft, CheckCircle2, Lightbulb, BookOpen, ChevronLeft, ChevronRight
 import Link from 'next/link';
 import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
 import { stripHtmlTags } from '@/components/toeic/ToeicSplitPane';
+import { toast } from 'sonner';
 
 interface SanitizedDrillQuestion {
   id: string;
@@ -225,7 +226,10 @@ function ToeicPlayerInner() {
         answer?: string;
         explain?: string;
       };
-      if (!res.ok || !graded.success) return;
+      if (!res.ok || !graded.success) {
+        toast.error('Không thể chấm điểm lúc này, vui lòng thử lại sau.');
+        return;
+      }
 
       setRevealed(true);
       setAnswersMap((prev) => ({
@@ -278,6 +282,8 @@ function ToeicPlayerInner() {
         target &&
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
+          target.tagName === 'BUTTON' ||
+          target.tagName === 'A' ||
           target.isContentEditable ||
           target.closest?.('.exam-lookup-trigger, .exam-lookup-card'))
       ) {
@@ -420,7 +426,7 @@ function ToeicPlayerInner() {
     <div className="mx-auto max-w-2xl p-4 space-y-4">
       <div className="flex items-center gap-3">
         <Link href={stepId ? '/journey' : '/toeic'}>
-          <Button variant="ghost" size="icon" title="Quay lại" className="min-h-[44px] min-w-[44px]">
+          <Button variant="ghost" size="icon" aria-label="Quay lại" title="Quay lại" className="min-h-[44px] min-w-[44px]">
             <ArrowLeft className="w-4 h-4" />
           </Button>
         </Link>
@@ -504,7 +510,7 @@ function ToeicPlayerInner() {
         <div
           role="radiogroup"
           aria-label="Các phương án lựa chọn"
-          className="grid grid-cols-2 gap-2 sm:grid-cols-1 sm:gap-2"
+          className="grid grid-cols-1 gap-2.5"
         >
           {q.options.map((opt) => {
             const isAnswer = revealed && isOptionMatch(opt, revealedAnswer);

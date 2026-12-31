@@ -76,7 +76,7 @@ export function ToeicPracticeBridge({ bridge, lessonId, className = '' }: ToeicP
           </h3>
 
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            Hệ thống tự động trích đúng nhóm câu hỏi thuộc chuyên đề bài học từ kho 5.382 câu đã gắn nhãn (chống trùng lặp 100% với lịch sử đã làm) kèm giải thích song ngữ chi tiết.
+            Hệ thống tự động trích đúng nhóm câu hỏi thuộc chuyên đề bài học từ kho 39.930 câu đã gắn nhãn (chống trùng lặp 100% với lịch sử đã làm) kèm giải thích song ngữ chi tiết.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-mono text-slate-300">

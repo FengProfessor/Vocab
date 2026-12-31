@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { speak, silenceSpeech } from '@/lib/study';
+import { playToeicSentenceAudio, stopToeicAudio } from '@/lib/use-toeic-encyclopedia';
 import {
   TOEIC_SPEAKING_TESTS,
   ToeicSpeakingExam,
@@ -42,6 +42,23 @@ const SPEAKING_PROSODY_TAG_RE =
   /(\[(?:(?:clear\s+)?pause|rising|falling|stress|upbeat\s+tone|engaging\s+rising\s+tone|sympathetic\s+tone)\])/gi;
 const SPEAKING_PROSODY_SINGLE_RE =
   /^\[(?:(?:clear\s+)?pause|rising|falling|stress|upbeat\s+tone|engaging\s+rising\s+tone|sympathetic\s+tone)\]$/i;
+
+function renderKeyTipWithSlots(tip: string) {
+  const parts = tip.split(/(\[[A-Za-z][A-Za-z0-9\s/-]{0,30}\])/g);
+  return parts.map((part, idx) => {
+    if (/^\[[A-Za-z][A-Za-z0-9\s/-]{0,30}\]$/.test(part)) {
+      return (
+        <span
+          key={`slot-${idx}`}
+          className="mx-0.5 inline-flex items-center rounded border border-indigo-500/40 bg-indigo-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-indigo-300"
+        >
+          {part.slice(1, -1)}
+        </span>
+      );
+    }
+    return <React.Fragment key={`txt-${idx}`}>{part}</React.Fragment>;
+  });
+}
 
 function renderSpeakingTextWithProsody(text: string) {
   const parts = text.split(SPEAKING_PROSODY_TAG_RE);
@@ -88,30 +105,17 @@ export default function ToeicSpeakingPage() {
 
   useEffect(() => {
     return () => {
-      silenceSpeech();
+      stopToeicAudio();
     };
   }, [currentQIndex, examMode]);
 
-  // Timer Tick
+  // Reset narrating state when changing question/test/level
   useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-    if (isTimerRunning && timerSeconds > 0) {
-      interval = setInterval(() => {
-        setTimerSeconds((prev) => {
-          if (prev <= 1) {
-            handlePhaseTransition();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isTimerRunning, timerSeconds, simPhase]);
+    setIsNarrating(false);
+    stopToeicAudio();
+  }, [currentQIndex, selectedExamIndex, modelLevel]);
 
-  const handlePhaseTransition = () => {
+  const handlePhaseTransition = React.useCallback(() => {
     if (simPhase === 'prep') {
       toast.info('Hết thời gian chuẩn bị! Bắt đầu nói (Speak Now)!');
       setSimPhase('speak');
@@ -120,10 +124,9 @@ export default function ToeicSpeakingPage() {
     } else if (simPhase === 'speak') {
       toast.success(`Đã hoàn thành câu ${activeQuestion.questionNumber}!`);
       if (currentQIndex < currentExam.questions.length - 1) {
-        // Advance to next question
         const nextIdx = currentQIndex + 1;
-        setCurrentQIndex(nextIdx);
         const nextQ = currentExam.questions[nextIdx];
+        setCurrentQIndex(nextIdx);
         setSimPhase('prep');
         setTimerSeconds(nextQ.prepTimeSeconds);
         setIsTimerRunning(true);
@@ -133,9 +136,35 @@ export default function ToeicSpeakingPage() {
         toast.success('Chúc mừng! Bạn đã hoàn thành toàn bộ 11 câu hỏi TOEIC Speaking!');
       }
     }
+  }, [activeQuestion.questionNumber, activeQuestion.speakTimeSeconds, currentExam.questions, currentQIndex, simPhase]);
+
+  // Interval tick only depends on isTimerRunning (no recreating every second or state updates inside updater)
+  useEffect(() => {
+    if (!isTimerRunning) return;
+    const interval = setInterval(() => {
+      setTimerSeconds((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isTimerRunning]);
+
+  // Clean phase transition effect when countdown hits 0
+  useEffect(() => {
+    if (isTimerRunning && timerSeconds === 0 && (simPhase === 'prep' || simPhase === 'speak')) {
+      handlePhaseTransition();
+    }
+  }, [handlePhaseTransition, isTimerRunning, simPhase, timerSeconds]);
+
+  const skipPrepPhase = () => {
+    if (examMode !== 'simulation' || simPhase !== 'prep') return;
+    setSimPhase('speak');
+    setTimerSeconds(activeQuestion.speakTimeSeconds);
+    setIsTimerRunning(true);
+    toast.info('Bỏ qua chuẩn bị — Bắt đầu nói ngay!');
   };
 
   const startSimulation = () => {
+    stopToeicAudio();
+    setIsNarrating(false);
     setExamMode('simulation');
     setCurrentQIndex(0);
     setRecordedTranscripts({});
@@ -151,21 +180,26 @@ export default function ToeicSpeakingPage() {
     setSimPhase('idle');
     setTimerSeconds(0);
     setExamMode('practice');
-    silenceSpeech();
+    setIsNarrating(false);
+    stopToeicAudio();
   };
 
   const handleNarrate = (text: string) => {
     if (isNarrating) {
-      silenceSpeech();
+      stopToeicAudio();
       setIsNarrating(false);
     } else {
-      silenceSpeech();
+      stopToeicAudio();
       setIsNarrating(true);
       const cleanText = text
         .replace(SPEAKING_PROSODY_TAG_RE, ' ')
         .replace(/\s+/g, ' ')
         .trim();
-      speak(cleanText, 1.0);
+      playToeicSentenceAudio(cleanText, {
+        accent: 'US',
+        rate: 0.95,
+        onEnded: () => setIsNarrating(false),
+      });
     }
   };
 
@@ -205,7 +239,14 @@ export default function ToeicSpeakingPage() {
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xs border border-slate-700 bg-slate-950 px-3 py-1.5 font-mono text-xs font-bold text-amber-300 hover:bg-slate-800 transition-colors"
             >
               <ChevronLeft className="size-3.5" />
-              <span>Studio Nói 30 Ngày &amp; Lưới 5 Vùng</span>
+              <span>Studio Nói 30 Ngày</span>
+            </Link>
+            <Link
+              href="/toeic/learn?view=speaking-writing&swTab=writing"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xs border border-emerald-700/60 bg-emerald-950/50 px-3 py-1.5 font-mono text-xs font-bold text-emerald-300 hover:bg-emerald-900/60 transition-colors"
+            >
+              <FileText className="size-3.5" />
+              <span>Luyện Writing Q1–Q8</span>
             </Link>
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm sm:text-base text-white flex items-center gap-1.5 leading-[1.42]">
@@ -245,19 +286,20 @@ export default function ToeicSpeakingPage() {
         {/* Test Selector Tabs & Overview */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {TOEIC_SPEAKING_TESTS.map((t, idx) => (
                 <button
                   key={t.id}
+                  type="button"
                   disabled={examMode === 'simulation'}
                   onClick={() => {
                     setSelectedExamIndex(idx);
                     setCurrentQIndex(0);
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                  className={`min-h-[36px] shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                     selectedExamIndex === idx
                       ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/50'
-                      : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white hover:bg-slate-850'
+                      : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white hover:bg-slate-800'
                   }`}
                 >
                   <Award className="size-3.5" /> Test {idx + 1}: {idx === 0 ? 'Thương mại & Dịch vụ' : idx === 1 ? 'Logistics & Chuỗi cung ứng' : 'FinTech & Y tế số'}
@@ -287,21 +329,23 @@ export default function ToeicSpeakingPage() {
 
         {/* Question Palette Strip */}
         <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {currentExam.questions.map((q, idx) => {
               const isCurrent = currentQIndex === idx;
               return (
                 <button
-                  key={q.id}
+                  key={`${currentExam.id}-${q.questionNumber}`}
+                  type="button"
                   onClick={() => {
                     if (examMode !== 'simulation') {
                       setCurrentQIndex(idx);
                     }
                   }}
                   disabled={examMode === 'simulation'}
-                  className={`min-h-[40px] min-w-[40px] rounded-xs text-xs font-mono tabular-nums font-bold flex items-center justify-center transition-all ${
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className={`min-h-[40px] min-w-[40px] shrink-0 rounded-xs text-xs font-mono tabular-nums font-bold flex items-center justify-center transition-colors cursor-pointer ${
                     isCurrent
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950 scale-105'
+                      ? 'bg-indigo-600 text-white ring-2 ring-indigo-400/50'
                       : recordedTranscripts[q.questionNumber]
                       ? 'bg-emerald-950/60 border border-emerald-600/50 text-emerald-300'
                       : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-slate-200'
@@ -338,11 +382,22 @@ export default function ToeicSpeakingPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 font-mono">
-              <span className="text-xs text-slate-400 uppercase">Còn lại:</span>
-              <span className={`text-3xl font-bold tabular-nums tracking-wider ${simPhase === 'speak' ? 'text-red-400' : 'text-amber-400'}`}>
-                {formatTimer(timerSeconds)}
-              </span>
+            <div className="flex items-center gap-3">
+              {simPhase === 'prep' && (
+                <Button
+                  size="sm"
+                  onClick={skipPrepPhase}
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-xs font-bold min-h-[36px]"
+                >
+                  Bỏ qua chuẩn bị → Nói ngay
+                </Button>
+              )}
+              <div className="flex items-center gap-2 font-mono">
+                <span className="text-xs text-slate-400 uppercase">Còn lại:</span>
+                <span className={`text-3xl font-bold tabular-nums tracking-wider ${simPhase === 'speak' ? 'text-red-400' : 'text-amber-400'}`}>
+                  {formatTimer(timerSeconds)}
+                </span>
+              </div>
             </div>
           </div>
         )}
@@ -355,7 +410,7 @@ export default function ToeicSpeakingPage() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-base font-bold text-white">
-                    <ExamInteractiveText text={activeQuestion.title} enabled themeVariant="dark" inheritClassName />
+                    {activeQuestion.title}
                   </h2>
                   <p className="text-xs text-slate-400 mt-0.5">{activeQuestion.titleVi}</p>
                 </div>
@@ -384,7 +439,7 @@ export default function ToeicSpeakingPage() {
                   )}
 
                   {activeQuestion.examinerFocusVi && (
-                    <div className="flex items-start gap-2.5 border-t border-slate-850 pt-2">
+                    <div className="flex items-start gap-2.5 border-t border-slate-800 pt-2">
                       <div className="p-1 rounded bg-amber-500/10 text-amber-400 mt-0.5 shrink-0">
                         <Lightbulb className="size-3.5" />
                       </div>
@@ -400,7 +455,7 @@ export default function ToeicSpeakingPage() {
                   )}
 
                   {activeQuestion.commonMistakesVi && activeQuestion.commonMistakesVi.length > 0 && (
-                    <div className="flex items-start gap-2.5 border-t border-slate-850 pt-2">
+                    <div className="flex items-start gap-2.5 border-t border-slate-800 pt-2">
                       <div className="p-1 rounded bg-red-500/10 text-red-400 mt-0.5 shrink-0">
                         <HelpCircle className="size-3.5" />
                       </div>
@@ -439,7 +494,7 @@ export default function ToeicSpeakingPage() {
                       <img
                         src={activeQuestion.imageContext.imageUrl}
                         alt={`TOEIC Speaking Q${activeQuestion.questionNumber}`}
-                        className="w-full max-h-[300px] object-cover block"
+                        className="aspect-[16/9] w-full object-cover object-top block"
                       />
                     </div>
                   )}
@@ -474,7 +529,7 @@ export default function ToeicSpeakingPage() {
                       </div>
                     )}
                   </div>
-                  <div className="divide-y divide-slate-850">
+                  <div className="divide-y divide-slate-800">
                     {activeQuestion.scheduleData.entries.map((item, ii) => (
                       <div key={ii} className="py-2 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                         <span className="font-mono text-slate-400 shrink-0 w-36">{item.time}</span>
@@ -550,31 +605,47 @@ export default function ToeicSpeakingPage() {
             </div>
           </div>
 
-          {/* Model Answers & Scoring Rubric (5 cols) */}
+          {/* Model Answers & Scoring Rubric (5 cols) — Hidden during live timed simulation */}
           <div className="lg:col-span-5 space-y-4">
+            {examMode === 'simulation' && simPhase !== 'review' ? (
+              <div className="p-6 rounded-2xl bg-slate-900 border border-amber-500/40 space-y-3 text-center">
+                <div className="mx-auto w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                  <Clock className="size-5" />
+                </div>
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                  Đáp án mẫu đang tạm ẩn
+                </h3>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Bạn đang ở chế độ thi thử bấm giờ. Toàn bộ bài mẫu Level 6/8, tiêu chí chấm và mẹo trả lời sẽ được mở lại sau khi hoàn thành cả 11 câu hoặc thoát chế độ thi thử.
+                </p>
+              </div>
+            ) : (
+            <>
             {/* Level Toggle & Sample Speech */}
             <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-1.5">
                   <Sparkles className="size-3.5 text-indigo-400" /> Câu trả lời mẫu chuẩn ETS
                 </h3>
 
-                <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
                   <button
+                    type="button"
                     onClick={() => setModelLevel('level6')}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold font-mono transition-colors ${
+                    className={`whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-bold font-mono transition-colors cursor-pointer ${
                       modelLevel === 'level6' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    Level 6 (130-150)
+                    Level 6 (140đ)
                   </button>
                   <button
+                    type="button"
                     onClick={() => setModelLevel('level8')}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold font-mono transition-colors ${
+                    className={`whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-bold font-mono transition-colors cursor-pointer ${
                       modelLevel === 'level8' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    Level 8 (180-200)
+                    Level 8 (200đ)
                   </button>
                 </div>
               </div>
@@ -582,6 +653,7 @@ export default function ToeicSpeakingPage() {
               {/* Sample text block */}
               {(() => {
                 const sample = modelLevel === 'level6' ? activeQuestion.sampleAnswerLevel6 : activeQuestion.sampleAnswerLevel8;
+                const levelLabel = modelLevel === 'level8' ? 'Level 8 (200đ)' : 'Level 6 (140đ)';
                 return (
                   <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
                     <p className="text-xs text-slate-200 leading-relaxed italic">
@@ -594,10 +666,10 @@ export default function ToeicSpeakingPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleNarrate(sample)}
-                        className="text-xs bg-slate-900 border-slate-700 hover:bg-slate-800 hover:text-indigo-200 text-indigo-300 h-7"
+                        className="text-xs bg-slate-900 border-slate-700 hover:bg-slate-800 hover:text-indigo-200 text-indigo-300 min-h-[36px]"
                       >
                         {isNarrating ? <VolumeX className="size-3.5 mr-1" /> : <Volume2 className="size-3.5 mr-1" />}
-                        {isNarrating ? 'Dừng đọc' : `Nghe giọng mẫu ${modelLevel}`}
+                        {isNarrating ? 'Dừng đọc' : `Nghe giọng mẫu ${levelLabel}`}
                       </Button>
                     </div>
                   </div>
@@ -632,7 +704,7 @@ export default function ToeicSpeakingPage() {
                   <span className="text-[11px] font-bold text-slate-400">Chiến thuật then chốt:</span>
                   <ul className="list-disc list-inside text-xs text-slate-300 space-y-1 mt-1">
                     {activeQuestion.keyTipsVi.map((tip, tIdx) => (
-                      <li key={tIdx}>{tip}</li>
+                      <li key={tIdx}>{renderKeyTipWithSlots(tip)}</li>
                     ))}
                   </ul>
                 </div>
@@ -655,6 +727,8 @@ export default function ToeicSpeakingPage() {
                 </div>
               )}
             </div>
+            </>
+            )}
           </div>
         </div>
       </div>

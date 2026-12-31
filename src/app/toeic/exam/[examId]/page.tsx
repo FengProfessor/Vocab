@@ -270,6 +270,10 @@ function ToeicExamRoomInner() {
   }, []);
 
   // ── 3. Public Test Loader API: Fetch sanitized questions from server ──
+  // Keep initial mode in a ref so toggling Practice/Real mid-exam NEVER re-fetches or wipes progress
+  const initialModeRef = useRef<ToeicExamMode>(currentMode);
+  const [retakeNonce, setRetakeNonce] = useState<number>(0);
+
   useEffect(() => {
     let isCancelled = false;
 
@@ -289,7 +293,7 @@ function ToeicExamRoomInner() {
               part: partNum ? String(partNum) : undefined,
               limit: limitNum ? String(limitNum) : undefined,
               time: timeParam,
-              mode: currentMode,
+              mode: initialModeRef.current,
               filterMode,
               excludedIds,
               mistakeIds,
@@ -303,7 +307,7 @@ function ToeicExamRoomInner() {
             ...(partNum ? { part: String(partNum) } : {}),
             ...(limitNum ? { limit: String(limitNum) } : {}),
             ...(timeParam ? { time: timeParam } : {}),
-            mode: currentMode,
+            mode: initialModeRef.current,
             ...(filterMode ? { filterMode } : {}),
             ...(topicParam ? { topic: topicParam } : {}),
             ...(domainParam ? { domain: domainParam } : {}),
@@ -337,12 +341,13 @@ function ToeicExamRoomInner() {
     return () => {
       isCancelled = true;
     };
-  }, [targetTestId, currentMode, decodedExamId, partNum, timeParam, limitNum, filterMode, isPartPractice, topicParam, domainParam]);
+  }, [targetTestId, decodedExamId, partNum, timeParam, limitNum, filterMode, isPartPractice, topicParam, domainParam, retakeNonce]);
 
   // ── 4. Session State Hook & Submitted Exam Persistence ──
+  // Decoupled from currentMode so toggling Practice/Real mid-exam keeps the same session & answers
   const sessionKey = useMemo(() => {
-    return `${targetTestId}${partNum ? '_part' + partNum : ''}${limitNum ? '_lim' + limitNum : ''}${topicParam ? '_top_' + topicParam : ''}${domainParam ? '_dom_' + domainParam : ''}_${currentMode}`;
-  }, [targetTestId, currentMode, partNum, limitNum, topicParam, domainParam]);
+    return `${targetTestId}${partNum ? '_part' + partNum : ''}${limitNum ? '_lim' + limitNum : ''}${topicParam ? '_top_' + topicParam : ''}${domainParam ? '_dom_' + domainParam : ''}`;
+  }, [targetTestId, partNum, limitNum, topicParam, domainParam]);
 
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState<boolean>(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState<boolean>(false);
@@ -389,27 +394,29 @@ function ToeicExamRoomInner() {
     setIsSavedToHistoryState(isActuallySaved);
     setIsGuestState(isActuallyGuest);
 
-    // Record question answers into question history (R1 & R3)
+    // Record question answers into question history ONLY when answers are unlocked (prevent poisoning Sổ Câu Sai)
     const nowIso = new Date().toISOString();
-    const historyResults = questions
-      .filter((q) => (answers[q.questionNumber] !== undefined && answers[q.questionNumber] !== null) || session.flagged.has(q.questionNumber))
-      .map((q) => {
-        const userChoice = answers[q.questionNumber];
-        const matching = reviewQuestions?.find((rq) => rq.id === q.id);
-        const correctAnswer = matching?.correctAnswer || q.correctAnswer;
-        const isFlagged = session.flagged.has(q.questionNumber);
-        return {
-          questionId: q.id,
-          part: q.part,
-          isCorrect: Boolean(correctAnswer && userChoice && userChoice === correctAnswer),
-          selectedOption: userChoice || '',
-          isFlagged,
-          flaggedAt: isFlagged ? nowIso : undefined,
-        };
-      });
+    if (!meta?.reviewLocked) {
+      const historyResults = questions
+        .filter((q) => (answers[q.questionNumber] !== undefined && answers[q.questionNumber] !== null) || session.flagged.has(q.questionNumber))
+        .map((q) => {
+          const userChoice = answers[q.questionNumber];
+          const matching = reviewQuestions?.find((rq) => rq.id === q.id);
+          const correctAnswer = matching?.correctAnswer || q.correctAnswer;
+          const isFlagged = session.flagged.has(q.questionNumber);
+          return {
+            questionId: q.id,
+            part: q.part,
+            isCorrect: Boolean(correctAnswer && userChoice && userChoice === correctAnswer),
+            selectedOption: userChoice || '',
+            isFlagged,
+            flaggedAt: isFlagged ? nowIso : undefined,
+          };
+        });
 
-    if (historyResults.length > 0) {
-      recordQuestionAnswers(historyResults);
+      if (historyResults.length > 0) {
+        recordQuestionAnswers(historyResults);
+      }
     }
 
     // Persist completed exam summary to lingo_toeic_exam_history for catalog & student hub badges
@@ -434,8 +441,9 @@ function ToeicExamRoomInner() {
     }
 
     // ONLY prompt GuestSaveExamModal if user is truly unauthenticated AND not yet saved
+    // Skip persisting bank random drills into lingo_pending_toeic_save so reloading /toeic/exam/bank starts fresh
     if (!currentUser && isActuallyGuest && !isActuallySaved) {
-      if (typeof window !== 'undefined') {
+      if (typeof window !== 'undefined' && targetTestId !== 'bank') {
         try {
           localStorage.setItem(
             'lingo_pending_toeic_save',
@@ -446,8 +454,10 @@ function ToeicExamRoomInner() {
               sessionKey,
               answers,
               answeredCount: Object.keys(answers).length,
-              timeSpentSeconds: durationSeconds - session.timeRemainingSeconds,
+              timeSpentSeconds: Math.max(0, result.timeSpentSeconds ?? session.timeSpentSeconds ?? 0),
               scoreResult: result,
+              reviewLocked: Boolean(meta?.reviewLocked),
+              reviewLockReason: meta?.reviewLockReason,
               savedAt: Date.now(),
               questionIds: questions.map((q) => q.id),
             })
@@ -496,6 +506,11 @@ function ToeicExamRoomInner() {
     initialTimeSeconds: durationSeconds,
     mode: currentMode,
     autoRestore: true,
+    defaultSubmitOptions: {
+      part: partNum || undefined,
+      limit: limitNum || undefined,
+      sessionToken: sessionToken || undefined,
+    },
     onSubmit: handleSubmit,
   });
 
@@ -535,12 +550,11 @@ function ToeicExamRoomInner() {
         const pending = JSON.parse(pendingRaw);
         if (!pending || !pending.testId) return;
 
-        // Strictly match this specific exam session (testId, part, limit, mode) before restoring
+        // Strictly match this specific exam session (never restore random bank drills unless OAuth redirect)
         const matchesSession = pending.sessionKey
           ? pending.sessionKey === sessionKey
           : pending.testId === targetTestId &&
-            Number(pending.part || 0) === Number(partNum || 0) &&
-            pending.examMode === currentMode;
+            Number(pending.part || 0) === Number(partNum || 0);
 
         // Discard stale empty submissions (0 answers) so user can take a fresh exam unless returning from OAuth
         const hasAnswers = Object.keys(pending.answers || {}).length > 0;
@@ -548,7 +562,7 @@ function ToeicExamRoomInner() {
           typeof window !== 'undefined' &&
           Boolean(sessionStorage.getItem('lingopro_oauth_redirect_to'));
 
-        if (!hasAnswers && !isOAuthRedirect) {
+        if ((!hasAnswers && !isOAuthRedirect) || (targetTestId === 'bank' && !isOAuthRedirect)) {
           localStorage.removeItem('lingo_pending_toeic_save');
           return;
         }
@@ -556,6 +570,8 @@ function ToeicExamRoomInner() {
         if (matchesSession && pending.scoreResult) {
           setSubmittedScoreResult(pending.scoreResult);
           setSubmittedAnswers(pending.answers || {});
+          setReviewLockedState(Boolean(pending.reviewLocked ?? true));
+          setReviewLockReasonState(pending.reviewLockReason);
           setIsExamSubmittedState(true);
         }
 
@@ -589,6 +605,8 @@ function ToeicExamRoomInner() {
             if (data.reviewQuestions && data.reviewQuestions.length > 0) {
               setQuestions(data.reviewQuestions);
             }
+            setReviewLockedState(Boolean(data.reviewLocked));
+            setReviewLockReasonState(data.reviewLockReason);
             setIsExamSubmittedState(true);
             setIsSavedToHistoryState(true);
             setIsGuestState(false);
@@ -602,9 +620,9 @@ function ToeicExamRoomInner() {
     };
 
     void syncPendingGuestSubmission();
-  }, [sessionKey, targetTestId, currentMode, partNum]);
+  }, [sessionKey, targetTestId, partNum]);
 
-  // Retake exam handler (clears persisted submission and local draft)
+  // Retake exam handler (clears persisted submission, lock state, and loads fresh sanitized questions)
   const handleRetakeExam = useCallback(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -620,8 +638,12 @@ function ToeicExamRoomInner() {
     setSubmittedAnswers({});
     setIsExamSubmittedState(false);
     setIsSavedToHistoryState(false);
-    session.resetExam();
+    setReviewLockedState(false);
+    setReviewLockReasonState(undefined);
+    setSessionToken('');
     setShowPracticeExplanation(false);
+    session.resetExam();
+    setRetakeNonce((n) => n + 1);
   }, [session, sessionKey, targetTestId]);
 
   // ── 6. Google Sign-In for Guests (Preserves in-progress/completed session) ──
@@ -642,8 +664,10 @@ function ToeicExamRoomInner() {
             sessionKey,
             answers: activeAnswers,
             answeredCount: Object.keys(activeAnswers).length,
-            timeSpentSeconds: durationSeconds - session.timeRemainingSeconds,
+            timeSpentSeconds: Math.max(0, activeResult.timeSpentSeconds ?? session.timeSpentSeconds ?? 0),
             scoreResult: activeResult,
+            reviewLocked: reviewLockedState,
+            reviewLockReason: reviewLockReasonState,
             savedAt: Date.now(),
             questionIds: questions.map((q) => q.id),
           })
@@ -848,7 +872,7 @@ function ToeicExamRoomInner() {
   // ── 9. Active Test Room: Split-Pane & Question Palette ──
   return (
     <StudentShell title={testTitle} immersive={true} requireAuth={false}>
-      <div className="flex h-screen w-full flex-col overflow-hidden bg-slate-100 dark:bg-slate-950 select-none">
+      <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-slate-100 dark:bg-slate-950 select-none">
         {/* Anti-Scraping Honeypot Trap (Invisible to real users) */}
         <div
           style={{
@@ -915,8 +939,8 @@ function ToeicExamRoomInner() {
           onSubmit={() => setIsSubmitModalOpen(true)}
           onOpenPalette={handleTogglePalette}
           onExit={
-            currentMode === 'practice' && session.answeredCount === 0
-              ? () => router.push('/toeic')
+            session.answeredCount === 0
+              ? () => router.push(examId === 'bank' ? '/toeic?tab=practice_parts' : '/toeic')
               : session.pauseExam
           }
           exitLabel={examId === 'bank' ? 'Thoát về Luyện Chuyên Đề' : 'Thoát về Kho Đề'}
@@ -975,6 +999,7 @@ function ToeicExamRoomInner() {
                   answered: session.answeredCount,
                   total: session.totalQuestions,
                 }}
+                disableShortcuts={session.isPaused || isSubmitModalOpen || isGuestModalOpen}
                 className="h-[calc(100svh-48px)]"
               />
             ) : null}
@@ -1024,7 +1049,9 @@ function ToeicExamRoomInner() {
           isOpen={session.isPaused}
           formattedTime={session.formattedTime}
           onResume={session.resumeExam}
-          onSaveAndExit={() => router.push('/toeic')}
+          onSaveAndExit={() => router.push(examId === 'bank' ? '/toeic?tab=practice_parts' : '/toeic')}
+          onExit={() => router.push(examId === 'bank' ? '/toeic?tab=practice_parts' : '/toeic')}
+          exitLabel={examId === 'bank' ? 'Thoát về Luyện Chuyên Đề' : 'Thoát về Kho đề'}
         />
 
         {/* Submit Confirmation Dialog */}

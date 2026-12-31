@@ -18,6 +18,11 @@ export interface UseToeicExamSessionOptions {
   initialTimeSeconds?: number; // Default 120 * 60 = 7200s
   mode?: ToeicExamMode; // Default 'real'
   autoRestore?: boolean; // Default true
+  defaultSubmitOptions?: {
+    part?: number;
+    limit?: number;
+    sessionToken?: string;
+  };
   onTimeExpired?: () => void;
   onSubmit?: (
     result: ToeicScoreResult,
@@ -48,6 +53,7 @@ export function useToeicExamSession({
   initialTimeSeconds = 120 * 60,
   mode = 'real',
   autoRestore = true,
+  defaultSubmitOptions,
   onTimeExpired,
   onSubmit,
 }: UseToeicExamSessionOptions) {
@@ -75,9 +81,13 @@ export function useToeicExamSession({
   const lastSaveTimeRef = useRef<number>(0);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isSubmittedRef = useRef<boolean>(isSubmitted);
+  const defaultSubmitOptionsRef = useRef(defaultSubmitOptions);
   useEffect(() => {
     isSubmittedRef.current = isSubmitted;
   }, [isSubmitted]);
+  useEffect(() => {
+    defaultSubmitOptionsRef.current = defaultSubmitOptions;
+  }, [defaultSubmitOptions]);
 
   // ── 1. Restore draft from localStorage on mount ──
   useEffect(() => {
@@ -189,11 +199,14 @@ export function useToeicExamSession({
           ? Math.max(0, timeSpentSeconds)
           : Math.max(0, initialTimeSeconds - timeRemainingSeconds);
 
-      // Extract clean testId without mode suffixes (e.g. '6852_real' -> '6852')
+      // Extract clean testId without mode/filter suffixes
       const cleanTestId = testId
         .replace(/_(real|practice|full_simulation|practice_part)$/, '')
-        .replace(/_part[1-7]/, '')
-        .replace(/_lim\d+/, '');
+        .replace(/_(top|dom)_[^_]+/g, '')
+        .replace(/_part[1-7]/g, '')
+        .replace(/_lim\d+/g, '');
+
+      const mergedDefaults = defaultSubmitOptionsRef.current;
 
       try {
         // Attempt secure server-side scoring & submission
@@ -203,13 +216,13 @@ export function useToeicExamSession({
           body: JSON.stringify({
             testId: cleanTestId,
             examMode: mode,
-            part: options?.part,
-            limit: options?.limit,
+            part: options?.part ?? mergedDefaults?.part,
+            limit: options?.limit ?? mergedDefaults?.limit,
             questionIds: options?.questionIds || questions.map((q) => q.id),
             answers,
             timeSpentSeconds: Math.max(0, elapsed),
             honeypot: options?.honeypot || '',
-            sessionToken: options?.sessionToken || undefined,
+            sessionToken: options?.sessionToken ?? mergedDefaults?.sessionToken ?? undefined,
           }),
         });
 

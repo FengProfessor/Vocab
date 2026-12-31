@@ -130,6 +130,7 @@ export function ToeicAutoNextBanner({
             onClick={onDismiss}
             className="p-1.5 rounded-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition cursor-pointer"
             title="Đóng thông báo"
+            aria-label="Đóng thông báo"
           >
             <X className="h-4 w-4" />
           </button>

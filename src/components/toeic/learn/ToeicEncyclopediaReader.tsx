@@ -209,6 +209,12 @@ const ENCYCLOPEDIA_PROSE_CSS = `
   max-width: 100%;
   height: auto;
 }
+.dark .enc-prose svg {
+  background: #f8fafc;
+  border-radius: 6px;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+}
 .enc-prose img {
   max-width: 100%;
   height: auto;
@@ -570,6 +576,18 @@ export function ToeicEncyclopediaReader({
     };
   }, []);
 
+  // Close mobile chapter drawer on Escape
+  useEffect(() => {
+    if (!isMobileRailOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsMobileRailOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMobileRailOpen]);
+
   // Split chapter theory into bite-sized Micro-Steps
   const microSteps = useMemo(() => {
     if (!chapter) return [];
@@ -579,12 +597,15 @@ export function ToeicEncyclopediaReader({
   const safeStepIdx = Math.min(activeStepIdx, Math.max(0, microSteps.length - 1));
   const currentStep = microSteps[safeStepIdx] || null;
 
-  // Map 1-2 interleaved checkpoint questions directly onto each Micro-Step
+  // Map 1-2 interleaved checkpoint questions directly onto each Micro-Step (last step picks up all remaining)
   const questionsForCurrentStep = useMemo(() => {
     if (!chapter || microSteps.length === 0 || chapter.questions.length === 0) return [];
     const totalQ = chapter.questions.length;
     const totalS = microSteps.length;
     const startIdx = Math.floor((safeStepIdx * totalQ) / totalS);
+    if (safeStepIdx === totalS - 1) {
+      return chapter.questions.slice(startIdx);
+    }
     const endIdx = Math.max(startIdx + 1, Math.floor(((safeStepIdx + 1) * totalQ) / totalS));
     return chapter.questions.slice(startIdx, Math.min(totalQ, Math.min(startIdx + 2, endIdx)));
   }, [chapter, microSteps.length, safeStepIdx]);
@@ -660,7 +681,17 @@ export function ToeicEncyclopediaReader({
 
       toolbar.appendChild(input);
       toolbar.appendChild(toggleBtn);
-      wrap.insertBefore(toolbar, wrap.firstChild);
+      if (wrap.parentNode) {
+        wrap.parentNode.insertBefore(toolbar, wrap);
+      } else {
+        wrap.insertBefore(toolbar, wrap.firstChild);
+      }
+      if (wrap.scrollWidth > wrap.clientWidth + 4 && !wrap.previousElementSibling?.classList.contains('enc-table-scroll-cue')) {
+        const cue = document.createElement('div');
+        cue.className = 'enc-table-scroll-cue sm:hidden text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-1';
+        cue.textContent = '← Vuốt ngang để xem hết bảng →';
+        wrap.parentNode?.insertBefore(cue, wrap);
+      }
       applyRowVisibility();
     }
   }, [chapter?.id, readMode, safeStepIdx]);
@@ -718,9 +749,12 @@ export function ToeicEncyclopediaReader({
     setPlayingBanner(null);
   }, []);
 
-  // Scroll to specific question UID after search jump
+  // Scroll to specific question UID (or chapter top) after navigation jump
   useEffect(() => {
-    if (!chapter || !pendingScrollUidRef.current) return;
+    if (!chapter) return;
+    if (!pendingScrollUidRef.current) {
+      return;
+    }
     const targetUid = pendingScrollUidRef.current;
     pendingScrollUidRef.current = null;
     setIsWorkbenchExpanded(true);
@@ -838,6 +872,9 @@ export function ToeicEncyclopediaReader({
         const el = document.getElementById(`enc-workbench-q-${targetUid}`);
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
+      }
+      if (!targetUid) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       onSelectChapter(chId);
     },
@@ -1235,7 +1272,7 @@ export function ToeicEncyclopediaReader({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm trong 175.815 từ & 475 câu..."
             aria-label="Tìm kiếm toàn văn Đại Bách Khoa TOEIC"
-            className="w-full pl-8 pr-7 py-1.5 text-base sm:text-xs rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-amber-400"
+            className="w-full pl-8 pr-7 py-1.5 text-base sm:text-xs rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-amber-400 [&::-webkit-search-cancel-button]:appearance-none"
           />
           {searchQuery && (
             <button
@@ -1877,6 +1914,8 @@ export function ToeicEncyclopediaReader({
                   <div
                     className="enc-accordion-panel"
                     data-open={readMode === 'full' || isWorkbenchExpanded ? 'true' : 'false'}
+                    aria-hidden={readMode !== 'full' && !isWorkbenchExpanded}
+                    inert={readMode !== 'full' && !isWorkbenchExpanded}
                   >
                     <div className="enc-accordion-inner divide-y divide-slate-200 dark:divide-slate-800">
                       {chapter.questions.map((q) => renderQuestionCard(q, 'enc-workbench-q'))}
@@ -1885,36 +1924,70 @@ export function ToeicEncyclopediaReader({
                 </section>
               )}
 
-              {/* 4. LIVE 1-CLICK BRIDGE TO LINGOPRO'S AUTHENTIC BANK */}
-              <section
-                aria-label="Cầu nối kho đề thực chiến LingoPro"
-                className="p-5 sm:p-6 rounded-xs border-2 border-slate-900 dark:border-amber-500/80 bg-white dark:bg-slate-900 flex flex-col md:flex-row md:items-center justify-between gap-4"
-              >
-                <div className="space-y-1.5">
-                  <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                    Cầu Nối Kho Đề Thực Chiến 39.930 Câu Có Audio &amp; Bấm Giờ
-                  </div>
-                  <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
-                    Chuyển từ lý thuyết {chapter.badge} ({currentMeta.shortTitle}) sang đề thật: Part{' '}
-                    {currentMeta.targetPart} ({topicLabelVi})
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                    Hệ thống tự động lọc đúng các câu chưa làm thuộc chuyên đề{' '}
-                    <strong>{topicLabelVi}</strong> trong ngân hàng đề LingoPro để bạn kiểm chứng
-                    phản xạ ngay lập tức.
-                  </p>
-                </div>
+              {/* 4. LIVE 1-CLICK BRIDGE TO LINGOPRO'S AUTHENTIC BANK / S&W STUDIO */}
+              {(() => {
+                const isCustomBridge = Boolean(currentMeta.practiceHref);
+                const isWritingBridge = Boolean(currentMeta.practiceHref?.includes('swTab=writing'));
+                const isSpeakingBridge = Boolean(currentMeta.practiceHref?.includes('/toeic/speaking'));
+                return (
+                  <section
+                    aria-label="Cầu nối kho đề thực chiến LingoPro"
+                    className="p-5 sm:p-6 rounded-xs border-2 border-slate-900 dark:border-amber-500/80 bg-white dark:bg-slate-900 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                        {isWritingBridge
+                          ? 'Cầu Nối Studio Viết TOEIC Writing Q1–Q8 (Thang 0–200)'
+                          : isSpeakingBridge
+                            ? 'Cầu Nối Phòng Thi Nói TOEIC Speaking 11 Câu (Thang 0–200)'
+                            : isCustomBridge
+                              ? 'Cầu Nối Phòng Luyện Nói & Viết S&W Thực Chiến'
+                              : 'Cầu Nối Kho Đề Thực Chiến 39.930 Câu Có Audio & Bấm Giờ'}
+                      </div>
+                      <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+                        {isWritingBridge
+                          ? `Áp dụng ngay ${chapter.badge} (${currentMeta.shortTitle}) vào Studio Writing Q1–Q8`
+                          : isSpeakingBridge
+                            ? `Áp dụng ngay ${chapter.badge} (${currentMeta.shortTitle}) vào Phòng Thi Speaking 11 Câu`
+                            : isCustomBridge
+                              ? `Thực hành ngay ${chapter.badge} (${currentMeta.shortTitle}) tại Phòng Luyện S&W`
+                              : `Chuyển từ lý thuyết ${chapter.badge} (${currentMeta.shortTitle}) sang đề thật: Part ${currentMeta.targetPart} (${topicLabelVi})`}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                        {isWritingBridge
+                          ? 'Thực hành viết câu, phản hồi email và bài luận theo khung chấm điểm ETS ngay trên LingoPro.'
+                          : isSpeakingBridge
+                            ? 'Thực hành đủ 11 câu Speaking theo đúng bấm giờ chuẩn bị/trả lời của ETS kèm ảnh thật và câu mẫu.'
+                            : isCustomBridge
+                              ? 'Chuyển thẳng từ lý thuyết sang bài tập thực hành có phản hồi và theo dõi tiến độ hằng ngày.'
+                              : (
+                                <>
+                                  Hệ thống tự động lọc đúng các câu chưa làm thuộc chuyên đề{' '}
+                                  <strong>{topicLabelVi}</strong> trong ngân hàng đề LingoPro để bạn kiểm chứng
+                                  phản xạ ngay lập tức.
+                                </>
+                              )}
+                      </p>
+                    </div>
 
-                <Link
-                  href={practiceBankUrl}
-                  className="shrink-0 min-h-[44px] px-4 py-2.5 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 font-mono text-xs font-extrabold flex items-center justify-center gap-2 transition"
-                >
-                  <Play className="h-3.5 w-3.5 fill-current" />
-                  <span>
-                    Luyện ngay {currentMeta.recommendedLimit} câu Part {currentMeta.targetPart}
-                  </span>
-                </Link>
-              </section>
+                    <Link
+                      href={practiceBankUrl}
+                      className="shrink-0 min-h-[44px] px-4 py-2.5 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 font-mono text-xs font-extrabold flex items-center justify-center gap-2 transition whitespace-nowrap"
+                    >
+                      <Play className="h-3.5 w-3.5 fill-current shrink-0" />
+                      <span>
+                        {isWritingBridge
+                          ? 'Mở Studio Writing Q1–Q8 →'
+                          : isSpeakingBridge
+                            ? 'Mở Phòng Thi Speaking 11 Câu →'
+                            : isCustomBridge
+                              ? 'Mở Studio Luyện Nói & Viết →'
+                              : `Luyện ngay ${currentMeta.recommendedLimit} câu Part ${currentMeta.targetPart}`}
+                      </span>
+                    </Link>
+                  </section>
+                );
+              })()}
 
               {/* 5. PREV / NEXT CHAPTER NAVIGATION FOOTER */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -2003,7 +2076,12 @@ export function ToeicEncyclopediaReader({
 
       {/* ── MOBILE SLIDE-OVER CHAPTER & SEARCH DRAWER ── */}
       {isMobileRailOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mục lục 11 tập, 47 chương"
+          className="lg:hidden fixed inset-0 z-50 flex"
+        >
           <div
             className="fixed inset-0 bg-slate-950/60"
             onClick={() => setIsMobileRailOpen(false)}

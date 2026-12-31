@@ -146,17 +146,35 @@ export function ToeicFlaggedReviewView({ onSwitchToPractice }: ToeicFlaggedRevie
           </div>
 
           {/* Quick Launch Practice CTA */}
-          {filteredRecords.length > 0 && (
-            <div className="flex items-center gap-2 shrink-0">
-              <Link
-                href={`/toeic/exam/bank?part=${selectedPart === 'all' ? 1 : selectedPart}&limit=${Math.min(20, filteredRecords.length)}&mode=practice&filterMode=mistakes`}
-                className="inline-flex items-center gap-1.5 rounded-sm bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-3 py-1.5 font-mono text-xs font-bold hover:bg-slate-800 dark:hover:bg-slate-100 transition shadow-xs"
-              >
-                <Play className="h-3 w-3 fill-current" />
-                <span>Luyện {Math.min(20, filteredRecords.length)} câu này</span>
-              </Link>
-            </div>
-          )}
+          {filteredRecords.length > 0 && (() => {
+            const partCounts = new Map<number, number>();
+            for (const rec of filteredRecords) {
+              partCounts.set(rec.part, (partCounts.get(rec.part) || 0) + 1);
+            }
+            let topPart = selectedPart === 'all' ? 5 : selectedPart;
+            let topCount = filteredRecords.length;
+            if (selectedPart === 'all' && partCounts.size > 0) {
+              const sorted = Array.from(partCounts.entries()).sort((a, b) => b[1] - a[1]);
+              topPart = sorted[0][0];
+              topCount = sorted[0][1];
+            }
+            const drillLimit = Math.min(20, topCount);
+            return (
+              <div className="flex items-center gap-2 shrink-0">
+                <Link
+                  href={`/toeic/exam/bank?part=${topPart}&limit=${drillLimit}&mode=practice&filterMode=mistakes`}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-sm bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-3 py-1.5 font-mono text-xs font-bold hover:bg-slate-800 dark:hover:bg-slate-100 transition shadow-xs"
+                >
+                  <Play className="h-3 w-3 fill-current" />
+                  <span>
+                    {selectedPart === 'all'
+                      ? `Luyện ${drillLimit} câu Part ${topPart}`
+                      : `Luyện ${drillLimit} câu này`}
+                  </span>
+                </Link>
+              </div>
+            );
+          })()}
         </div>
 
         {/* ── Status Filter Pills ── */}
@@ -572,7 +590,8 @@ function ReviewQuestionCard({ record, onFlagToggled, onNoteSaved }: ReviewQuesti
                     <button
                       type="button"
                       onClick={handleToggleAudio}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xs bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition hover:opacity-90 cursor-pointer shadow-xs"
+                      aria-label={isPlaying ? 'Tạm dừng audio câu hỏi' : 'Phát audio câu hỏi'}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xs bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition hover:opacity-90 cursor-pointer shadow-xs"
                     >
                       {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current ml-0.5" />}
                     </button>
@@ -583,6 +602,7 @@ function ReviewQuestionCard({ record, onFlagToggled, onNoteSaved }: ReviewQuesti
                       min={0}
                       max={duration || 100}
                       value={currentTime}
+                      aria-label="Thanh tua thời gian audio"
                       onChange={(e) => {
                         const val = Number(e.target.value);
                         setCurrentTime(val);

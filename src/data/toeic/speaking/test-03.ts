@@ -101,16 +101,16 @@ export const TOEIC_SPEAKING_TEST_03: ToeicSpeakingExam = {
       ],
       imageContext: {
         imageUrl: '/images/toeic-speaking/t03-q03.webp',
-        sceneDescription: 'A high-energy contemporary financial trading floor with analysts seated at multi-monitor workstations analyzing market fluctuations on glowing candlestick charts.',
+        sceneDescription: 'A modern glass-walled financial trading floor where a man and a woman sit side-by-side in the foreground examining glowing candlestick charts on a large curved monitor while headset-wearing analysts work behind them.',
         suggestedFocus: [
-          'Overview: Open-plan financial data analytics office',
-          'Foreground: A focused trader with a headset studying multiple market charts across three monitors',
-          'Middle ground: Colleagues pointing at a large wall-mounted ticker display and discussing',
-          'Atmosphere: Fast-paced, analytical, technologically sophisticated',
+          'Overview: Bright modern financial analytics office with floor-to-ceiling windows',
+          'Foreground: A man in a light blue shirt pointing at stock charts on a large curved monitor beside a woman in a dark navy blazer',
+          'Background: Four seated analysts wearing headsets working across multi-monitor trading desks',
+          'Atmosphere: Focused, analytical, fast-paced, and technologically advanced',
         ],
       },
-      sampleAnswerLevel6: `This picture was taken in a financial trading office. In the foreground, a man wearing a headset is sitting at a desk with three large monitors. He is looking carefully at stock charts. Behind him, several other people are talking and looking at a big electronic screen on the wall. The office is very modern and looks like a busy financial company.`,
-      sampleAnswerLevel8: `This photograph showcases a dynamic financial analytics hub. In the foreground, a trader wearing an audio headset is intently analyzing fluctuating market data across a multi-monitor workstation. In the middle ground, colleagues are gathered around an interactive digital wall display, pointing at candlestick charts and discussing strategy. The glass-walled office and ambient blue lighting create a fast-paced and technologically sophisticated environment.`,
+      sampleAnswerLevel6: `This picture was taken in a modern financial trading office. In the foreground, a man in a light blue shirt and a woman in a dark blazer are sitting next to each other. The man is pointing at stock charts on a large curved computer screen while the woman listens carefully. Behind them, several analysts wearing headsets are working at desks with multiple monitors. The office has large glass windows and looks very professional.`,
+      sampleAnswerLevel8: `This photograph showcases a dynamic financial analytics office flooded with natural light from floor-to-ceiling windows. In the foreground, a man in a light blue dress shirt sits beside a female colleague in a dark navy blazer, pointing intently at fluctuating candlestick charts on a wide curved monitor while she observes closely. In the background, four analysts wearing audio headsets are seated at multi-monitor workstations tracking live market data. Overall, the bright, sleek workspace conveys a focused, analytical, and technologically sophisticated environment.`,
       scoringRubricVi: {
         pronunciationAndStress: 'Lưu loát: fluc-tu-A-ting, work-sta-tion, can-dle-stick charts, so-PHIS-ti-ca-ted.',
         grammarAndVocabulary: 'Sử dụng cụm phân từ sinh động (wearing a headset, intently analyzing, pointing at charts).',
@@ -297,7 +297,7 @@ export const TOEIC_SPEAKING_TEST_03: ToeicSpeakingExam = {
         coherenceAndRelevance: 'Cung cấp chính xác cả tiêu đề, người phụ trách, số phòng và thời gian.',
       },
       keyTipsVi: [
-        'Mẫu câu chuẩn: "The session is entitled [...] and will take place in [Room] from [Time]."',
+        'Mẫu câu chuẩn: "The session is entitled [Session Title] and will take place in [Room] from [Time]."',
       ],
       keyVocabulary: [
         { term: 'ransomware', ipa: '/ˈrænsəmwer/', meaningVi: 'mã độc tống tiền' },
@@ -371,7 +371,7 @@ export const TOEIC_SPEAKING_TEST_03: ToeicSpeakingExam = {
       questionType: 'express_opinion',
       title: 'Question 11: Express an Opinion - Full Office Return vs Hybrid Work in Banking (60 seconds)',
       titleVi: 'Câu 11: Bày tỏ quan điểm - Bắt buộc làm việc tại văn phòng hay Mô hình Hybrid linh hoạt (60 giây)',
-      prepTimeSeconds: 45,
+      prepTimeSeconds: 30,
       speakTimeSeconds: 60,
       promptText: 'Many major financial institutions are demanding employees return to the office full-time, while others champion flexible hybrid arrangements. Which policy do you think is more beneficial for long-term organizational success? Give specific reasons and examples.',
       promptVi: 'Nhiều định chế tài chính lớn đang yêu cầu nhân viên quay trở lại làm việc trực tiếp toàn thời gian tại văn phòng, trong khi một số khác ủng hộ mô hình kết hợp (hybrid) linh hoạt. Chính sách nào mang lại nhiều lợi ích hơn cho sự thành công dài hạn của tổ chức? Đưa ra lý do và ví dụ minh họa trong 60 giây.',

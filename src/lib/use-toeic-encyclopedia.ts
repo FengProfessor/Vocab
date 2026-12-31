@@ -26,7 +26,7 @@ export async function fetchEncyclopediaChapter(
   const existing = chapterInFlight.get(chId);
   if (existing) return existing;
 
-  const req = fetch(`/api/toeic/encyclopedia?mode=chapter&id=${encodeURIComponent(chId)}&v=2`)
+  const req = fetch(`/api/toeic/encyclopedia?mode=chapter&id=${encodeURIComponent(chId)}&v=3`)
     .then(async (res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as {
@@ -273,7 +273,10 @@ export function playToeicSentenceAudio(
   const repeatCount = Math.max(1, Math.min(2, options?.repeatCount ?? 1));
 
   const clean = sanitizeForTtsApi(rawText);
-  if (!clean) {
+  const hasUniqueViChar =
+    /[ăâđêôơưĂÂĐÊÔƠƯạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳýỷỹỵ]/.test(clean);
+  const accentedMatches = clean.match(/[àáãèéêìíòóõùúý]/gi);
+  if (!clean || hasUniqueViChar || (accentedMatches !== null && accentedMatches.length >= 2)) {
     options?.onEnded?.();
     return;
   }

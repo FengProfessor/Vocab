@@ -375,7 +375,7 @@ export const TOEIC_SPEAKING_TEST_02: ToeicSpeakingExam = {
       questionType: 'express_opinion',
       title: 'Question 11: Express an Opinion - JIT Lean Inventory vs Buffer Stock Strategy (60 seconds)',
       titleVi: 'Câu 11: Bày tỏ quan điểm - Sản xuất tinh gọn JIT hay Dự trữ kho đệm Buffer Stock (60 giây)',
-      prepTimeSeconds: 45,
+      prepTimeSeconds: 30,
       speakTimeSeconds: 60,
       promptText: 'Do you think businesses should maintain minimal inventory through Just-in-Time systems, or keep large safety stocks in their warehouses? Support your view with reasons and examples.',
       promptVi: 'Theo bạn, các doanh nghiệp nên duy trì lượng hàng tồn kho tối thiểu theo mô hình Just-in-Time (JIT) hay nên duy trì kho hàng dự trữ đệm (safety stocks) lớn? Đưa ra lý do và ví dụ minh họa trong 60 giây.',

@@ -20,6 +20,13 @@ export interface ToeicCertificateModalProps {
   completionDate?: string;
   totalLessonsCompleted?: number;
   totalCheckpointsPassed?: number;
+  completedChapters?: number;
+  totalChapters?: number;
+  knownVocabCards?: number;
+  totalVocabCards?: number;
+  speakingDays?: number;
+  totalSpeakingDays?: number;
+  isMastered?: boolean;
 }
 
 export function ToeicCertificateModal({
@@ -27,9 +34,25 @@ export function ToeicCertificateModal({
   onClose,
   defaultLearnerName = 'Học Viên LingoPro',
   completionDate,
-  totalLessonsCompleted = 16,
-  totalCheckpointsPassed = 61,
+  totalLessonsCompleted = 0,
+  totalCheckpointsPassed = 0,
+  completedChapters,
+  totalChapters = 47,
+  knownVocabCards = 0,
+  totalVocabCards = 1294,
+  speakingDays = 0,
+  totalSpeakingDays = 30,
+  isMastered = false,
 }: ToeicCertificateModalProps) {
+  const displayChapters = completedChapters ?? totalLessonsCompleted;
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
   const [learnerName, setLearnerName] = useState<string>(defaultLearnerName);
   const [isEditingName, setIsEditingName] = useState<boolean>(false);
   const [certCode, setCertCode] = useState<string>('LP-TOEIC-2026-88F9');
@@ -82,31 +105,43 @@ export function ToeicCertificateModal({
     });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-xs overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Chứng nhận học tập TOEIC"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2 sm:p-6 bg-slate-950/80 backdrop-blur-xs overflow-y-auto"
+    >
       {/* Modal Card */}
-      <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-sm border-2 border-slate-900 dark:border-slate-700 shadow-2xl overflow-hidden my-8">
-        {/* Top Control Bar (Hidden on print) */}
-        <div className="flex items-center justify-between p-3.5 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/80 print:hidden">
-          <div className="flex items-center gap-2 font-mono text-xs font-bold text-slate-800 dark:text-slate-200">
-            <Award className="h-4 w-4 text-amber-600" />
-            <span>CHỨNG NHẬN TỐT NGHIỆP CHUYÊN KHÓA TOEIC 2026</span>
+      <div className="relative w-full max-w-4xl max-h-[92svh] flex flex-col bg-white dark:bg-slate-900 rounded-sm border-2 border-slate-900 dark:border-slate-700 shadow-2xl overflow-hidden my-auto">
+        {/* Top Control Bar (Sticky & Hidden on print) */}
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/80 print:hidden">
+          <div className="flex items-center gap-2 min-w-0 font-mono text-xs font-bold text-slate-800 dark:text-slate-200">
+            <Award className="h-4 w-4 text-amber-600 shrink-0" />
+            <span className="truncate">
+              {isMastered ? 'CHỨNG NHẬN TỐT NGHIỆP TOEIC 990' : 'CHỨNG NHẬN TIẾN ĐỘ TOEIC 990'}
+            </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={handlePrint}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xs bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-mono text-xs font-bold hover:bg-slate-800 dark:hover:bg-slate-100 transition cursor-pointer shadow-xs"
+              className="flex min-h-[38px] items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xs bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-mono text-xs font-bold hover:bg-slate-800 dark:hover:bg-slate-100 transition cursor-pointer shadow-xs"
             >
               <Printer className="h-3.5 w-3.5" />
-              <span>In Chứng Chỉ / Lưu PDF</span>
+              <span className="hidden sm:inline">In Chứng Chỉ / Lưu PDF</span>
+              <span className="sm:hidden">In / PDF</span>
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xs hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
-              title="Đóng"
+              aria-label="Đóng chứng chỉ"
+              title="Đóng (Esc)"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xs border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -114,7 +149,7 @@ export function ToeicCertificateModal({
         </div>
 
         {/* ── PRINTABLE CERTIFICATE CANVAS ── */}
-        <div className="p-6 sm:p-12 bg-white text-slate-900 font-sans print:p-8 relative">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-10 bg-white text-slate-900 font-sans print:p-8 relative">
           {/* Ornamental Inner Double Border */}
           <div className="border-4 border-double border-slate-900 p-6 sm:p-10 relative">
             {/* Corner Decorative Badges */}
@@ -139,7 +174,7 @@ export function ToeicCertificateModal({
               </div>
 
               <h1 className="text-2xl sm:text-4xl font-serif font-black tracking-tight text-slate-900 uppercase pt-2">
-                Chứng Nhận Hoàn Thành
+                {isMastered ? 'Chứng Nhận Hoàn Thành' : 'Chứng Nhận Tiến Độ Học Tập'}
               </h1>
               <p className="font-mono text-xs sm:text-sm text-slate-500 uppercase tracking-widest">
                 Certificate of Competence & Tactics Mastery
@@ -166,7 +201,8 @@ export function ToeicCertificateModal({
                     <button
                       type="button"
                       onClick={handleSaveName}
-                      className="p-1 rounded-xs bg-emerald-600 text-white hover:bg-emerald-500 print:hidden cursor-pointer"
+                      aria-label="Lưu tên học viên"
+                      className="p-1.5 rounded-xs bg-emerald-600 text-white hover:bg-emerald-500 print:hidden cursor-pointer"
                     >
                       <Check className="h-4 w-4" />
                     </button>
@@ -179,7 +215,8 @@ export function ToeicCertificateModal({
                     <button
                       type="button"
                       onClick={() => setIsEditingName(true)}
-                      className="p-1 text-slate-400 hover:text-slate-700 opacity-0 group-hover:opacity-100 transition print:hidden cursor-pointer"
+                      aria-label="Sửa tên học viên trên chứng chỉ"
+                      className="p-1.5 text-slate-400 hover:text-slate-700 transition print:hidden cursor-pointer"
                       title="Sửa tên học viên trên chứng chỉ"
                     >
                       <Edit2 className="h-4 w-4" />
@@ -189,32 +226,47 @@ export function ToeicCertificateModal({
               </div>
 
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed max-w-xl mx-auto pt-2">
-                Đã xuất sắc hoàn thành toàn bộ chuyên khóa đào tạo trực tuyến:
+                {isMastered
+                  ? 'Đã xuất sắc hoàn thành chương trình đào tạo trực tuyến:'
+                  : 'Đang theo học và tích lũy tiến độ tại chương trình:'}
               </p>
 
               {/* Course Title Badge */}
               <div className="p-3.5 rounded-xs bg-slate-50 border border-slate-300 max-w-xl mx-auto space-y-1">
                 <h3 className="font-mono text-sm sm:text-base font-bold text-slate-900 uppercase">
-                  Chuyên Khảo Chiến Thuật & Toàn Diện TOEIC 450–850+
+                  Chuyên Khảo TOEIC 990 Master — 4 Kỹ Năng
                 </h3>
                 <p className="font-mono text-xs text-slate-600">
-                  (Format ETS 2026 · Ngữ Pháp Part 5-6 · Phản Xạ Part 1-4 · Quản Trị Đọc Hiểu Part 7)
+                  (Format ETS 2026–2027 · 47 Chương Giáo Trình · 1.294 Thẻ FSRS · 30 Ngày S&amp;W)
                 </p>
               </div>
 
               {/* Course Metrics */}
-              <div className="flex flex-wrap items-center justify-center gap-6 font-mono text-xs text-slate-600 pt-2">
-                <div>
-                  <strong className="text-slate-900 font-bold">{totalLessonsCompleted}/16</strong> Chuyên Đề
-                </div>
-                <span>•</span>
-                <div>
-                  <strong className="text-slate-900 font-bold">{totalCheckpointsPassed}/61</strong> Checkpoints Đạt
-                </div>
-                <span>•</span>
-                <div>
-                  Tiêu Chuẩn: <strong className="text-emerald-700 font-bold">ETS Authentic</strong>
-                </div>
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 font-mono text-xs text-slate-700 pt-2">
+                <span className="inline-flex items-center gap-1 rounded-xs border border-slate-300 bg-slate-50 px-2.5 py-1">
+                  <strong className="text-slate-900 font-bold tabular-nums">
+                    {displayChapters}/{totalChapters}
+                  </strong>
+                  Chương
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-xs border border-slate-300 bg-slate-50 px-2.5 py-1">
+                  <strong className="text-slate-900 font-bold tabular-nums">
+                    {knownVocabCards.toLocaleString('vi-VN')}/{totalVocabCards.toLocaleString('vi-VN')}
+                  </strong>
+                  Thẻ FSRS
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-xs border border-slate-300 bg-slate-50 px-2.5 py-1">
+                  <strong className="text-slate-900 font-bold tabular-nums">
+                    {speakingDays}/{totalSpeakingDays}
+                  </strong>
+                  Ngày Nói
+                </span>
+                {totalCheckpointsPassed > 0 && (
+                  <span className="inline-flex items-center gap-1 rounded-xs border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-emerald-800">
+                    <strong className="font-bold tabular-nums">{totalCheckpointsPassed}</strong>
+                    Câu đã luyện
+                  </span>
+                )}
               </div>
             </div>
 

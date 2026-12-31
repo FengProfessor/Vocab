@@ -200,51 +200,65 @@ export function ToeicScoreReportView({
     return totalQuestions > 0 ? Math.round(scoreResult.timeSpentSeconds / totalQuestions) : 0;
   }, [scoreResult.timeSpentSeconds, totalQuestions]);
 
-  // Count metrics for review tabs
-  const { correctCount, incorrectCount, flaggedCount } = useMemo(() => {
+  // Count metrics for review tabs (guard undefined === undefined when reviewLocked)
+  const { correctCount, incorrectCount, flaggedCount, answeredTotal } = useMemo(() => {
     let corr = 0;
     let incorr = 0;
     let flg = 0;
+    let ansCount = 0;
 
     for (const q of questions) {
       const userAns = answers[q.questionNumber];
-      if (userAns === q.correctAnswer) {
+      if (userAns !== undefined && userAns !== null) ansCount++;
+      if (flagged.has(q.questionNumber)) flg++;
+      if (reviewLocked) continue;
+      if (Boolean(q.correctAnswer) && userAns === q.correctAnswer) {
         corr++;
       } else {
         incorr++;
       }
-      if (flagged.has(q.questionNumber)) {
-        flg++;
-      }
     }
 
-    return { correctCount: corr, incorrectCount: incorr, flaggedCount: flg };
-  }, [answers, flagged, questions]);
+    if (reviewLocked) {
+      const rawCorrect = Number(scoreResult.rawTotal || 0);
+      return {
+        correctCount: rawCorrect,
+        incorrectCount: Math.max(0, questions.length - rawCorrect),
+        flaggedCount: flg,
+        answeredTotal: ansCount,
+      };
+    }
+
+    return { correctCount: corr, incorrectCount: incorr, flaggedCount: flg, answeredTotal: ansCount };
+  }, [answers, flagged, questions, reviewLocked, scoreResult.rawTotal]);
 
   const weakestParts = useMemo(() => {
+    if (reviewLocked) return [];
     const map = new Map<number, { part: number; total: number; wrong: number }>();
     for (const q of questions) {
       const p = Number(q.part || 5);
       const cur = map.get(p) || { part: p, total: 0, wrong: 0 };
       cur.total += 1;
-      if (answers[q.questionNumber] !== q.correctAnswer) cur.wrong += 1;
+      if (!q.correctAnswer || answers[q.questionNumber] !== q.correctAnswer) cur.wrong += 1;
       map.set(p, cur);
     }
     return Array.from(map.values())
       .filter((x) => x.wrong > 0)
       .sort((a, b) => b.wrong - a.wrong || a.wrong / a.total - b.wrong / b.total);
-  }, [answers, questions]);
+  }, [answers, questions, reviewLocked]);
 
   // Filtered questions list
   const filteredQuestions = useMemo(() => {
     return questions.filter((q) => {
       const userAns = answers[q.questionNumber];
-      const isCorrect = userAns === q.correctAnswer;
+      const isCorrect = Boolean(q.correctAnswer) && userAns === q.correctAnswer;
       const isFlagged = flagged.has(q.questionNumber);
 
-      // Status filter
-      if (statusFilter === 'correct' && !isCorrect) return false;
-      if (statusFilter === 'incorrect' && isCorrect) return false;
+      // Status filter (ignore correct/incorrect when answers are locked)
+      if (!reviewLocked) {
+        if (statusFilter === 'correct' && !isCorrect) return false;
+        if (statusFilter === 'incorrect' && isCorrect) return false;
+      }
       if (statusFilter === 'flagged' && !isFlagged) return false;
 
       // Part filter
@@ -261,7 +275,7 @@ export function ToeicScoreReportView({
 
       return true;
     });
-  }, [answers, flagged, partFilter, questions, searchQuery, statusFilter]);
+  }, [answers, flagged, partFilter, questions, reviewLocked, searchQuery, statusFilter]);
 
   // Pagination
   const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / pageSize));
@@ -969,43 +983,51 @@ export function ToeicScoreReportView({
               </span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter('incorrect');
-                setCurrentPage(1);
-              }}
-              className={`inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                statusFilter === 'incorrect'
-                  ? 'bg-rose-700 text-white dark:bg-rose-700'
-                  : 'border border-rose-200 bg-rose-50/60 text-rose-800 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-300'
-              }`}
-            >
-              <XCircle className="h-3.5 w-3.5" />
-              <span>Câu làm sai / Chưa làm</span>
-              <span className="rounded-xs border border-rose-300 dark:border-rose-800 px-1 py-0.2 font-mono text-[10px] tabular-nums">
-                {incorrectCount}
-              </span>
-            </button>
+            {!reviewLocked ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter('incorrect');
+                    setCurrentPage(1);
+                  }}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    statusFilter === 'incorrect'
+                      ? 'bg-rose-700 text-white dark:bg-rose-700'
+                      : 'border border-rose-200 bg-rose-50/60 text-rose-800 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-300'
+                  }`}
+                >
+                  <XCircle className="h-3.5 w-3.5" />
+                  <span>Câu làm sai / Chưa làm</span>
+                  <span className="rounded-xs border border-rose-300 dark:border-rose-800 px-1 py-0.2 font-mono text-[10px] tabular-nums">
+                    {incorrectCount}
+                  </span>
+                </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter('correct');
-                setCurrentPage(1);
-              }}
-              className={`inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                statusFilter === 'correct'
-                  ? 'bg-emerald-700 text-white dark:bg-emerald-700'
-                  : 'border border-emerald-200 bg-emerald-50/60 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300'
-              }`}
-            >
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>Câu làm đúng</span>
-              <span className="rounded-xs border border-emerald-300 dark:border-emerald-800 px-1 py-0.2 font-mono text-[10px] tabular-nums">
-                {correctCount}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter('correct');
+                    setCurrentPage(1);
+                  }}
+                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    statusFilter === 'correct'
+                      ? 'bg-emerald-700 text-white dark:bg-emerald-700'
+                      : 'border border-emerald-200 bg-emerald-50/60 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300'
+                  }`}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span>Câu làm đúng</span>
+                  <span className="rounded-xs border border-emerald-300 dark:border-emerald-800 px-1 py-0.2 font-mono text-[10px] tabular-nums">
+                    {correctCount}
+                  </span>
+                </button>
+              </>
+            ) : (
+              <span className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-amber-300 bg-amber-50 px-3 py-1.5 font-mono text-xs font-bold text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                Đã làm: {answeredTotal}/{totalQuestions} · Đúng: {correctCount}/{totalQuestions} (Đáp án từng câu đang khóa)
               </span>
-            </button>
+            )}
 
             {flaggedCount > 0 && (
               <button
@@ -1032,7 +1054,7 @@ export function ToeicScoreReportView({
           {/* Part Filter & Search Bar */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1">
             {/* Part Chips */}
-            <div className="flex items-center gap-1 overflow-x-auto pb-1 text-xs">
+            <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1 text-xs">
               <button
                 type="button"
                 onClick={() => {
@@ -1089,14 +1111,14 @@ export function ToeicScoreReportView({
         </div>
 
         {/* Results summary bar */}
-        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1 border-t border-slate-100 pt-2.5 dark:border-slate-800">
-          <span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 px-1 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+          <span className="whitespace-nowrap">
             Hiển thị <strong>{filteredQuestions.length}</strong> câu hỏi
             {partFilter !== 'all' && ` thuộc Part ${partFilter}`}
             {statusFilter !== 'all' && ` (${statusFilter})`}
           </span>
 
-          <label className="flex items-center gap-1.5 cursor-pointer select-none">
+          <label className="flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap shrink-0">
             <input
               type="checkbox"
               checked={showAllQuestions}

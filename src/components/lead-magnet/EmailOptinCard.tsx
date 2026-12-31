@@ -63,8 +63,9 @@ export default function EmailOptinCard({
     e.preventDefault();
     setErrorMsg('');
 
-    if (!email || !email.includes('@')) {
-      setErrorMsg('Vui lòng nhập địa chỉ Email hợp lệ để nhận ấn phẩm.');
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrorMsg('Vui lòng nhập địa chỉ Email hợp lệ (ví dụ: ten@gmail.com) để nhận ấn phẩm.');
       return;
     }
 
@@ -123,7 +124,7 @@ export default function EmailOptinCard({
       <div className="absolute bottom-0 left-0 w-60 h-60 bg-emerald-50/70 rounded-full blur-3xl pointer-events-none -ml-20 -mb-20" />
 
       {!isSuccess ? (
-        <form onSubmit={handleSubmit} className="relative z-10 space-y-4 sm:space-y-5">
+        <form onSubmit={handleSubmit} noValidate className="relative z-10 space-y-4 sm:space-y-5">
           <div className="border-b border-slate-100 pb-4 space-y-2.5">
             {/* 3-Step Micro-Commitment Progress */}
             <div className="flex items-center justify-between gap-1 text-[10px] font-bold text-slate-500 pb-1 border-b border-slate-100">
@@ -388,7 +389,7 @@ export default function EmailOptinCard({
               className="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center justify-center gap-1.5"
             >
               <Headphones className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Thi Thử 20 Đề ETS 2026</span>
+              <span>Thi Thử Kho 165 Đề TOEIC</span>
             </Link>
 
             <Link

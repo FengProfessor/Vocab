@@ -43,77 +43,77 @@ export default function LeadMagnetClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans selection:bg-indigo-100 selection:text-indigo-900 pb-16 sm:pb-20">
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans selection:bg-indigo-100 selection:text-indigo-900 pb-24 sm:pb-20">
       {/* Sticky Top Navbar */}
       <nav className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 font-bold text-base sm:text-lg">
+          <Link href="/" className="flex items-center gap-2 font-bold text-base sm:text-lg shrink-0 whitespace-nowrap">
             <div className="bg-indigo-50 p-1.5 rounded-xl border border-indigo-200/80 shadow-xs">
               <Brain className="h-5 w-5 text-indigo-600" />
             </div>
             <span className="tracking-tight text-slate-900 font-extrabold">LingoPro</span>
-            <span className="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/70 font-mono font-medium">
+            <span className="hidden 2xl:inline-block text-[11px] px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/70 font-mono font-medium whitespace-nowrap">
               Research Edition
             </span>
           </Link>
 
           {/* Quick Nav Links */}
-          <div className="hidden xl:flex items-center gap-5 text-xs sm:text-sm font-semibold text-slate-600">
+          <div className="hidden xl:flex items-center gap-3.5 2xl:gap-5 text-xs 2xl:text-sm font-semibold text-slate-600 whitespace-nowrap">
             <button
               type="button"
               onClick={() => scrollToSection('offer-stack')}
-              className="hover:text-emerald-700 transition cursor-pointer flex items-center gap-1 text-emerald-600 font-bold"
+              className="hover:text-emerald-700 transition cursor-pointer flex items-center gap-1 text-emerald-600 font-bold whitespace-nowrap"
             >
-              <Gift className="w-3.5 h-3.5" />
+              <Gift className="w-3.5 h-3.5 shrink-0" />
               Gói Quà 0đ
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('reviews')}
-              className="hover:text-amber-700 transition cursor-pointer flex items-center gap-1 text-amber-700 font-semibold"
+              className="hover:text-amber-700 transition cursor-pointer flex items-center gap-1 text-amber-700 font-semibold whitespace-nowrap"
             >
-              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              Đánh Giá Thí Sinh
+              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
+              Đánh Giá
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('matrix')}
-              className="hover:text-indigo-600 transition cursor-pointer"
+              className="hover:text-indigo-600 transition cursor-pointer whitespace-nowrap"
             >
-              Ma Trận 15 Bẫy
+              15 Bẫy Nghe
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('audit')}
-              className="hover:text-indigo-600 transition cursor-pointer"
+              className="hover:text-indigo-600 transition cursor-pointer whitespace-nowrap"
             >
-              Test Chẩn Đoán (0-30đ)
+              Test Chẩn Đoán
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('stats')}
-              className="hover:text-indigo-600 transition cursor-pointer"
+              className="hover:text-indigo-600 transition cursor-pointer whitespace-nowrap"
             >
-              Số Liệu ETS 2026
+              Số Liệu ETS
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('dictionary')}
-              className="hover:text-indigo-600 transition cursor-pointer"
+              className="hover:text-indigo-600 transition cursor-pointer whitespace-nowrap"
             >
               Từ Điển 150 Từ
             </button>
             <button
               type="button"
               onClick={() => scrollToSection('faq')}
-              className="hover:text-indigo-600 transition cursor-pointer"
+              className="hover:text-indigo-600 transition cursor-pointer whitespace-nowrap"
             >
-              Hỏi Đáp (FAQ)
+              FAQ
             </button>
           </div>
 
           {/* Actions */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
             <button
               type="button"
               onClick={() => setIsReaderOpen(true)}
@@ -491,7 +491,7 @@ export default function LeadMagnetClient() {
             </div>
             <div className="flex items-center gap-6 text-xs text-slate-600 font-medium">
               <Link href="/toeic" className="hover:text-indigo-600 transition">
-                Kho 20 Đề ETS 2026
+                Kho 165 Đề TOEIC (ETS 2019–2027)
               </Link>
               <Link href="/practice/listening" className="hover:text-indigo-600 transition">
                 Luyện Nghe FSRS

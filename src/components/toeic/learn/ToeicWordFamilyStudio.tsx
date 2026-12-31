@@ -198,7 +198,7 @@ export function ToeicWordFamilyStudio({
         .sort(() => Math.random() - 0.5)
         .map((item) => ({
           id: item.id,
-          label: `${item.term} — ${item.meaning.slice(0, 58)}`,
+          label: item.term,
         }));
       return {
         card,
@@ -393,7 +393,7 @@ export function ToeicWordFamilyStudio({
           </select>
         </div>
 
-        <div className="hidden sm:flex flex-nowrap items-center gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="hidden sm:flex flex-wrap items-center gap-1.5 py-1">
           {VOCAB_CATEGORY_OPTIONS.map((cat) => (
             <button
               key={cat.id}
@@ -406,7 +406,7 @@ export function ToeicWordFamilyStudio({
                 setSprintOutcomes(Array(10).fill(null));
                 setPage(1);
               }}
-              className={`shrink-0 whitespace-nowrap px-3 py-1.5 min-h-[38px] rounded-xs border font-mono text-xs font-bold transition cursor-pointer tabular-nums ${
+              className={`shrink-0 whitespace-nowrap px-3 py-1.5 min-h-[36px] rounded-xs border font-mono text-xs font-bold transition cursor-pointer tabular-nums ${
                 selectedCat === cat.id
                   ? 'border-slate-900 bg-slate-900 text-white dark:border-amber-400 dark:bg-amber-500 dark:text-slate-950'
                   : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-400'
@@ -556,17 +556,17 @@ export function ToeicWordFamilyStudio({
               <button
                 type="button"
                 onClick={() => playToeicWordAudio(currentSprintCard.speak || currentSprintCard.term, 'US')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xs bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-mono text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 font-mono text-xs font-bold cursor-pointer"
               >
-                <Volume2 className="h-4 w-4" />
-                <span>Nghe từ US</span>
+                <Volume2 className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <span>Giọng US</span>
               </button>
               <button
                 type="button"
                 onClick={() => playToeicWordAudio(currentSprintCard.speak || currentSprintCard.term, 'UK')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 font-mono text-xs font-bold cursor-pointer"
               >
-                <Volume2 className="h-4 w-4" />
+                <Volume2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                 <span>Giọng UK</span>
               </button>
               {currentSprintCard.exampleEn && (
@@ -598,8 +598,8 @@ export function ToeicWordFamilyStudio({
                   )}
                 </p>
                 {currentSprintCard.family && (
-                  <p className="text-xs font-mono text-slate-500">
-                    Gợi ý họ từ: {currentSprintCard.family}
+                  <p className="text-[11px] font-mono text-slate-500 italic">
+                    Lật thẻ để xem họ từ gốc &amp; giải thích chi tiết.
                   </p>
                 )}
               </div>

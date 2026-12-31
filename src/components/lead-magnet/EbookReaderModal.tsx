@@ -85,6 +85,15 @@ export default function EbookReaderModal({ isOpen, onClose }: EbookReaderModalPr
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const tocItems = [
@@ -126,23 +135,31 @@ export default function EbookReaderModal({ isOpen, onClose }: EbookReaderModalPr
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Đọc Online Ebook Sát Thủ Bài Nghe TOEIC"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 md:p-6 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-200"
+    >
       <div
-        className={`w-full bg-white border border-slate-200 rounded-3xl flex flex-col shadow-2xl overflow-hidden transition-all duration-300 ${
+        className={`w-full bg-white border-0 sm:border border-slate-200 rounded-none sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden transition-all duration-300 ${
           isFullScreen
             ? 'h-full fixed inset-0 rounded-none border-none'
-            : 'max-w-5xl h-[92vh]'
+            : 'max-w-5xl h-[100dvh] sm:h-[92vh]'
         }`}
       >
         {/* Modal Top Navbar */}
-        <div className="h-16 px-4 sm:px-6 border-b border-slate-200 bg-white/95 backdrop-blur-md flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center justify-center font-bold">
+        <div className="h-14 sm:h-16 px-3 sm:px-6 border-b border-slate-200 bg-white/95 backdrop-blur-md flex items-center justify-between gap-2 flex-shrink-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <div className="w-8 h-8 shrink-0 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center justify-center font-bold">
               <BookOpen className="w-4 h-4" />
             </div>
-            <div>
-              <h3 className="font-bold text-sm sm:text-base text-slate-900 truncate max-w-[220px] sm:max-w-md">
-                Bách Khoa Sát Thủ Bài Nghe TOEIC ETS 2024–2026
+            <div className="min-w-0">
+              <h3 className="font-bold text-xs sm:text-base text-slate-900 truncate">
+                Ebook Sát Thủ Bài Nghe TOEIC (15 Trang)
               </h3>
               <span className="text-[10px] text-emerald-600 font-mono hidden sm:inline">
                 Phiên bản Master Edition (LP-LM-TOEIC-LISTEN-2026)
@@ -150,12 +167,13 @@ export default function EbookReaderModal({ isOpen, onClose }: EbookReaderModalPr
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* TOC toggle */}
             <button
               type="button"
               onClick={() => setShowToc(!showToc)}
-              className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1 border border-slate-200 transition cursor-pointer"
+              aria-label="Mở hoặc đóng mục lục"
+              className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1 border border-slate-200 transition cursor-pointer shrink-0"
             >
               <List className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Mục Lục</span>
@@ -165,17 +183,19 @@ export default function EbookReaderModal({ isOpen, onClose }: EbookReaderModalPr
             <a
               href="/api/lead-magnet/download"
               download
-              className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition flex items-center gap-1 shadow-sm"
+              aria-label="Tải Ebook định dạng Markdown"
+              className="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition flex items-center gap-1 shadow-sm shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Tải File .MD</span>
             </a>
 
-            {/* Fullscreen toggle */}
+            {/* Fullscreen toggle (desktop/tablet only) */}
             <button
               type="button"
               onClick={() => setIsFullScreen(!isFullScreen)}
-              className="p-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
+              aria-label={isFullScreen ? 'Thu nhỏ trình đọc' : 'Mở toàn màn hình'}
+              className="hidden sm:inline-flex min-h-[38px] min-w-[38px] items-center justify-center p-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer shrink-0"
               title={isFullScreen ? 'Thu nhỏ' : 'Toàn màn hình'}
             >
               {isFullScreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -185,7 +205,9 @@ export default function EbookReaderModal({ isOpen, onClose }: EbookReaderModalPr
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition ml-1 cursor-pointer"
+              aria-label="Đóng trình đọc Ebook"
+              title="Đóng (Esc)"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition cursor-pointer shrink-0"
             >
               <X className="w-5 h-5" />
             </button>
@@ -204,7 +226,8 @@ export default function EbookReaderModal({ isOpen, onClose }: EbookReaderModalPr
                 <button
                   type="button"
                   onClick={() => setShowToc(false)}
-                  className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  aria-label="Đóng mục lục"
+                  className="p-1.5 text-slate-400 hover:text-slate-700 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>

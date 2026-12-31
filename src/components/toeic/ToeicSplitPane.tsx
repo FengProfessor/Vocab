@@ -136,6 +136,7 @@ export interface ToeicSplitPaneProps {
   onEnablePracticeMode?: () => void;
   onOpenPalette?: () => void;
   paletteStats?: { answered: number; total: number };
+  disableShortcuts?: boolean;
   className?: string;
 }
 
@@ -342,10 +343,7 @@ function ClusterQuestionCard({
 
                 {/* Option Text with click-to-lookup vocabulary */}
                 <span className="flex-1 text-xs sm:text-sm leading-relaxed break-words text-slate-800 dark:text-slate-200">
-                  <ExamInteractiveText
-                    text={cleanOptionText(opt.text, opt.key)}
-                    enabled={childReveal}
-                  />
+                  {cleanOptionText(opt.text, opt.key)}
                 </span>
 
                 {/* Visual Status Badges */}
@@ -691,11 +689,18 @@ export function ToeicSplitPane({
   onEnablePracticeMode,
   onOpenPalette,
   paletteStats,
+  disableShortcuts = false,
   className = '',
 }: ToeicSplitPaneProps) {
   const isExamMode = mode === 'real' || mode === 'full_simulation';
   const isAnswerRevealed = !isExamMode && (showExplanation || Boolean(selectedOption));
   const [isImageZoomed, setIsImageZoomed] = useState<boolean>(false);
+  const [lightboxZoom, setLightboxZoom] = useState<number>(100);
+  const partSeriesLabel = question.testId?.startsWith('hacker-3')
+    ? 'Hacker 3'
+    : question.testId?.startsWith('hacker-2')
+    ? 'Hacker 2'
+    : 'ETS';
 
   const isClusterView = Boolean(
     cluster &&
@@ -714,9 +719,28 @@ export function ToeicSplitPane({
         clusterQuestions.every((q) => !q.prompt || q.prompt.trim() === '')))
   );
 
-  // Keyboard shortcut listener: A/B/C/D to answer, Arrows to navigate, F to flag
+  // Close lightbox on Escape & reset zoom
   useEffect(() => {
+    if (!isImageZoomed) {
+      setLightboxZoom(100);
+      return;
+    }
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setIsImageZoomed(false);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isImageZoomed]);
+
+  // Keyboard shortcut listener: A/B/C/D to answer (single Q only), Arrows to navigate, F to flag
+  useEffect(() => {
+    if (isImageZoomed || disableShortcuts) return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Never hijack browser/OS shortcuts (Ctrl+C, Ctrl+A, Ctrl+F, Cmd+*, Alt+*)
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       // Ignore if user is typing in an input/textarea
       const target = e.target as HTMLElement;
       if (
@@ -730,7 +754,8 @@ export function ToeicSplitPane({
 
       const key = e.key.toUpperCase();
 
-      if (key === 'A' || key === 'B' || key === 'C' || key === 'D') {
+      if (!isClusterView && (key === 'A' || key === 'B' || key === 'C' || key === 'D')) {
+        if (question.part === 2 && key === 'D') return;
         const matchingOption = question.options?.find((opt) => opt.key === key) || ['A', 'B', 'C', 'D'].includes(key);
         if (matchingOption) {
           e.preventDefault();
@@ -750,32 +775,34 @@ export function ToeicSplitPane({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [hasNext, hasPrev, onNext, onPrev, onSelectOption, onToggleFlag, question.options, question.questionNumber]);
+  }, [disableShortcuts, hasNext, hasPrev, isClusterView, isImageZoomed, onNext, onPrev, onSelectOption, onToggleFlag, question.options, question.part, question.questionNumber]);
 
   const isReadingPart = question.part === 6 || question.part === 7;
   const hasReadingPassageText = Boolean(isReadingPart && question.passage);
   const hasReadingPassageImage = Boolean(isReadingPart && question.imageUrl);
   const isReadingWithPassage = hasReadingPassageText || hasReadingPassageImage;
   const isPart5 = question.part === 5;
-  const [mobileTab, setMobileTab] = useState<'passage' | 'question'>('question');
+  const [mobileTab, setMobileTab] = useState<'passage' | 'question'>(
+    question.part === 6 ? 'passage' : 'question'
+  );
   const [passageLangMode, setPassageLangMode] = useState<'en' | 'bilingual'>('en');
 
-  // Track previous passage to avoid resetting mobile tab to 'question' when navigating questions within the same reading passage in Part 6 & 7
+  // Track previous passage to avoid resetting mobile tab when navigating questions within the same reading passage
   const stimulusKey = question.passage || (isReadingPart ? question.imageUrl : undefined);
   const prevPassageRef = React.useRef<string | undefined>(stimulusKey);
   useEffect(() => {
     if (isReadingWithPassage) {
       if (question.passage !== prevPassageRef.current && stimulusKey !== prevPassageRef.current) {
         prevPassageRef.current = stimulusKey;
-        setMobileTab('question');
+        setMobileTab(question.part === 6 ? 'passage' : 'question');
       }
     } else {
       prevPassageRef.current = undefined;
       setMobileTab('question');
     }
-  }, [question.id, question.passage, stimulusKey, isReadingWithPassage]);
+  }, [question.id, question.part, question.passage, stimulusKey, isReadingWithPassage]);
 
-  // Passage segments for reading Part 6 & 7 (handles multi-passages split by '---')
+  // Passage segments for reading Part 6 & 7 (handles multi-passages split by '---' & PDF soft wraps)
   const passageSegments = useMemo(() => {
     if (!question.passage) return [];
     const normalized = question.passage
@@ -783,7 +810,12 @@ export function ToeicSplitPane({
       .replace(/<br\s*\/?>\s*---\s*<br\s*\/?>/gi, '\n\n---\n\n');
     return normalized
       .split(/\n\s*---\s*\n/)
-      .map((p) => stripHtmlTags(p).trim())
+      .map((p) =>
+        stripHtmlTags(p)
+          .replace(/([A-Za-z])-\s*\n\s*([a-z])/g, '$1-$2')
+          .replace(/([a-z,;])\n([a-z])/g, '$1 $2')
+          .trim()
+      )
       .filter(Boolean);
   }, [question.passage]);
 
@@ -999,10 +1031,7 @@ export function ToeicSplitPane({
                   </span>
 
                   <span className="flex-1 leading-snug break-words">
-                    <ExamInteractiveText
-                      text={cleanOptionText(opt.text, opt.key)}
-                      enabled={isAnswerRevealed}
-                    />
+                    {cleanOptionText(opt.text, opt.key)}
                   </span>
 
                   {isCorrectAnswer && (
@@ -1023,35 +1052,20 @@ export function ToeicSplitPane({
           </div>
         )}
 
-        {/* Keyboard shortcut hint */}
+        {/* Keyboard shortcut hint (omits D on Part 2) */}
         <p className="hidden md:block font-mono text-[11px] text-slate-500 dark:text-slate-400">
           Phím tắt: <kbd className="px-1 py-0.5 rounded-xs border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">A</kbd>,{' '}
           <kbd className="px-1 py-0.5 rounded-xs border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">B</kbd>,{' '}
-          <kbd className="px-1 py-0.5 rounded-xs border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">C</kbd>,{' '}
-          <kbd className="px-1 py-0.5 rounded-xs border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">D</kbd> chọn đáp án |{' '}
+          <kbd className="px-1 py-0.5 rounded-xs border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">C</kbd>
+          {question.part !== 2 && (
+            <>
+              , <kbd className="px-1 py-0.5 rounded-xs border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">D</kbd>
+            </>
+          )}{' '}
+          chọn đáp án |{' '}
           <kbd className="px-1 py-0.5 rounded-xs border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">F</kbd> gắn cờ |{' '}
           <kbd className="px-1 py-0.5 rounded-xs border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">←</kbd> <kbd className="px-1 py-0.5 rounded-xs border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">→</kbd> chuyển câu
         </p>
-
-        {/* Practice Mode Banner & Detailed Explanation */}
-        {isExamMode && selectedOption && onEnablePracticeMode && (
-          <div className="pt-2">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-sm border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 p-2.5 text-xs animate-in fade-in duration-100">
-              <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
-                <HelpCircle className="h-4 w-4 text-slate-400 shrink-0" />
-                <span>Đang ở chế độ Thi thử (đáp án & giải thích ẩn đến khi nộp bài).</span>
-              </div>
-              <button
-                type="button"
-                onClick={onEnablePracticeMode}
-                className="inline-flex items-center justify-center gap-1.5 rounded-sm bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 cursor-pointer shrink-0 transition-colors shadow-2xs"
-              >
-                <span>Bật xem giải thích ngay</span>
-                <span>💡</span>
-              </button>
-            </div>
-          </div>
-        )}
 
         {!isExamMode && onToggleExplanation && (
           <div className="pt-2">
@@ -1400,7 +1414,7 @@ export function ToeicSplitPane({
 
                     <div className="mt-2.5 pt-2 border-t border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400 select-none">
                       <span>🔍 Nhấp vào hình ảnh để phóng to toàn màn hình</span>
-                      <span>ETS Part {cluster.part}</span>
+                      <span>{partSeriesLabel} Part {cluster.part}</span>
                     </div>
                   </div>
                 </div>
@@ -1441,7 +1455,7 @@ export function ToeicSplitPane({
 
                     <div className="mt-2.5 pt-2 border-t border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400 select-none">
                       <span>🔍 Nhấp vào tài liệu để phóng to toàn màn hình</span>
-                      <span>ETS Part {question.part}</span>
+                      <span>{partSeriesLabel} Part {question.part}</span>
                     </div>
                   </div>
                 </div>
@@ -1463,13 +1477,13 @@ export function ToeicSplitPane({
                 </div>
               )}
 
-              {/* Mobile switch to question button at bottom of stimulus pane */}
+              {/* Mobile non-overlapping switch to question bar */}
               {isReadingWithPassage && (
-                <div className="lg:hidden sticky bottom-2 flex justify-center pt-2 pb-1">
+                <div className="lg:hidden mt-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 pt-2.5 pb-1 flex justify-center">
                   <button
                     type="button"
                     onClick={() => setMobileTab('question')}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-slate-700 bg-slate-900 dark:border-slate-300 dark:bg-slate-100 px-4 py-2 font-mono text-xs font-bold text-white dark:text-slate-900 shadow-md transition hover:bg-slate-800 dark:hover:bg-white cursor-pointer active:scale-98"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm border border-slate-700 bg-slate-900 dark:border-slate-300 dark:bg-slate-100 px-4 py-2 font-mono text-xs font-bold text-white dark:text-slate-900 shadow-sm transition hover:bg-slate-800 dark:hover:bg-white cursor-pointer"
                   >
                     <span>Làm câu hỏi {question.questionNumber}</span>
                     <ChevronRight className="h-3.5 w-3.5" />
@@ -1496,7 +1510,9 @@ export function ToeicSplitPane({
                     <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
                       {cluster.part === 4 ? 'Bài nói' : 'Hội thoại'} câu [{cluster.startQuestionNumber} – {cluster.endQuestionNumber}]
                     </span>
-                    <span className="text-[11px] sm:text-xs text-slate-500">{cluster.endQuestionNumber > totalQuestions ? `· Đề ${totalQuestions} câu` : `/ ${totalQuestions}`}</span>
+                    <span className="text-[11px] sm:text-xs text-slate-500 whitespace-nowrap shrink-0">
+                      {cluster.endQuestionNumber > totalQuestions ? `· Đề ${totalQuestions} câu` : `/ ${totalQuestions}`}
+                    </span>
                   </div>
 
                   <div className="flex items-center gap-1 font-mono text-xs">
@@ -1571,7 +1587,7 @@ export function ToeicSplitPane({
         <div className="flex items-center gap-2">
           {isClusterView && cluster ? (
             <span className="hidden sm:inline font-mono tabular-nums text-xs font-medium text-slate-600 dark:text-slate-400">
-              Đã làm: {clusterQuestions.filter((q) => Boolean(answers?.[q.questionNumber])).length}/3
+              Đã làm: {clusterQuestions.filter((q) => Boolean(answers?.[q.questionNumber])).length}/{clusterQuestions.length}
             </span>
           ) : (
             <span className="hidden sm:inline font-mono tabular-nums text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -1611,27 +1627,65 @@ export function ToeicSplitPane({
         </button>
       </footer>
 
-      {/* Lightbox / Zoomed image modal */}
+      {/* Accessible Zoomable & Scrollable Lightbox Modal */}
       {isImageZoomed && (cluster?.imageUrl || question.imageUrl) && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-          onClick={() => setIsImageZoomed(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Phóng to tài liệu đề thi"
+          className="fixed inset-0 z-50 flex flex-col bg-slate-950/95 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsImageZoomed(false);
+          }}
         >
-          <div className="relative max-w-5xl max-h-[92vh] w-full h-[88vh]">
-            <Image
-              src={cluster?.imageUrl || question.imageUrl!}
-              alt="Phóng to ảnh"
-              fill
-              unoptimized
-              className="object-contain"
-            />
-            <button
-              type="button"
-              onClick={() => setIsImageZoomed(false)}
-              className="absolute top-2 right-2 rounded-sm bg-black/70 p-1.5 text-white hover:bg-black/90 cursor-pointer border border-slate-600"
-            >
-              <Minimize2 className="h-4 w-4" />
-            </button>
+          {/* Sticky Toolbar */}
+          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 border-b border-slate-800 bg-slate-900/95 text-white">
+            <span className="font-mono text-xs font-bold truncate">
+              Phóng to tài liệu — Câu {question.questionNumber}
+            </span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {([100, 135, 175] as const).map((pct) => (
+                <button
+                  key={pct}
+                  type="button"
+                  onClick={() => setLightboxZoom(pct)}
+                  className={`min-h-[36px] px-2.5 rounded-xs font-mono text-xs font-bold border transition cursor-pointer ${
+                    lightboxZoom === pct
+                      ? 'bg-white text-slate-950 border-white'
+                      : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
+                  }`}
+                >
+                  {pct}%
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setIsImageZoomed(false)}
+                aria-label="Đóng phóng to ảnh"
+                title="Đóng (Esc)"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-xs bg-rose-600 hover:bg-rose-500 px-3 text-xs font-mono font-bold text-white cursor-pointer"
+              >
+                <Minimize2 className="h-3.5 w-3.5" />
+                <span>Đóng</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Scrollable Zoom Canvas (native crisp width + vertical scroll) */}
+          <div
+            className="flex-1 overflow-auto p-3 sm:p-6"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setIsImageZoomed(false);
+            }}
+          >
+            <div className="mx-auto max-w-4xl">
+              <img
+                src={cluster?.imageUrl || question.imageUrl!}
+                alt={`Phóng to tài liệu câu ${question.questionNumber}`}
+                style={{ width: `${lightboxZoom}%` }}
+                className="mx-auto max-w-none h-auto rounded-xs bg-white shadow-2xl block"
+              />
+            </div>
           </div>
         </div>
       )}

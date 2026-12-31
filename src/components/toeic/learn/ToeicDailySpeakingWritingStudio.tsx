@@ -923,6 +923,17 @@ export function ToeicDailySpeakingWritingStudio({
 }: ToeicDailySpeakingWritingStudioProps) {
   const [studioMode, setStudioMode] = useState<StudioModeKey>('speaking');
 
+  // Deep-link support: /toeic/learn?view=speaking-writing&swTab=writing|picture
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const swTab = new URLSearchParams(window.location.search).get('swTab');
+    if (swTab === 'writing') {
+      setStudioMode('writing');
+    } else if (swTab === 'picture' || swTab === 'q3_4') {
+      setStudioMode('picture_q3_4');
+    }
+  }, []);
+
   // 30-Day Daily Speaking + Q3-Q4 Picture Speaking shared WebAudio telemetry
   const [activeDay, setActiveDay] = useState<number>(1);
   const [showAll30Days, setShowAll30Days] = useState<boolean>(false);

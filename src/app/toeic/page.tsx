@@ -32,6 +32,7 @@ import {
   AlertTriangle,
   Mic,
   PenTool,
+  X,
 } from 'lucide-react';
 import catalogIndexRaw from '@/data/toeic/toeic-catalog-index.json';
 import { toast } from 'sonner';
@@ -633,6 +634,15 @@ function ToeicCatalogContent({
     toast.success(`Đã đặt lại tiến độ Part ${selectedPart} về 0 câu.`);
   };
 
+  useEffect(() => {
+    if (!isResetConfirmOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsResetConfirmOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isResetConfirmOpen]);
+
   const partRailRef = useRef<HTMLDivElement | null>(null);
   const [railCanScrollLeft, setRailCanScrollLeft] = useState<boolean>(false);
   const [railCanScrollRight, setRailCanScrollRight] = useState<boolean>(true);
@@ -677,6 +687,8 @@ function ToeicCatalogContent({
             tab: 'practice_parts',
             dim: practiceDimension !== 'part' ? practiceDimension : undefined,
             part: practiceDimension === 'part' ? selectedPart : undefined,
+            topic: topicParam || undefined,
+            domain: domainParam || undefined,
           })
         : activeTab === 'roadmap'
         ? buildToeicHubRoute({ tab: 'roadmap', band: selectedBand })
@@ -686,7 +698,7 @@ function ToeicCatalogContent({
         ? buildToeicHubRoute({ tab: 'review_flagged' })
         : '/toeic';
     window.history.replaceState(null, '', nextUrl);
-  }, [activeTab, practiceDimension, selectedPart, selectedBand]);
+  }, [activeTab, practiceDimension, selectedPart, selectedBand, topicParam, domainParam]);
 
   const filteredTests = useMemo(() => {
     let list = catalog.fullTests || [];
@@ -694,13 +706,23 @@ function ToeicCatalogContent({
     else if (testFilter !== 'all') list = list.filter((t) => String(t.source) === testFilter);
 
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      list = list.filter(
-        (t) =>
-          t.title.toLowerCase().includes(q) ||
-          t.displayId.toLowerCase().includes(q) ||
-          t.id.toLowerCase().includes(q)
-      );
+      const norm = (s: string) =>
+        s
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[-_./()]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      const q = norm(searchQuery);
+      const qCompact = q.replace(/\s+/g, '');
+      list = list.filter((t) => {
+        const meta = getTestMeta(t);
+        const hay = norm(
+          `${t.title} ${t.displayId} ${t.id} ${t.source || ''} ${meta.seriesLabel || ''}`
+        );
+        return hay.includes(q) || hay.replace(/\s+/g, '').includes(qCompact);
+      });
     }
     return list;
   }, [testFilter, searchQuery]);
@@ -725,11 +747,14 @@ function ToeicCatalogContent({
   const tierBAllCounts = useMemo(() => {
     const allTierB = (catalog.fullTests || []).filter((t) => getTestMeta(t).tier === 'tier_b_200q');
     const allQuarantined = (catalog.fullTests || []).filter((t) => getTestMeta(t).tier === 'quarantine_partial');
+    const qCounts = allQuarantined.map((t) => t.questionCount).filter((n) => n > 0);
     return {
       total: allTierB.length,
       estudyme: allTierB.filter((t) => t.source === 'estudyme').length,
       study4: allTierB.filter((t) => t.source === 'study4').length,
       quarantined: allQuarantined.length,
+      quarantineMin: qCounts.length ? Math.min(...qCounts) : 0,
+      quarantineMax: qCounts.length ? Math.max(...qCounts) : 0,
     };
   }, []);
 
@@ -881,9 +906,9 @@ function ToeicCatalogContent({
                     <Clock className="h-3 w-3 text-slate-400" />
                     {test.durationMinutes} phút
                   </span>
-                  <span>•</span>
+                  <span className="hidden sm:inline">•</span>
                   <span>{test.questionCount === 200 ? '200 câu (100 LC + 100 RC)' : `${test.questionCount} câu`}</span>
-                  <span>•</span>
+                  <span className="hidden sm:inline">•</span>
                   <span className="text-slate-600 dark:text-slate-400">{meta.seriesLabel}</span>
                 </div>
               </div>
@@ -948,6 +973,13 @@ function ToeicCatalogContent({
                 onClick={() => {
                   setActiveTab('full_test');
                   setSearchQuery('');
+                  if (typeof document !== 'undefined') {
+                    setTimeout(() => {
+                      document
+                        .getElementById('toeic-exam-catalog')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 50);
+                  }
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3.5 py-2.5 min-h-[42px] font-mono text-xs font-bold text-slate-800 dark:text-slate-200 transition cursor-pointer"
               >
@@ -1079,9 +1111,12 @@ function ToeicCatalogContent({
               </div>
             </div>
 
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 sm:p-3 min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                <span className="flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">
+            <div
+              id="toeic-exam-catalog"
+              className="scroll-mt-16 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 sm:p-3 min-w-0"
+            >
+              <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto sm:overflow-visible pb-0.5 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-w-0">
+                <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">
                   <ListFilter className="h-3.5 w-3.5" />
                   Bộ lọc:
                 </span>
@@ -1101,7 +1136,7 @@ function ToeicCatalogContent({
                     key={fKey}
                     type="button"
                     onClick={() => setTestFilter(fKey)}
-                    className={`min-h-[36px] rounded-sm px-2.5 py-1.5 text-xs font-mono font-medium transition-colors cursor-pointer ${
+                    className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-sm px-2.5 py-1.5 text-xs font-mono font-medium transition-colors cursor-pointer ${
                       testFilter === fKey
                         ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-bold'
                         : 'border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -1113,28 +1148,44 @@ function ToeicCatalogContent({
               </div>
 
               <div className="flex items-center gap-2 w-full lg:w-auto">
-                <div className="relative flex-1 lg:w-52 min-w-0">
-                  <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                <div className="relative flex-1 lg:w-56 min-w-0">
+                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
                   <input
                     type="text"
-                    placeholder="Tìm tên hoặc mã đề..."
+                    placeholder="Tìm tên hoặc mã đề (vd: ETS 2027)..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 pl-8 pr-3 py-2 sm:py-1.5 text-base sm:text-xs text-slate-900 dark:text-white"
+                    aria-label="Tìm tên hoặc mã đề TOEIC"
+                    className="w-full min-h-[38px] rounded-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 pl-8 pr-9 py-1.5 text-base sm:text-xs text-slate-900 dark:text-white"
                   />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Xóa từ khóa tìm kiếm"
+                      title="Xóa từ khóa"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-xs text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
                 <div className="flex items-center rounded-sm border border-slate-200 dark:border-slate-800 p-0.5 bg-slate-100 dark:bg-slate-900 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleLayoutChange('list')}
-                    className={`px-2 py-1 rounded-xs text-xs cursor-pointer ${displayLayout === 'list' ? 'bg-white dark:bg-slate-800 font-bold' : 'text-slate-500'}`}
+                    aria-label="Hiển thị dạng danh sách"
+                    title="Danh sách"
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-xs text-xs cursor-pointer ${displayLayout === 'list' ? 'bg-white dark:bg-slate-800 font-bold text-slate-900 dark:text-white' : 'text-slate-500'}`}
                   >
                     <LayoutList className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleLayoutChange('grid')}
-                    className={`px-2 py-1 rounded-xs text-xs cursor-pointer ${displayLayout === 'grid' ? 'bg-white dark:bg-slate-800 font-bold' : 'text-slate-500'}`}
+                    aria-label="Hiển thị dạng lưới"
+                    title="Lưới 2 cột"
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-xs text-xs cursor-pointer ${displayLayout === 'grid' ? 'bg-white dark:bg-slate-800 font-bold text-slate-900 dark:text-white' : 'text-slate-500'}`}
                   >
                     <LayoutGrid className="h-3.5 w-3.5" />
                   </button>
@@ -1142,13 +1193,37 @@ function ToeicCatalogContent({
               </div>
             </div>
 
+            {tierATests.length === 0 && tierB200Tests.length === 0 && quarantinedPartialTests.length === 0 && (
+              <div className="rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center space-y-3">
+                <div className="mx-auto w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+                  <Search className="h-5 w-5" />
+                </div>
+                <h3 className="font-mono text-sm font-bold text-slate-900 dark:text-white">
+                  Không tìm thấy bộ đề nào khớp với &ldquo;{searchQuery.trim() || testFilter}&rdquo;
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Thử gõ từ khóa ngắn hơn như &ldquo;ETS 2027&rdquo;, &ldquo;Hacker 3&rdquo;, &ldquo;990&rdquo;, hoặc đặt lại toàn bộ bộ lọc.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setTestFilter('all');
+                  }}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xs bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2 font-mono text-xs font-bold hover:bg-slate-800 dark:hover:bg-slate-100 cursor-pointer"
+                >
+                  Đặt lại bộ lọc &amp; từ khóa
+                </button>
+              </div>
+            )}
+
             {tierATests.length > 0 && (
               <section className="space-y-2.5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-0.5">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <h2 className="font-mono text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-                      Tầng A — Bộ Đề Chuẩn Khảo Thí Đủ 200 Câu &amp; Chiến Đấu 990 ({tierATests.length} đề)
+                      Tầng A — Bộ Đề Chuẩn Khảo Thí &amp; Chiến Đấu 990 ({tierATests.length} đề)
                     </h2>
                   </div>
                   <span className="font-mono text-[11px] text-slate-500">
@@ -1183,7 +1258,7 @@ function ToeicCatalogContent({
                     Khi nào mở Tầng B Mô Phỏng &amp; Kho Cách Ly {tierBAllCounts.quarantined} Đề Thiếu Câu
                   </div>
                   <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                    {tierBAllCounts.total} đề Mô phỏng &amp; Tổng hợp đủ 200 câu dùng để rèn thêm sức bền. Riêng {tierBAllCounts.quarantined} bộ đề thiếu câu (145–198 câu) đã khóa nút Thi thử 990 để tránh sai lệch điểm quy đổi.
+                    {tierBAllCounts.total} đề Mô phỏng &amp; Tổng hợp đủ 200 câu dùng để rèn thêm sức bền. Riêng {tierBAllCounts.quarantined} bộ đề thiếu câu ({tierBAllCounts.quarantineMin}–{tierBAllCounts.quarantineMax} câu) đã khóa nút Thi thử 990 để tránh sai lệch điểm quy đổi.
                   </p>
                 </div>
               </section>
@@ -1224,7 +1299,7 @@ function ToeicCatalogContent({
                     <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
                     <div>
                       <div className="font-mono text-xs font-bold uppercase text-amber-900 dark:text-amber-300">
-                        Kho Cách Ly Mềm — {quarantinedPartialTests.length} Bộ Đề Luyện Rời Thiếu Câu (145–198 Câu)
+                        Kho Cách Ly Mềm — {quarantinedPartialTests.length} Bộ Đề Luyện Rời Thiếu Câu ({tierBAllCounts.quarantineMin}–{tierBAllCounts.quarantineMax} Câu)
                       </div>
                       <div className="text-xs text-amber-800/90 dark:text-amber-300/80">
                         Chỉ mở chế độ Luyện tập có giải thích; đã khóa chế độ Thi thử chấm điểm 990.
@@ -1434,8 +1509,17 @@ function ToeicCatalogContent({
                   </div>
 
                   {isResetConfirmOpen && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
-                      <div className="w-full max-w-md rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-lg space-y-4">
+                    <div
+                      role="dialog"
+                      aria-modal="true"
+                      aria-label={`Xác nhận đặt lại tiến độ Part ${selectedPart}`}
+                      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+                      onClick={() => setIsResetConfirmOpen(false)}
+                    >
+                      <div
+                        className="w-full max-w-md rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-lg space-y-4"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                           Xác nhận đặt lại tiến độ Part {selectedPart}?
                         </h3>
@@ -1464,7 +1548,7 @@ function ToeicCatalogContent({
                           ['ets_pro_a', 'ETS Pro 01–10'],
                           ['ets_pro_b', 'ETS Pro 11–20'],
                           ['sim_core', 'Mô phỏng 01–05'],
-                          ['comp_200q', 'Tổng hợp 200Q (7)'],
+                          ['comp_200q', `Tổng hợp 200Q (${tierBAllCounts.study4})`],
                         ] as ReadonlyArray<readonly [ListeningSeriesFilter, string]>).map(([seriesKey, label]) => (
                           <button
                             key={seriesKey}
@@ -1807,12 +1891,20 @@ function ToeicCatalogContent({
                   <span className="font-mono text-xs text-slate-500 tabular-nums">
                     Đã hoàn thành: {encSummary.speakingDays}/30 ngày
                   </span>
-                  <Link
-                    href="/toeic/learn?view=speaking-writing"
-                    className="inline-flex items-center gap-1.5 rounded-xs border border-slate-900 dark:border-amber-400 bg-white dark:bg-amber-500 px-4 py-2.5 min-h-[42px] font-mono text-xs font-extrabold text-slate-900 dark:text-slate-950 hover:bg-slate-50"
-                  >
-                    <span>Mở Studio Nói &amp; Writing →</span>
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href="/toeic/learn?view=speaking-writing&swTab=writing"
+                      className="inline-flex items-center gap-1.5 rounded-xs border border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-2.5 min-h-[42px] font-mono text-xs font-extrabold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50"
+                    >
+                      <span>Luyện Writing Q1–Q8 →</span>
+                    </Link>
+                    <Link
+                      href="/toeic/learn?view=speaking-writing"
+                      className="inline-flex items-center gap-1.5 rounded-xs border border-slate-900 dark:border-amber-400 bg-white dark:bg-amber-500 px-4 py-2.5 min-h-[42px] font-mono text-xs font-extrabold text-slate-900 dark:text-slate-950 hover:bg-slate-50"
+                    >
+                      <span>Mở Studio Nói &amp; Writing →</span>
+                    </Link>
+                  </div>
                 </div>
               </article>
             </div>
@@ -1863,7 +1955,6 @@ export default function ToeicHubPage({ searchParams }: { searchParams: Promise<P
   const domainParam = firstParam(params.domain);
   return (
     <ToeicCatalogContent
-      key={`${tabParam ?? ''}:${pillarParam ?? ''}:${partParam ?? ''}:${dimParam ?? ''}:${bandParam ?? ''}`}
       tabParam={tabParam}
       pillarParam={pillarParam}
       partParam={partParam}

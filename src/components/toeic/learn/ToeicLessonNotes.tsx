@@ -184,6 +184,7 @@ export function ToeicLessonNotes({
             disabled={!noteContent}
             className="p-1 rounded-xs hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 transition disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
             title="Xóa ghi chú"
+            aria-label="Xóa ghi chú"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>

@@ -123,8 +123,9 @@ export async function POST(req: NextRequest) {
     // Clean testId if mode suffix was attached (e.g. '6852_real' -> '6852')
     const testId = rawTestId
       .replace(/_(real|practice|full_simulation|practice_part)$/, '')
-      .replace(/_part[1-7]/, '')
-      .replace(/_lim\d+/, '');
+      .replace(/_(top|dom)_[^_]+/g, '')
+      .replace(/_part[1-7]/g, '')
+      .replace(/_lim\d+/g, '');
     const examMode: ToeicExamMode = body.examMode || 'real';
     const answers = body.answers || {};
     const timeSpentSeconds = Math.max(0, Number(body.timeSpentSeconds) || 0);

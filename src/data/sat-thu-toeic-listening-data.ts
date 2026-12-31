@@ -488,7 +488,7 @@ export const DIAGNOSTIC_TIERS: DiagnosticTier[] = [
       'Thực hành Native Shadowing ở tốc độ 1.2x để mài sắc phản xạ với cả 4 chất giọng Anh - Úc - Mỹ - Canada',
       'Tham gia Thử thách Kỷ luật Hoàn tiền Giảm dần để cam kết học đều đặn mỗi ngày trước khi thi thật',
     ],
-    ctaText: 'Vào Thi Thử 20 Đề ETS 2026 Ngay',
+    ctaText: 'Vào Thi Thử Kho 165 Đề TOEIC Ngay',
   },
 ];
 

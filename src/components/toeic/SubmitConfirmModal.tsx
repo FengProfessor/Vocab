@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -32,6 +32,15 @@ export function SubmitConfirmModal({
   onConfirm,
   isSubmitting = false,
 }: SubmitConfirmModalProps) {
+  useEffect(() => {
+    if (!isOpen || isSubmitting) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, isSubmitting, onCancel]);
+
   if (!isOpen) return null;
 
   const percentComplete =
@@ -68,7 +77,9 @@ export function SubmitConfirmModal({
             type="button"
             onClick={onCancel}
             disabled={isSubmitting}
-            className="rounded-xs p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            aria-label="Đóng hộp thoại nộp bài"
+            title="Đóng (Esc)"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xs text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -91,7 +102,7 @@ export function SubmitConfirmModal({
         {/* Statistics Grid (3 Columns Monospace) */}
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
           {/* Answered */}
-          <div className="rounded-sm border border-slate-200 bg-slate-50 p-3 text-center dark:border-slate-800 dark:bg-slate-850">
+          <div className="rounded-sm border border-slate-200 bg-slate-50 p-3 text-center dark:border-slate-800 dark:bg-slate-800">
             <div className="flex items-center justify-center gap-1 text-slate-700 dark:text-slate-300 mb-1">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
               <span className="font-mono text-xs font-semibold">Đã làm</span>
@@ -105,7 +116,7 @@ export function SubmitConfirmModal({
           </div>
 
           {/* Unanswered */}
-          <div className="rounded-sm border border-slate-200 bg-slate-50 p-3 text-center dark:border-slate-800 dark:bg-slate-850">
+          <div className="rounded-sm border border-slate-200 bg-slate-50 p-3 text-center dark:border-slate-800 dark:bg-slate-800">
             <div className="flex items-center justify-center gap-1 text-slate-700 dark:text-slate-300 mb-1">
               <HelpCircle className="h-3.5 w-3.5 text-rose-500 dark:text-rose-400" />
               <span className="font-mono text-xs font-semibold">Chưa làm</span>
@@ -117,7 +128,7 @@ export function SubmitConfirmModal({
           </div>
 
           {/* Flagged */}
-          <div className="rounded-sm border border-slate-200 bg-slate-50 p-3 text-center dark:border-slate-800 dark:bg-slate-850">
+          <div className="rounded-sm border border-slate-200 bg-slate-50 p-3 text-center dark:border-slate-800 dark:bg-slate-800">
             <div className="flex items-center justify-center gap-1 text-slate-700 dark:text-slate-300 mb-1">
               <Flag className="h-3.5 w-3.5 fill-amber-500 text-amber-600" />
               <span className="font-mono text-xs font-semibold">Gắn cờ</span>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   BookOpen,
   Headphones,
@@ -36,6 +36,15 @@ export function ToeicCurriculumNavigator({
 }: ToeicCurriculumNavigatorProps) {
   const [selectedModuleId, setSelectedModuleId] = useState<TheoryModuleId | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (!isMobileOpen || !setIsMobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMobileOpen, setIsMobileOpen]);
 
   // Icon mapping for modules
   const getModuleIcon = (id: TheoryModuleId) => {
@@ -144,7 +153,8 @@ export function ToeicCurriculumNavigator({
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              aria-label="Xóa từ khóa tìm kiếm"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>

@@ -316,6 +316,7 @@ export function ToeicAudioPlayerComponent({
                 step={0.1}
                 value={currentTime}
                 onChange={handleSeek}
+                aria-label="Thanh tua âm thanh"
                 className="h-1.5 w-full cursor-pointer appearance-none rounded-xs bg-slate-200 accent-slate-900 dark:bg-slate-700 dark:accent-slate-100"
               />
             )}
@@ -345,6 +346,13 @@ export function ToeicAudioPlayerComponent({
                   ? 'Tạm dừng'
                   : 'Phát âm thanh'
               }
+              aria-label={
+                isExamMode && hasPlayedOnce && !isPlaying
+                  ? 'Đã phát xong'
+                  : isPlaying
+                  ? 'Tạm dừng âm thanh'
+                  : 'Phát âm thanh'
+              }
             >
               {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 ml-0.5" />}
             </button>
@@ -356,6 +364,7 @@ export function ToeicAudioPlayerComponent({
                 onClick={handleReplay}
                 className="flex h-8 w-8 items-center justify-center rounded-sm border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
                 title="Phát lại từ đầu"
+                aria-label="Phát lại từ đầu"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
               </button>
@@ -377,7 +386,7 @@ export function ToeicAudioPlayerComponent({
           <div className="flex items-center gap-2">
             {/* Speed buttons (Practice Mode only) */}
             {!isExamMode && (
-              <div className="flex items-center rounded-sm border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-800 dark:bg-slate-850">
+              <div className="flex items-center rounded-sm border border-slate-200 bg-slate-50 p-0.5 dark:border-slate-800 dark:bg-slate-800">
                 {[0.75, 1.0, 1.25].map((rate) => (
                   <button
                     key={rate}
@@ -400,6 +409,7 @@ export function ToeicAudioPlayerComponent({
               <button
                 type="button"
                 onClick={toggleMute}
+                aria-label={isMuted || volume === 0 ? 'Bật âm thanh' : 'Tắt tiếng'}
                 className="text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
               >
                 {isMuted || volume === 0 ? (
@@ -415,6 +425,7 @@ export function ToeicAudioPlayerComponent({
                 step={0.05}
                 value={isMuted ? 0 : volume}
                 onChange={handleVolumeChange}
+                aria-label="Âm lượng"
                 className="h-1 w-14 cursor-pointer appearance-none rounded-xs bg-slate-200 accent-slate-900 dark:bg-slate-700 dark:accent-slate-100"
               />
             </div>

@@ -215,10 +215,20 @@ export function ExamInteractiveText({
 
   const cleanText = useMemo(() => stripWatermarkChars(text), [text]);
 
+  // Guard: skip English dictionary tokenization on predominantly Vietnamese prose
+  // (prevents Vietnamese words like "ra", "xem", "trang", "tay", "chai" from becoming English lookup triggers)
+  const isLikelyVietnameseProse = useMemo(() => {
+    if (!cleanText) return false;
+    const vietMatches = cleanText.match(
+      /[ăâđêôơưĂÂĐÊÔƠƯàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/g
+    );
+    return Boolean(vietMatches && vietMatches.length >= 2);
+  }, [cleanText]);
+
   // Tokenize the input text while strictly preserving spaces and newlines
   // Hooks MUST execute unconditionally before any early returns to prevent React #300/#310 crashes
   const tokens = useMemo<WordToken[]>(() => {
-    if (!cleanText) return [];
+    if (!cleanText || isLikelyVietnameseProse) return [];
     const result: WordToken[] = [];
     const splitRegex = new RegExp(WORD_SPLIT_REGEX.source, WORD_SPLIT_REGEX.flags);
     let match: RegExpExecArray | null;

@@ -297,6 +297,7 @@ export function ToeicLessonFlashcards({ lessonId, className = '' }: ToeicLessonF
               onClick={handleSpeak}
               className="p-2 rounded-xs hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-amber-600 transition cursor-pointer"
               title="Nghe phát âm chuẩn"
+              aria-label="Nghe phát âm chuẩn"
             >
               <Volume2 className="h-4 w-4" />
             </button>

@@ -141,8 +141,9 @@ export default function DiagnosticScorecard({
 
   const handleSaveResult = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !email.includes('@')) {
-      setErrorMsg('Vui lòng nhập Email hợp lệ để nhận kết quả.');
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrorMsg('Vui lòng nhập địa chỉ Email hợp lệ (ví dụ: ten@gmail.com) để nhận kết quả.');
       return;
     }
     setErrorMsg('');
@@ -233,6 +234,7 @@ export default function DiagnosticScorecard({
               type="button"
               onClick={handleReset}
               title="Làm lại từ đầu (xóa điểm)"
+              aria-label="Làm lại từ đầu"
               className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
@@ -304,7 +306,7 @@ export default function DiagnosticScorecard({
       </div>
 
       {/* Tabs for Blocks */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pt-4 pb-1 overflow-x-auto text-xs sm:text-sm font-semibold">
+      <div className="flex items-center gap-2 border-b border-slate-200 pt-4 pb-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-xs sm:text-sm font-semibold">
         <button
           type="button"
           onClick={() => setActiveTab(1)}
@@ -509,6 +511,7 @@ export default function DiagnosticScorecard({
         {!savedSuccess ? (
           <form
             onSubmit={handleSaveResult}
+            noValidate
             className="pt-4 border-t border-slate-200 space-y-3"
           >
             <div className="flex flex-col sm:flex-row gap-3">

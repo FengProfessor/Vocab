@@ -126,7 +126,7 @@ export function ToeicExamHeader({
       <div className="flex items-center">
         {mode === 'practice' ? (
           <div
-            className="flex items-center gap-1 sm:gap-1.5 rounded-sm px-2 sm:px-3 py-1 font-mono text-xs sm:text-sm font-semibold border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 select-none"
+            className="flex shrink-0 items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-sm px-2 sm:px-3 py-1 font-mono text-xs sm:text-sm font-semibold border border-slate-200 bg-slate-100 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 select-none"
             title="Chế độ Luyện tập: Tự do làm bài, không giới hạn thời gian"
           >
             <Clock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -134,18 +134,10 @@ export function ToeicExamHeader({
             <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold hidden sm:inline">
               (Tự do)
             </span>
-            {showReadingClockMilestones && (
-              <span
-                className="hidden lg:inline text-[10px] text-slate-500 dark:text-slate-400 border-l border-slate-300 dark:border-slate-700 pl-2 ml-1 tabular-nums"
-                title="Kỷ luật đồng hồ 75 phút Reading (Chương 28): Q131 còn 65:00 · Q147 còn 57:00 · Q176 còn 31:00 · Q186 còn 20:00 · Rà soát còn 02:00"
-              >
-                Mốc 75p: Q131(65p) · Q147(57p) · Q176(31p) · Q186(20p) · Rà(02p)
-              </span>
-            )}
           </div>
         ) : (
           <div
-            className={`flex items-center gap-1 sm:gap-1.5 rounded-sm px-2 sm:px-3 py-1 font-mono text-xs sm:text-sm font-bold tabular-nums tracking-wider border transition-colors ${
+            className={`flex shrink-0 items-center gap-1 sm:gap-1.5 whitespace-nowrap rounded-sm px-2 sm:px-3 py-1 font-mono text-xs sm:text-sm font-bold tabular-nums tracking-wider border transition-colors ${
               isTimeWarning
                 ? 'border-rose-500 bg-rose-50 text-rose-600 dark:border-rose-600 dark:bg-rose-950/40 dark:text-rose-400'
                 : 'border-slate-300 bg-slate-100 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
