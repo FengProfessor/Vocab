@@ -115,7 +115,7 @@ export const TOEIC_SPEAKING_TEST_01: ToeicSpeakingExam = {
       sampleAnswerLevel8: `This photograph captures a collaborative team meeting inside a bright, contemporary conference room lined with floor-to-ceiling windows. Seated around an oval wooden table are four business professionals: on the left, a woman in a dark navy blazer is actively speaking and gesturing toward printed charts, while a colleague wearing glasses takes diligent notes beside her. Opposite them, a blonde woman and a man in a dark suit listen attentively behind open laptops. Scattered notebooks, pens, a coffee mug, and glasses of water complete this engaged, productive corporate atmosphere.`,
       scoringRubricVi: {
         pronunciationAndStress: 'Phát âm mượt mà, lưu loát, không ngập ngừng lâu quá 3 giây.',
-        grammarAndVocabulary: 'Sử dụng thì hiện tại tiếp diễn chính xác (is standing, pointing, taking notes), kết hợp giới từ chỉ vị trí (in the foreground, around the table, in the background).',
+        grammarAndVocabulary: 'Sử dụng thì hiện tại tiếp diễn chính xác (is speaking, gesturing, taking notes, listening), kết hợp giới từ chỉ vị trí (in the foreground, around the table, in the background).',
         coherenceAndRelevance: 'Bố cục miêu tả từ tổng quan đến chi tiết, kết thúc bằng nhận xét không khí chung.',
       },
       keyTipsVi: [

@@ -995,15 +995,15 @@ function ToeicCatalogContent({
               <span>
                 Ngân hàng: <strong className="text-slate-800 dark:text-slate-200">{totalQuestionsFormatted} câu</strong>
               </span>
-              <span>·</span>
+              <span className="hidden sm:inline">·</span>
               <span>
                 Đề chuẩn 200Q: <strong className="text-emerald-700 dark:text-emerald-400">{full200Count} đề</strong> ({totalFullTestsCount} tổng)
               </span>
-              <span>·</span>
+              <span className="hidden sm:inline">·</span>
               <span>
                 Ma trận: <strong className="text-slate-800 dark:text-slate-200">26 chuyên đề × 13 lĩnh vực ETS</strong>
               </span>
-              <span>·</span>
+              <span className="hidden sm:inline">·</span>
               <span>
                 Quy đổi: <strong className="text-slate-800 dark:text-slate-200">CEFR A2–C1 (10–990 &amp; 0–200)</strong>
               </span>

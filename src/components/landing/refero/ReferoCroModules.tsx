@@ -215,7 +215,7 @@ export function ReferoValueStack() {
     {
       title: 'Ấn phẩm Ebook "Sát Thủ Bài Nghe TOEIC ETS 2024 & 2026"',
       value: '500.000₫',
-      desc: '10 trang định lượng giải mã 20 bộ đề thi mới nhất + công thức phản xạ 3 giây.',
+      desc: '15 trang định lượng giải mã 20 bộ đề thi mới nhất + công thức phản xạ 3 giây.',
     },
     {
       title: 'Kho từ điển 150 Cụm từ Collocation bẫy thi tần suất cao',

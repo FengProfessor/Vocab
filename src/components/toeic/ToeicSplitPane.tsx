@@ -792,7 +792,7 @@ export function ToeicSplitPane({
   const prevPassageRef = React.useRef<string | undefined>(stimulusKey);
   useEffect(() => {
     if (isReadingWithPassage) {
-      if (question.passage !== prevPassageRef.current && stimulusKey !== prevPassageRef.current) {
+      if (stimulusKey !== prevPassageRef.current) {
         prevPassageRef.current = stimulusKey;
         setMobileTab(question.part === 6 ? 'passage' : 'question');
       }
@@ -800,7 +800,7 @@ export function ToeicSplitPane({
       prevPassageRef.current = undefined;
       setMobileTab('question');
     }
-  }, [question.id, question.part, question.passage, stimulusKey, isReadingWithPassage]);
+  }, [question.id, question.part, stimulusKey, isReadingWithPassage]);
 
   // Passage segments for reading Part 6 & 7 (handles multi-passages split by '---' & PDF soft wraps)
   const passageSegments = useMemo(() => {

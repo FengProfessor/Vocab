@@ -1178,7 +1178,7 @@ export function ToeicScoreReportView({
             paginatedQuestions.map((q) => {
               const userAns = answers[q.questionNumber];
               const isAnswered = Boolean(userAns);
-              const hasAnswerKey = Boolean(q.correctAnswer);
+              const hasAnswerKey = !reviewLocked && Boolean(q.correctAnswer);
               const isCorrect = hasAnswerKey && isAnswered && userAns === q.correctAnswer;
               const isFlagged = flagged.has(q.questionNumber);
               const meta = PART_METADATA[q.part];
@@ -1274,7 +1274,7 @@ export function ToeicScoreReportView({
                       />
 
                       {/* Transcript Toggle Button */}
-                      {q.transcript && (
+                      {!reviewLocked && q.transcript && (
                         <div>
                           <button
                             type="button"
@@ -1317,8 +1317,8 @@ export function ToeicScoreReportView({
                       passageTranslationVi={q.passageTranslationVi}
                       dichNghia={q.dichNghia}
                       part={q.part}
-                      isAnswerRevealed={true}
-                      canRevealTranslation={true}
+                      isAnswerRevealed={!reviewLocked}
+                      canRevealTranslation={!reviewLocked}
                     />
                   )}
 
@@ -1333,7 +1333,7 @@ export function ToeicScoreReportView({
                   <div className="grid gap-1.5">
                     {q.options.map((opt) => {
                       const isSelected = userAns === opt.key;
-                      const isAnswer = Boolean(q.correctAnswer) && q.correctAnswer === opt.key;
+                      const isAnswer = hasAnswerKey && q.correctAnswer === opt.key;
 
                       let stateStyle =
                         'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300';
@@ -1411,7 +1411,7 @@ export function ToeicScoreReportView({
                   </div>
 
                   {/* Vietnamese Grammar & Vocabulary Explanation */}
-                  {q.explanationVi && (
+                  {!reviewLocked && q.explanationVi && (
                     <div className="rounded-sm border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-950/60 text-xs sm:text-sm space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-slate-900 dark:text-slate-100">
                         <Lightbulb className="h-3.5 w-3.5 text-slate-500 shrink-0" />

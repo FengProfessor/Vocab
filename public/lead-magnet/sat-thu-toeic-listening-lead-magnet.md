@@ -1,6 +1,6 @@
 # CẨM NANG THỰC CHIẾN: SÁT THỦ BÀI NGHE TOEIC
 ## Bảng Tra Cứu "Từ Bạn Trông Đợi Nghe" vs "Từ Thực Tế Đề Thi Phát Âm"
-### Cẩm Nang Tinh Gọn 10 Trang Dành Riêng Cho Người Học Tự Ôn Thi TOEIC
+### Cẩm Nang Tinh Gọn 15 Trang Dành Riêng Cho Người Học Tự Ôn Thi TOEIC
 
 > **Lời mở đầu dành cho bạn:**  
 > Khi làm bài thi TOEIC Listening, bạn thường nhìn vào tranh hoặc nghe câu hỏi rồi **nghĩ ra một từ quen thuộc trong đầu**. Thế nhưng khi băng phát âm, đề thi lại dùng **một từ hoàn toàn khác** hoặc bẫy bằng một từ phát âm na ná!  

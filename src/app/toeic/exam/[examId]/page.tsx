@@ -188,10 +188,14 @@ function ToeicExamRoomInner() {
   const [honeypotValue, setHoneypotValue] = useState<string>('');
   const [sessionToken, setSessionToken] = useState<string>('');
   const inFlightExplanationRef = useRef<Set<number>>(new Set());
+  const isSubmittedRef = useRef<boolean>(false);
 
   // ── 2.1. On-Demand Single-Question Explanation Fetcher (Zero Bulk Leak) ──
   const fetchSingleExplanation = useCallback(
     async (qNum: number) => {
+      if (isSubmittedRef.current) {
+        return;
+      }
       // Abort immediately if questions have not yet finished loading from /api/toeic/test
       if (questions.length === 0) {
         return;
@@ -222,6 +226,9 @@ function ToeicExamRoomInner() {
         });
         if (res.ok) {
           const data = await res.json();
+          if (isSubmittedRef.current) {
+            return;
+          }
           if (data.success && data.correctAnswer) {
             setQuestions((prev) =>
               prev.map((q) =>
@@ -378,6 +385,7 @@ function ToeicExamRoomInner() {
     reviewQuestions?: (ToeicUnifiedQuestion | ToeicClientQuestion)[],
     meta?: { savedToHistory?: boolean; isGuest?: boolean; reviewLocked?: boolean; reviewLockReason?: string }
   ) => {
+    isSubmittedRef.current = true;
     // Enrich questions with master review questions (reveals explanations & transcripts when unlocked)
     if (reviewQuestions && reviewQuestions.length > 0) {
       setQuestions(reviewQuestions);
@@ -514,14 +522,20 @@ function ToeicExamRoomInner() {
     onSubmit: handleSubmit,
   });
 
-  // In practice mode: auto-reveal explanation and prefetch answer/explanation immediately
   useEffect(() => {
-    if (currentMode === 'practice') {
+    isSubmittedRef.current = Boolean(submittedScoreResult);
+  }, [submittedScoreResult]);
+
+  // In practice mode: auto-reveal & fetch explanation only for answered questions (no pre-submit Q1 leak)
+  useEffect(() => {
+    if (currentMode === 'practice' && !submittedScoreResult && !session.isSubmitted) {
       const hasAnswer = Boolean(session.answers[session.currentQNum]);
       setShowPracticeExplanation(hasAnswer);
-      void fetchSingleExplanation(session.currentQNum);
+      if (hasAnswer) {
+        void fetchSingleExplanation(session.currentQNum);
+      }
     }
-  }, [currentMode, session.currentQNum, session.answers, fetchSingleExplanation]);
+  }, [currentMode, session.currentQNum, session.answers, session.isSubmitted, submittedScoreResult, fetchSingleExplanation]);
 
   // Toggle instant explanation mode directly during the exam
   const toggleExamMode = useCallback(async () => {
@@ -634,6 +648,7 @@ function ToeicExamRoomInner() {
         console.warn('[ToeicExam] Reset storage error:', e);
       }
     }
+    isSubmittedRef.current = false;
     setSubmittedScoreResult(null);
     setSubmittedAnswers({});
     setIsExamSubmittedState(false);
