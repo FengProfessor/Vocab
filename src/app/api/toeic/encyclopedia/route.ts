@@ -179,13 +179,24 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     }
   }
 
-  const mode = (req.nextUrl.searchParams.get('mode') || 'chapter').trim();
+  const explicitMode = req.nextUrl.searchParams.get('mode')?.trim();
+  const viewParam = req.nextUrl.searchParams.get('view')?.trim();
+  const qParam = req.nextUrl.searchParams.get('q')?.trim();
+  const mode =
+    explicitMode ||
+    (viewParam === 'vocab' ? 'vocab' : qParam ? 'search' : 'chapter');
 
   try {
     const store = await loadEncyclopediaStore();
 
     if (mode === 'chapter') {
-      const chId = (req.nextUrl.searchParams.get('id') || 'ch01').trim().toLowerCase();
+      const chId = (
+        req.nextUrl.searchParams.get('id') ||
+        req.nextUrl.searchParams.get('chapter') ||
+        'ch01'
+      )
+        .trim()
+        .toLowerCase();
       if (!/^ch(?:0[1-9]|[1-3][0-9]|4[0-7])$/.test(chId)) {
         return NextResponse.json({ success: false, error: 'Invalid chapter id' }, { status: 400 });
       }

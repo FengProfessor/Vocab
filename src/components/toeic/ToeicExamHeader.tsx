@@ -168,6 +168,11 @@ export function ToeicExamHeader({
           <button
             type="button"
             onClick={onToggleMode}
+            aria-label={
+              mode === 'practice'
+                ? 'Tắt giải thích ngay (chuyển sang Thi thử)'
+                : 'Bật giải thích chi tiết ngay'
+            }
             className={`flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-sm p-1.5 sm:px-2.5 sm:py-1 text-xs font-mono font-bold transition-colors cursor-pointer border ${
               mode === 'practice'
                 ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:border-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300'
@@ -208,6 +213,7 @@ export function ToeicExamHeader({
           <button
             type="button"
             onClick={onPause}
+            aria-label={isPaused ? 'Tiếp tục làm bài' : 'Tạm dừng làm bài'}
             className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-sm border border-slate-300 bg-white p-1.5 sm:px-2.5 sm:py-1 text-xs font-medium text-slate-700 shadow-none transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
             title="Tạm dừng làm bài"
           >

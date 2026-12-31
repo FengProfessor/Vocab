@@ -100,6 +100,7 @@ export const TOEIC_SPEAKING_TEST_03: ToeicSpeakingExam = {
         'Chỉ nói "people looking at computers" mà không dùng từ vựng chuyên sâu (financial analysts, financial charts).',
       ],
       imageContext: {
+        imageUrl: '/images/toeic-speaking/t03-q03.webp',
         sceneDescription: 'A high-energy contemporary financial trading floor with analysts seated at multi-monitor workstations analyzing market fluctuations on glowing candlestick charts.',
         suggestedFocus: [
           'Overview: Open-plan financial data analytics office',
@@ -142,6 +143,7 @@ export const TOEIC_SPEAKING_TEST_03: ToeicSpeakingExam = {
         'Không bao quát cả hai nhà nghiên cứu trong ảnh.',
       ],
       imageContext: {
+        imageUrl: '/images/toeic-speaking/t03-q04.webp',
         sceneDescription: 'A sterile clinical research laboratory where two scientists in white lab coats and nitrile gloves examine cellular specimens under an advanced electronic microscope.',
         suggestedFocus: [
           'Overview: Modern bright medical laboratory',

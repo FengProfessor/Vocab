@@ -9,6 +9,8 @@ import {
   loadToeicQuestionsByIds,
   convertLegacyMiniTest,
   clusterToeicQuestions,
+  stripSensitiveToeicData,
+  stripSensitiveClusterData,
 } from '@/lib/toeic-test-loader';
 import { calculateToeicScore } from '@/lib/toeic-scoring';
 import {
@@ -27,6 +29,7 @@ import type {
   ToeicExamMode,
   ToeicOptionKey,
   ToeicUnifiedQuestion,
+  ToeicQuestionCluster,
   ToeicClientQuestionCluster,
 } from '@/types/toeic';
 
@@ -265,7 +268,54 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 7. Legitimate User: Return Official Score & Watermarked Master Questions for Review Mode
+    // 7. Zero-Bulk-Leak Guard on Full Review Unlock (P0 Security Hardening)
+    // Empty/minimal/unverified public submissions receive exact scoreResult ONLY;
+    // answers, explanations and transcripts stay stripped unless genuine engagement + identity are verified.
+    const totalQs = masterQuestions.length;
+    const minAnswersForFullReview =
+      totalQs >= 50
+        ? Math.min(20, Math.ceil(totalQs * 0.1))
+        : Math.max(1, Math.ceil(totalQs * 0.25));
+    const minSecondsForFullReview = totalQs >= 50 ? 30 : 3;
+    const hasPublicProxyHeader = Boolean(req.headers.get('x-forwarded-for'));
+    const isLocalTestClient = isWhitelistedIp(ip) && !hasPublicProxyHeader;
+
+    if (!isLocalTestClient) {
+      const hasMinimumEngagement =
+        answeredCount >= minAnswersForFullReview &&
+        (timeSpentSeconds >= minSecondsForFullReview || Boolean(auth?.userId));
+      const hasValidIdentity = Boolean(auth?.userId) || verifiedSession;
+
+      let reviewQuotaAllowed = false;
+      if (hasMinimumEngagement && hasValidIdentity) {
+        const reviewQuotaKey = `toeic-submit-review:${isSharedClassroomIp ? sessionKey : ip}`;
+        const reviewQuotaLimit = isSharedClassroomIp ? 30 : 8;
+        const reviewRl = await checkRateLimitAsync(reviewQuotaKey, reviewQuotaLimit, 3_600_000);
+        reviewQuotaAllowed = reviewRl.allowed;
+      }
+
+      if (!hasMinimumEngagement || !hasValidIdentity || !reviewQuotaAllowed) {
+        const sanitizedQuestions = stripSensitiveToeicData(masterQuestions);
+        const rawClusters = clusterToeicQuestions(masterQuestions) as ToeicQuestionCluster[];
+        const sanitizedClusters = rawClusters.map(stripSensitiveClusterData);
+        const lockReason = !reviewQuotaAllowed && hasMinimumEngagement && hasValidIdentity
+          ? 'Bạn đã mở khóa quá nhiều báo cáo chi tiết trong giờ qua. Vui lòng thử lại sau hoặc xem giải thích từng câu.'
+          : `Hoàn thành tối thiểu ${minAnswersForFullReview} câu trong phiên thi hợp lệ để mở khóa toàn bộ đáp án, giải thích và transcript chi tiết.`;
+
+        return NextResponse.json({
+          success: true,
+          scoreResult,
+          reviewQuestions: sanitizedQuestions,
+          reviewClusters: sanitizedClusters.length > 0 ? sanitizedClusters : undefined,
+          reviewLocked: true,
+          reviewLockReason: lockReason,
+          savedToHistory,
+          isGuest: !auth?.userId,
+        });
+      }
+    }
+
+    // 8. Legitimate Verified User: Return Official Score & Watermarked Master Questions for Review Mode
     const watermarkedReview = masterQuestions.map((q) => ({
       ...q,
       explanationVi: embedInvisibleWatermark(
@@ -281,6 +331,7 @@ export async function POST(req: NextRequest) {
       scoreResult,
       reviewQuestions: watermarkedReview,
       reviewClusters: reviewClusters.length > 0 ? reviewClusters : undefined,
+      reviewLocked: false,
       savedToHistory,
       isGuest: !auth?.userId,
     });

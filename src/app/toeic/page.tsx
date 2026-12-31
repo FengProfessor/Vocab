@@ -680,6 +680,8 @@ function ToeicCatalogContent({
           })
         : activeTab === 'roadmap'
         ? buildToeicHubRoute({ tab: 'roadmap', band: selectedBand })
+        : activeTab === 'speaking_writing'
+        ? buildToeicHubRoute({ tab: 'speaking_writing' })
         : activeTab === 'review_flagged'
         ? buildToeicHubRoute({ tab: 'review_flagged' })
         : '/toeic';
@@ -720,6 +722,16 @@ function ToeicCatalogContent({
   );
   const tierB200Tests = useMemo(() => filteredTests.filter((t) => getTestMeta(t).tier === 'tier_b_200q'), [filteredTests]);
   const quarantinedPartialTests = useMemo(() => filteredTests.filter((t) => getTestMeta(t).tier === 'quarantine_partial'), [filteredTests]);
+  const tierBAllCounts = useMemo(() => {
+    const allTierB = (catalog.fullTests || []).filter((t) => getTestMeta(t).tier === 'tier_b_200q');
+    const allQuarantined = (catalog.fullTests || []).filter((t) => getTestMeta(t).tier === 'quarantine_partial');
+    return {
+      total: allTierB.length,
+      estudyme: allTierB.filter((t) => t.source === 'estudyme').length,
+      study4: allTierB.filter((t) => t.source === 'study4').length,
+      quarantined: allQuarantined.length,
+    };
+  }, []);
 
   const isExplicitSupplementalFilter =
     testFilter === 'estudyme' || testFilter === 'study4' || testFilter === '200q' || Boolean(searchQuery.trim());
@@ -1089,7 +1101,7 @@ function ToeicCatalogContent({
                     key={fKey}
                     type="button"
                     onClick={() => setTestFilter(fKey)}
-                    className={`rounded-sm px-2.5 py-1 text-xs font-mono font-medium transition-colors cursor-pointer ${
+                    className={`min-h-[36px] rounded-sm px-2.5 py-1.5 text-xs font-mono font-medium transition-colors cursor-pointer ${
                       testFilter === fKey
                         ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-bold'
                         : 'border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
@@ -1171,7 +1183,7 @@ function ToeicCatalogContent({
                     Khi nào mở Tầng B Mô Phỏng &amp; Kho Cách Ly 13 Đề Thiếu Câu
                   </div>
                   <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                    28 đề Mô phỏng đủ 200 câu dùng để rèn thêm sức bền. Riêng 13 bộ đề thiếu câu (145–198 câu) đã khóa nút Thi thử 990 để tránh sai lệch điểm quy đổi.
+                    {tierBAllCounts.total} đề Mô phỏng &amp; Tổng hợp đủ 200 câu dùng để rèn thêm sức bền. Riêng {tierBAllCounts.quarantined} bộ đề thiếu câu (145–198 câu) đã khóa nút Thi thử 990 để tránh sai lệch điểm quy đổi.
                   </p>
                 </div>
               </section>
@@ -1189,7 +1201,7 @@ function ToeicCatalogContent({
                       Tầng B — Kho Đề Mô Phỏng &amp; Tổng Hợp Bổ Trợ Đủ 200 Câu ({tierB200Tests.length} đề)
                     </div>
                     <div className="text-xs text-slate-500">
-                      Gồm 21 đề Mô phỏng hoàn chỉnh và 7 đề Tổng hợp đủ 200 câu
+                      Gồm {tierBAllCounts.estudyme} đề Mô phỏng hoàn chỉnh và {tierBAllCounts.study4} đề Tổng hợp đủ 200 câu
                     </div>
                   </div>
                   <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-slate-700 dark:text-slate-300 shrink-0">
@@ -1242,7 +1254,7 @@ function ToeicCatalogContent({
                 </h2>
               </div>
 
-              <div className="flex p-0.5 rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 gap-1 font-mono text-xs shrink-0 overflow-x-auto">
+              <div className="flex p-0.5 rounded-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 gap-1 font-mono text-xs shrink-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <button
                   type="button"
                   onClick={() => setPracticeDimension('part')}
@@ -1403,7 +1415,7 @@ function ToeicCatalogContent({
                       <div className="px-1 min-w-0">
                         <span className="text-[10px] text-slate-500 block uppercase font-medium">Đã làm</span>
                         <span className="text-[11px] sm:text-xs font-mono tabular-nums font-bold text-slate-900 dark:text-white truncate block">
-                          {partProgress.completedCount}/{partProgress.totalQuestions} ({partProgress.percentage}%)
+                          {partProgress.completedCount.toLocaleString('vi-VN')}/{partProgress.totalQuestions.toLocaleString('vi-VN')} ({partProgress.percentage}%)
                         </span>
                       </div>
                       <div className="px-1 min-w-0">

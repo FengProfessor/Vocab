@@ -402,7 +402,7 @@ export function ToeicFourSkillsExpeditionRoadmap({
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl">
               Gom gọn <strong>47 chương sách có âm thanh</strong>, <strong>1.294 thẻ FSRS</strong>,{' '}
-              <strong>30 ngày nói 4/3/2 tự đo WPM</strong> và <strong>23.437 câu đề thật</strong>{' '}
+              <strong>30 ngày nói 4/3/2 tự đo WPM</strong> và <strong>39.930 câu đề thật</strong>{' '}
               thành 4 trạm leo đỉnh trực quan. Bấm vào bất kỳ trạm nào trên sườn núi bên dưới để mở
               danh sách bài học và cổng vượt chặng.
             </p>
@@ -802,7 +802,7 @@ export function ToeicFourSkillsExpeditionRoadmap({
                   <span>5 phút</span>
                 </div>
                 <p className="text-xs text-slate-700 dark:text-slate-300">
-                  Giải 5–15 câu đúng chuyên đề vừa học trong kho 23.437 câu LingoPro.
+                  Giải 5–15 câu đúng chuyên đề vừa học trong kho 39.930 câu LingoPro.
                 </p>
               </Link>
             </div>
@@ -922,7 +922,7 @@ export function ToeicFourSkillsExpeditionRoadmap({
                   <div className="flex items-start gap-2">
                     <Headphones className="h-3.5 w-3.5 text-sky-600 shrink-0 mt-0.5" />
                     <span>
-                      <strong>Kho đề 23.437 câu:</strong> {wk.bankDrillLabel}
+                      <strong>Kho đề 39.930 câu:</strong> {wk.bankDrillLabel}
                     </span>
                   </div>
                 </div>

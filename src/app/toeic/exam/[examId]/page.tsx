@@ -363,21 +363,25 @@ function ToeicExamRoomInner() {
   const [isExamSubmittedState, setIsExamSubmittedState] = useState<boolean>(false);
   const [isSavedToHistoryState, setIsSavedToHistoryState] = useState<boolean>(false);
   const [isGuestState, setIsGuestState] = useState<boolean>(false);
+  const [reviewLockedState, setReviewLockedState] = useState<boolean>(false);
+  const [reviewLockReasonState, setReviewLockReasonState] = useState<string | undefined>(undefined);
 
   // Handle submit roadmap integration & score modal
   const handleSubmit = (
     result: ToeicScoreResult,
     answers: Record<number, ToeicOptionKey>,
     reviewQuestions?: (ToeicUnifiedQuestion | ToeicClientQuestion)[],
-    meta?: { savedToHistory?: boolean; isGuest?: boolean }
+    meta?: { savedToHistory?: boolean; isGuest?: boolean; reviewLocked?: boolean; reviewLockReason?: string }
   ) => {
-    // Enrich questions with master review questions (reveals explanations & transcripts)
+    // Enrich questions with master review questions (reveals explanations & transcripts when unlocked)
     if (reviewQuestions && reviewQuestions.length > 0) {
       setQuestions(reviewQuestions);
     }
     setSubmittedScoreResult(result);
     setSubmittedAnswers(answers);
     setIsExamSubmittedState(true);
+    setReviewLockedState(Boolean(meta?.reviewLocked));
+    setReviewLockReasonState(meta?.reviewLockReason);
 
     const isActuallySaved = Boolean(meta?.savedToHistory ?? session.savedToHistory);
     const isActuallyGuest = !currentUser && Boolean(meta?.isGuest ?? session.isGuest);
@@ -817,6 +821,8 @@ function ToeicExamRoomInner() {
             }}
             onRetake={handleRetakeExam}
             onBackToHub={() => router.push('/toeic')}
+            reviewLocked={reviewLockedState}
+            reviewLockReason={reviewLockReasonState}
           />
 
           {/* Encouraging Guest Save Prompt Modal - strictly for unauthenticated guests */}
@@ -1036,6 +1042,7 @@ function ToeicExamRoomInner() {
               part: partNum || undefined,
               limit: limitNum || undefined,
               questionIds: questions.map((q) => q.id),
+              sessionToken: sessionToken || undefined,
             });
             if (res && !res.success && res.error) {
               toast.error(res.error);

@@ -102,6 +102,7 @@ export const TOEIC_SPEAKING_TEST_02: ToeicSpeakingExam = {
         'Quên miêu tả trang bị bảo hộ lao động (hard hat, reflective vest) của kỹ sư.',
       ],
       imageContext: {
+        imageUrl: '/images/toeic-speaking/t02-q03.webp',
         sceneDescription: 'A high-tech manufacturing facility where two engineers in safety helmets supervise robotic arms assembling components along an automated conveyor belt.',
         suggestedFocus: [
           'Overview: Modern automated industrial manufacturing plant',
@@ -144,6 +145,7 @@ export const TOEIC_SPEAKING_TEST_02: ToeicSpeakingExam = {
         'Bỏ quên các tầng lớp container xếp chồng lên nhau (stacked containers).',
       ],
       imageContext: {
+        imageUrl: '/images/toeic-speaking/t02-q04.webp',
         sceneDescription: 'A bustling deep-water seaport terminal with towering gantry cranes loading and unloading colorful cargo containers onto a massive vessel.',
         suggestedFocus: [
           'Overview: Massive maritime freight terminal on a clear day',

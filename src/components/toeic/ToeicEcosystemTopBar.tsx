@@ -121,26 +121,32 @@ export function ToeicEcosystemTopBar() {
             |
           </span>
 
-          <nav
-            aria-label="Điều hướng hợp nhất TOEIC 4 kỹ năng"
-            className="flex flex-1 items-center gap-1 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {navItems.map(({ id, label, href, icon: Icon, active }) => (
-              <Link
-                key={id}
-                href={href}
-                aria-current={active ? 'page' : undefined}
-                className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xs px-2.5 sm:px-3 py-1.5 font-mono text-xs font-bold leading-[1.42] transition-colors ${
-                  active
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span>{label}</span>
-              </Link>
-            ))}
-          </nav>
+          <div className="relative flex flex-1 min-w-0 items-center">
+            <nav
+              aria-label="Điều hướng hợp nhất TOEIC 4 kỹ năng"
+              className="flex flex-1 items-center gap-1 overflow-x-auto py-1 pr-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {navItems.map(({ id, label, href, icon: Icon, active }) => (
+                <Link
+                  key={id}
+                  href={href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xs px-2.5 sm:px-3 py-1.5 font-mono text-xs font-bold leading-[1.42] transition-colors ${
+                    active
+                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </nav>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 top-0 h-full w-6 bg-gradient-to-l from-white dark:from-slate-900 to-transparent md:hidden"
+            />
+          </div>
         </div>
 
         <Link

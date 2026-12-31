@@ -58,6 +58,8 @@ export interface ToeicScoreReportViewProps {
   onOpenGuestSaveModal?: () => void;
   onRetake?: () => void;
   onBackToHub?: () => void;
+  reviewLocked?: boolean;
+  reviewLockReason?: string;
   className?: string;
 }
 
@@ -150,6 +152,8 @@ export function ToeicScoreReportView({
   onOpenGuestSaveModal,
   onRetake,
   onBackToHub,
+  reviewLocked = false,
+  reviewLockReason,
   className = '',
 }: ToeicScoreReportViewProps) {
   const reviewSectionRef = useRef<HTMLDivElement | null>(null);
@@ -1103,6 +1107,31 @@ export function ToeicScoreReportView({
           </label>
         </div>
 
+        {/* Lock notice when detailed answers/transcripts were withheld to prevent bulk scraping */}
+        {reviewLocked && (
+          <div className="rounded-sm border border-amber-300 bg-amber-50/90 p-4 dark:border-amber-800 dark:bg-amber-950/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5 text-xs text-amber-950 dark:text-amber-100">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+              <div className="space-y-0.5">
+                <div className="font-bold">Đáp án chi tiết &amp; Transcript đang được tạm khóa</div>
+                <p className="text-amber-900/90 dark:text-amber-200/90">
+                  {reviewLockReason || 'Hoàn thành tối thiểu số câu yêu cầu trong phiên thi hợp lệ để mở khóa toàn bộ đáp án và giải thích chi tiết.'}
+                </p>
+              </div>
+            </div>
+            {onRetake && (
+              <button
+                type="button"
+                onClick={onRetake}
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-sm bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 text-xs font-bold transition cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Làm lại để mở khóa đáp án
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Question Cards List */}
         <div className="space-y-4">
           {filteredQuestions.length === 0 ? (
@@ -1127,7 +1156,8 @@ export function ToeicScoreReportView({
             paginatedQuestions.map((q) => {
               const userAns = answers[q.questionNumber];
               const isAnswered = Boolean(userAns);
-              const isCorrect = isAnswered && userAns === q.correctAnswer;
+              const hasAnswerKey = Boolean(q.correctAnswer);
+              const isCorrect = hasAnswerKey && isAnswered && userAns === q.correctAnswer;
               const isFlagged = flagged.has(q.questionNumber);
               const meta = PART_METADATA[q.part];
               const isListening = q.section === 'listening' || q.part <= 4;
@@ -1138,7 +1168,7 @@ export function ToeicScoreReportView({
                   key={q.id}
                   id={`review-q-${q.questionNumber}`}
                   className={`rounded-sm border p-4 sm:p-5 transition space-y-3.5 ${
-                    isCorrect
+                    !hasAnswerKey || isCorrect
                       ? 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'
                       : 'border-rose-200 bg-rose-50/20 dark:border-rose-900/50 dark:bg-rose-950/10'
                   }`}
@@ -1163,7 +1193,11 @@ export function ToeicScoreReportView({
 
                     {/* Result Badge */}
                     <div className="flex items-center gap-2">
-                      {isCorrect ? (
+                      {!hasAnswerKey ? (
+                        <span className="inline-flex items-center gap-1 rounded-xs border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+                          <AlertTriangle className="h-3.5 w-3.5" /> {isAnswered ? `Đã chọn ${userAns} (Chưa mở đáp án)` : 'Đã khóa đáp án'}
+                        </span>
+                      ) : isCorrect ? (
                         <span className="inline-flex items-center gap-1 rounded-xs border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300">
                           <CheckCircle2 className="h-3.5 w-3.5" /> Đúng
                         </span>
@@ -1277,7 +1311,7 @@ export function ToeicScoreReportView({
                   <div className="grid gap-1.5">
                     {q.options.map((opt) => {
                       const isSelected = userAns === opt.key;
-                      const isAnswer = q.correctAnswer === opt.key;
+                      const isAnswer = Boolean(q.correctAnswer) && q.correctAnswer === opt.key;
 
                       let stateStyle =
                         'border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300';
@@ -1301,13 +1335,21 @@ export function ToeicScoreReportView({
                             <Check className="h-3.5 w-3.5" /> Đáp án đúng
                           </span>
                         );
-                      } else if (isSelected) {
+                      } else if (isSelected && hasAnswerKey) {
                         // User picked wrong answer
                         stateStyle =
                           'border-rose-300 bg-rose-50/70 text-rose-950 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-100 line-through font-medium';
                         badge = (
                           <span className="inline-flex items-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-300 shrink-0 no-underline">
                             <XCircle className="h-3.5 w-3.5" /> Lựa chọn của bạn (Sai)
+                          </span>
+                        );
+                      } else if (isSelected) {
+                        stateStyle =
+                          'border-slate-400 bg-slate-100 text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 font-medium';
+                        badge = (
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-300 shrink-0">
+                            Lựa chọn của bạn
                           </span>
                         );
                       }

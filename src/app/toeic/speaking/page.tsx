@@ -38,6 +38,33 @@ import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
 type ExamMode = 'practice' | 'simulation';
 type SimPhase = 'idle' | 'prep' | 'speak' | 'review';
 
+function renderSpeakingTextWithProsody(text: string) {
+  const parts = text.split(/(\[(?:pause|rising|falling|stress)\])/gi);
+  return parts.map((segment, idx) => {
+    if (/^\[(?:pause|rising|falling|stress)\]$/i.test(segment)) {
+      const label = segment.slice(1, -1).toUpperCase();
+      return (
+        <span
+          key={`p-${idx}`}
+          className="mx-1 inline-flex items-center rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 align-middle font-mono text-[10px] font-bold not-italic tracking-wide text-amber-300 select-none"
+        >
+          {label}
+        </span>
+      );
+    }
+    if (!segment) return null;
+    return (
+      <ExamInteractiveText
+        key={`t-${idx}`}
+        text={segment}
+        enabled
+        themeVariant="dark"
+        inheritClassName
+      />
+    );
+  });
+}
+
 export default function ToeicSpeakingPage() {
   const [selectedExamIndex, setSelectedExamIndex] = useState(0);
   const currentExam: ToeicSpeakingExam = TOEIC_SPEAKING_TESTS[selectedExamIndex] || TOEIC_SPEAKING_TESTS[0];
@@ -389,7 +416,7 @@ export default function ToeicSpeakingPage() {
                   <div className="text-[10px] uppercase font-mono text-slate-500 font-bold mb-2">
                     Text to read aloud (Đoạn văn cần đọc to):
                   </div>
-                  <ExamInteractiveText text={activeQuestion.stimulusText} as="div" enabled themeVariant="dark" inheritClassName />
+                  <div className="leading-relaxed">{renderSpeakingTextWithProsody(activeQuestion.stimulusText)}</div>
                 </div>
               )}
 
@@ -398,6 +425,15 @@ export default function ToeicSpeakingPage() {
                   <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-bold">
                     <ImageIcon className="size-4" /> Mô tả bối cảnh bức tranh (Visual Scene Context):
                   </div>
+                  {activeQuestion.imageContext.imageUrl && (
+                    <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
+                      <img
+                        src={activeQuestion.imageContext.imageUrl}
+                        alt={`TOEIC Speaking Q${activeQuestion.questionNumber}`}
+                        className="w-full max-h-[300px] object-cover block"
+                      />
+                    </div>
+                  )}
                   <p className="text-xs text-slate-300 italic leading-relaxed">
                     &ldquo;
                     <ExamInteractiveText text={activeQuestion.imageContext.sceneDescription} enabled themeVariant="dark" inheritClassName />
@@ -488,7 +524,7 @@ export default function ToeicSpeakingPage() {
                 size="sm"
                 onClick={() => setCurrentQIndex((prev) => Math.max(0, prev - 1))}
                 disabled={currentQIndex === 0 || examMode === 'simulation'}
-                className="border-slate-800 text-xs"
+                className="bg-slate-800/90 text-slate-100 border-slate-700 hover:bg-slate-700 hover:text-white disabled:opacity-40 text-xs"
               >
                 <ChevronLeft className="size-4 mr-1" /> Câu trước
               </Button>
@@ -498,7 +534,7 @@ export default function ToeicSpeakingPage() {
                 size="sm"
                 onClick={() => setCurrentQIndex((prev) => Math.min(currentExam.questions.length - 1, prev + 1))}
                 disabled={currentQIndex === currentExam.questions.length - 1 || examMode === 'simulation'}
-                className="border-slate-800 text-xs"
+                className="bg-slate-800/90 text-slate-100 border-slate-700 hover:bg-slate-700 hover:text-white disabled:opacity-40 text-xs"
               >
                 Câu tiếp theo <ChevronRight className="size-4 ml-1" />
               </Button>
@@ -541,7 +577,7 @@ export default function ToeicSpeakingPage() {
                   <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
                     <p className="text-xs text-slate-200 leading-relaxed italic">
                       &ldquo;
-                      <ExamInteractiveText text={sample} enabled themeVariant="dark" inheritClassName />
+                      {renderSpeakingTextWithProsody(sample)}
                       &rdquo;
                     </p>
                     <div className="pt-2 border-t border-slate-800/80 flex justify-end">
@@ -549,7 +585,7 @@ export default function ToeicSpeakingPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleNarrate(sample)}
-                        className="text-xs border-slate-800 hover:bg-slate-800 text-indigo-400 h-7"
+                        className="text-xs bg-slate-900 border-slate-700 hover:bg-slate-800 hover:text-indigo-200 text-indigo-300 h-7"
                       >
                         {isNarrating ? <VolumeX className="size-3.5 mr-1" /> : <Volume2 className="size-3.5 mr-1" />}
                         {isNarrating ? 'Dừng đọc' : `Nghe giọng mẫu ${modelLevel}`}

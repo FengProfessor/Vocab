@@ -102,6 +102,7 @@ export const TOEIC_SPEAKING_TEST_01: ToeicSpeakingExam = {
         'Quên mô tả không khí hoặc ánh sáng của bối cảnh phòng họp.',
       ],
       imageContext: {
+        imageUrl: '/images/toeic-speaking/t01-q03.webp',
         sceneDescription: 'A modern bright conference room where four business professionals are gathered around an oval wooden table collaborating on a project.',
         suggestedFocus: [
           'Overview: Modern meeting room with glass partition',
@@ -144,6 +145,7 @@ export const TOEIC_SPEAKING_TEST_01: ToeicSpeakingExam = {
         'Nhầm lẫn giữa "waiter" (bồi bàn nam) và "patrons" (khách quen/thực khách).',
       ],
       imageContext: {
+        imageUrl: '/images/toeic-speaking/t01-q04.webp',
         sceneDescription: 'An outdoor patio of a street-side cafe under sunny weather, with patrons seated at small round tables enjoying drinks and chatting.',
         suggestedFocus: [
           'Overview: Lively outdoor cafe on a pedestrian street',

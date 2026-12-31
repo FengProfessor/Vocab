@@ -257,6 +257,8 @@ export interface ToeicSubmitApiResponse {
   scoreResult?: ToeicScoreResult;
   reviewQuestions?: ToeicUnifiedQuestion[];
   reviewClusters?: ToeicClientQuestionCluster[];
+  reviewLocked?: boolean;
+  reviewLockReason?: string;
   savedToHistory?: boolean;
   isGuest?: boolean;
   isPoisoned?: boolean;

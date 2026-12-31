@@ -40,19 +40,8 @@ export default function DiagnosticScorecard({
 }: DiagnosticScorecardProps) {
   // Store score (0, 1, 2) for each dimension id (1..15)
   // Clean initial state, hydrated from localStorage on client mount
-  const [scores, setScores] = useState<Record<number, number>>(() => {
-    if (typeof window === 'undefined') return {};
-    try {
-      const cached = localStorage.getItem(STORAGE_KEY);
-      if (cached) {
-        const parsed = JSON.parse(cached) as Record<number, number>;
-        if (typeof parsed === 'object' && parsed !== null) {
-          return parsed;
-        }
-      }
-    } catch {}
-    return {};
-  });
+  const [scores, setScores] = useState<Record<number, number>>({});
+  const [hasHydratedStorage, setHasHydratedStorage] = useState(false);
 
   const [expandedId, setExpandedId] = useState<number | null>(1);
   const [activeTab, setActiveTab] = useState<1 | 2 | 3>(1);
@@ -67,14 +56,28 @@ export default function DiagnosticScorecard({
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Initial score callback notify
+  // Hydrate saved diagnostic scores after mount to prevent SSR/client hydration mismatch (#418)
   useEffect(() => {
-    const sum = Object.values(scores).reduce((acc, curr) => acc + (typeof curr === 'number' ? curr : 0), 0);
-    if (sum > 0) {
-      onScoreCalculated?.(sum, scores);
-    }
+    try {
+      const cached = localStorage.getItem(STORAGE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached) as Record<number, number>;
+        if (typeof parsed === 'object' && parsed !== null) {
+          setScores(parsed);
+          const sum = Object.values(parsed).reduce(
+            (acc, curr) => acc + (typeof curr === 'number' ? curr : 0),
+            0
+          );
+          if (sum > 0) {
+            onScoreCalculated?.(sum, parsed);
+          }
+        }
+      }
+    } catch {}
+    setHasHydratedStorage(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  void hasHydratedStorage;
 
   // Persist scores whenever they change
   const updateScores = (newScores: Record<number, number>) => {

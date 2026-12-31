@@ -80,7 +80,12 @@ export default function FirebaseInitializer() {
           });
         });
       } catch (err) {
-        console.error('[FCM] Setup error:', err);
+        const msg = String((err as { message?: string })?.message ?? err ?? '');
+        if (/DOMException|not-allowed|denied|unsupported|Registration failed/i.test(msg)) {
+          console.debug('[FCM] Setup skipped:', msg);
+        } else {
+          console.error('[FCM] Setup error:', err);
+        }
       }
     };
 

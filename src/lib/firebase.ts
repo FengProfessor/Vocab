@@ -138,7 +138,11 @@ export const requestForToken = async (onStep?: (msg: string) => void): Promise<s
     return null;
   } catch (err: unknown) {
     const readableError = toReadableFcmError(err);
-    console.error('[FCM] Lỗi khi lấy token:', readableError);
+    if (/DOMException|not-allowed|denied|unsupported|Registration failed/i.test(String(readableError))) {
+      console.debug('[FCM] Token skipped:', readableError);
+    } else {
+      console.error('[FCM] Lỗi khi lấy token:', readableError);
+    }
     throw readableError; // Quăng ra ngoài để UI hiển thị
   }
   };

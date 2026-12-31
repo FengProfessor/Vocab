@@ -451,6 +451,8 @@ function ToeicLearnContent() {
             <button
               type="button"
               onClick={() => setIsCertModalOpen(true)}
+              aria-label="Mở chứng chỉ TOEIC"
+              title="Xem chứng chỉ hoàn thành lộ trình TOEIC"
               className={`inline-flex min-h-[36px] items-center gap-1 px-2.5 py-1 rounded-xs border font-semibold cursor-pointer ${
                 isCourseMastered
                   ? 'border-amber-400 bg-amber-500 text-slate-950 font-bold'

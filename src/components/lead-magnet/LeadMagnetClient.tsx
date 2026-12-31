@@ -117,6 +117,8 @@ export default function LeadMagnetClient() {
             <button
               type="button"
               onClick={() => setIsReaderOpen(true)}
+              aria-label="Đọc Online"
+              title="Đọc Online"
               className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-xs transition flex items-center gap-1.5 cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5 text-indigo-600" />

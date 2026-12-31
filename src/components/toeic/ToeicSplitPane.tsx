@@ -1072,7 +1072,11 @@ export function ToeicSplitPane({
                     : '▼ XEM GIẢI THÍCH CHI TIẾT & BẢN DỊCH'}
                 </span>
                 <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded-xs bg-amber-200/80 dark:bg-amber-900/60 font-bold text-amber-900 dark:text-amber-100">
-                  GIẢI THÍCH ETS
+                  {question.testId?.startsWith('hacker-3')
+                    ? 'GIẢI THÍCH HACKER 3'
+                    : question.testId?.startsWith('hacker-2')
+                      ? 'GIẢI THÍCH HACKER 2'
+                      : 'GIẢI THÍCH ETS'}
                 </span>
               </div>
               <span className="text-[11px] font-normal text-amber-700 dark:text-amber-300">

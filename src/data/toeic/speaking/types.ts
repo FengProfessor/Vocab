@@ -36,6 +36,7 @@ export interface ToeicSpeakingQuestion {
   imageContext?: {
     sceneDescription: string;
     suggestedFocus: string[]; // e.g. foreground, background, people's action
+    imageUrl?: string;
   };
   scheduleData?: {
     heading: string;

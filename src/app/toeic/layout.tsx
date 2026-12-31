@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Tự Học & Khảo Thí TOEIC 4 Kỹ Năng — LingoPro',
     description:
-      'Học 1 luồng từ nền tảng tới TOEIC L&R 990 + S&W 200: Sách tương tác có nút nghe từng câu, bản đồ 4 chặng và kho 23.437 câu hỏi thực chiến.',
+      'Học 1 luồng từ nền tảng tới TOEIC L&R 990 + S&W 200: Sách tương tác có nút nghe từng câu, bản đồ 4 chặng và kho 39.930 câu hỏi thực chiến.',
     url: 'https://lingopro.online/toeic',
     siteName: 'LingoPro',
     locale: 'vi_VN',

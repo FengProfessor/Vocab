@@ -235,7 +235,7 @@ export function ToeicFlaggedReviewView({ onSwitchToPractice }: ToeicFlaggedRevie
             <button
               type="button"
               onClick={() => setSelectedPart('all')}
-              className={`px-2 py-0.5 rounded-xs font-mono text-xs transition cursor-pointer ${
+              className={`min-h-[36px] px-2.5 py-1.5 rounded-xs font-mono text-xs transition cursor-pointer ${
                 selectedPart === 'all'
                   ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 font-bold'
                   : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -248,7 +248,7 @@ export function ToeicFlaggedReviewView({ onSwitchToPractice }: ToeicFlaggedRevie
                 key={p}
                 type="button"
                 onClick={() => setSelectedPart(p)}
-                className={`px-2 py-0.5 rounded-xs font-mono text-xs transition cursor-pointer ${
+                className={`min-h-[36px] min-w-[36px] px-2.5 py-1.5 rounded-xs font-mono text-xs transition cursor-pointer ${
                   selectedPart === p
                     ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 font-bold'
                     : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'

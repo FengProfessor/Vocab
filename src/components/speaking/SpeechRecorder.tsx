@@ -75,8 +75,10 @@ export function SpeechRecorder({
         setError("Vui lòng cấp quyền truy cập Micro.");
       } else if (event.error === "no-speech") {
         setError("Không nghe thấy giọng nói. Thử lại nhé.");
+      } else if (event.error === "network") {
+        setError("Không kết nối được dịch vụ nhận diện giọng nói của trình duyệt. Hãy dùng Chrome/Edge với mạng ổn định và đã cấp quyền Micro.");
       } else {
-        setError(`Lỗi: ${event.error}`);
+        setError(`Lỗi nhận diện giọng nói: ${event.error}`);
       }
       setIsRecording(false);
     };
@@ -149,6 +151,7 @@ export function SpeechRecorder({
           <Button
             variant="destructive"
             size="lg"
+            aria-label="Dừng ghi âm câu trả lời"
             className="rounded-full size-16 flex items-center justify-center shadow-lg relative z-10"
             onClick={stopRecording}
             disabled={disabled}
@@ -159,6 +162,7 @@ export function SpeechRecorder({
           <Button
             variant="chunky"
             size="lg"
+            aria-label="Bắt đầu ghi âm câu trả lời"
             className="rounded-full size-16 flex items-center justify-center bg-indigo-600 hover:bg-indigo-500 border-indigo-700 relative z-10"
             onClick={startRecording}
             disabled={disabled}

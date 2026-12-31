@@ -26,6 +26,8 @@ export interface UseToeicExamSessionOptions {
     meta?: {
       savedToHistory?: boolean;
       isGuest?: boolean;
+      reviewLocked?: boolean;
+      reviewLockReason?: string;
     }
   ) => void;
 }
@@ -173,6 +175,7 @@ export function useToeicExamSession({
       part?: number;
       limit?: number;
       questionIds?: string[];
+      sessionToken?: string;
     }) => {
       if (isSubmittedRef.current || isSubmitting) return;
       if (saveTimeoutRef.current) {
@@ -206,6 +209,7 @@ export function useToeicExamSession({
             answers,
             timeSpentSeconds: Math.max(0, elapsed),
             honeypot: options?.honeypot || '',
+            sessionToken: options?.sessionToken || undefined,
           }),
         });
 
@@ -235,12 +239,16 @@ export function useToeicExamSession({
               onSubmit(data.scoreResult, answers, data.reviewQuestions, {
                 savedToHistory: isHistorySaved,
                 isGuest: isGuestUser,
+                reviewLocked: Boolean(data.reviewLocked),
+                reviewLockReason: data.reviewLockReason,
               });
             }
             return {
               success: true,
               scoreResult: data.scoreResult,
               reviewQuestions: data.reviewQuestions,
+              reviewLocked: Boolean(data.reviewLocked),
+              reviewLockReason: data.reviewLockReason,
               savedToHistory: isHistorySaved,
               isGuest: isGuestUser,
             };

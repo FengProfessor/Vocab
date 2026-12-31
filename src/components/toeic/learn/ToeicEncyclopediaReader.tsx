@@ -1885,17 +1885,17 @@ export function ToeicEncyclopediaReader({
                 </section>
               )}
 
-              {/* 4. LIVE 1-CLICK BRIDGE TO LINGOPRO'S 23,437-QUESTION AUTHENTIC BANK */}
+              {/* 4. LIVE 1-CLICK BRIDGE TO LINGOPRO'S AUTHENTIC BANK */}
               <section
                 aria-label="Cầu nối kho đề thực chiến LingoPro"
                 className="p-5 sm:p-6 rounded-xs border-2 border-slate-900 dark:border-amber-500/80 bg-white dark:bg-slate-900 flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5">
                   <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                    Cầu Nối Kho Đề Thực Chiến 23.437 Câu Có Audio &amp; Bấm Giờ
+                    Cầu Nối Kho Đề Thực Chiến 39.930 Câu Có Audio &amp; Bấm Giờ
                   </div>
                   <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
-                    Chuyển từ lý thuyết {chapter.badge} sang đề ETS thật: Part{' '}
+                    Chuyển từ lý thuyết {chapter.badge} ({currentMeta.shortTitle}) sang đề thật: Part{' '}
                     {currentMeta.targetPart} ({topicLabelVi})
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
