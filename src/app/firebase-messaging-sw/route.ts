@@ -11,7 +11,7 @@ importScripts('https://www.gstatic.com/firebasejs/${FIREBASE_COMPAT_VERSION}/fir
 firebase.initializeApp(${JSON.stringify(firebaseWebConfig)});
 
 // Cache version constants
-const SHELL_CACHE_NAME = 'lingopro-shell-v1';
+const SHELL_CACHE_NAME = 'lingopro-shell-v2';
 const STATIC_CACHE_NAME = 'lingopro-static-v1';
 const CURRENT_CACHES = [SHELL_CACHE_NAME, STATIC_CACHE_NAME];
 
@@ -58,7 +58,7 @@ self.addEventListener('activate', (event) => {
 // 2. /api/: Network-Only bypass (zero interference with BFF Session Vault)
 // 3. navigate: Network-First with cached page or /offline.html fallback
 // 4. /_next/static/: Stale-While-Revalidate with lingopro-static-v1
-// 5. /icons/ or static images / precached assets: Stale-While-Revalidate with lingopro-shell-v1
+// 5. /icons/ or static images / precached assets: Stale-While-Revalidate with lingopro-shell-v2
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') {
     return;
@@ -160,7 +160,7 @@ self.addEventListener('fetch', (event) => {
   if (isStaticImage || isPrecacheAsset) {
     event.respondWith(
       caches.open(SHELL_CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(event.request, { ignoreSearch: true });
+        const cached = await cache.match(event.request);
         if (cached) {
           fetch(event.request)
             .then((networkResponse) => {

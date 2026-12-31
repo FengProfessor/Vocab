@@ -51,7 +51,8 @@ for (const [name, source] of [
   assert(source.includes("self.addEventListener('notificationclick'"), `${name}: Missing notificationclick listener`);
 
   // App Shell Precaching constants
-  assert(source.includes("const SHELL_CACHE_NAME = 'lingopro-shell-v1'"), `${name}: Missing SHELL_CACHE_NAME`);
+  assert(source.includes("const SHELL_CACHE_NAME = 'lingopro-shell-v2'"), `${name}: Missing SHELL_CACHE_NAME`);
+  assert(!source.includes('ignoreSearch: true'), `${name}: Must not ignore query string on static image cache matching`);
   assert(source.includes("const STATIC_CACHE_NAME = 'lingopro-static-v1'"), `${name}: Missing STATIC_CACHE_NAME`);
   assert(source.includes('/offline.html'), `${name}: Missing /offline.html in precache`);
   assert(source.includes('/manifest.json'), `${name}: Missing /manifest.json in precache`);

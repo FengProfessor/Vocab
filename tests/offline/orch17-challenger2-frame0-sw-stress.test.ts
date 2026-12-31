@@ -8,8 +8,8 @@
  *    - Storage QuotaExceededError & SecurityError / Private Browsing emulation
  *    - Multi-account switching churn (User A -> User B -> User A -> User C) with zero data leak
  * 2. Unified Service Worker Simulation & Boundary Oracle:
- *    - App Shell Precache on install (all 5 core assets in lingopro-shell-v1)
- *    - Cache rotation on activate (purging outdated caches, retaining lingopro-shell-v1 & lingopro-static-v1)
+ *    - App Shell Precache on install (all 5 core assets in lingopro-shell-v2)
+ *    - Cache rotation on activate (purging outdated caches, retaining lingopro-shell-v2 & lingopro-static-v1)
  *    - Navigation handling: Network 200 caching, offline cached-page return, offline /offline.html fallback, 503 emergency fallback
  *    - /_next/static/ Stale-While-Revalidate caching in lingopro-static-v1
  *    - /api/* strict bypass (Network-Only, zero CacheStorage pollution, BFF Session Vault safety)
@@ -355,7 +355,7 @@ async function main() {
 
   await runTest('2.2 Service Worker Invariant: route.ts and public/firebase-messaging-sw.js match core routing logic', () => {
     for (const needle of [
-      "const SHELL_CACHE_NAME = 'lingopro-shell-v1'",
+      "const SHELL_CACHE_NAME = 'lingopro-shell-v2'",
       "const STATIC_CACHE_NAME = 'lingopro-static-v1'",
       "url.pathname.startsWith('/api/')",
       "event.request.mode === 'navigate'",
