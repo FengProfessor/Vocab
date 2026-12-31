@@ -38,10 +38,15 @@ import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
 type ExamMode = 'practice' | 'simulation';
 type SimPhase = 'idle' | 'prep' | 'speak' | 'review';
 
+const SPEAKING_PROSODY_TAG_RE =
+  /(\[(?:(?:clear\s+)?pause|rising|falling|stress|upbeat\s+tone|engaging\s+rising\s+tone|sympathetic\s+tone)\])/gi;
+const SPEAKING_PROSODY_SINGLE_RE =
+  /^\[(?:(?:clear\s+)?pause|rising|falling|stress|upbeat\s+tone|engaging\s+rising\s+tone|sympathetic\s+tone)\]$/i;
+
 function renderSpeakingTextWithProsody(text: string) {
-  const parts = text.split(/(\[(?:pause|rising|falling|stress)\])/gi);
+  const parts = text.split(SPEAKING_PROSODY_TAG_RE);
   return parts.map((segment, idx) => {
-    if (/^\[(?:pause|rising|falling|stress)\]$/i.test(segment)) {
+    if (SPEAKING_PROSODY_SINGLE_RE.test(segment)) {
       const label = segment.slice(1, -1).toUpperCase();
       return (
         <span
@@ -156,7 +161,11 @@ export default function ToeicSpeakingPage() {
     } else {
       silenceSpeech();
       setIsNarrating(true);
-      speak(text, 1.0);
+      const cleanText = text
+        .replace(SPEAKING_PROSODY_TAG_RE, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      speak(cleanText, 1.0);
     }
   };
 

@@ -68,14 +68,14 @@ function verifyBook(book: '2' | '3'): void {
 
       if (q.audioUrl && !seenAudio.has(q.audioUrl)) {
         seenAudio.add(q.audioUrl);
-        const ap = path.join(ROOT_DIR, 'public', q.audioUrl.replace(/^\//, ''));
+        const ap = path.join(ROOT_DIR, 'public', q.audioUrl.split('?')[0].replace(/^\//, ''));
         assert(fs.existsSync(ap), `${testId} Q${q.questionNumber}: missing audio ${ap}`);
         assert(fs.statSync(ap).size > 4096, `${testId} Q${q.questionNumber}: audio too small ${ap}`);
       }
 
       if (q.imageUrl && !seenImages.has(q.imageUrl)) {
         seenImages.add(q.imageUrl);
-        const ip = path.join(ROOT_DIR, 'public', q.imageUrl.replace(/^\//, ''));
+        const ip = path.join(ROOT_DIR, 'public', q.imageUrl.split('?')[0].replace(/^\//, ''));
         assert(fs.existsSync(ip), `${testId} Q${q.questionNumber}: missing image ${ip}`);
         assert(fs.statSync(ip).size > 2048, `${testId} Q${q.questionNumber}: image too small ${ip}`);
       }

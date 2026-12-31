@@ -1577,7 +1577,7 @@ export function ToeicEncyclopediaReader({
                       {chapter.volTitle}
                     </div>
                     <h2 className="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.42]">
-                      {chapter.fullTitle}
+                      {chapter.fullTitle.replace(/`/g, '')}
                     </h2>
 
                   </div>

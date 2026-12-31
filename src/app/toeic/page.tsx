@@ -1180,7 +1180,7 @@ function ToeicCatalogContent({
                 </div>
                 <div className="p-3.5 sm:p-4 space-y-1">
                   <div className="font-mono text-[11px] font-bold uppercase text-amber-700 dark:text-amber-400">
-                    Khi nào mở Tầng B Mô Phỏng &amp; Kho Cách Ly 13 Đề Thiếu Câu
+                    Khi nào mở Tầng B Mô Phỏng &amp; Kho Cách Ly {tierBAllCounts.quarantined} Đề Thiếu Câu
                   </div>
                   <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                     {tierBAllCounts.total} đề Mô phỏng &amp; Tổng hợp đủ 200 câu dùng để rèn thêm sức bền. Riêng {tierBAllCounts.quarantined} bộ đề thiếu câu (145–198 câu) đã khóa nút Thi thử 990 để tránh sai lệch điểm quy đổi.
@@ -1427,7 +1427,7 @@ function ToeicCatalogContent({
                       <div className="px-1 min-w-0">
                         <span className="text-[10px] text-slate-500 block uppercase font-medium">Còn lại</span>
                         <span className="text-[11px] sm:text-xs font-mono tabular-nums font-bold text-slate-600 dark:text-slate-400 truncate block">
-                          {partProgress.unseenCount} câu mới
+                          {partProgress.unseenCount.toLocaleString('vi-VN')} câu mới
                         </span>
                       </div>
                     </div>
@@ -1628,7 +1628,7 @@ function ToeicCatalogContent({
                         }`}
                       >
                         <span className="text-xs font-bold truncate">Xáo trộn ngẫu nhiên</span>
-                        <span className="text-[10px] font-mono tabular-nums">Kho {partProgress.totalQuestions}</span>
+                        <span className="text-[10px] font-mono tabular-nums">Kho {partProgress.totalQuestions.toLocaleString('vi-VN')}</span>
                       </button>
                     </div>
                   </div>

@@ -26,7 +26,7 @@ export async function fetchEncyclopediaChapter(
   const existing = chapterInFlight.get(chId);
   if (existing) return existing;
 
-  const req = fetch(`/api/toeic/encyclopedia?mode=chapter&id=${encodeURIComponent(chId)}`)
+  const req = fetch(`/api/toeic/encyclopedia?mode=chapter&id=${encodeURIComponent(chId)}&v=2`)
     .then(async (res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as {
