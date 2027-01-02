@@ -124,8 +124,37 @@ export function gradeVnuBac3Exam(
 
   const partBreakdown: Record<string, { label: string; correct: number; total: number; accuracy: number }> = {};
   const reviewQuestions: VnuBac3QuestionReview[] = [];
+  const writingSamples: Record<string, string> = {};
+  const speakingSamples: Record<string, Record<string, string>> = {};
 
   for (const section of exam.sections) {
+    if (section.type === 'writing') {
+      for (const task of section.tasks) {
+        const sample = task.writingPrompts?.find((wp) => Boolean(wp.sampleAnswer))?.sampleAnswer;
+        if (sample) {
+          writingSamples[task.id] = sample;
+        }
+      }
+      continue;
+    }
+
+    if (section.type === 'speaking') {
+      for (const task of section.tasks) {
+        const cardsMap: Record<string, string> = {};
+        for (const sp of task.speakingPrompts || []) {
+          for (const card of sp.cueCards || []) {
+            if (card.sampleResponse) {
+              cardsMap[card.code] = card.sampleResponse;
+            }
+          }
+        }
+        if (Object.keys(cardsMap).length > 0) {
+          speakingSamples[task.id] = cardsMap;
+        }
+      }
+      continue;
+    }
+
     const isReading = section.type === 'reading';
     const isListening = section.type === 'listening';
 
@@ -170,7 +199,7 @@ export function gradeVnuBac3Exam(
           correctAnswer: String(q.correctAnswer ?? (q.answerIndex === 0 ? 'A' : q.answerIndex === 1 ? 'B' : 'C')),
           isCorrect,
           explanationVi: q.explanationVi || 'Chưa có lời giải thích cho câu hỏi này.',
-          transcript: task.transcript,
+          transcript: q.transcript || task.transcript,
           vocabularyNotes: q.vocabularyNotes,
         });
       }
@@ -213,5 +242,7 @@ export function gradeVnuBac3Exam(
     timeSpentSeconds,
     partBreakdown,
     reviewQuestions,
+    writingSamples,
+    speakingSamples,
   };
 }

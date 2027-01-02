@@ -647,7 +647,7 @@ assert.ok(
   'VnuSplitPane must import and integrate ExamInteractiveText for 1-click dictionary lookup'
 );
 assert.ok(
-  !splitPaneCode.includes('disabled={isReviewMode}'),
+  !/[^a-zA-Z-]disabled=\{isReviewMode\}/.test(splitPaneCode),
   'VnuSplitPane must not use disabled={isReviewMode} on option buttons so that word lookup clicks are not blocked'
 );
 console.log('  [PASS] VnuSplitPane component contract verified (audio player, word counter, cue cards, sample answers, interactive dictionary).');

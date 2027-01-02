@@ -72,17 +72,7 @@ export function VnuQuestionPalette({
       }
     } else if (section.type === 'writing') {
       for (const task of section.tasks) {
-        let hasDraft = Boolean(writingDrafts?.[task.id]?.trim() || userAnswers[task.id]?.trim());
-        if (!hasDraft && typeof window !== 'undefined') {
-          try {
-            const savedDraft = localStorage.getItem(`vnu_b3_writing_${exam.id}_${task.id}`);
-            if (savedDraft && savedDraft.trim().length > 0) {
-              hasDraft = true;
-            }
-          } catch {
-            // ignore
-          }
-        }
+        const hasDraft = Boolean(writingDrafts?.[task.id]?.trim() || userAnswers[task.id]?.trim());
 
         const isCurrent =
           task.id === currentQuestionId ||
@@ -101,17 +91,7 @@ export function VnuQuestionPalette({
       }
     } else if (section.type === 'speaking') {
       for (const task of section.tasks) {
-        let hasNotes = Boolean(speakingNotes?.[task.id]?.trim() || userAnswers[task.id]?.trim());
-        if (!hasNotes && typeof window !== 'undefined') {
-          try {
-            const savedNotes = localStorage.getItem(`vnu_b3_speaking_${exam.id}_${task.id}`);
-            if (savedNotes && savedNotes.trim().length > 0) {
-              hasNotes = true;
-            }
-          } catch {
-            // ignore
-          }
-        }
+        const hasNotes = Boolean(speakingNotes?.[task.id]?.trim() || userAnswers[task.id]?.trim());
 
         const isCurrent =
           task.id === currentQuestionId ||
@@ -201,7 +181,7 @@ export function VnuQuestionPalette({
                   : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300'
               }`}
             >
-              Reading
+              Đọc
             </button>
             <button
               type="button"
@@ -212,7 +192,7 @@ export function VnuQuestionPalette({
                   : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300'
               }`}
             >
-              Listening
+              Nghe
             </button>
             <button
               type="button"
@@ -223,7 +203,7 @@ export function VnuQuestionPalette({
                   : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300'
               }`}
             >
-              Writing
+              Viết
             </button>
             <button
               type="button"
@@ -234,7 +214,7 @@ export function VnuQuestionPalette({
                   : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300'
               }`}
             >
-              Speaking
+              Nói
             </button>
           </div>
         )}
@@ -289,7 +269,7 @@ export function VnuQuestionPalette({
       </div>
 
       {/* Danh sách câu hỏi phân theo Part / Skill */}
-      <div className="space-y-3.5 max-h-[380px] overflow-y-auto pr-1">
+      <div className="space-y-3.5 max-h-[380px] overflow-y-auto overflow-x-hidden pr-1">
         {Object.entries(groupedBySkillPart).map(([groupTitle, items]) => {
           const isWritingGroup = items.length > 0 && items[0].skill === 'writing';
           const isSpeakingGroup = items.length > 0 && items[0].skill === 'speaking';
@@ -335,9 +315,9 @@ export function VnuQuestionPalette({
                         className={`w-full p-2.5 rounded-sm text-xs font-mono transition-all cursor-pointer border flex items-center justify-between text-left ${stateClass}`}
                         title={`Writing ${item.label} (${item.isAnswered ? 'Đã soạn' : 'Chưa làm'})`}
                       >
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs">{item.label}</span>
-                          <span className="text-[11px] text-slate-500 truncate max-w-[160px] sm:max-w-xs">
+                        <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                          <span className="font-bold text-xs shrink-0">{item.label}</span>
+                          <span className="text-[11px] text-slate-500 truncate min-w-0">
                             {taskSub}
                           </span>
                         </div>
@@ -391,9 +371,9 @@ export function VnuQuestionPalette({
                         className={`w-full p-2.5 rounded-sm text-xs font-mono transition-all cursor-pointer border flex items-center justify-between text-left ${stateClass}`}
                         title={`Speaking ${item.label} (${item.isAnswered ? 'Đã có dàn ý' : 'Chưa làm'})`}
                       >
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-xs">{item.label}</span>
-                          <span className="text-[11px] text-slate-500 truncate max-w-[160px] sm:max-w-xs">
+                        <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                          <span className="font-bold text-xs shrink-0">{item.label}</span>
+                          <span className="text-[11px] text-slate-500 truncate min-w-0">
                             {partSub}
                           </span>
                         </div>

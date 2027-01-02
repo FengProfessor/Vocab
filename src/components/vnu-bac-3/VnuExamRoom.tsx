@@ -52,6 +52,7 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
   const [writingDrafts, setWritingDrafts] = useState<Record<string, string>>({});
   const [speakingNotes, setSpeakingNotes] = useState<Record<string, string>>({});
   const [writingEvals, setWritingEvals] = useState<Record<string, WritingEvalResult>>({});
+  const [writingEvalStale, setWritingEvalStale] = useState<Record<string, boolean>>({});
   const [evaluatingTaskId, setEvaluatingTaskId] = useState<string | null>(null);
 
   // Đồng hồ đếm ngược (giây)
@@ -68,8 +69,27 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
 
   const isExamMode = initialMode === 'full_simulation';
   const draftKey = `vnu_b3_draft_${examId}_${initialMode}`;
-  const writingEvalsKey = `vnu_b3_writing_evals_${examId}`;
+  const writingEvalsKey = `vnu_b3_writing_evals_${examId}_${initialMode}`;
   const hasAutoSubmittedRef = useRef<boolean>(false);
+  const deadlineRef = useRef<number | null>(null);
+  const startedAtRef = useRef<number | null>(null);
+  const timeLeftRef = useRef<number>(65 * 60);
+  const timeSpentRef = useRef<number>(0);
+  const latestDraftPayloadRef = useRef<{
+    answers: Record<string, string>;
+    flags: Record<string, boolean>;
+    writingDrafts: Record<string, string>;
+    speakingNotes: Record<string, string>;
+    writingEvals: Record<string, WritingEvalResult>;
+    currentQuestionId: string;
+  }>({
+    answers: {},
+    flags: {},
+    writingDrafts: {},
+    speakingNotes: {},
+    writingEvals: {},
+    currentQuestionId: '',
+  });
 
   // 1. Nạp đề thi an toàn từ API /api/vnu-bac-3/test
   useEffect(() => {
@@ -93,11 +113,22 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
         setExam(loadedExam);
         setSessionToken(data.sessionToken || '');
 
-        // Tìm mục đầu tiên trong đề thi (Reading Q1)
+        // Tìm mục đầu tiên trong đề thi (Reading Q1) và tập hợp mọi ID hợp lệ
         const firstQId = loadedExam.sections?.[0]?.tasks?.[0]?.questions?.[0]?.id || '';
-        setCurrentQuestionId(firstQId);
+        const validItemIds = new Set<string>();
+        for (const s of loadedExam.sections || []) {
+          for (const t of s.tasks || []) {
+            validItemIds.add(t.id);
+            for (const q of t.questions || []) validItemIds.add(q.id);
+            for (const wp of t.writingPrompts || []) validItemIds.add(wp.id);
+            for (const sp of t.speakingPrompts || []) validItemIds.add(sp.id);
+          }
+        }
+        let nextCurrentQuestionId = firstQId;
+        let nextTimeLeft = (loadedExam.durationMinutes || 65) * 60;
+        let nextTimeSpent = 0;
 
-        // Khôi phục nháp writing & speaking từ localStorage
+        // Khôi phục nháp writing & speaking cô lập theo initialMode
         const loadedWriting: Record<string, string> = {};
         const loadedSpeaking: Record<string, string> = {};
         if (loadedExam.sections) {
@@ -105,7 +136,7 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
             if (s.type === 'writing') {
               for (const t of s.tasks) {
                 try {
-                  const val = localStorage.getItem(`vnu_b3_writing_${loadedExam.id}_${t.id}`);
+                  const val = localStorage.getItem(`vnu_b3_writing_${loadedExam.id}_${initialMode}_${t.id}`);
                   if (val) loadedWriting[t.id] = val;
                 } catch {
                   // ignore
@@ -115,7 +146,7 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
             if (s.type === 'speaking') {
               for (const t of s.tasks) {
                 try {
-                  const val = localStorage.getItem(`vnu_b3_speaking_${loadedExam.id}_${t.id}`);
+                  const val = localStorage.getItem(`vnu_b3_speaking_${loadedExam.id}_${initialMode}_${t.id}`);
                   if (val) loadedSpeaking[t.id] = val;
                 } catch {
                   // ignore
@@ -125,7 +156,7 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
           }
         }
 
-        // Khôi phục kết quả chấm bài Writing đã lưu riêng
+        // Khôi phục kết quả chấm bài Writing đã lưu riêng theo initialMode
         let loadedEvals: Record<string, WritingEvalResult> = {};
         try {
           const savedEvals = localStorage.getItem(writingEvalsKey);
@@ -146,30 +177,49 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
             const parsed = JSON.parse(saved);
             if (parsed.answers) setUserAnswers(parsed.answers);
             if (parsed.flags) setFlaggedQuestions(parsed.flags);
-            if (parsed.currentQuestionId) setCurrentQuestionId(parsed.currentQuestionId);
-            if (typeof parsed.timeLeft === 'number' && parsed.timeLeft > 0) {
-              setTimeLeft(parsed.timeLeft);
+            if (typeof parsed.currentQuestionId === 'string' && validItemIds.has(parsed.currentQuestionId)) {
+              nextCurrentQuestionId = parsed.currentQuestionId;
+            }
+            if (typeof parsed.timeLeft === 'number' && parsed.timeLeft >= 0) {
+              nextTimeLeft = parsed.timeLeft;
             }
             if (typeof parsed.timeSpent === 'number' && parsed.timeSpent >= 0) {
-              setTimeSpent(parsed.timeSpent);
+              nextTimeSpent = parsed.timeSpent;
             }
             if (parsed.writingDrafts && typeof parsed.writingDrafts === 'object') {
-              Object.assign(loadedWriting, parsed.writingDrafts);
+              for (const [k, v] of Object.entries(parsed.writingDrafts)) {
+                if (typeof v === 'string' && !(k in loadedWriting)) {
+                  loadedWriting[k] = v;
+                }
+              }
             }
             if (parsed.speakingNotes && typeof parsed.speakingNotes === 'object') {
-              Object.assign(loadedSpeaking, parsed.speakingNotes);
+              for (const [k, v] of Object.entries(parsed.speakingNotes)) {
+                if (typeof v === 'string' && !(k in loadedSpeaking)) {
+                  loadedSpeaking[k] = v;
+                }
+              }
             }
             if (parsed.writingEvals && typeof parsed.writingEvals === 'object') {
-              loadedEvals = { ...loadedEvals, ...parsed.writingEvals };
+              loadedEvals = { ...parsed.writingEvals, ...loadedEvals };
             }
           }
         } catch {
           // ignore
         }
 
+        setCurrentQuestionId(nextCurrentQuestionId);
+        setTimeLeft(nextTimeLeft);
+        setTimeSpent(nextTimeSpent);
+        timeLeftRef.current = nextTimeLeft;
+        timeSpentRef.current = nextTimeSpent;
+        deadlineRef.current = Date.now() + nextTimeLeft * 1000;
+        startedAtRef.current = Date.now() - nextTimeSpent * 1000;
+
         setWritingDrafts(loadedWriting);
         setSpeakingNotes(loadedSpeaking);
         setWritingEvals(loadedEvals);
+        setWritingEvalStale({});
       })
       .catch((err) => {
         if (isMounted) setError(err.message || 'Không thể kết nối đến máy chủ.');
@@ -181,30 +231,58 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
     return () => {
       isMounted = false;
     };
-  }, [examId, draftKey, writingEvalsKey]);
+  }, [examId, initialMode, draftKey, writingEvalsKey]);
 
-  // 2. Tự động lưu tiến trình trắc nghiệm + tự luận + chấm bài vào localStorage
+  // Đồng bộ ref cho persistence tách khỏi tick mỗi giây
   useEffect(() => {
+    latestDraftPayloadRef.current = {
+      answers: userAnswers,
+      flags: flaggedQuestions,
+      writingDrafts,
+      speakingNotes,
+      writingEvals,
+      currentQuestionId,
+    };
+  }, [userAnswers, flaggedQuestions, writingDrafts, speakingNotes, writingEvals, currentQuestionId]);
+
+  const flushDraftToStorage = useCallback(() => {
     if (!exam || result) return;
     try {
+      const payload = latestDraftPayloadRef.current;
       localStorage.setItem(
         draftKey,
         JSON.stringify({
-          answers: userAnswers,
-          flags: flaggedQuestions,
-          writingDrafts,
-          speakingNotes,
-          writingEvals,
-          currentQuestionId,
-          timeLeft,
-          timeSpent,
+          ...payload,
+          timeLeft: timeLeftRef.current,
+          timeSpent: timeSpentRef.current,
           updatedAt: Date.now(),
         })
       );
     } catch {
       // ignore
     }
-  }, [userAnswers, flaggedQuestions, writingDrafts, speakingNotes, writingEvals, currentQuestionId, timeLeft, timeSpent, exam, result, draftKey]);
+  }, [exam, result, draftKey]);
+
+  // 2a. Lưu ngay khi thay đổi đáp án / cờ / nháp / eval / câu hiện tại
+  useEffect(() => {
+    flushDraftToStorage();
+  }, [userAnswers, flaggedQuestions, writingDrafts, speakingNotes, writingEvals, currentQuestionId, flushDraftToStorage]);
+
+  // 2b. Lưu định kỳ timer mỗi 5 giây + flush khi rời trang/ẩn tab
+  useEffect(() => {
+    if (!exam || result) return;
+    const saveTimer = setInterval(flushDraftToStorage, 5000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flushDraftToStorage();
+    };
+    window.addEventListener('pagehide', flushDraftToStorage);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(saveTimer);
+      window.removeEventListener('pagehide', flushDraftToStorage);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [exam, result, flushDraftToStorage]);
 
   // Thực thi nộp bài lên Server (Decoupled Scoring: chỉ chấm Reading và Listening)
   const performSubmit = useCallback(async () => {
@@ -238,18 +316,30 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
             writingDrafts,
           });
           localStorage.removeItem(draftKey);
+          localStorage.removeItem(writingEvalsKey);
+          if (exam?.sections) {
+            for (const s of exam.sections) {
+              for (const t of s.tasks || []) {
+                localStorage.removeItem(`vnu_b3_writing_${examId}_${initialMode}_${t.id}`);
+                localStorage.removeItem(`vnu_b3_speaking_${examId}_${initialMode}_${t.id}`);
+                localStorage.removeItem(`vnu_b3_audio_${examId}_${initialMode}_${t.id}`);
+              }
+            }
+          }
         } catch {
           // ignore
         }
       } else {
+        hasAutoSubmittedRef.current = false;
         toast.error(data.error || 'Lỗi khi gửi kết quả nộp bài.');
       }
     } catch {
+      hasAutoSubmittedRef.current = false;
       toast.error('Không thể nộp bài do mất kết nối mạng. Vui lòng thử lại.');
     } finally {
       setSubmitting(false);
     }
-  }, [examId, exam, initialMode, userAnswers, writingDrafts, timeSpent, sessionToken, draftKey]);
+  }, [examId, exam, initialMode, userAnswers, writingDrafts, timeSpent, sessionToken, draftKey, writingEvalsKey]);
 
   // Xử lý nộp bài tự động khi hết giờ (luôn giữ tham chiếu mới nhất tránh stale closure)
   const handleAutoSubmit = useCallback(() => {
@@ -262,18 +352,30 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
     autoSubmitRef.current = handleAutoSubmit;
   }, [handleAutoSubmit]);
 
-  // 3. Đồng hồ đếm ngược
+  // 3. Đồng hồ neo theo wall-clock (chống drift khi chuyển tab nền)
   useEffect(() => {
     if (loading || result) return;
 
-    const timer = setInterval(() => {
-      setTimeSpent((prev) => prev + 1);
+    if (startedAtRef.current === null) {
+      startedAtRef.current = Date.now() - timeSpentRef.current * 1000;
+    }
+    if (isExamMode && deadlineRef.current === null) {
+      deadlineRef.current = Date.now() + timeLeftRef.current * 1000;
+    }
 
-      if (isExamMode) {
-        setTimeLeft((prev) => (prev <= 1 ? 0 : prev - 1));
+    const tick = () => {
+      const elapsed = Math.max(0, Math.floor((Date.now() - (startedAtRef.current || Date.now())) / 1000));
+      timeSpentRef.current = elapsed;
+      setTimeSpent(elapsed);
+
+      if (isExamMode && deadlineRef.current !== null) {
+        const remaining = Math.max(0, Math.ceil((deadlineRef.current - Date.now()) / 1000));
+        timeLeftRef.current = remaining;
+        setTimeLeft(remaining);
       }
-    }, 1000);
+    };
 
+    const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, [loading, result, isExamMode]);
 
@@ -288,7 +390,7 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
 
   // Xử lý chọn đáp án
   const handleAnswerSelect = (questionId: string, answer: string) => {
-    if (result && !reviewMode) return;
+    if (result || reviewMode) return;
     setUserAnswers((prev) => ({
       ...prev,
       [questionId]: answer,
@@ -303,12 +405,13 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
     }));
   };
 
-  // Thay đổi bài nháp Writing
+  // Thay đổi bài nháp Writing (đánh dấu stale nếu đã từng chấm điểm)
   const handleWritingDraftChange = (taskId: string, draft: string) => {
     setWritingDrafts((prev) => ({
       ...prev,
       [taskId]: draft,
     }));
+    setWritingEvalStale((prev) => (writingEvals[taskId] ? { ...prev, [taskId]: true } : prev));
   };
 
   // Thay đổi ghi chú dàn ý Speaking
@@ -333,6 +436,8 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             examType: 'vnu-bac-3',
+            examId,
+            sessionToken,
             taskId,
             prompt,
             minWords,
@@ -352,6 +457,7 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
           }
           return next;
         });
+        setWritingEvalStale((prev) => ({ ...prev, [taskId]: false }));
         toast.success('Đã hoàn tất chấm điểm & nhận xét bài viết!');
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Lỗi kết nối khi chấm bài viết.';
@@ -360,20 +466,65 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
         setEvaluatingTaskId(null);
       }
     },
-    [writingEvalsKey]
+    [examId, sessionToken, writingEvalsKey]
   );
 
-  // Chuyển câu hỏi / mục thi
-  const handleSelectQuestion = (qId: string) => {
-    setCurrentQuestionId(qId);
-  };
+  // Tìm kỹ năng chứa 1 ID câu hỏi/task
+  const getSkillForItemId = useCallback(
+    (itemId: string): VnuBac3SkillType | null => {
+      if (!exam) return null;
+      for (const s of exam.sections) {
+        for (const t of s.tasks) {
+          if (
+            t.id === itemId ||
+            t.questions.some((q) => q.id === itemId) ||
+            t.writingPrompts?.some((wp) => wp.id === itemId) ||
+            t.speakingPrompts?.some((sp) => sp.id === itemId)
+          ) {
+            return s.type;
+          }
+        }
+      }
+      return null;
+    },
+    [exam]
+  );
 
-  // Chuyển tab lọc kỹ năng
+  // Chuyển câu hỏi / mục thi (giữ đồng bộ Palette nếu đang lọc cứng sang kỹ năng khác)
+  const handleSelectQuestion = useCallback(
+    (qId: string) => {
+      setCurrentQuestionId(qId);
+      const targetSkill = getSkillForItemId(qId);
+      if (targetSkill) {
+        setActiveSkillFilter((prev) => (prev !== 'all' && prev !== targetSkill ? 'all' : prev));
+      }
+    },
+    [getSkillForItemId]
+  );
+
+  // Nhảy kỹ năng từ Header Quick Skill Chips (không khóa cứng Mục lục về 1 kỹ năng)
+  const handleJumpToSkill = useCallback(
+    (skill: VnuBac3SkillType) => {
+      if (!exam) return;
+      setActiveSkillFilter((prev) => (prev !== 'all' && prev !== skill ? 'all' : prev));
+      const section = exam.sections.find((s) => s.type === skill);
+      if (section && section.tasks.length > 0) {
+        const firstTask = section.tasks[0];
+        if (firstTask.questions && firstTask.questions.length > 0) {
+          setCurrentQuestionId(firstTask.questions[0].id);
+        } else {
+          setCurrentQuestionId(firstTask.id);
+        }
+      }
+    },
+    [exam]
+  );
+
+  // Chuyển tab lọc kỹ năng bên trong Question Palette
   const handleFilterSkillChange = (skill: VnuBac3SkillType | 'all') => {
     setActiveSkillFilter(skill);
     if (!exam || skill === 'all') return;
 
-    // Tự động chuyển tới mục đầu tiên của kỹ năng đó
     const section = exam.sections.find((s) => s.type === skill);
     if (section && section.tasks.length > 0) {
       const firstTask = section.tasks[0];
@@ -431,6 +582,35 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
       return null;
     }
   };
+
+  // Xin bài mẫu Writing / Speaking Part 2 on-demand (Practice / Review Mode)
+  const handleRequestTaskSample = useCallback(
+    async (taskId: string) => {
+      try {
+        const res = await fetch('/api/vnu-bac-3/explain', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            examId,
+            taskId,
+            sessionToken,
+          }),
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data.success) {
+          return {
+            sampleAnswer: data.sampleAnswer as string | undefined,
+            speakingSamples: data.speakingSamples as Record<string, string> | undefined,
+          };
+        }
+        return null;
+      } catch {
+        return null;
+      }
+    },
+    [examId, sessionToken]
+  );
 
   // Thống kê số lượng câu hỏi trắc nghiệm (Reading 25 + Listening 20 = 45 câu)
   const objectiveQuestionIds = useMemo(() => {
@@ -502,7 +682,7 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
       {/* ================= ULTRA-COMPACT STICKY HEADER ================= */}
       <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs border-b border-slate-200 dark:border-slate-800 shadow-2xs h-10 sm:h-11">
         <div className="max-w-7xl mx-auto px-2.5 sm:px-4 h-full flex items-center justify-between gap-2 min-w-0">
-          {/* Trái: Nút quay lại + Quick Skill Chips */}
+          {/* Trái: Nút quay lại + Quick Skill Chips (cuộn ngang an toàn trên mobile 390px) */}
           <div className="flex items-center gap-1 sm:gap-2 min-w-0 flex-1">
             <Link
               href="/vnu-bac-3"
@@ -513,67 +693,67 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
             </Link>
 
             {/* Quick Skill Tabs trực tiếp trong header */}
-            <div className="flex items-center gap-1 text-[11px] font-mono shrink-0">
+            <div className="flex items-center gap-1 text-[10.5px] sm:text-[11px] font-mono min-w-0 overflow-x-auto scrollbar-none py-0.5">
               <button
                 type="button"
-                onClick={() => handleFilterSkillChange('reading')}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded-sm border transition-all cursor-pointer shrink-0 ${
+                onClick={() => handleJumpToSkill('reading')}
+                className={`flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-sm border transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                   currentSkillType === 'reading'
                     ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200'
                 }`}
                 title="Kỹ năng Đọc hiểu (25 câu)"
               >
-                <BookOpen className="w-3 h-3" />
+                <BookOpen className="w-3 h-3 hidden xs:inline sm:inline" />
                 <span className="hidden sm:inline">1. Đọc (25c)</span>
-                <span className="sm:hidden">1. Đọc</span>
+                <span className="sm:hidden">Đọc</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => handleFilterSkillChange('listening')}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded-sm border transition-all cursor-pointer shrink-0 ${
+                onClick={() => handleJumpToSkill('listening')}
+                className={`flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-sm border transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                   currentSkillType === 'listening'
                     ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200'
                 }`}
                 title="Kỹ năng Nghe hiểu (20 câu)"
               >
-                <Headphones className="w-3 h-3" />
+                <Headphones className="w-3 h-3 hidden xs:inline sm:inline" />
                 <span className="hidden sm:inline">2. Nghe (20c)</span>
-                <span className="sm:hidden">2. Nghe</span>
+                <span className="sm:hidden">Nghe</span>
                 <span className="sr-only">Listening</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => handleFilterSkillChange('writing')}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded-sm border transition-all cursor-pointer shrink-0 ${
+                onClick={() => handleJumpToSkill('writing')}
+                className={`flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-sm border transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                   currentSkillType === 'writing'
                     ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200'
                 }`}
                 title="Kỹ năng Viết (2 tasks)"
               >
-                <Edit3 className="w-3 h-3" />
+                <Edit3 className="w-3 h-3 hidden xs:inline sm:inline" />
                 <span className="hidden sm:inline">3. Viết</span>
-                <span className="sm:hidden">3. Viết</span>
+                <span className="sm:hidden">Viết</span>
                 {writingCompletedCount > 0 && <span className="text-[10px] opacity-80">({writingCompletedCount}/2)</span>}
               </button>
 
               <button
                 type="button"
-                onClick={() => handleFilterSkillChange('speaking')}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded-sm border transition-all cursor-pointer shrink-0 ${
+                onClick={() => handleJumpToSkill('speaking')}
+                className={`flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-sm border transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                   currentSkillType === 'speaking'
                     ? 'bg-blue-600 text-white border-blue-600 font-bold shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200'
                 }`}
                 title="Kỹ năng Nói (2 parts)"
               >
-                <Mic className="w-3 h-3" />
+                <Mic className="w-3 h-3 hidden xs:inline sm:inline" />
                 <span className="hidden sm:inline">4. Nói</span>
-                <span className="sm:hidden">4. Nói</span>
+                <span className="sm:hidden">Nói</span>
                 {speakingCompletedCount > 0 && <span className="text-[10px] opacity-80">({speakingCompletedCount}/2)</span>}
               </button>
             </div>
@@ -585,7 +765,7 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
           </div>
 
           {/* Phải: Đồng hồ & Nộp bài */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pl-1.5 border-l border-slate-200/80 dark:border-slate-800 sm:border-l-0 sm:pl-0">
             {/* Đồng hồ đếm ngược */}
             <div
               className={`flex items-center gap-1 font-mono text-xs px-2 py-0.5 rounded-sm border shrink-0 ${
@@ -644,11 +824,17 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
             writingDrafts={writingDrafts}
             speakingNotes={speakingNotes}
             writingEvals={writingEvals}
+            writingEvalStale={writingEvalStale}
+            writingSamples={result?.writingSamples}
+            speakingSamples={result?.speakingSamples}
+            onRequestTaskSample={handleRequestTaskSample}
             evaluatingTaskId={evaluatingTaskId}
             onWritingDraftChange={handleWritingDraftChange}
             onSpeakingNotesChange={handleSpeakingNotesChange}
-            onEvaluateWriting={handleEvaluateWriting}
+            onEvaluateWriting={!isExamMode || Boolean(result) ? handleEvaluateWriting : undefined}
             onOpenPalette={() => setShowMobilePalette(true)}
+            objectiveAnswered={objectiveAnswered}
+            objectiveTotal={objectiveTotal}
           />
         </div>
 
@@ -668,18 +854,6 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
         </div>
       </main>
 
-      {/* Mobile Floating Button: Open Palette */}
-      <div className="xl:hidden fixed bottom-16 right-3.5 z-30">
-        <button
-          type="button"
-          onClick={() => setShowMobilePalette(true)}
-          className="flex items-center gap-2 px-3.5 py-2 bg-slate-900/90 dark:bg-blue-600/90 text-white font-mono text-xs font-bold rounded-full shadow-lg border border-slate-700/50 backdrop-blur-xs active:scale-95 cursor-pointer hover:bg-slate-800 transition-all"
-        >
-          <BookOpen className="w-3.5 h-3.5" />
-          <span>Mục lục ({objectiveAnswered}/45)</span>
-        </button>
-      </div>
-
       {/* ================= MOBILE QUESTION PALETTE DRAWER ================= */}
       {showMobilePalette && (
         <div className="xl:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex flex-col justify-end">
@@ -688,10 +862,10 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
             <div className="p-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs font-bold text-slate-900 dark:text-slate-100">
-                  Danh mục 45 câu &amp; tự luận
+                  Danh mục {objectiveTotal} câu &amp; tự luận
                 </span>
                 <span className="text-[11px] font-mono px-2 py-0.5 bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 rounded-none font-bold">
-                  {objectiveAnswered}/45 TN
+                  {objectiveAnswered}/{objectiveTotal} TN
                 </span>
               </div>
               <button

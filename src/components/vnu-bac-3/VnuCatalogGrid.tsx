@@ -122,6 +122,34 @@ export function VnuCatalogGrid({ catalog }: VnuCatalogGridProps) {
       .filter((t) => t.items.length > 0);
   }, [selectedTopicId, vocabSearch]);
 
+  // Filtered sign keyword groups for vocabulary tab
+  const filteredSignKeywordGroups = useMemo(() => {
+    const q = vocabSearch.trim().toLowerCase();
+    const groups = vocabData.signKeywordGroups || [];
+    if (!q) return groups;
+    return groups
+      .map((grp) => {
+        const groupMetaMatches =
+          grp.titleVi.toLowerCase().includes(q) || grp.tipVi.toLowerCase().includes(q);
+        const matchingKeywords = groupMetaMatches
+          ? grp.keywords
+          : grp.keywords.filter(
+              (kw) =>
+                kw.phrase.toLowerCase().includes(q) ||
+                kw.meaningVi.toLowerCase().includes(q) ||
+                kw.equivalent.toLowerCase().includes(q)
+            );
+        return { ...grp, keywords: matchingKeywords };
+      })
+      .filter((grp) => grp.keywords.length > 0);
+  }, [vocabSearch]);
+
+  const showSignsSection = selectedTopicId === 'all' || selectedTopicId === 'signs';
+  const showTopicsSection = selectedTopicId !== 'signs';
+  const hasAnyVocabMatch =
+    (showSignsSection && filteredSignKeywordGroups.length > 0) ||
+    (showTopicsSection && filteredVocabTopics.length > 0);
+
   const renderExamCard = (item: VnuBac3CatalogItem) => {
     const summary = historyMap[item.id];
     const draft = draftMap[item.id];
@@ -1010,14 +1038,13 @@ export function VnuCatalogGrid({ catalog }: VnuCatalogGridProps) {
           </div>
 
           {/* Reading Part 1 Sign Keywords Section */}
-          {(selectedTopicId === 'all' || selectedTopicId === 'signs') &&
-            vocabData.signKeywordGroups && (
+          {showSignsSection && filteredSignKeywordGroups.length > 0 && (
               <div className="space-y-4">
                 <h4 className="font-mono text-sm font-extrabold text-amber-700 dark:text-amber-400">
                   Từ khóa giải nhanh biển báo Reading Part 1
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {vocabData.signKeywordGroups.map((grp) => (
+                  {filteredSignKeywordGroups.map((grp) => (
                     <div
                       key={grp.groupId}
                       className="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/60 rounded-sm p-4 space-y-3"
@@ -1056,8 +1083,30 @@ export function VnuCatalogGrid({ catalog }: VnuCatalogGridProps) {
               </div>
             )}
 
+          {/* Empty State when search yields 0 matches */}
+          {!hasAnyVocabMatch && (
+            <div className="p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm text-center space-y-3 font-mono">
+              <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                Không tìm thấy từ vựng hoặc cụm biển báo phù hợp
+              </p>
+              <p className="text-xs text-slate-500">
+                Thử từ khóa ngắn hơn hoặc xóa bộ lọc tìm kiếm &ldquo;{vocabSearch.trim()}&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setVocabSearch('');
+                  setSelectedTopicId('all');
+                }}
+                className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-sm cursor-pointer transition-colors"
+              >
+                Xóa từ khóa
+              </button>
+            </div>
+          )}
+
           {/* 8 Topics x 30 Words Table */}
-          {selectedTopicId !== 'signs' &&
+          {showTopicsSection &&
             filteredVocabTopics.map((topic) => (
               <div
                 key={topic.topicId}

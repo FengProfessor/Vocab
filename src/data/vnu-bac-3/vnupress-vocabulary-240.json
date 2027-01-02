@@ -242,10 +242,10 @@
         },
         {
           "stt": 12,
-          "word": "emergency",
-          "partOfSpeech": "n",
-          "ipa": "/ɪˈmɜːdʒənsi/",
-          "meaningVi": "tình huống khẩn cấp"
+          "word": "endangered",
+          "partOfSpeech": "adj",
+          "ipa": "/ɪnˈdeɪn.dʒərd/",
+          "meaningVi": "có nguy cơ tuyệt chủng"
         },
         {
           "stt": 13,
@@ -305,10 +305,10 @@
         },
         {
           "stt": 21,
-          "word": "protect",
-          "partOfSpeech": "v",
-          "ipa": "/prəˈtekt/",
-          "meaningVi": "bảo vệ"
+          "word": "wildlife",
+          "partOfSpeech": "n",
+          "ipa": "/ˈwaɪld.laɪf/",
+          "meaningVi": "động vật hoang dã"
         },
         {
           "stt": 22,
@@ -724,10 +724,10 @@
         },
         {
           "stt": 18,
-          "word": "research",
-          "partOfSpeech": "v",
-          "ipa": "/rɪˈsɜːtʃ/",
-          "meaningVi": "nghiên cứu"
+          "word": "heritage",
+          "partOfSpeech": "n",
+          "ipa": "/ˈher.ɪ.tɪdʒ/",
+          "meaningVi": "di sản văn hóa / lịch sử"
         },
         {
           "stt": 19,
@@ -846,10 +846,10 @@
         },
         {
           "stt": 4,
-          "word": "congestion charge",
+          "word": "sculpture",
           "partOfSpeech": "n",
-          "ipa": "/kənˈdʒestʃən tʃɑːdʒ/",
-          "meaningVi": "phí chống tắc nghẽn giao thông"
+          "ipa": "/ˈskʌlp.tʃər/",
+          "meaningVi": "tác phẩm điêu khắc"
         },
         {
           "stt": 5,
@@ -860,10 +860,10 @@
         },
         {
           "stt": 6,
-          "word": "major",
-          "partOfSpeech": "adj",
-          "ipa": "/ˈmeɪdʒər/",
-          "meaningVi": "lớn, chính, chủ yếu"
+          "word": "creativity",
+          "partOfSpeech": "n",
+          "ipa": "/ˌkriː.eɪˈtɪv.ə.ti/",
+          "meaningVi": "sự sáng tạo"
         },
         {
           "stt": 7,
