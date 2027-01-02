@@ -955,8 +955,8 @@ export function ToeicFourSkillsExpeditionRoadmap({
                 {activeStageObj.scoreLeap} · {activeStageObj.swTarget}
               </span>
               <span className="text-slate-500 tabular-nums">
-                Tiến độ chặng: {activeStageStat.doneCh}/{activeStageStat.totalCh} chương ·{' '}
-                {activeStageStat.doneSpk}/{activeStageStat.totalSpk} ngày nói
+                Tiến độ chặng: {activeStageStat.doneCh}/{activeStageStat.totalCh} chương
+                {!isLrOnly && ` · ${activeStageStat.doneSpk}/${activeStageStat.totalSpk} ngày nói`}
               </span>
             </div>
             <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-1.5">

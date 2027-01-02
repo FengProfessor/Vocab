@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Brain } from 'lucide-react';
 import { ReferoNavbar } from './ReferoNavbar';
 import { ReferoHero } from './ReferoHero';
+import { ToeicScrollRoadmapShowcase } from '@/components/toeic/roadmap/ToeicScrollRoadmapShowcase';
 import { ReferoCaptureSection } from './ReferoCaptureSection';
 import { ReferoBentoGrid } from './ReferoBentoGrid';
 import { ReferoExamModuleSection } from './ReferoExamModuleSection';
@@ -23,6 +24,9 @@ export function ReferoLandingMaster() {
       <main>
         {/* 2. Trụ Cột 01: Giới Thiệu Tổng Quan & Bản Đồ Hệ Sinh Thái */}
         <ReferoHero />
+
+        {/* Kinetic TOEIC 0->990 Roadmap: kept OUTSIDE .cv-auto so position:sticky works reliably */}
+        <ToeicScrollRoadmapShowcase variant="embedded-landing" theme="technical" />
 
         {/*
           Các section dưới fold bọc .cv-auto (content-visibility:auto): đo trên mobile 4x CPU, long task

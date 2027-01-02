@@ -35,6 +35,32 @@ import type { ToeicOptionKey } from '@/types/toeic';
 
 type PlacementPhase = 'intro' | 'stage1' | 'transition' | 'stage2' | 'result';
 
+function dedupeExplanationWithTranscript(
+  transcript: string | undefined,
+  explanationVi: string
+): string {
+  if (!transcript || !explanationVi) return explanationVi;
+  const trimmedTranscript = transcript.trim();
+  if (!trimmedTranscript) return explanationVi;
+  if (explanationVi.includes(trimmedTranscript)) {
+    return explanationVi
+      .replace(trimmedTranscript, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+  const dichIdx = trimmedTranscript.indexOf('DỊCH:');
+  if (dichIdx > 0) {
+    const dichPart = trimmedTranscript.slice(dichIdx).trim();
+    if (dichPart && explanationVi.includes(dichPart)) {
+      return explanationVi
+        .replace(dichPart, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+  }
+  return explanationVi;
+}
+
 const AUDIO_CHECK_URL =
   '/api/tts?q=Welcome%20to%20LingoPro.%20Can%20you%20hear%20this%20voice%20clearly%3F&accent=US';
 
@@ -1076,9 +1102,18 @@ export function ToeicPlacementClient() {
                         </div>
                       )}
 
-                      <div className="rounded-xs bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 p-2.5 text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
-                        {item.explanationVi}
-                      </div>
+                      {(() => {
+                        const dedupedExpl = dedupeExplanationWithTranscript(
+                          item.transcript,
+                          item.explanationVi
+                        );
+                        if (!dedupedExpl) return null;
+                        return (
+                          <div className="rounded-xs bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 p-2.5 text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
+                            {dedupedExpl}
+                          </div>
+                        );
+                      })()}
 
                       {item.grammarTopicSlug && !item.isCorrect && (
                         <Link

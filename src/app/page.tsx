@@ -25,6 +25,7 @@ import {
 import AuthRedirectGate from './_components/AuthRedirectGate';
 import DictionaryDemo from './_components/DictionaryDemo';
 import { LazyVideo } from '@/components/perf/LazyVideo';
+import { ToeicScrollRoadmapShowcase } from '@/components/toeic/roadmap/ToeicScrollRoadmapShowcase';
 
 /** Display headings — dùng Inter (layout), không load thêm font (tiết kiệm ~50–80KB) */
 const display = 'font-bold tracking-tight';
@@ -272,6 +273,9 @@ export default function LandingPage() {
             <Link href="/ipa" className="hover:text-[#241710] font-bold text-amber-800 dark:text-amber-500">
               🗣️ Phiên Âm IPA
             </Link>
+            <Link href="/toeic/lo-trinh" className="hover:text-[#241710] font-bold text-[#b5502f]">
+              Lộ trình TOEIC
+            </Link>
             <Link href="/sat-thu-toeic-listening" className="hover:text-[#241710] font-bold text-indigo-700">
               🎧 Sát Thủ TOEIC
             </Link>
@@ -421,6 +425,9 @@ export default function LandingPage() {
             aria-hidden
           />
         </section>
+
+        {/* ── KINETIC TOEIC ROADMAP SHOWCASE (editorial theme, zero mount fetch) ── */}
+        <ToeicScrollRoadmapShowcase variant="embedded-home" theme="editorial" />
 
         {/* ── VIDEO DEMO (SEO + proof) — mé trên lộ khi load ── */}
         <section id="video-demo" className="scroll-mt-16 border-y border-[#d7c7b6]/70 bg-[#241710] px-4 py-16 sm:px-6 sm:py-20">
