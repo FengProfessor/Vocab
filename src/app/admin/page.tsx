@@ -5,24 +5,16 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
-  BarChart3,
-  BookOpen,
-  Building2,
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  CreditCard,
   RefreshCw,
   Search,
-  ShieldCheck,
-  Target,
-  Trophy,
-  Users,
-  Zap,
 } from 'lucide-react';
 import { authFetch } from '@/lib/auth-fetch';
-import { formatVND } from '@/lib/billing';
 import {
   filterAndSortAdminUsers,
+  formatAdminVnd,
   getAccuracyBadgeClass,
   normalizeAccuracyPct,
   paginateAdminUsers,
@@ -78,12 +70,13 @@ interface AdminStatsResponse {
 }
 
 const CACHE_KEY = 'lp:admin:overview:v2';
+const HEALTH_CACHE_KEY = 'lp:admin:health-watchdog:v1';
 const PAGE_SIZE = 25;
 
 const FILTER_OPTIONS: readonly { key: AdminUserFilter; label: string }[] = [
   { key: 'all', label: 'Tất cả' },
   { key: 'active', label: 'Đang học' },
-  { key: 'today', label: 'Thêm từ hôm nay' },
+  { key: 'today', label: 'Hôm nay' },
   { key: 'no_words', label: 'Chưa có từ' },
   { key: 'staff', label: 'Admin / GV' },
 ];
@@ -97,21 +90,6 @@ const SORT_OPTIONS: readonly { key: AdminUserSort; label: string }[] = [
   { key: 'newest', label: 'Mới đăng ký' },
 ];
 
-function readInitialOverview(): AdminStatsResponse | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = sessionStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as AdminStatsResponse;
-    if (parsed?.success && Array.isArray(parsed.users)) {
-      return parsed;
-    }
-  } catch {
-    /* ignore */
-  }
-  return null;
-}
-
 function formatDateVi(iso: string | null | undefined): string {
   if (!iso) return '—';
   const d = new Date(iso);
@@ -119,10 +97,31 @@ function formatDateVi(iso: string | null | undefined): string {
   return d.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
 }
 
+type HealthStatus = 'ok' | 'warn' | 'err';
+
+function readCachedWatchdogStatus(): HealthStatus | null {
+  try {
+    const raw = sessionStorage.getItem(HEALTH_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { overallStatus?: string };
+    if (
+      parsed?.overallStatus === 'ok' ||
+      parsed?.overallStatus === 'warn' ||
+      parsed?.overallStatus === 'err'
+    ) {
+      return parsed.overallStatus;
+    }
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
 export default function AdminPage() {
   const router = useRouter();
-  const [data, setData] = useState<AdminStatsResponse | null>(() => readInitialOverview());
-  const [isLoading, setIsLoading] = useState<boolean>(() => readInitialOverview() === null);
+  const [data, setData] = useState<AdminStatsResponse | null>(null);
+  const [watchdogOverrideStatus, setWatchdogOverrideStatus] = useState<HealthStatus | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -135,33 +134,55 @@ export default function AdminPage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchInput);
+      setPage(1);
     }, 180);
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, filter, sortBy]);
+  const fetchOverview = useCallback(
+    async (forceRefresh: boolean) => {
+      const res = await authFetch(`/api/admin/stats${forceRefresh ? '?refresh=1' : ''}`);
+      if (res.status === 401) {
+        router.replace('/auth?next=/admin');
+        return null;
+      }
+      if (res.status === 403) {
+        router.replace('/');
+        return null;
+      }
+      if (!res.ok) {
+        throw new Error(`Không tải được dữ liệu (mã ${res.status})`);
+      }
+      return (await res.json()) as AdminStatsResponse;
+    },
+    [router],
+  );
 
-  const loadStats = useCallback(
-    async (forceRefresh = false) => {
-      if (forceRefresh) setIsRefreshing(true);
+  useEffect(() => {
+    let cancelled = false;
+
+    const run = async () => {
+      // Hydrate cached data inside effect (never in useState initializer) to avoid React #418
+      try {
+        const raw = sessionStorage.getItem(CACHE_KEY);
+        if (raw && !cancelled) {
+          const parsed = JSON.parse(raw) as AdminStatsResponse;
+          if (parsed?.success && Array.isArray(parsed.users)) {
+            setData(parsed);
+            setIsLoading(false);
+          }
+        }
+        const wd = readCachedWatchdogStatus();
+        if (wd && !cancelled) {
+          setWatchdogOverrideStatus(wd);
+        }
+      } catch {
+        /* ignore */
+      }
 
       try {
-        const res = await authFetch(`/api/admin/stats${forceRefresh ? '?refresh=1' : ''}`);
-        if (res.status === 401) {
-          router.replace('/auth?next=/admin');
-          return;
-        }
-        if (res.status === 403) {
-          router.replace('/');
-          return;
-        }
-        if (!res.ok) {
-          throw new Error(`Không tải được dữ liệu (mã ${res.status})`);
-        }
-        const json = (await res.json()) as AdminStatsResponse;
-        if (json?.success) {
+        const json = await fetchOverview(false);
+        if (!cancelled && json?.success) {
           setData(json);
           setErrorMsg(null);
           try {
@@ -169,30 +190,68 @@ export default function AdminPage() {
           } catch {
             /* ignore */
           }
-          if (json.summary?.health) {
+          const wdCached = readCachedWatchdogStatus();
+          const effectiveStatus = wdCached ?? json.summary?.health?.overallStatus;
+          if (effectiveStatus) {
+            setWatchdogOverrideStatus(effectiveStatus);
             window.dispatchEvent(
               new CustomEvent('lp-admin-health-updated', {
                 detail: {
-                  overallStatus: json.summary.health.overallStatus,
-                  openCount: json.summary.health.openErrors,
+                  overallStatus: effectiveStatus,
+                  openCount: json.summary?.health?.openErrors ?? 0,
                 },
               }),
             );
           }
         }
       } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Chưa tải được dữ liệu tổng quan.');
+        if (!cancelled) {
+          setErrorMsg(err instanceof Error ? err.message : 'Chưa tải được dữ liệu tổng quan.');
+        }
       } finally {
-        setIsLoading(false);
-        setIsRefreshing(false);
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
-    },
-    [router],
-  );
+    };
 
-  useEffect(() => {
-    void loadStats(false);
-  }, [loadStats]);
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchOverview]);
+
+  const handleManualRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      const json = await fetchOverview(true);
+      if (json?.success) {
+        setData(json);
+        setErrorMsg(null);
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify(json));
+        } catch {
+          /* ignore */
+        }
+        if (json.summary?.health) {
+          const nextStatus = readCachedWatchdogStatus() ?? json.summary.health.overallStatus;
+          setWatchdogOverrideStatus(nextStatus);
+          window.dispatchEvent(
+            new CustomEvent('lp-admin-health-updated', {
+              detail: {
+                overallStatus: nextStatus,
+                openCount: json.summary.health.openErrors,
+              },
+            }),
+          );
+        }
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Chưa tải được dữ liệu tổng quan.');
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   const users = useMemo(() => data?.users ?? [], [data?.users]);
   const summary = data?.summary;
@@ -208,7 +267,6 @@ export default function AdminPage() {
   const totalQuizzes = data?.totalQuizzes ?? 0;
   const paidRevenue = summary?.paidRevenue ?? 0;
   const pendingOrders = summary?.pendingOrders ?? 0;
-  const newPilotLeads = summary?.newPilotLeads ?? 0;
   const vnu7d = summary?.vnu7d ?? {
     totalViews: 0,
     practiceViews: 0,
@@ -227,6 +285,39 @@ export default function AdminPage() {
     overallStatus: 'ok' as const,
   };
 
+  // Single consistent health status synced with navbar dot & /admin/health cache
+  const effectiveHealthStatus: HealthStatus = watchdogOverrideStatus ?? health.overallStatus;
+  const healthDotClass =
+    effectiveHealthStatus === 'err'
+      ? 'bg-[#B91C1C]'
+      : effectiveHealthStatus === 'warn'
+        ? 'bg-[#B45309]'
+        : 'bg-[#15803D]';
+  const healthLabelClass =
+    effectiveHealthStatus === 'err'
+      ? 'text-[#B91C1C] dark:text-[#F87171]'
+      : effectiveHealthStatus === 'warn'
+        ? 'text-[#B45309] dark:text-[#FBBF24]'
+        : 'text-[#15803D] dark:text-[#4ADE80]';
+  const healthText =
+    effectiveHealthStatus === 'err'
+      ? health.openErrors > 0
+        ? `${health.openErrors} lỗi`
+        : 'Cần sửa'
+      : effectiveHealthStatus === 'warn'
+        ? health.openWarnings > 0
+          ? `${health.openWarnings} lưu ý`
+          : 'Chờ rà lại'
+        : 'Ổn định';
+  const healthSubText =
+    effectiveHealthStatus === 'err'
+      ? 'Mở bảng sự cố ngay'
+      : effectiveHealthStatus === 'warn'
+        ? 'Có mục phản hồi chậm'
+        : health.tableReady
+          ? '4 vai trò đang êm'
+          : 'Bấm để quét trực tiếp';
+
   const filteredUsers = useMemo(
     () => filterAndSortAdminUsers(users, { search: debouncedSearch, filter, sortBy }),
     [users, debouncedSearch, filter, sortBy],
@@ -236,138 +327,42 @@ export default function AdminPage() {
     [filteredUsers, page],
   );
 
-  const healthCardTone =
-    health.overallStatus === 'err'
-      ? 'border-rose-300 bg-rose-50/70 dark:border-rose-900 dark:bg-rose-950/30'
-      : health.overallStatus === 'warn'
-        ? 'border-amber-300 bg-amber-50/70 dark:border-amber-900 dark:bg-amber-950/30'
-        : 'border-emerald-200 bg-emerald-50/60 dark:border-emerald-900 dark:bg-emerald-950/25';
-
-  const healthValueText =
-    health.overallStatus === 'err'
-      ? `${health.openErrors} lỗi`
-      : health.overallStatus === 'warn'
-        ? `${health.openWarnings} lưu ý`
-        : 'Ổn định';
-
-  const healthValueClass =
-    health.overallStatus === 'err'
-      ? 'text-rose-700 dark:text-rose-400'
-      : health.overallStatus === 'warn'
-        ? 'text-amber-700 dark:text-amber-400'
-        : 'text-emerald-700 dark:text-emerald-400';
-
-  const launchpadModules = [
-    {
-      href: '/admin/health',
-      title: 'Sức khỏe Web',
-      desc: '4 đèn vai trò, quota & AI fix prompt',
-      icon: ShieldCheck,
-      tone: 'text-emerald-700 bg-emerald-500/10 dark:text-emerald-400',
-      badge:
-        health.openErrors > 0
-          ? { text: `${health.openErrors} lỗi`, cls: 'bg-rose-600 text-white' }
-          : health.openWarnings > 0
-            ? { text: `${health.openWarnings} lưu ý`, cls: 'bg-amber-500 text-white' }
-            : { text: 'Êm', cls: 'bg-emerald-600 text-white' },
-    },
-    {
-      href: '/admin/analytics',
-      title: 'Thống kê & Phễu',
-      desc: 'Lượt dùng tính năng & phễu VNU Bậc 3',
-      icon: BarChart3,
-      tone: 'text-indigo-700 bg-indigo-500/10 dark:text-indigo-400',
-      badge: vnu7d.totalViews > 0 ? { text: `${vnu7d.totalViews} VNU/7d`, cls: 'bg-indigo-600 text-white' } : null,
-    },
-    {
-      href: '/admin/crm',
-      title: 'CRM Học viên',
-      desc: 'Vòng đời, đa kỹ năng & lọc học viên thật',
-      icon: Users,
-      tone: 'text-blue-700 bg-blue-500/10 dark:text-blue-400',
-      badge: new7dUsers > 0 ? { text: `+${new7dUsers} / 7d`, cls: 'bg-blue-600 text-white' } : null,
-    },
-    {
-      href: '/admin/billing',
-      title: 'Đơn hàng & Doanh thu',
-      desc: 'Duyệt chuyển khoản, mã giảm giá & MRR',
-      icon: CreditCard,
-      tone: 'text-violet-700 bg-violet-500/10 dark:text-violet-400',
-      badge: pendingOrders > 0 ? { text: `${pendingOrders} chờ`, cls: 'bg-amber-500 text-white' } : null,
-    },
-    {
-      href: '/admin/challenges',
-      title: 'Thử thách',
-      desc: 'Quản lý chiến dịch & cam kết học tập',
-      icon: Trophy,
-      tone: 'text-amber-700 bg-amber-500/10 dark:text-amber-400',
-      badge: null,
-    },
-    {
-      href: '/admin/pilot-leads',
-      title: 'Lead thử nghiệm',
-      desc: 'Khách hàng giáo viên & trường học',
-      icon: Building2,
-      tone: 'text-sky-700 bg-sky-500/10 dark:text-sky-400',
-      badge: newPilotLeads > 0 ? { text: `${newPilotLeads} mới`, cls: 'bg-sky-600 text-white' } : null,
-    },
-  ];
+  const metaTag = data?.meta
+    ? data.meta.cached
+      ? data.meta.stale
+        ? 'SWR đang đồng bộ'
+        : 'SWR'
+      : `${data.meta.engine === 'rpc' ? 'RPC' : 'REST'} ${data.meta.tookMs.toLocaleString('vi-VN')} ms`
+    : null;
 
   return (
-    <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 overflow-x-clip">
-      {/* In-page command header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="min-w-0 space-y-0.5">
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-            Trung tâm điều hành LingoPro
+    <main className="max-w-[1240px] mx-auto px-4 sm:px-6 py-4 sm:py-5 space-y-4 overflow-x-clip">
+      {/* Compact 1-row command header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 min-w-0">
+          <h1 className="text-lg sm:text-xl font-bold leading-[1.3] tracking-[-0.018em] text-balance overflow-visible py-0.5">
+            Tổng quan
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Theo dõi nhanh người học, sức khỏe hệ thống, phễu VNU Bậc 3 và doanh thu.
-          </p>
+          <span className="text-xs font-mono tabular-nums text-[#57554E] dark:text-[#A3A096]">
+            {data
+              ? `${totalUsers.toLocaleString('vi-VN')} tài khoản${metaTag ? ` · ${metaTag}` : ''}`
+              : 'Đang đồng bộ...'}
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {data?.meta && (
-            <span className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-2 text-[11px] font-mono text-slate-600 dark:text-slate-300">
-              <Zap
-                className={`h-3.5 w-3.5 shrink-0 ${
-                  isRefreshing ? 'text-indigo-500 animate-spin' : 'text-amber-500'
-                }`}
-              />
-              <span>
-                {isRefreshing
-                  ? 'Đang làm mới...'
-                  : data.meta.cached
-                    ? data.meta.stale
-                      ? 'Cache SWR (đồng bộ ngầm)'
-                      : 'Cache SWR (<5ms)'
-                    : `${data.meta.engine === 'rpc' ? 'RPC' : 'Song song'} (${data.meta.tookMs}ms)`}
-              </span>
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={() => void loadStats(true)}
-            disabled={isRefreshing}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-60"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-            <span>Làm mới</span>
-          </button>
-
-          <Link
-            href="/admin/health"
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors"
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Sức khỏe Web</span>
-          </Link>
-        </div>
+        <button
+          type="button"
+          onClick={() => void handleManualRefresh()}
+          disabled={isRefreshing}
+          className="inline-flex min-h-[44px] sm:min-h-[34px] items-center gap-1.5 rounded-[4px] border border-[#D8D5CC] dark:border-[#2C2C28] bg-white dark:bg-[#181816] px-3 text-xs font-medium text-[#141413] dark:text-[#F4F3EE] hover:bg-[#EAE8E1] dark:hover:bg-[#232320] transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+          <span>Làm mới</span>
+        </button>
       </div>
 
       {errorMsg && (
-        <div className="rounded-xl border border-rose-300 bg-rose-50 dark:border-rose-900 dark:bg-rose-950/40 px-4 py-3 text-sm text-rose-800 dark:text-rose-200 flex items-center gap-2">
+        <div className="rounded-[4px] border border-[#B91C1C]/30 bg-[#FEF2F2] dark:bg-[#2A1515] px-3.5 py-2.5 text-xs text-[#991B1B] dark:text-[#FCA5A5] flex items-center gap-2">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
@@ -375,184 +370,137 @@ export default function AdminPage() {
 
       {isLoading && !data ? (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-28 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 animate-pulse"
-              />
-            ))}
-          </div>
-          <div className="h-64 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 animate-pulse" />
+          <div className="h-24 rounded-[6px] border border-[#D8D5CC] dark:border-[#2C2C28] bg-white dark:bg-[#181816]" />
+          <div className="h-80 rounded-[6px] border border-[#D8D5CC] dark:border-[#2C2C28] bg-white dark:bg-[#181816]" />
         </div>
       ) : (
         <>
-          {/* 5 Executive KPI Cards */}
-          <section className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs">
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  Tổng học viên
+          {/* Unified 1px hairline KPI ledger (Keisen) */}
+          <section
+            aria-label="Chỉ số tổng quan"
+            className="grid grid-cols-2 lg:grid-cols-5 gap-px bg-[#D8D5CC] dark:bg-[#2C2C28] border border-[#D8D5CC] dark:border-[#2C2C28] rounded-[6px] overflow-hidden"
+          >
+            <Link
+              href="/admin/crm"
+              className="group bg-white dark:bg-[#181816] hover:bg-[#FAF9F5] dark:hover:bg-[#1E1E1B] p-3 sm:p-3.5 transition-colors flex flex-col justify-between gap-1.5"
+            >
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#57554E] dark:text-[#A3A096]">
+                  Học viên
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                  <Users className="h-4 w-4" />
-                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#A3A096] group-hover:text-[#141413] dark:group-hover:text-[#F4F3EE] shrink-0 transition-colors" />
               </div>
-              <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-white">
+              <div className="text-xl sm:text-2xl font-bold tabular-nums leading-[1.2] text-[#141413] dark:text-[#F4F3EE]">
                 {totalUsers.toLocaleString('vi-VN')}
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
-                +{new7dUsers} mới 7d · {activeUsers.toLocaleString('vi-VN')} đã học
+              <div className="text-[11px] font-mono tabular-nums text-[#57554E] dark:text-[#A3A096]">
+                +{new7dUsers.toLocaleString('vi-VN')} mới 7d · {activeUsers.toLocaleString('vi-VN')} đã học
               </div>
-            </div>
+            </Link>
 
             <Link
               href="/admin/health"
-              className={`rounded-2xl border p-4 shadow-xs transition-colors hover:brightness-[0.98] ${healthCardTone}`}
+              className="group bg-white dark:bg-[#181816] hover:bg-[#FAF9F5] dark:hover:bg-[#1E1E1B] p-3 sm:p-3.5 transition-colors flex flex-col justify-between gap-1.5"
             >
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#57554E] dark:text-[#A3A096]">
                   Sức khỏe Web
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/70 dark:bg-slate-900/60">
-                  <ShieldCheck className={`h-4 w-4 ${healthValueClass}`} />
-                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#A3A096] group-hover:text-[#141413] dark:group-hover:text-[#F4F3EE] shrink-0 transition-colors" />
               </div>
-              <div className={`text-2xl font-black tabular-nums ${healthValueClass}`}>
-                {healthValueText}
+              <div className={`inline-flex items-center gap-2 text-xl sm:text-2xl font-bold leading-[1.2] ${healthLabelClass}`}>
+                <span className={`h-2 w-2 rounded-full shrink-0 ${healthDotClass}`} aria-hidden="true" />
+                <span>{healthText}</span>
               </div>
-              <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
-                {health.tableReady ? 'Bấm để quét & xem chi tiết' : 'Sẵn sàng kiểm tra trực tiếp'}
+              <div className="text-[11px] font-mono text-[#57554E] dark:text-[#A3A096]">
+                {healthSubText}
               </div>
             </Link>
 
             <Link
               href="/admin/analytics"
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors"
+              className="group bg-white dark:bg-[#181816] hover:bg-[#FAF9F5] dark:hover:bg-[#1E1E1B] p-3 sm:p-3.5 transition-colors flex flex-col justify-between gap-1.5"
             >
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  Phễu VNU 7 ngày
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#57554E] dark:text-[#A3A096]">
+                  VNU Bậc 3 (7d)
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-                  <Target className="h-4 w-4" />
-                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#A3A096] group-hover:text-[#141413] dark:group-hover:text-[#F4F3EE] shrink-0 transition-colors" />
               </div>
-              <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-white">
+              <div className="text-xl sm:text-2xl font-bold tabular-nums leading-[1.2] text-[#0F4C81] dark:text-[#60A5FA]">
                 {vnu7d.totalViews.toLocaleString('vi-VN')}
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+              <div className="text-[11px] font-mono tabular-nums text-[#57554E] dark:text-[#A3A096]">
                 {vnu7d.starts} bắt đầu · {vnu7d.completes} xong · {vnu7d.guestSessions} khách
               </div>
             </Link>
 
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs">
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  Từ vựng &amp; Quiz
-                </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
-                  <BookOpen className="h-4 w-4" />
-                </span>
-              </div>
-              <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-white">
+            <div className="bg-white dark:bg-[#181816] p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
+              <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#57554E] dark:text-[#A3A096]">
+                Từ vựng &amp; Quiz
+              </span>
+              <div className="text-xl sm:text-2xl font-bold tabular-nums leading-[1.2] text-[#141413] dark:text-[#F4F3EE]">
                 {totalWords.toLocaleString('vi-VN')}
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
-                +{wordsToday} hôm nay · {totalQuizzes.toLocaleString('vi-VN')} quiz
+              <div className="text-[11px] font-mono tabular-nums text-[#57554E] dark:text-[#A3A096]">
+                +{wordsToday.toLocaleString('vi-VN')} hôm nay · {totalQuizzes.toLocaleString('vi-VN')} quiz
               </div>
             </div>
 
             <Link
               href="/admin/billing"
-              className="col-span-2 lg:col-span-1 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs hover:border-violet-300 dark:hover:border-violet-700 transition-colors"
+              className="group col-span-2 lg:col-span-1 bg-white dark:bg-[#181816] hover:bg-[#FAF9F5] dark:hover:bg-[#1E1E1B] p-3 sm:p-3.5 transition-colors flex flex-col justify-between gap-1.5"
             >
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <div className="flex items-center justify-between gap-1">
+                <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#57554E] dark:text-[#A3A096]">
                   Doanh thu &amp; Pro
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                  <CreditCard className="h-4 w-4" />
-                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#A3A096] group-hover:text-[#141413] dark:group-hover:text-[#F4F3EE] shrink-0 transition-colors" />
               </div>
-              <div className="text-2xl font-black tabular-nums text-slate-900 dark:text-white truncate">
-                {formatVND(paidRevenue)}
+              <div className="text-xl sm:text-2xl font-bold tabular-nums leading-[1.2] text-[#141413] dark:text-[#F4F3EE] truncate">
+                {formatAdminVnd(paidRevenue)}
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
-                {proUsers} Pro · {pendingOrders} đơn chờ duyệt
+              <div className="text-[11px] font-mono tabular-nums text-[#57554E] dark:text-[#A3A096]">
+                {proUsers.toLocaleString('vi-VN')} Pro · {pendingOrders.toLocaleString('vi-VN')} chờ duyệt
               </div>
             </Link>
           </section>
 
-          {/* 6-Module Quick Launchpad */}
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {launchpadModules.map((mod) => {
-              const Icon = mod.icon;
-              return (
-                <Link
-                  key={mod.href}
-                  href={mod.href}
-                  className="group flex items-start gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-xs hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors"
-                >
-                  <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${mod.tone}`}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900 dark:text-white group-hover:text-indigo-700 dark:group-hover:text-indigo-300 truncate">
-                        {mod.title}
-                      </span>
-                      {mod.badge && (
-                        <span
-                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${mod.badge.cls}`}
-                        >
-                          {mod.badge.text}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                      {mod.desc}
-                    </p>
-                  </div>
-                </Link>
-              );
-            })}
-          </section>
-
-          {/* Paginated, searchable & sortable User Activity Table */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
-            <div className="px-4 sm:px-5 py-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div>
-                  <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+          {/* Compact User Activity Ledger */}
+          <section className="rounded-[6px] border border-[#D8D5CC] dark:border-[#2C2C28] bg-white dark:bg-[#181816] overflow-hidden">
+            <div className="px-3.5 sm:px-4 py-3 border-b border-[#D8D5CC] dark:border-[#2C2C28] space-y-2.5">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                  <h2 className="text-sm font-semibold text-[#141413] dark:text-[#F4F3EE]">
                     Hoạt động người dùng
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Hiển thị {paged.startIndex}–{paged.endIndex} / {paged.totalItems} tài khoản
+                  <span className="text-[11px] font-mono tabular-nums text-[#57554E] dark:text-[#A3A096]">
+                    {paged.startIndex.toLocaleString('vi-VN')}–{paged.endIndex.toLocaleString('vi-VN')} / {paged.totalItems.toLocaleString('vi-VN')}
                     {data?.totalSrsReviews
-                      ? ` · ${data.totalSrsReviews.toLocaleString('vi-VN')} lượt ôn SRS tích lũy`
+                      ? ` · ${data.totalSrsReviews.toLocaleString('vi-VN')} lượt ôn SRS`
                       : ''}
-                  </p>
+                  </span>
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                  <div className="relative min-w-0 sm:w-56">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                  <div className="relative min-w-0 sm:w-52">
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#7A776D]" />
                     <input
                       type="search"
                       value={searchInput}
                       onChange={(e) => setSearchInput(e.target.value)}
                       placeholder="Tìm tên hoặc email..."
-                      className="w-full min-h-[38px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-8 pr-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full min-h-[44px] sm:min-h-[34px] rounded-[4px] border border-[#D8D5CC] dark:border-[#2C2C28] bg-[#FAF9F5] dark:bg-[#111110] pl-8 pr-2.5 text-base sm:text-xs text-[#141413] dark:text-[#F4F3EE] placeholder:text-[#7A776D] focus:outline-none focus:border-[#0F4C81]"
                     />
                   </div>
                   <select
                     aria-label="Sắp xếp người dùng"
                     value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as AdminUserSort)}
-                    className="min-h-[38px] rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    onChange={(e) => {
+                      setSortBy(e.target.value as AdminUserSort);
+                      setPage(1);
+                    }}
+                    className="min-h-[44px] sm:min-h-[34px] rounded-[4px] border border-[#D8D5CC] dark:border-[#2C2C28] bg-[#FAF9F5] dark:bg-[#111110] px-2.5 text-base sm:text-xs font-medium text-[#141413] dark:text-[#F4F3EE] focus:outline-none focus:border-[#0F4C81]"
                   >
                     {SORT_OPTIONS.map((opt) => (
                       <option key={opt.key} value={opt.key}>
@@ -563,54 +511,49 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
-                {FILTER_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    onClick={() => setFilter(opt.key)}
-                    className={`min-h-[32px] px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-colors border ${
-                      filter === opt.key
-                        ? 'bg-indigo-600 text-white border-indigo-600'
-                        : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {FILTER_OPTIONS.map((opt) => {
+                  const active = filter === opt.key;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => {
+                        setFilter(opt.key);
+                        setPage(1);
+                      }}
+                      className={`min-h-[44px] sm:min-h-[30px] px-2.5 rounded-[4px] text-xs font-medium border transition-colors ${
+                        active
+                          ? 'bg-[#141413] text-[#F4F3EE] border-[#141413] dark:bg-[#F4F3EE] dark:text-[#141413] dark:border-[#F4F3EE]'
+                          : 'bg-white dark:bg-[#181816] text-[#57554E] dark:text-[#A3A096] border-[#D8D5CC] dark:border-[#2C2C28] hover:text-[#141413] dark:hover:text-[#F4F3EE]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            {/* Desktop dense ledger table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 text-xs">
-                    <th className="text-left px-4 sm:px-5 py-2.5 font-semibold text-slate-500 dark:text-slate-400">
-                      Người dùng
-                    </th>
-                    <th className="text-right px-3 py-2.5 font-semibold text-slate-500 dark:text-slate-400">
-                      Từ lưu
-                    </th>
-                    <th className="text-right px-3 py-2.5 font-semibold text-slate-500 dark:text-slate-400">
-                      Hôm nay
-                    </th>
-                    <th className="text-right px-3 py-2.5 font-semibold text-slate-500 dark:text-slate-400">
-                      Quiz
-                    </th>
-                    <th className="text-right px-3 py-2.5 font-semibold text-slate-500 dark:text-slate-400">
-                      Chính xác
-                    </th>
-                    <th className="text-right px-4 sm:px-5 py-2.5 font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                      Gần nhất
-                    </th>
+                  <tr className="border-b border-[#D8D5CC] dark:border-[#2C2C28] bg-[#EAE8E1]/65 dark:bg-[#1F1F1D] text-[11px] uppercase tracking-[0.05em] text-[#57554E] dark:text-[#A3A096]">
+                    <th className="text-left px-4 py-2 font-medium">Người dùng</th>
+                    <th className="text-right px-3 py-2 font-medium">Từ lưu</th>
+                    <th className="text-right px-3 py-2 font-medium">Hôm nay</th>
+                    <th className="text-right px-3 py-2 font-medium">Quiz</th>
+                    <th className="text-right px-3 py-2 font-medium">Chính xác</th>
+                    <th className="text-right px-4 py-2 font-medium whitespace-nowrap">Gần nhất</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-[#E3E0D8] dark:divide-[#262623]">
                   {paged.rows.length === 0 ? (
                     <tr>
                       <td
                         colSpan={6}
-                        className="px-5 py-10 text-center text-slate-500 dark:text-slate-400 text-xs sm:text-sm"
+                        className="px-4 py-8 text-center text-[#57554E] dark:text-[#A3A096]"
                       >
                         Không tìm thấy tài khoản phù hợp với bộ lọc hiện tại.
                       </td>
@@ -621,55 +564,53 @@ export default function AdminPage() {
                       return (
                         <tr
                           key={u.id}
-                          className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                          className="hover:bg-[#FAF9F5] dark:hover:bg-[#1F1F1D] transition-colors"
                         >
-                          <td className="px-4 sm:px-5 py-3 min-w-[180px]">
+                          <td className="px-4 py-2.5">
                             <div className="flex items-center gap-1.5">
-                              <span className="font-semibold text-slate-900 dark:text-white truncate max-w-[200px]">
+                              <span className="font-semibold text-[#141413] dark:text-[#F4F3EE] truncate max-w-[240px]">
                                 {u.full_name || 'Chưa đặt tên'}
                               </span>
                               {u.plan && u.plan !== 'free' && (
-                                <span className="px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300 text-[10px] font-bold uppercase shrink-0">
+                                <span className="px-1.5 py-px rounded-[2px] border border-[#0F4C81]/30 bg-[#0F4C81]/8 text-[#0F4C81] dark:text-[#60A5FA] text-[10px] font-mono font-semibold uppercase shrink-0">
                                   {u.plan}
                                 </span>
                               )}
                               {(u.role === 'admin' || u.role === 'teacher') && (
-                                <span className="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold shrink-0">
+                                <span className="px-1.5 py-px rounded-[2px] border border-[#D8D5CC] dark:border-[#2C2C28] bg-[#F2F1EC] dark:bg-[#232320] text-[#57554E] dark:text-[#A3A096] text-[10px] font-mono font-medium shrink-0">
                                   {u.role === 'admin' ? 'Admin' : 'GV'}
                                 </span>
                               )}
                             </div>
-                            <div className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[240px]">
+                            <div className="text-[11px] font-mono text-[#7A776D] dark:text-[#78756C] truncate max-w-[300px]">
                               {u.email}
                             </div>
                           </td>
-                          <td className="px-3 py-3 text-right font-bold tabular-nums text-indigo-700 dark:text-indigo-300">
-                            {u.wordCount}
+                          <td className="px-3 py-2.5 text-right font-mono font-semibold tabular-nums text-[#141413] dark:text-[#F4F3EE]">
+                            {u.wordCount.toLocaleString('vi-VN')}
                           </td>
-                          <td className="px-3 py-3 text-right tabular-nums">
-                            <span
-                              className={`font-semibold ${
-                                u.wordsToday > 0
-                                  ? 'text-emerald-600 dark:text-emerald-400'
-                                  : 'text-slate-400'
-                              }`}
-                            >
-                              {u.wordsToday > 0 ? `+${u.wordsToday}` : '—'}
-                            </span>
+                          <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                            {u.wordsToday > 0 ? (
+                              <span className="font-semibold text-[#15803D] dark:text-[#4ADE80]">
+                                +{u.wordsToday.toLocaleString('vi-VN')}
+                              </span>
+                            ) : (
+                              <span className="text-[#A3A096]">—</span>
+                            )}
                           </td>
-                          <td className="px-3 py-3 text-right tabular-nums text-slate-600 dark:text-slate-300">
-                            {u.quizCount || '—'}
+                          <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#57554E] dark:text-[#A3A096]">
+                            {u.quizCount > 0 ? u.quizCount.toLocaleString('vi-VN') : '—'}
                           </td>
-                          <td className="px-3 py-3 text-right tabular-nums">
+                          <td className="px-3 py-2.5 text-right font-mono tabular-nums">
                             {u.quizCount > 0 ? (
-                              <span className={`font-bold ${getAccuracyBadgeClass(accPct)}`}>
+                              <span className={`font-semibold ${getAccuracyBadgeClass(accPct)}`}>
                                 {accPct}%
                               </span>
                             ) : (
-                              <span className="text-slate-400">—</span>
+                              <span className="text-[#A3A096]">—</span>
                             )}
                           </td>
-                          <td className="px-4 sm:px-5 py-3 text-right text-xs tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                          <td className="px-4 py-2.5 text-right font-mono text-[11px] tabular-nums text-[#57554E] dark:text-[#A3A096] whitespace-nowrap">
                             {formatDateVi(u.lastActive)}
                           </td>
                         </tr>
@@ -680,10 +621,76 @@ export default function AdminPage() {
               </table>
             </div>
 
-            {/* Pagination Footer */}
+            {/* Mobile stacked ledger rows (zero horizontal scroll at 390x844) */}
+            <div className="md:hidden divide-y divide-[#E3E0D8] dark:divide-[#262623]">
+              {paged.rows.length === 0 ? (
+                <div className="px-4 py-8 text-center text-xs text-[#57554E] dark:text-[#A3A096]">
+                  Không tìm thấy tài khoản phù hợp với bộ lọc hiện tại.
+                </div>
+              ) : (
+                paged.rows.map((u) => {
+                  const accPct = u.quizCount > 0 ? normalizeAccuracyPct(u.avgAccuracy) : 0;
+                  return (
+                    <div key={u.id} className="px-3.5 py-3 space-y-1.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                          <span className="text-sm font-semibold text-[#141413] dark:text-[#F4F3EE] truncate max-w-[200px]">
+                            {u.full_name || 'Chưa đặt tên'}
+                          </span>
+                          {u.plan && u.plan !== 'free' && (
+                            <span className="px-1.5 py-px rounded-[2px] border border-[#0F4C81]/30 bg-[#0F4C81]/8 text-[#0F4C81] dark:text-[#60A5FA] text-[10px] font-mono font-semibold uppercase">
+                              {u.plan}
+                            </span>
+                          )}
+                          {(u.role === 'admin' || u.role === 'teacher') && (
+                            <span className="px-1.5 py-px rounded-[2px] border border-[#D8D5CC] bg-[#F2F1EC] dark:bg-[#232320] text-[#57554E] text-[10px] font-mono">
+                              {u.role === 'admin' ? 'Admin' : 'GV'}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[11px] font-mono tabular-nums text-[#7A776D] shrink-0">
+                          {formatDateVi(u.lastActive)}
+                        </span>
+                      </div>
+                      <div className="text-[11px] font-mono text-[#7A776D] dark:text-[#78756C] truncate">
+                        {u.email}
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] font-mono tabular-nums text-[#57554E] dark:text-[#A3A096]">
+                        <div>
+                          Từ:{' '}
+                          <strong className="text-[#141413] dark:text-[#F4F3EE]">
+                            {u.wordCount.toLocaleString('vi-VN')}
+                          </strong>
+                          {u.wordsToday > 0 && (
+                            <span className="text-[#15803D] dark:text-[#4ADE80]">
+                              {' '}
+                              (+{u.wordsToday})
+                            </span>
+                          )}
+                        </div>
+                        <div>
+                          Quiz:{' '}
+                          <strong className="text-[#141413] dark:text-[#F4F3EE]">
+                            {u.quizCount > 0 ? u.quizCount.toLocaleString('vi-VN') : '—'}
+                          </strong>
+                        </div>
+                        <div className="text-right">
+                          {u.quizCount > 0 ? (
+                            <strong className={getAccuracyBadgeClass(accPct)}>{accPct}%</strong>
+                          ) : (
+                            '—'
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
             {paged.totalPages > 1 && (
-              <div className="px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
-                <span className="text-slate-500 dark:text-slate-400 tabular-nums">
+              <div className="px-3.5 sm:px-4 py-2.5 border-t border-[#D8D5CC] dark:border-[#2C2C28] bg-[#FAF9F5] dark:bg-[#141413] flex items-center justify-between gap-2 text-xs">
+                <span className="font-mono tabular-nums text-[#57554E] dark:text-[#A3A096]">
                   Trang {paged.currentPage} / {paged.totalPages}
                 </span>
                 <div className="flex items-center gap-1.5">
@@ -691,7 +698,7 @@ export default function AdminPage() {
                     type="button"
                     disabled={paged.currentPage <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 disabled:opacity-40"
+                    className="inline-flex min-h-[44px] sm:min-h-[30px] items-center gap-1 rounded-[4px] border border-[#D8D5CC] dark:border-[#2C2C28] bg-white dark:bg-[#181816] px-2.5 font-medium text-[#141413] dark:text-[#F4F3EE] hover:bg-[#EAE8E1] disabled:opacity-40 transition-colors"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     <span>Trước</span>
@@ -700,7 +707,7 @@ export default function AdminPage() {
                     type="button"
                     disabled={paged.currentPage >= paged.totalPages}
                     onClick={() => setPage((p) => Math.min(paged.totalPages, p + 1))}
-                    className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 disabled:opacity-40"
+                    className="inline-flex min-h-[44px] sm:min-h-[30px] items-center gap-1 rounded-[4px] border border-[#D8D5CC] dark:border-[#2C2C28] bg-white dark:bg-[#181816] px-2.5 font-medium text-[#141413] dark:text-[#F4F3EE] hover:bg-[#EAE8E1] disabled:opacity-40 transition-colors"
                   >
                     <span>Sau</span>
                     <ChevronRight className="h-3.5 w-3.5" />

@@ -465,9 +465,13 @@ async function computeFeatureUsage(
         ? 0
         : Math.round((bucket.events / shareDenom) * 1000) / 10;
     const startRatePct =
-      bucket.views > 0 ? Math.round((bucket.starts / bucket.views) * 1000) / 10 : null;
+      bucket.views > 0
+        ? Math.min(100, Math.round((bucket.starts / bucket.views) * 1000) / 10)
+        : null;
     const completionRatePct =
-      bucket.starts > 0 ? Math.round((bucket.completes / bucket.starts) * 1000) / 10 : null;
+      bucket.starts > 0
+        ? Math.min(100, Math.round((bucket.completes / bucket.starts) * 1000) / 10)
+        : null;
     return {
       key: def.key,
       label: def.label,
