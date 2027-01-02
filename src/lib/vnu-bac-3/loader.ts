@@ -8,8 +8,19 @@ import path from 'path';
 import crypto from 'crypto';
 import type { VnuBac3Exam, VnuBac3CatalogItem } from '@/types/vnu-bac-3';
 
-// Secret key for HMAC token signing
-const VNU_SECRET_KEY = process.env.VNU_B3_SECRET_KEY || 'vnu_b3_ulis_lingopro_secure_sig_2026';
+// Dev/test fallback key (production MUST configure a strong VNU_B3_SECRET_KEY)
+const DEV_FALLBACK_VNU_SECRET_KEY = 'vnu_b3_ulis_lingopro_secure_sig_2026';
+
+function getVnuSecretKey(): string | null {
+  const envKey = process.env.VNU_B3_SECRET_KEY?.trim() || '';
+  if (process.env.NODE_ENV === 'production') {
+    if (!envKey || envKey.length < 16 || envKey === DEV_FALLBACK_VNU_SECRET_KEY) {
+      return null;
+    }
+    return envKey;
+  }
+  return envKey || DEV_FALLBACK_VNU_SECRET_KEY;
+}
 
 // Sensitive keys that must NEVER be leaked to clients prior to submission
 export const SENSITIVE_VNU_KEYS = [
@@ -171,7 +182,7 @@ export function getVnuBac3QuestionExplanation(
         for (const q of task.questions || []) {
           map.set(q.id, {
             question: q,
-            transcript: task.transcript || '',
+            transcript: q.transcript || task.transcript || '',
           });
         }
       }
@@ -182,15 +193,81 @@ export function getVnuBac3QuestionExplanation(
 }
 
 /**
+ * Tra cứu bài mẫu Writing (sampleAnswer) hoặc Speaking Part 2 (sampleResponse) theo taskId
+ */
+export function getVnuBac3TaskSample(
+  examId: string,
+  taskId: string
+):
+  | { skill: 'writing'; taskId: string; sampleAnswer: string }
+  | { skill: 'speaking'; taskId: string; speakingSamples: Record<string, string> }
+  | null {
+  const rawExam = getRawVnuBac3Exam(examId);
+  if (!rawExam || !taskId) return null;
+
+  for (const section of rawExam.sections) {
+    if (section.type === 'writing') {
+      for (const task of section.tasks) {
+        const matchedPrompt = task.writingPrompts?.find(
+          (wp) => wp.id === taskId || task.id === taskId
+        );
+        if (matchedPrompt?.sampleAnswer) {
+          return {
+            skill: 'writing',
+            taskId: task.id,
+            sampleAnswer: matchedPrompt.sampleAnswer,
+          };
+        }
+      }
+    } else if (section.type === 'speaking') {
+      for (const task of section.tasks) {
+        const matchedByTask = task.id === taskId;
+        const matchedPrompt = task.speakingPrompts?.find(
+          (sp) => sp.id === taskId || matchedByTask
+        );
+        if (matchedPrompt?.cueCards && matchedPrompt.cueCards.length > 0) {
+          const speakingSamples: Record<string, string> = {};
+          for (const card of matchedPrompt.cueCards) {
+            if (card.sampleResponse) {
+              speakingSamples[card.code] = card.sampleResponse;
+            }
+          }
+          if (Object.keys(speakingSamples).length > 0) {
+            return {
+              skill: 'speaking',
+              taskId: task.id,
+              speakingSamples,
+            };
+          }
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Băm sessionToken đã xác thực thành khóa rate-limit gọn nhẹ
+ */
+export function getVnuSessionHash(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex').slice(0, 16);
+}
+
+/**
  * Tạo HMAC Session Token có thời hạn (4 giờ) gắn liền với examId và client identifier.
  * Nhúng sequence nonce để 300 học viên cùng IP trường học nạp đề cùng 1ms vẫn nhận sessionToken duy nhất.
  */
 export function createVnuSessionToken(examId: string, clientIp = 'anonymous'): string {
+  const secretKey = getVnuSecretKey();
+  if (!secretKey) {
+    throw new Error('VNU_B3_SECRET_KEY is not securely configured in production.');
+  }
   const expiresAt = Date.now() + 4 * 60 * 60 * 1000; // 4 hours
   const seqNonce = (++vnuTokenSeq).toString(36);
   const payload = `${examId}|${clientIp}|${expiresAt}.${seqNonce}`;
 
-  const hmac = crypto.createHmac('sha256', VNU_SECRET_KEY);
+  const hmac = crypto.createHmac('sha256', secretKey);
   hmac.update(payload);
   const signature = hmac.digest('hex');
 
@@ -202,23 +279,34 @@ export function createVnuSessionToken(examId: string, clientIp = 'anonymous'): s
  * Xác thực HMAC Session Token
  */
 export function verifyVnuSessionToken(token: string, examId: string): boolean {
-  if (!token) return false;
+  if (!token || typeof token !== 'string' || !examId) return false;
+  const secretKey = getVnuSecretKey();
+  if (!secretKey) return false;
 
   try {
     const decoded = Buffer.from(token, 'base64url').toString('utf8');
-    const { payload, signature } = JSON.parse(decoded) as { payload: string; signature: string };
+    const parsed = JSON.parse(decoded) as { payload?: unknown; signature?: unknown };
+    if (typeof parsed?.payload !== 'string' || typeof parsed?.signature !== 'string') {
+      return false;
+    }
 
+    const { payload, signature } = parsed;
     const [tokenExamId, , expiresAtStr] = payload.split('|');
     if (tokenExamId !== examId) return false;
 
     const expiresAt = parseInt(expiresAtStr, 10);
     if (isNaN(expiresAt) || Date.now() > expiresAt) return false;
 
-    const hmac = crypto.createHmac('sha256', VNU_SECRET_KEY);
+    const hmac = crypto.createHmac('sha256', secretKey);
     hmac.update(payload);
     const expectedSig = hmac.digest('hex');
 
-    return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedSig));
+    const sigBuf = Buffer.from(signature, 'utf8');
+    const expectedBuf = Buffer.from(expectedSig, 'utf8');
+    if (sigBuf.length !== expectedBuf.length) {
+      return false;
+    }
+    return crypto.timingSafeEqual(sigBuf, expectedBuf);
   } catch {
     return false;
   }

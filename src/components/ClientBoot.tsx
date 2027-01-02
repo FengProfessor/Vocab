@@ -57,6 +57,18 @@ function isTourPath(pathname: string): boolean {
   return tour.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
+/** Phòng thi tập trung — ẩn banner cài app để không che footer / nút Mục lục / modal. */
+function isExamRoomPath(pathname: string): boolean {
+  const examRooms = [
+    '/vnu-bac-3/exam',
+    '/vnu-bac-3/practice',
+    '/toeic/exam',
+    '/vstep/exam',
+    '/journey/exam',
+  ];
+  return examRooms.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
 export function ClientBoot() {
   const pathname = usePathname() ?? '';
 
@@ -73,7 +85,7 @@ export function ClientBoot() {
   return (
     <>
       <FirebaseInitializer />
-      <InstallPrompt />
+      {!isExamRoomPath(pathname) ? <InstallPrompt /> : null}
       {/* Soft: hết hạn / 150+ từ · Hard: FREE_WORD_LIMIT qua event */}
       {isTourPath(pathname) ? <UpsellProvider /> : null}
     </>
