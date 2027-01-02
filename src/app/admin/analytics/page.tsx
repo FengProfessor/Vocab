@@ -7,7 +7,6 @@ import {
   Activity,
   AlertCircle,
   BarChart3,
-  ChevronLeft,
   Database,
   Layers,
   MousePointerClick,
@@ -16,7 +15,6 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
 import { authFetch } from '@/lib/auth-fetch';
 import type { FeatureCategory } from '@/lib/feature-analytics';
 import type { StudyFunnelReport } from '@/lib/study-funnel-truth';
@@ -160,57 +158,51 @@ function formatDateTimeVi(iso: string | null): string {
   });
 }
 
+function readCachedAnalytics(targetDays: 7 | 30 | 90, incInternal: boolean): FeatureUsageResponse | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(`${CACHE_KEY_PREFIX}${targetDays}:${incInternal ? '1' : '0'}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as FeatureUsageResponse;
+    if (parsed?.success) return parsed;
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
 export default function AdminFeatureAnalyticsPage() {
   const router = useRouter();
   const [days, setDays] = useState<7 | 30 | 90>(30);
   const [includeInternal, setIncludeInternal] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<'all' | FeatureCategory>('all');
-  const [data, setData] = useState<FeatureUsageResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [data, setData] = useState<FeatureUsageResponse | null>(() => readCachedAnalytics(30, false));
+  const [isLoading, setIsLoading] = useState<boolean>(() => readCachedAnalytics(30, false) === null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadAnalytics = useCallback(
     async (targetDays: 7 | 30 | 90, incInternal: boolean, forceRefresh = false) => {
       const storageKey = `${CACHE_KEY_PREFIX}${targetDays}:${incInternal ? '1' : '0'}`;
-      if (typeof window !== 'undefined' && !forceRefresh) {
-        try {
-          const cachedRaw = sessionStorage.getItem(storageKey);
-          if (cachedRaw) {
-            const parsed = JSON.parse(cachedRaw) as FeatureUsageResponse;
-            if (parsed?.success) {
-              setData(parsed);
-              setIsLoading(false);
-            }
-          }
-        } catch {
-          /* ignore */
+      if (!forceRefresh) {
+        const cached = readCachedAnalytics(targetDays, incInternal);
+        if (cached) {
+          setData(cached);
+          setIsLoading(false);
         }
       }
 
       if (forceRefresh) setIsRefreshing(true);
 
       try {
-        const {
-          data: { user },
-          error: authErr,
-        } = await supabase.auth.getUser();
-        if (authErr && !user) {
-          throw new Error('Máy chủ xác thực đang bận tạm thời, vui lòng thử lại.');
-        }
-        if (!user) {
-          router.push('/auth');
-          return;
-        }
-
         const qs = `days=${targetDays}${incInternal ? '&includeInternal=1' : ''}${forceRefresh ? '&refresh=1' : ''}`;
         const res = await authFetch(`/api/admin/feature-usage?${qs}`);
         if (res.status === 401) {
-          router.push('/auth');
+          router.replace('/auth?next=/admin/analytics');
           return;
         }
         if (res.status === 403) {
-          router.push('/');
+          router.replace('/');
           return;
         }
         if (!res.ok) {
@@ -252,31 +244,30 @@ export default function AdminFeatureAnalyticsPage() {
   const maxDailyEvents = Math.max(1, ...recentDaily.map((d) => d.events));
 
   return (
-    <div className="min-h-dvh bg-muted/40 font-sans">
-      <header className="border-b bg-background/80 backdrop-blur px-4 sm:px-6 flex h-14 items-center gap-3">
-        <Link
-          href="/admin"
-          className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ChevronLeft className="h-4 w-4" /> Admin
-        </Link>
-        <div className="flex items-center gap-2 font-bold text-primary">
-          <BarChart3 className="h-5 w-5" />
-          <span>Thống kê sử dụng tính năng</span>
+    <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-5 overflow-x-clip font-sans">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="min-w-0 space-y-0.5">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+            <BarChart3 className="h-4 w-4" />
+            <span>Thống kê sử dụng tính năng &amp; Phễu học tập</span>
+          </div>
+          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            Hành vi học viên thật &amp; VNU Bậc 3
+          </h1>
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link
             href="/admin/health"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 px-2.5 py-1.5 rounded-xl transition-colors whitespace-nowrap"
+            className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 px-2.5 py-1.5 rounded-xl transition-colors whitespace-nowrap"
           >
             <ShieldCheck className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Sức khỏe Web</span>
+            <span>Sức khỏe Web</span>
           </Link>
           <button
             type="button"
             onClick={() => setIncludeInternal((v) => !v)}
-            className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-xl border transition-colors ${
+            className={`inline-flex min-h-[38px] items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-xl border transition-colors whitespace-nowrap ${
               !includeInternal
                 ? 'bg-emerald-600 text-white border-emerald-600'
                 : 'bg-background text-muted-foreground hover:text-foreground'
@@ -291,7 +282,7 @@ export default function AdminFeatureAnalyticsPage() {
                 key={d}
                 type="button"
                 onClick={() => setDays(d)}
-                className={`px-2.5 py-1 rounded-lg transition-colors ${
+                className={`min-h-[32px] px-2.5 py-1 rounded-lg transition-colors whitespace-nowrap ${
                   days === d
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground'
@@ -305,15 +296,15 @@ export default function AdminFeatureAnalyticsPage() {
             type="button"
             onClick={() => void loadAnalytics(days, includeInternal, true)}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold border bg-background hover:bg-muted px-3 py-1.5 rounded-xl transition-colors disabled:opacity-50"
+            className="inline-flex min-h-[38px] items-center gap-1.5 text-xs font-semibold border bg-background hover:bg-muted px-3 py-1.5 rounded-xl transition-colors disabled:opacity-50 whitespace-nowrap"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-            Làm mới
+            <span>Làm mới</span>
           </button>
         </div>
-      </header>
+      </div>
 
-      <main className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+      <div className="space-y-6">
         {errorMsg && (
           <div className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
@@ -818,7 +809,7 @@ export default function AdminFeatureAnalyticsPage() {
             </div>
           </>
         ) : null}
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

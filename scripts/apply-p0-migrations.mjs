@@ -108,6 +108,7 @@ const MIGRATIONS = [
   'supabase/migrations/20261223_arena_pvp_and_leaderboard.sql',
   'supabase/migrations/20270102_tracking_and_health_watchdog.sql',
   'supabase/migrations/20261231_user_toeic_study_progress.sql',
+  'supabase/migrations/20270102_admin_dashboard_max_perf.sql',
 ];
 
 async function runWithClient(cs) {

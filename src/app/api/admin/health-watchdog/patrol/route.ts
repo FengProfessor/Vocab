@@ -18,10 +18,13 @@ export async function POST(req: Request): Promise<NextResponse> {
         : requestOrigin;
 
     const overview = await runWatchdogPatrolServer(auth.supabase!, { probeOrigin });
-    return NextResponse.json({
-      ...overview,
-      message: 'Đã quét xong các trang chính, phòng thi và dữ liệu hệ thống.',
-    });
+    return NextResponse.json(
+      {
+        ...overview,
+        message: 'Đã quét xong các trang chính, phòng thi và dữ liệu hệ thống.',
+      },
+      { headers: { 'Cache-Control': 'private, no-store' } },
+    );
   } catch (error: unknown) {
     const sr = sessionErrorResponse(error);
     if (sr) return sr;

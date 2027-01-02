@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase-server';
 import { checkRateLimitAsync, getAuthUser, getClientIp, safeErrorResponse } from '@/lib/api-security';
 import { isWatchdogNoiseEvent } from '@/lib/health-watchdog';
-import { recordWatchdogEventServer } from '@/lib/health-watchdog-server';
+import { invalidateWatchdogOverviewCache, recordWatchdogEventServer } from '@/lib/health-watchdog-server';
 import { sessionErrorResponse } from '@/lib/session-response';
 
 const ALLOWED_KINDS = new Set([
@@ -92,6 +92,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       stack,
       userAgent,
     });
+
+    if (result.ok) {
+      invalidateWatchdogOverviewCache();
+    }
 
     return NextResponse.json({
       success: true,
