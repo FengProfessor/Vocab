@@ -36,6 +36,7 @@ import {
 } from '@/lib/vstep-types';
 import type { WritingEvalResult } from '@/app/api/vstep/writing-eval/route';
 import { getCefrDescription } from '@/lib/vstep-scoring';
+import { trackFeatureEvent } from '@/lib/feature-analytics';
 import {
   batchRecordVstepAnswers,
   recordVstepExamAttempt,
@@ -82,6 +83,7 @@ function VstepExamPageInner() {
   const [timeLeft, setTimeLeft] = useState<number>(172 * 60);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const submissionStartedRef = useRef<boolean>(false);
+  const hasTrackedStartRef = useRef<boolean>(false);
   const autoSubmitRef = useRef<() => void>(() => {});
   const [submitModalOpen, setSubmitModalOpen] = useState<boolean>(false);
 
@@ -131,6 +133,7 @@ function VstepExamPageInner() {
         setScoreResult(null);
         setReviewExam(null);
         submissionStartedRef.current = false;
+        hasTrackedStartRef.current = false;
         const answeredIds = Array.from(getAnsweredVstepQuestionIds());
         const mistakeIds = Array.from(getIncorrectVstepQuestionIds());
 
@@ -458,6 +461,15 @@ function VstepExamPageInner() {
   // Chọn đáp án
   const handleSelectOption = (questionId: string, optionIdx: number) => {
     if (isCompleted || onDemandExplanations[questionId]) return;
+    if (!hasTrackedStartRef.current) {
+      hasTrackedStartRef.current = true;
+      trackFeatureEvent({
+        feature: 'vstep',
+        eventType: 'start',
+        mode: exam?.id.startsWith('vstep-practice-') ? 'practice' : 'exam',
+        meta: { examId, trigger: 'answer' },
+      });
+    }
     setUserAnswers((prev) => ({
       ...prev,
       [questionId]: optionIdx,
@@ -601,6 +613,16 @@ function VstepExamPageInner() {
       setScoreResult(data.scoreResult);
       setReviewExam(data.reviewExam);
       setIsCompleted(true);
+      trackFeatureEvent({
+        feature: 'vstep',
+        eventType: 'complete',
+        mode: isPracticeSession ? 'practice' : 'exam',
+        meta: {
+          examId,
+          overallScore: data.scoreResult?.overallScore ?? null,
+          cefrLevel: data.scoreResult?.cefrLevel ?? null,
+        },
+      });
 
       // Cập nhật lịch sử câu hỏi vào localStorage
       const historyItems: Array<{
@@ -1434,6 +1456,15 @@ function VstepExamPageInner() {
                 onChange={(e) => {
                   if (isCompleted) return;
                   const val = e.target.value;
+                  if (!hasTrackedStartRef.current && val.trim().length >= 5) {
+                    hasTrackedStartRef.current = true;
+                    trackFeatureEvent({
+                      feature: 'vstep',
+                      eventType: 'start',
+                      mode: exam?.id.startsWith('vstep-practice-') ? 'practice' : 'exam',
+                      meta: { examId, trigger: 'writing' },
+                    });
+                  }
                   setWritingAnswers((prev) => ({
                     ...prev,
                     [currentTask?.id || 'part1']: val,

@@ -29,6 +29,7 @@ import { SubmitConfirmModal } from '@/components/toeic/SubmitConfirmModal';
 import { ToeicScoreReportView } from '@/components/toeic/ToeicScoreReportView';
 import { GuestSaveExamModal } from '@/components/toeic/GuestSaveExamModal';
 import { useToeicExamSession } from '@/hooks/useToeicExamSession';
+import { trackFeatureEvent } from '@/lib/feature-analytics';
 
 import catalogIndexRaw from '@/data/toeic/toeic-catalog-index.json';
 import { getToeicClientClusterForQuestion } from '@/lib/toeic-cluster-utils';
@@ -189,6 +190,7 @@ function ToeicExamRoomInner() {
   const [sessionToken, setSessionToken] = useState<string>('');
   const inFlightExplanationRef = useRef<Set<number>>(new Set());
   const isSubmittedRef = useRef<boolean>(false);
+  const hasTrackedToeicStartRef = useRef<boolean>(false);
 
   // ── 2.1. On-Demand Single-Question Explanation Fetcher (Zero Bulk Leak) ──
   const fetchSingleExplanation = useCallback(
@@ -386,6 +388,18 @@ function ToeicExamRoomInner() {
     meta?: { savedToHistory?: boolean; isGuest?: boolean; reviewLocked?: boolean; reviewLockReason?: string }
   ) => {
     isSubmittedRef.current = true;
+    trackFeatureEvent({
+      feature: 'toeic',
+      eventType: 'complete',
+      mode: currentMode === 'practice' ? 'practice' : 'exam',
+      meta: {
+        examId: targetTestId || decodedExamId,
+        scaledTotal: result.scaledTotal,
+        rawListening: result.rawListening,
+        rawReading: result.rawReading,
+        rawTotal: result.rawTotal,
+      },
+    });
     // Enrich questions with master review questions (reveals explanations & transcripts when unlocked)
     if (reviewQuestions && reviewQuestions.length > 0) {
       setQuestions(reviewQuestions);
@@ -525,6 +539,19 @@ function ToeicExamRoomInner() {
   useEffect(() => {
     isSubmittedRef.current = Boolean(submittedScoreResult);
   }, [submittedScoreResult]);
+
+  useEffect(() => {
+    if (hasTrackedToeicStartRef.current) return;
+    if (Object.keys(session.answers).length > 0) {
+      hasTrackedToeicStartRef.current = true;
+      trackFeatureEvent({
+        feature: 'toeic',
+        eventType: 'start',
+        mode: currentMode === 'practice' ? 'practice' : 'exam',
+        meta: { examId: targetTestId || decodedExamId },
+      });
+    }
+  }, [session.answers, currentMode, targetTestId, decodedExamId]);
 
   // In practice mode: auto-reveal & fetch explanation only for answered questions (no pre-submit Q1 leak)
   useEffect(() => {

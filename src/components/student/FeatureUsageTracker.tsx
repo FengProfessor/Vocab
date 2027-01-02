@@ -5,15 +5,21 @@ import { usePathname } from 'next/navigation';
 import { useStudentContext } from '@/components/student/StudentProvider';
 import { resolveFeatureFromPath, trackFeatureEvent } from '@/lib/feature-analytics';
 import { identifyUser } from '@/lib/analytics';
+import { initClientErrorReporter } from '@/lib/client-error-reporter';
 
 /**
  * Passive telemetry component mounted inside <StudentProvider>.
- * Tracks canonical route views + identifies authenticated users for PostHog.
+ * Tracks canonical route views, initializes client error watchdog,
+ * and identifies authenticated users for PostHog.
  */
 export function FeatureUsageTracker() {
   const pathname = usePathname();
   const studentCtx = useStudentContext();
   const identifiedUserRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    initClientErrorReporter();
+  }, []);
 
   useEffect(() => {
     if (!pathname) return;

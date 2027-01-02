@@ -13,6 +13,7 @@ import {
   MousePointerClick,
   RefreshCw,
   RotateCcw,
+  ShieldCheck,
   Users,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -70,6 +71,25 @@ interface DailySeriesPoint {
   users: number;
 }
 
+interface VnuInsightsStat {
+  totalViews: number;
+  catalogViews: number;
+  practiceViews: number;
+  examViews: number;
+  starts: number;
+  completes: number;
+  explainClicks: number;
+  writingEvalClicks: number;
+  authUsers: number;
+  guestSessions: number;
+  topExams: Array<{
+    examId: string;
+    totalViews: number;
+    practiceViews: number;
+    examViews: number;
+  }>;
+}
+
 interface FeatureUsageResponse {
   success: boolean;
   days: 7 | 30 | 90;
@@ -105,6 +125,7 @@ interface FeatureUsageResponse {
   dailySeries: DailySeriesPoint[];
   historicalAdoption: HistoricalTableStat[];
   studyFunnel?: StudyFunnelReport;
+  vnuInsights?: VnuInsightsStat;
 }
 
 const CACHE_KEY_PREFIX = 'lp:admin:feature-usage:v1:';
@@ -245,6 +266,13 @@ export default function AdminFeatureAnalyticsPage() {
         </div>
 
         <div className="ml-auto flex items-center gap-2">
+          <Link
+            href="/admin/health"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 px-2.5 py-1.5 rounded-xl transition-colors whitespace-nowrap"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Sức khỏe Web</span>
+          </Link>
           <button
             type="button"
             onClick={() => setIncludeInternal((v) => !v)}
@@ -362,6 +390,69 @@ export default function AdminFeatureAnalyticsPage() {
               </div>
             </div>
 
+            {/* VNU Bậc 3 Dedicated Funnel & Top Exams */}
+            {data.vnuInsights && (
+              <div className="bg-background rounded-2xl border p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-semibold text-sm">🎓 Phễu &amp; Chi tiết Thi Thử VNU Bậc 3 ({data.days}d)</h2>
+                    <p className="text-xs text-muted-foreground">
+                      Tách rõ khách vãng lai vs học viên đăng nhập, lượt mở đề Practice/Exam, bấm giải thích, chấm Writing AI và nộp bài.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                    <span className="rounded-full bg-blue-500/10 text-blue-700 px-2.5 py-1">
+                      {data.vnuInsights.authUsers} học viên đăng nhập
+                    </span>
+                    <span className="rounded-full bg-amber-500/10 text-amber-800 px-2.5 py-1">
+                      {data.vnuInsights.guestSessions} phiên khách
+                    </span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-center">
+                  {[
+                    { label: 'Danh mục đề', val: data.vnuInsights.catalogViews },
+                    { label: 'Mở Luyện tập', val: data.vnuInsights.practiceViews },
+                    { label: 'Mở Thi thử', val: data.vnuInsights.examViews },
+                    { label: 'Bắt đầu làm', val: data.vnuInsights.starts },
+                    { label: 'Nộp bài xong', val: data.vnuInsights.completes },
+                    { label: 'Explain / Writing AI', val: `${data.vnuInsights.explainClicks} / ${data.vnuInsights.writingEvalClicks}` },
+                  ].map((item) => (
+                    <div key={item.label} className="rounded-xl border bg-muted/25 p-2.5">
+                      <p className="text-[11px] text-muted-foreground">{item.label}</p>
+                      <p className="text-base font-bold mt-0.5 tabular-nums">{item.val}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {data.vnuInsights.topExams.length > 0 && (
+                  <div className="overflow-x-auto border rounded-xl">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="border-b bg-muted/30 text-muted-foreground">
+                          <th className="text-left px-3 py-2 font-medium">Mã đề VNU Bậc 3</th>
+                          <th className="text-right px-3 py-2 font-medium">Luyện tập</th>
+                          <th className="text-right px-3 py-2 font-medium">Thi thử</th>
+                          <th className="text-right px-3 py-2 font-medium">Tổng lượt mở</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y">
+                        {data.vnuInsights.topExams.map((ex) => (
+                          <tr key={ex.examId} className="hover:bg-muted/20">
+                            <td className="px-3 py-2 font-mono font-medium">{ex.examId}</td>
+                            <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{ex.practiceViews}</td>
+                            <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{ex.examViews}</td>
+                            <td className="px-3 py-2 text-right tabular-nums font-bold">{ex.totalViews}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* 14-Day Trend Bars */}
             <div className="bg-background rounded-2xl border p-4 sm:p-5">
               <div className="flex items-center justify-between mb-3">
@@ -401,7 +492,7 @@ export default function AdminFeatureAnalyticsPage() {
                       </h2>
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Đo tỷ lệ chuyển đổi theo từng người học/phiên duy nhất trên 10 module học tập chính — bóc tách rõ bao nhiêu người vào làm bài thật sự đi tới đích và bao nhiêu người bỏ dở giữa chừng.
+                      Đo tỷ lệ chuyển đổi theo từng người học/phiên duy nhất trên 12 module học tập chính — bóc tách rõ bao nhiêu người vào làm bài thật sự đi tới đích và bao nhiêu người bỏ dở giữa chừng.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 text-[11px]">

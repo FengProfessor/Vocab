@@ -104,15 +104,32 @@ export function resolveFeatureFromPath(
     return { feature: 'reading_library' };
   }
   if (path === '/practice/daily-reading') return { feature: 'daily_reading' };
-  if (path.startsWith('/practice/listening')) return { feature: 'listening' };
+  if (path.startsWith('/practice/listening')) {
+    const mode = path !== '/practice/listening' ? 'video' : undefined;
+    return { feature: 'listening', ...(mode ? { mode } : {}) };
+  }
   if (path.startsWith('/grammar')) return { feature: 'grammar' };
   if (path.startsWith('/toeic/learn')) return { feature: 'toeic_learn' };
+  if (path.startsWith('/toeic/speaking')) return { feature: 'toeic', mode: 'speaking' };
+  if (path.startsWith('/toeic/exam/')) {
+    const mode = params.get('mode')?.trim() === 'practice' ? 'practice' : 'exam';
+    return { feature: 'toeic', mode };
+  }
+  if (path.startsWith('/toeic/')) {
+    return { feature: 'toeic', mode: 'part_practice' };
+  }
   if (path.startsWith('/toeic')) {
     const tab = params.get('tab')?.trim();
     return { feature: 'toeic', ...(tab ? { mode: tab.slice(0, 64) } : {}) };
   }
-  if (path.startsWith('/vstep')) return { feature: 'vstep' };
-  if (path.startsWith('/vnu-bac-3')) return { feature: 'vnu_bac_3' };
+  if (path.startsWith('/vstep/exam/')) {
+    const mode = params.get('mode')?.trim() === 'practice' ? 'practice' : 'exam';
+    return { feature: 'vstep', mode };
+  }
+  if (path.startsWith('/vstep')) return { feature: 'vstep', mode: 'catalog' };
+  if (path.startsWith('/vnu-bac-3/practice/')) return { feature: 'vnu_bac_3', mode: 'practice' };
+  if (path.startsWith('/vnu-bac-3/exam/')) return { feature: 'vnu_bac_3', mode: 'exam' };
+  if (path.startsWith('/vnu-bac-3')) return { feature: 'vnu_bac_3', mode: 'catalog' };
   if (path.startsWith('/journey')) return { feature: 'journey' };
   if (path.startsWith('/library')) return { feature: 'library' };
   if (path.startsWith('/dictionary')) return { feature: 'dictionary' };
@@ -165,6 +182,7 @@ export function trackFeatureEvent(input: TrackFeatureEventInput): void {
         'X-LingoPro-Request': '1',
       },
       body: JSON.stringify(payload),
+      ...(input.eventType !== 'view' ? { keepalive: true } : {}),
     }).catch(() => {});
   } catch {
     /* ignore */

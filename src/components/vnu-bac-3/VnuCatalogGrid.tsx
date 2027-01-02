@@ -28,6 +28,7 @@ import {
 } from '@/lib/vnu-bac-3/history';
 import vocabData from '@/data/vnu-bac-3/vnupress-vocabulary-240.json';
 import studyGuideData from '@/data/vnu-bac-3/vnupress-study-guide.json';
+import { trackFeatureEvent } from '@/lib/feature-analytics';
 
 interface VnuCatalogGridProps {
   catalog: VnuBac3CatalogItem[];
@@ -290,6 +291,14 @@ export function VnuCatalogGrid({ catalog }: VnuCatalogGridProps) {
         <div className="pt-5 mt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2">
           <Link
             href={`/vnu-bac-3/exam/${item.id}`}
+            onClick={() =>
+              trackFeatureEvent({
+                feature: 'vnu_bac_3',
+                eventType: 'click',
+                mode: 'cta:exam',
+                meta: { examId: item.id },
+              })
+            }
             className="w-full text-center py-2 px-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-mono text-xs font-bold rounded-sm transition-all shadow-xs"
           >
             {hasDraft && draft?.mode === 'full_simulation'
@@ -300,6 +309,14 @@ export function VnuCatalogGrid({ catalog }: VnuCatalogGridProps) {
           </Link>
           <Link
             href={`/vnu-bac-3/practice/${item.id}`}
+            onClick={() =>
+              trackFeatureEvent({
+                feature: 'vnu_bac_3',
+                eventType: 'click',
+                mode: 'cta:practice',
+                meta: { examId: item.id },
+              })
+            }
             className="w-full text-center py-2 px-3 border border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-mono text-xs font-bold rounded-sm transition-all"
           >
             {hasDraft && draft?.mode === 'practice'
@@ -378,7 +395,14 @@ export function VnuCatalogGrid({ catalog }: VnuCatalogGridProps) {
 
         <button
           type="button"
-          onClick={() => setActiveTab('guide')}
+          onClick={() => {
+            setActiveTab('guide');
+            trackFeatureEvent({
+              feature: 'vnu_bac_3',
+              eventType: 'click',
+              mode: 'tab:guide',
+            });
+          }}
           className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 font-bold rounded-sm transition-all border whitespace-nowrap shrink-0 ${
             activeTab === 'guide'
               ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
@@ -394,7 +418,14 @@ export function VnuCatalogGrid({ catalog }: VnuCatalogGridProps) {
 
         <button
           type="button"
-          onClick={() => setActiveTab('vocabulary')}
+          onClick={() => {
+            setActiveTab('vocabulary');
+            trackFeatureEvent({
+              feature: 'vnu_bac_3',
+              eventType: 'click',
+              mode: 'tab:vocabulary',
+            });
+          }}
           className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 font-bold rounded-sm transition-all border whitespace-nowrap shrink-0 ${
             activeTab === 'vocabulary'
               ? 'bg-blue-600 text-white border-blue-600 shadow-xs'

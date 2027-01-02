@@ -73,6 +73,25 @@ export interface DailySeriesPoint {
   users: number;
 }
 
+export interface VnuInsightsPayload {
+  totalViews: number;
+  catalogViews: number;
+  practiceViews: number;
+  examViews: number;
+  starts: number;
+  completes: number;
+  explainClicks: number;
+  writingEvalClicks: number;
+  authUsers: number;
+  guestSessions: number;
+  topExams: Array<{
+    examId: string;
+    totalViews: number;
+    practiceViews: number;
+    examViews: number;
+  }>;
+}
+
 export interface FeatureUsagePayload {
   success: true;
   days: 7 | 30 | 90;
@@ -108,6 +127,7 @@ export interface FeatureUsagePayload {
   dailySeries: DailySeriesPoint[];
   historicalAdoption: HistoricalTableStat[];
   studyFunnel: StudyFunnelReport;
+  vnuInsights: VnuInsightsPayload;
 }
 
 interface CacheEntry {
@@ -177,6 +197,7 @@ async function fetchHistoricalAdoption(
     { key: 'toeic', label: 'Lịch sử câu hỏi TOEIC', table: 'user_toeic_question_history', dateCol: 'last_answered_at', userCol: 'user_id' },
     { key: 'arena', label: 'Đấu trường & Sân chơi Arena', table: 'arena_score_events', dateCol: 'created_at', userCol: 'user_id' },
     { key: 'roadmap', label: 'Tiến độ Lộ trình TOEIC/Học tập', table: 'user_roadmap_steps', dateCol: 'updated_at', userCol: 'user_id' },
+    { key: 'roadmap_assessments', label: 'Bài thi & Đánh giá (VNU / VSTEP / CEFR)', table: 'user_roadmap_assessments', dateCol: 'created_at', userCol: 'user_id' },
     { key: 'quiz', label: 'Kết quả Quiz (legacy)', table: 'quiz_results', dateCol: 'completed_at', userCol: 'user_id' },
   ] as const;
 
@@ -492,6 +513,76 @@ async function computeFeatureUsage(
 
   const studyFunnel = computeStudyFunnelTruth(events);
 
+  // Zero-extra-query VNU Test Bậc 3 funnel & top exams insights
+  let vnuTotalViews = 0;
+  let vnuCatalogViews = 0;
+  let vnuPracticeViews = 0;
+  let vnuExamViews = 0;
+  let vnuStarts = 0;
+  let vnuCompletes = 0;
+  let vnuExplainClicks = 0;
+  let vnuWritingEvalClicks = 0;
+  const vnuAuthUsers = new Set<string>();
+  const vnuGuestSessions = new Set<string>();
+  const vnuExamAcc = new Map<string, { practiceViews: number; examViews: number }>();
+
+  for (const ev of events) {
+    if (ev.feature !== 'vnu_bac_3') continue;
+    if (ev.user_id) vnuAuthUsers.add(ev.user_id);
+    else if (ev.session_id) vnuGuestSessions.add(ev.session_id);
+
+    const p = ev.path ?? '';
+    if (ev.event_type === 'view') {
+      vnuTotalViews += 1;
+      const practiceMatch = p.match(/^\/vnu-bac-3\/practice\/([^/?#]+)/);
+      const examMatch = p.match(/^\/vnu-bac-3\/exam\/([^/?#]+)/);
+      if (practiceMatch) {
+        vnuPracticeViews += 1;
+        const eId = practiceMatch[1];
+        const prev = vnuExamAcc.get(eId) ?? { practiceViews: 0, examViews: 0 };
+        prev.practiceViews += 1;
+        vnuExamAcc.set(eId, prev);
+      } else if (examMatch) {
+        vnuExamViews += 1;
+        const eId = examMatch[1];
+        const prev = vnuExamAcc.get(eId) ?? { practiceViews: 0, examViews: 0 };
+        prev.examViews += 1;
+        vnuExamAcc.set(eId, prev);
+      } else {
+        vnuCatalogViews += 1;
+      }
+    } else if (ev.event_type === 'start') {
+      vnuStarts += 1;
+    } else if (ev.event_type === 'complete') {
+      vnuCompletes += 1;
+    } else if (ev.event_type === 'click') {
+      if (ev.mode === 'explain') vnuExplainClicks += 1;
+      if (ev.mode === 'writing_eval') vnuWritingEvalClicks += 1;
+    }
+  }
+
+  const vnuInsights: VnuInsightsPayload = {
+    totalViews: vnuTotalViews,
+    catalogViews: vnuCatalogViews,
+    practiceViews: vnuPracticeViews,
+    examViews: vnuExamViews,
+    starts: vnuStarts,
+    completes: vnuCompletes,
+    explainClicks: vnuExplainClicks,
+    writingEvalClicks: vnuWritingEvalClicks,
+    authUsers: vnuAuthUsers.size,
+    guestSessions: vnuGuestSessions.size,
+    topExams: Array.from(vnuExamAcc.entries())
+      .map(([examId, st]) => ({
+        examId,
+        totalViews: st.practiceViews + st.examViews,
+        practiceViews: st.practiceViews,
+        examViews: st.examViews,
+      }))
+      .sort((a, b) => b.totalViews - a.totalViews)
+      .slice(0, 10),
+  };
+
   return {
     success: true,
     days,
@@ -522,6 +613,7 @@ async function computeFeatureUsage(
     dailySeries,
     historicalAdoption,
     studyFunnel,
+    vnuInsights,
   };
 }
 
