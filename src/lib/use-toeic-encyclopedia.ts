@@ -414,6 +414,24 @@ const LOCAL_PROGRESS_KEY = TOEIC_ENCYCLOPEDIA_PROGRESS_KEY;
 export type ToeicLearningTrack = 'lr_only' | 'four_skills';
 export type ToeicTargetBand = '350' | '450' | '600' | '730' | '860' | '990';
 
+export interface ToeicPlacementSummary {
+  takenAt: string;
+  mode: 'lr' | 'reading_only';
+  estimatedTotal: number;
+  rangeMin: number;
+  rangeMax: number;
+  estimatedListening: number;
+  estimatedReading: number;
+  cefr: 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+  route: 'foundation' | 'intermediate' | 'advanced';
+  recommendedBand: ToeicTargetBand;
+  weakAreas: string[];
+  dailyMinutes: number;
+  questionsCount: number;
+  skippedCount: number;
+  recentQuestionIds?: string[];
+}
+
 export interface EncyclopediaProgressState {
   updatedAt?: string;
   completedChapters: string[];
@@ -427,9 +445,53 @@ export interface EncyclopediaProgressState {
   passedCheckpoints?: string[];
   learningTrack?: ToeicLearningTrack;
   targetBand?: ToeicTargetBand;
+  placement?: ToeicPlacementSummary;
 }
 
 const VALID_TARGET_BANDS = new Set<string>(['350', '450', '600', '730', '860', '990']);
+const VALID_CEFR = new Set<string>(['A1', 'A2', 'B1', 'B2', 'C1']);
+const VALID_ROUTES = new Set<string>(['foundation', 'intermediate', 'advanced']);
+
+function normalizePlacement(raw: unknown): ToeicPlacementSummary | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const p = raw as Partial<ToeicPlacementSummary>;
+  if (typeof p.takenAt !== 'string' || Number.isNaN(Date.parse(p.takenAt))) return undefined;
+  if (p.mode !== 'lr' && p.mode !== 'reading_only') return undefined;
+  if (typeof p.estimatedTotal !== 'number' || !Number.isFinite(p.estimatedTotal)) return undefined;
+  if (typeof p.cefr !== 'string' || !VALID_CEFR.has(p.cefr)) return undefined;
+  if (typeof p.route !== 'string' || !VALID_ROUTES.has(p.route)) return undefined;
+  if (typeof p.recommendedBand !== 'string' || !VALID_TARGET_BANDS.has(p.recommendedBand)) {
+    return undefined;
+  }
+  const clamp = (n: unknown, min: number, max: number, fb: number) =>
+    typeof n === 'number' && Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : fb;
+  const total = clamp(p.estimatedTotal, 10, 990, 350);
+  return {
+    takenAt: new Date(Date.parse(p.takenAt)).toISOString(),
+    mode: p.mode,
+    estimatedTotal: total,
+    rangeMin: clamp(p.rangeMin, 10, 990, Math.max(10, total - 40)),
+    rangeMax: clamp(p.rangeMax, 10, 990, Math.min(990, total + 40)),
+    estimatedListening: clamp(p.estimatedListening, 0, 495, 0),
+    estimatedReading: clamp(p.estimatedReading, 5, 495, 175),
+    cefr: p.cefr as ToeicPlacementSummary['cefr'],
+    route: p.route as ToeicPlacementSummary['route'],
+    recommendedBand: p.recommendedBand as ToeicTargetBand,
+    weakAreas: Array.isArray(p.weakAreas)
+      ? p.weakAreas.filter((x): x is string => typeof x === 'string' && x.length <= 40).slice(0, 5)
+      : [],
+    dailyMinutes: p.dailyMinutes === 15 || p.dailyMinutes === 30 || p.dailyMinutes === 45 ? p.dailyMinutes : 30,
+    questionsCount: clamp(p.questionsCount, 1, 60, 26),
+    skippedCount: clamp(p.skippedCount, 0, 60, 0),
+    ...(Array.isArray(p.recentQuestionIds)
+      ? {
+          recentQuestionIds: p.recentQuestionIds
+            .filter((x): x is string => typeof x === 'string' && x.length <= 80)
+            .slice(-60),
+        }
+      : {}),
+  };
+}
 
 const EMPTY_PROGRESS: EncyclopediaProgressState = {
   completedChapters: [],
@@ -454,6 +516,7 @@ function normalizeProgressObject(raw: unknown): EncyclopediaProgressState {
     typeof parsed.targetBand === 'string' && VALID_TARGET_BANDS.has(parsed.targetBand)
       ? (parsed.targetBand as ToeicTargetBand)
       : undefined;
+  const placement = normalizePlacement(parsed.placement);
   return {
     updatedAt:
       typeof parsed.updatedAt === 'string' && !Number.isNaN(Date.parse(parsed.updatedAt))
@@ -474,6 +537,7 @@ function normalizeProgressObject(raw: unknown): EncyclopediaProgressState {
     passedCheckpoints: Array.isArray(parsed.passedCheckpoints) ? parsed.passedCheckpoints : [],
     ...(learningTrack ? { learningTrack } : {}),
     ...(targetBand ? { targetBand } : {}),
+    ...(placement ? { placement } : {}),
   };
 }
 
@@ -542,6 +606,21 @@ export interface UnifiedToeicStudySummary {
   nextCh: string;
   targetBand?: ToeicTargetBand;
   learningTrack?: ToeicLearningTrack;
+  placement?: ToeicPlacementSummary;
+}
+
+export function saveToeicTargetBandLocal(band: ToeicTargetBand): void {
+  if (typeof window === 'undefined' || !VALID_TARGET_BANDS.has(band)) return;
+  try {
+    const current = readLocalProgress();
+    writeLocalProgress({
+      ...current,
+      targetBand: band,
+      updatedAt: new Date().toISOString(),
+    });
+  } catch {
+    // Quota guard
+  }
 }
 
 export function readUnifiedToeicStudySummary(): UnifiedToeicStudySummary {
@@ -569,6 +648,7 @@ export function readUnifiedToeicStudySummary(): UnifiedToeicStudySummary {
     nextCh,
     targetBand: progress.targetBand,
     learningTrack: progress.learningTrack,
+    placement: progress.placement,
   };
 }
 
@@ -654,6 +734,12 @@ export function useEncyclopediaProgress() {
           const targetBand = localIsNewer
             ? local.targetBand ?? remote.targetBand
             : remote.targetBand ?? local.targetBand;
+          const localPlacedTs = parseTimestamp(local.placement?.takenAt);
+          const remotePlacedTs = parseTimestamp(remote.placement?.takenAt);
+          const placement =
+            localPlacedTs >= remotePlacedTs
+              ? local.placement ?? remote.placement
+              : remote.placement ?? local.placement;
 
           const merged: EncyclopediaProgressState = {
             updatedAt: new Date(Math.max(remoteTs, localTs, Date.now())).toISOString(),
@@ -689,6 +775,7 @@ export function useEncyclopediaProgress() {
             ),
             ...(learningTrack ? { learningTrack } : {}),
             ...(targetBand ? { targetBand } : {}),
+            ...(placement ? { placement } : {}),
           };
 
           setProgress(merged);
@@ -705,7 +792,8 @@ export function useEncyclopediaProgress() {
             (merged.completedLessons?.length || 0) > (remote.completedLessons?.length || 0) ||
             (merged.passedCheckpoints?.length || 0) > (remote.passedCheckpoints?.length || 0) ||
             (merged.learningTrack && merged.learningTrack !== remote.learningTrack) ||
-            (merged.targetBand && merged.targetBand !== remote.targetBand);
+            (merged.targetBand && merged.targetBand !== remote.targetBand) ||
+            (merged.placement?.takenAt && merged.placement.takenAt !== remote.placement?.takenAt);
 
           if (localHasExtra) {
             scheduleCloudPush(merged);
@@ -927,6 +1015,18 @@ export function useEncyclopediaProgress() {
     [mutateProgress]
   );
 
+  const setPlacement = useCallback(
+    (placement: ToeicPlacementSummary, extra?: { targetBand?: ToeicTargetBand; learningTrack?: ToeicLearningTrack }) => {
+      mutateProgress((prev) => ({
+        ...prev,
+        placement,
+        ...(extra?.targetBand ? { targetBand: extra.targetBand } : {}),
+        ...(extra?.learningTrack ? { learningTrack: extra.learningTrack } : {}),
+      }));
+    },
+    [mutateProgress]
+  );
+
   return {
     progress,
     isHydrated,
@@ -942,5 +1042,6 @@ export function useEncyclopediaProgress() {
     syncPassedCheckpoints,
     setLearningTrack,
     setTargetBand,
+    setPlacement,
   };
 }

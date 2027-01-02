@@ -63,6 +63,7 @@ function isExamRoomPath(pathname: string): boolean {
     '/vnu-bac-3/exam',
     '/vnu-bac-3/practice',
     '/toeic/exam',
+    '/toeic/placement',
     '/vstep/exam',
     '/journey/exam',
   ];

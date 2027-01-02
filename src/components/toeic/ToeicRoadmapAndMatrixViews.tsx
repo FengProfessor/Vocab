@@ -105,18 +105,18 @@ export function ToeicScoreBandRoadmapView({
 
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              href={buildBankPracticeRoute({ part: 5, limit: 15, mode: 'practice', filterMode: 'unseen' })}
-              className="inline-flex items-center gap-1.5 rounded-sm bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-3 py-1.5 font-mono text-xs font-bold"
+              href="/toeic/placement"
+              className="inline-flex items-center gap-1.5 rounded-sm bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 px-3 py-1.5 font-mono text-xs font-bold"
             >
               <Play className="h-3 w-3 fill-current" />
-              <span>Chẩn đoán nhanh 15 câu (5p)</span>
+              <span>Test Đầu Vào Thích Ứng (26 câu · 15p)</span>
             </Link>
             <Link
-              href={buildBankPracticeRoute({ part: 2, limit: 25, mode: 'real', filterMode: 'unseen' })}
+              href="/toeic/learn?view=syllabus"
               className="inline-flex items-center gap-1.5 rounded-sm border border-slate-300 dark:border-slate-700 px-3 py-1.5 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <Headphones className="h-3 w-3" />
-              <span>Chẩn đoán Listening (10p · 25 câu)</span>
+              <span>Mở Chặng 0–4 Lộ Trình</span>
             </Link>
           </div>
         </div>
@@ -218,11 +218,19 @@ export function ToeicScoreBandRoadmapView({
             </Link>
 
             <Link
-              href={buildToeicExamRoute(activeBandPlan.recommendedTestId, { mode: 'real' })}
+              href={
+                String(activeBandPlan.band) === '350'
+                  ? '/toeic/placement'
+                  : buildToeicExamRoute(activeBandPlan.recommendedTestId, { mode: 'real' })
+              }
               className="inline-flex items-center gap-1.5 rounded-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 font-mono text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <Clock className="h-3.5 w-3.5" />
-              <span>Bước 2: Thi chốt mốc — {activeBandPlan.recommendedTestLabel}</span>
+              <span>
+                {String(activeBandPlan.band) === '350'
+                  ? 'Bước 2: Định vị đầu vào 15p (Không ép Full 200 câu)'
+                  : `Bước 2: Thi chốt mốc — ${activeBandPlan.recommendedTestLabel}`}
+              </span>
             </Link>
           </div>
         </div>

@@ -611,6 +611,48 @@ OK = học lại · Cancel = giữ nguyên.`,
     );
   }
 
+  if (track === 'toeic') {
+    return (
+      <div className="mx-auto max-w-2xl p-4 sm:p-6 space-y-5">
+        {enrolledAny && (
+          <TrackSwitcher
+            currentTrack={track}
+            onTrackChange={(t) => void switchTrack(t)}
+            cefrStats={cefrStats}
+            thptStats={thptStats}
+          />
+        )}
+        <div className="rounded-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-7 space-y-4 shadow-xs">
+          <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+            Lộ Trình TOEIC Đã Hợp Nhất · 1 Nguồn Duy Nhất
+          </div>
+          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            Lộ Trình TOEIC 0 → 990 (Listening &amp; Reading + S&amp;W)
+          </h1>
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Lộ trình TOEIC cũ đã được nâng cấp và hợp nhất về Trung Tâm TOEIC với bài{' '}
+            <strong>Test Đầu Vào Thích Ứng 2 giai đoạn (26 câu · ~15 phút)</strong> rút từ kho{' '}
+            <strong>13.000 câu ETS sạch</strong> và Chặng 0 lấy lại gốc nối thẳng tới 29 bài ngữ pháp A0–A2, 44 âm IPA và 100 động từ cốt lõi.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <Link
+              href="/toeic/placement"
+              className="inline-flex items-center justify-center gap-2 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 px-4 py-3 font-mono text-xs font-extrabold"
+            >
+              <span>Làm Test Đầu Vào TOEIC (15p · Miễn phí) →</span>
+            </Link>
+            <Link
+              href="/toeic/learn?view=syllabus"
+              className="inline-flex items-center justify-center gap-2 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 px-4 py-3 font-mono text-xs font-bold"
+            >
+              <span>Mở Bản Đồ Lộ Trình 0 → 990</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // ── Placement UI ──
   const showPlacement = !enrolledAny || needsPlacement || mode !== null;
 
@@ -1022,8 +1064,6 @@ OK = học lại · Cancel = giữ nguyên.`,
                   ? 'Từ Vựng Cốt Lõi'
                   : track === 'thpt'
                   ? 'THPT Global Success'
-                  : track === 'toeic'
-                  ? 'TOEIC Reading'
                   : 'Chuẩn CEFR'}
               </span>
             </h1>
@@ -1032,8 +1072,6 @@ OK = học lại · Cancel = giữ nguyên.`,
                 ? '100 Động từ sống còn · 5 Tầng Sư Phạm · Làm chủ bố cục câu (S + V + O) & 5 cách luyện tập'
                 : track === 'thpt' || levelId.startsWith('lop-')
                 ? `Global Success lớp ${levelId.replace('lop-', '')} · Bám sát cấu trúc đề thi tốt nghiệp 2025`
-                : track === 'toeic' || levelId.startsWith('toeic-')
-                ? `Luyện thi TOEIC Reading ${levelId.replace('toeic-', '')}+ · Part 5, 6, 7 bám sát cấu trúc đề thi thật`
                 : `Học phần chuẩn khung tham chiếu CEFR ${levelId} · Định hình thời gian & năng lực can-do`}
             </p>
           </div>
@@ -1073,15 +1111,6 @@ OK = học lại · Cancel = giữ nguyên.`,
               onClick={() => setMode('thpt-grade')}
             >
               Đổi lớp (10 / 11 / 12)
-            </Button>
-          ) : track === 'toeic' ? (
-            <Button
-              variant="outline"
-              size="sm"
-              className="min-h-[38px] rounded-md text-xs font-medium"
-              onClick={() => setMode('toeic-level')}
-            >
-              Đổi mục tiêu TOEIC (450 / 650 / 800)
             </Button>
           ) : (
             <Button
@@ -1125,14 +1154,6 @@ OK = học lại · Cancel = giữ nguyên.`,
               <strong>Lộ trình THPT Song Hành:</strong> Mỗi Unit gồm Từ vựng SGK Global Success +
               Ngữ pháp CEFR tương ứng. Lớp thấp hơn được mở tự do để ôn tập. Bạn có thể chuyển tab{' '}
               <strong>CEFR</strong> bất cứ lúc nào mà không mất tiến độ.
-            </div>
-          </div>
-        ) : track === 'toeic' || levelId.startsWith('toeic-') ? (
-          <div className="rounded-lg border border-blue-200/90 bg-blue-50/80 p-3 text-xs text-blue-950 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-100 flex items-start gap-2.5">
-            <Target className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-            <div className="leading-relaxed">
-              <strong>Luyện thi TOEIC Reading:</strong> Rèn luyện phản xạ Part 5 (Incomplete Sentences),
-              Part 6 (Text Completion), Part 7 (Reading Comprehension) có giải thích chi tiết tiếng Việt và Mini Test bấm giờ.
             </div>
           </div>
         ) : (

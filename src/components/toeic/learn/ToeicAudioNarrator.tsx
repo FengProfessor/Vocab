@@ -31,70 +31,111 @@ interface AudioTrackItem {
   lang: SpeakLang;
 }
 
-function langToAccent(lang: SpeakLang): 'US' | 'UK' {
-  return lang === 'en-GB' ? 'UK' : 'US';
+type NarratorAccent = 'US' | 'UK' | 'AU' | 'CA';
+
+const ACCENT_CYCLE: readonly { code: NarratorAccent; label: string; lang: SpeakLang }[] = [
+  { code: 'US', label: 'US', lang: 'en-US' },
+  { code: 'UK', label: 'UK', lang: 'en-GB' },
+  { code: 'AU', label: 'AU', lang: 'en-AU' as SpeakLang },
+  { code: 'CA', label: 'CA', lang: 'en-CA' as SpeakLang },
+];
+
+const VIET_DIACRITIC_RE = /[ăâđêôơưĂÂĐÊÔƠƯàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/g;
+
+function isEnglishSpeakable(text: string): boolean {
+  const cleaned = text.trim();
+  if (!cleaned) return false;
+  const vietCount = (cleaned.match(VIET_DIACRITIC_RE) || []).length;
+  return vietCount < 2;
+}
+
+function langToAccent(lang: SpeakLang): NarratorAccent {
+  const norm = String(lang).toLowerCase();
+  if (norm.startsWith('en-gb')) return 'UK';
+  if (norm.startsWith('en-au')) return 'AU';
+  if (norm.startsWith('en-ca')) return 'CA';
+  return 'US';
 }
 
 export function ToeicAudioNarrator({ lesson, className = '' }: ToeicAudioNarratorProps) {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [currentTrackIndex, setCurrentTrackIndex] = useState<number>(0);
   const [playbackRate, setPlaybackRate] = useState<number>(1.0);
-  const [selectedLang, setSelectedLang] = useState<SpeakLang>('en-US');
+  const [selectedAccent, setSelectedAccent] = useState<NarratorAccent>('US');
+  const selectedLang: SpeakLang = useMemo(
+    () => ACCENT_CYCLE.find((a) => a.code === selectedAccent)?.lang || 'en-US',
+    [selectedAccent]
+  );
 
   const checkIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const fallbackAudioRef = useRef<HTMLAudioElement | null>(null);
   const playTokenRef = useRef<number>(0);
 
-  // Generate playlist from lesson contents
+  // Build playlist STRICTLY from English-speakable sentences so Vietnamese prose is never read by English TTS
   const playlist = useMemo<AudioTrackItem[]>(() => {
     const tracks: AudioTrackItem[] = [];
 
-    // Track 1: Lesson Intro
-    tracks.push({
-      id: 'intro',
-      title: `Giới thiệu bài học: ${lesson.title}`,
-      category: 'rule',
-      textToSpeak: `Lesson: ${lesson.englishTitle}. Target Part ${lesson.targetPart}. Objectives: ${lesson.objectives.join('. ')}`,
-      lang: 'en-US',
-    });
+    if (isEnglishSpeakable(lesson.englishTitle)) {
+      tracks.push({
+        id: 'intro-en',
+        title: `Tiêu đề bài (English): ${lesson.englishTitle}`,
+        category: 'rule',
+        textToSpeak: `Lesson ${lesson.targetPart ? `Part ${lesson.targetPart}` : ''}: ${lesson.englishTitle}.`,
+        lang: selectedLang,
+      });
+    }
 
-    // Formulas & Sections
     lesson.sections.forEach((sec, sIdx) => {
-      // Formula if present
-      if (sec.formula) {
+      if (sec.formula && isEnglishSpeakable(sec.formula.pattern)) {
+        const extraNote = sec.formula.notes && isEnglishSpeakable(sec.formula.notes)
+          ? ` ${sec.formula.notes}`
+          : '';
         tracks.push({
           id: `formula-${sIdx}`,
-          title: `Công thức (${sec.title}): ${sec.formula.pattern}`,
+          title: `Công thức (${sec.title})`,
           category: 'formula',
-          textToSpeak: `Key Formula: ${sec.formula.pattern}. ${sec.formula.notes || ''}`,
-          lang: 'en-US',
+          textToSpeak: `${sec.formula.pattern}.${extraNote}`,
+          lang: selectedLang,
         });
       }
 
-      // Examples if present
       if (sec.examples && sec.examples.length > 0) {
         sec.examples.forEach((ex, eIdx) => {
-          tracks.push({
-            id: `ex-${sIdx}-${eIdx}`,
-            title: `Ví dụ: ${ex.context}`,
-            category: 'example',
-            textToSpeak: ex.english,
-            lang: selectedLang,
-          });
+          if (isEnglishSpeakable(ex.english)) {
+            tracks.push({
+              id: `ex-${sIdx}-${eIdx}`,
+              title: `Ví dụ: ${ex.context}`,
+              category: 'example',
+              textToSpeak: ex.english,
+              lang: selectedLang,
+            });
+          }
         });
       }
 
-      // Key Takeaways if present
-      if (sec.keyTakeaways && sec.keyTakeaways.length > 0) {
-        tracks.push({
-          id: `sec-${sIdx}`,
-          title: `Ghi nhớ mục ${sIdx + 1}: ${sec.title}`,
-          category: 'rule',
-          textToSpeak: sec.keyTakeaways.join('. '),
-          lang: 'en-US',
-        });
+      if (sec.trapAlert?.distractorExample) {
+        const d = sec.trapAlert.distractorExample;
+        if (isEnglishSpeakable(d.correctChoice)) {
+          tracks.push({
+            id: `trap-${sIdx}`,
+            title: `Câu đúng chống bẫy: ${sec.trapAlert.trapName}`,
+            category: 'trap',
+            textToSpeak: d.correctChoice,
+            lang: selectedLang,
+          });
+        }
       }
     });
+
+    if (tracks.length === 0) {
+      tracks.push({
+        id: 'fallback-en',
+        title: 'Chưa có câu tiếng Anh mẫu trong bài',
+        category: 'rule',
+        textToSpeak: `TOEIC Part ${lesson.targetPart} practice lesson.`,
+        lang: selectedLang,
+      });
+    }
 
     return tracks;
   }, [lesson, selectedLang]);
@@ -338,14 +379,17 @@ export function ToeicAudioNarrator({ lesson, className = '' }: ToeicAudioNarrato
 
         {/* Speed & Accent Controls */}
         <div className="flex items-center gap-2">
-          {/* Accent toggle */}
+          {/* Accent cycle (US / UK / AU / CA) */}
           <button
             type="button"
-            onClick={() => setSelectedLang((prev) => (prev === 'en-US' ? 'en-GB' : 'en-US'))}
-            className="px-2 py-1 rounded-xs border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs font-semibold transition cursor-pointer"
-            title="Chuyển đổi giọng Anh - Mỹ (US) / Anh - Anh (UK)"
+            onClick={() => {
+              const idx = ACCENT_CYCLE.findIndex((a) => a.code === selectedAccent);
+              setSelectedAccent(ACCENT_CYCLE[(idx + 1) % ACCENT_CYCLE.length].code);
+            }}
+            className="px-2 py-1 rounded-xs border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs font-semibold transition cursor-pointer whitespace-nowrap"
+            title="Chuyển đổi giọng Anh-Mỹ (US) / Anh-Anh (UK) / Anh-Úc (AU) / Anh-Canada (CA)"
           >
-            {selectedLang === 'en-US' ? '🇺🇸 Giọng US' : '🇬🇧 Giọng UK'}
+            Giọng {selectedAccent}
           </button>
 
           {/* Speed cycle */}
@@ -496,7 +540,7 @@ export function ToeicAudioNarrator({ lesson, className = '' }: ToeicAudioNarrato
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   {isSelected && isPlaying ? (
-                    <Volume2 className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 animate-pulse" />
+                    <Volume2 className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                   ) : (
                     <Play className="h-3 w-3 text-slate-400" />
                   )}

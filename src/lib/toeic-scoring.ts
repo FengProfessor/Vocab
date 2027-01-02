@@ -32,18 +32,18 @@ export function getScaledReadingScore(raw: number): number {
 /**
  * Determine CEFR level based on total scaled score (10-990).
  *
- * Mapping standard:
- * - 905 - 990: C1 (Advanced / Professional proficiency)
- * - 605 - 900: B2 (Vantage / MNC workplace standard; includes 785)
- * - 405 - 600: B1 (Intermediate / VN University graduation standard)
- * - 255 - 400: A2 (Elementary / Basic communication)
- * - 10 - 250:  A1 (Beginner / Foundational grammar & vocab needed)
+ * Official ETS Tannenbaum & Wylie mapping standard:
+ * - 945 - 990: C1 (Advanced / Effective Operational Proficiency)
+ * - 785 - 940: B2 (Vantage / MNC workplace standard)
+ * - 550 - 780: B1 (Threshold / Independent workplace & university standard)
+ * - 225 - 545: A2 (Waystage / Elementary communication)
+ * - 10 - 220:  A1 (Breakthrough / Foundational grammar & vocab needed)
  */
 export function getCefrLevel(totalScaled: number): ToeicCefrLevel {
-  if (totalScaled >= 905) return 'C1';
-  if (totalScaled >= 605) return 'B2';
-  if (totalScaled >= 405) return 'B1';
-  if (totalScaled >= 255) return 'A2';
+  if (totalScaled >= 945) return 'C1';
+  if (totalScaled >= 785) return 'B2';
+  if (totalScaled >= 550) return 'B1';
+  if (totalScaled >= 225) return 'A2';
   return 'A1';
 }
 

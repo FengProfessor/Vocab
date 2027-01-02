@@ -63,19 +63,24 @@ export function ToeicInternationalMethodologyPanel({
     });
   }, [accentDomainFilter, accentSearch]);
 
-  const prescribedDrillUrl =
-    diagnostic.primaryBottleneck === 'speed'
-      ? buildBankPracticeRoute({ part: 5, limit: 30, mode: 'real', filterMode: 'unseen', topic: 'pos-word-form' })
-      : diagnostic.primaryBottleneck === 'knowledge'
-      ? buildBankPracticeRoute({ part: 5, limit: 20, mode: 'practice', filterMode: 'unseen', topic: 'executive-collocations' })
-      : buildBankPracticeRoute({ part: 7, limit: 15, mode: 'real', filterMode: 'unseen', topic: 'p7-triple-passage' });
+  const isFoundationScore =
+    totalQuestions > 0 && untimedCorrect / totalQuestions < 0.5;
 
-  const prescribedLessonId =
-    diagnostic.primaryBottleneck === 'speed'
-      ? 'toeic-grammar-12-speed-elimination-matrix'
-      : diagnostic.primaryBottleneck === 'knowledge'
-      ? 'toeic-grammar-10-executive-collocations-idioms'
-      : 'toeic-reading-08-triple-passage-triangulation';
+  const prescribedDrillUrl = isFoundationScore
+    ? '/toeic/placement'
+    : diagnostic.primaryBottleneck === 'speed'
+    ? buildBankPracticeRoute({ part: 5, limit: 30, mode: 'real', filterMode: 'unseen', topic: 'pos-word-form' })
+    : diagnostic.primaryBottleneck === 'knowledge'
+    ? buildBankPracticeRoute({ part: 5, limit: 20, mode: 'practice', filterMode: 'unseen', topic: 'executive-collocations' })
+    : buildBankPracticeRoute({ part: 7, limit: 15, mode: 'real', filterMode: 'unseen', topic: 'p7-triple-passage' });
+
+  const prescribedLessonId = isFoundationScore
+    ? 'toeic-grammar-00-svo-foundation'
+    : diagnostic.primaryBottleneck === 'speed'
+    ? 'toeic-grammar-12-speed-elimination-matrix'
+    : diagnostic.primaryBottleneck === 'knowledge'
+    ? 'toeic-grammar-10-executive-collocations-idioms'
+    : 'toeic-reading-08-triple-passage-triangulation';
 
   return (
     <section

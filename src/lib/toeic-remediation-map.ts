@@ -64,6 +64,12 @@ export const PART_TO_ENCYCLOPEDIA_MAP: Record<number, readonly EncyclopediaChapt
       href: '/toeic/learn?view=encyclopedia&ch=ch01',
     },
     {
+      ch: 'g00',
+      shortLabel: 'G00 · Gốc câu đơn S–V–O (0–350)',
+      focusVi: 'Ôn lại cấu trúc cơ bản Ai – Làm gì – Cái gì trước khi giải Part 5 tốc độ.',
+      href: '/toeic/learn?view=classroom&lesson=toeic-grammar-00-svo-foundation',
+    },
+    {
       ch: 'ch05',
       shortLabel: 'Ch05 · Chia thì & Hòa hợp S–V',
       focusVi: 'Trục thời gian thương mại và bẫy danh từ xen giữa chủ ngữ - động từ.',

@@ -123,7 +123,7 @@ export function getReviewUrlForStep(
     return `/flashcard?class=roadmap&mode=learn&pack=${encodeURIComponent(ref)}&roadmapStep=${encodeURIComponent(stepId)}`;
   }
   if (type === 'grammar') {
-    return `/grammar/learn?topic=${encodeURIComponent(ref)}&roadmapStep=${encodeURIComponent(stepId)}`;
+    return `/grammar/practice?topic=${encodeURIComponent(ref)}&roadmapStep=${encodeURIComponent(stepId)}`;
   }
   if (type === 'pronunciation') {
     return `/pronunciation/${encodeURIComponent(ref)}?roadmapStep=${encodeURIComponent(stepId)}`;

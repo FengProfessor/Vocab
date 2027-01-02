@@ -239,27 +239,27 @@ async function runStressTests() {
   // ─────────────────────────────────────────────────────────────
   console.log('\n--- Suite 4: CEFR Scale Alignment & Descriptors ---');
 
-  // Exact boundary transitions:
-  // 10 - 250: A1
-  // 255 - 400: A2
-  // 405 - 600: B1
-  // 605 - 900: B2
-  // 905 - 990: C1
+  // Exact boundary transitions (Official ETS Tannenbaum & Wylie mapping):
+  // 10 - 220: A1
+  // 225 - 545: A2
+  // 550 - 780: B1
+  // 785 - 940: B2
+  // 945 - 990: C1
   assert(getCefrLevel(0) === 'A1', 'Score 0 -> A1');
   assert(getCefrLevel(10) === 'A1', 'Score 10 -> A1');
-  assert(getCefrLevel(250) === 'A1', 'Score 250 -> A1');
-  assert(getCefrLevel(254) === 'A1', 'Score 254 -> A1 (gap guard)');
-  assert(getCefrLevel(255) === 'A2', 'Score 255 -> A2 (boundary transition)');
-  assert(getCefrLevel(400) === 'A2', 'Score 400 -> A2');
-  assert(getCefrLevel(404) === 'A2', 'Score 404 -> A2 (gap guard)');
-  assert(getCefrLevel(405) === 'B1', 'Score 405 -> B1 (boundary transition)');
-  assert(getCefrLevel(600) === 'B1', 'Score 600 -> B1');
-  assert(getCefrLevel(604) === 'B1', 'Score 604 -> B1 (gap guard)');
-  assert(getCefrLevel(605) === 'B2', 'Score 605 -> B2 (boundary transition)');
-  assert(getCefrLevel(785) === 'B2', 'Score 785 -> B2');
+  assert(getCefrLevel(220) === 'A1', 'Score 220 -> A1');
+  assert(getCefrLevel(224) === 'A1', 'Score 224 -> A1 (gap guard)');
+  assert(getCefrLevel(225) === 'A2', 'Score 225 -> A2 (boundary transition)');
+  assert(getCefrLevel(545) === 'A2', 'Score 545 -> A2');
+  assert(getCefrLevel(549) === 'A2', 'Score 549 -> A2 (gap guard)');
+  assert(getCefrLevel(550) === 'B1', 'Score 550 -> B1 (boundary transition)');
+  assert(getCefrLevel(780) === 'B1', 'Score 780 -> B1');
+  assert(getCefrLevel(784) === 'B1', 'Score 784 -> B1 (gap guard)');
+  assert(getCefrLevel(785) === 'B2', 'Score 785 -> B2 (boundary transition)');
   assert(getCefrLevel(900) === 'B2', 'Score 900 -> B2');
-  assert(getCefrLevel(904) === 'B2', 'Score 904 -> B2 (gap guard)');
-  assert(getCefrLevel(905) === 'C1', 'Score 905 -> C1 (boundary transition)');
+  assert(getCefrLevel(940) === 'B2', 'Score 940 -> B2');
+  assert(getCefrLevel(944) === 'B2', 'Score 944 -> B2 (gap guard)');
+  assert(getCefrLevel(945) === 'C1', 'Score 945 -> C1 (boundary transition)');
   assert(getCefrLevel(990) === 'C1', 'Score 990 -> C1');
   assert(getCefrLevel(1000) === 'C1', 'Score 1000 -> C1');
 

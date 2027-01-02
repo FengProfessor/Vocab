@@ -2116,25 +2116,56 @@ export function loadToeicQuestionsByIds(questionIds: string[]): ToeicUnifiedQues
 }
 
 /**
+ * Shared client sanitization helper for Zero-Bulk-Leak enforcement.
+ * Removes master keys, explanations, transcripts, translations, Part 1-4 passages
+ * (which carry full dialogue/monologue transcripts in ets-pro), Part 1-2 spoken option
+ * texts, and Part 2 spoken question prompts.
+ */
+export function sanitizeToeicQuestionForClient(
+  q: ToeicUnifiedQuestion
+): ToeicSanitizedQuestion {
+  const {
+    correctAnswer: _correctAnswer,
+    explanationVi: _explanationVi,
+    transcript: _transcript,
+    passageTranslationVi: _passageTranslationVi,
+    dichNghia: _dichNghia,
+    ...rest
+  } = q;
+  void _correctAnswer;
+  void _explanationVi;
+  void _transcript;
+  void _passageTranslationVi;
+  void _dichNghia;
+
+  const partNum = Number(q.part);
+  const sanitized: ToeicSanitizedQuestion = {
+    ...rest,
+    options: Array.isArray(q.options)
+      ? partNum === 1 || partNum === 2
+        ? q.options.map((o) => ({ key: o.key, text: '' }))
+        : q.options.map((o) => ({ ...o }))
+      : [],
+  };
+
+  if (partNum <= 4) {
+    delete (sanitized as Record<string, unknown>).passage;
+  }
+  if (partNum === 2) {
+    sanitized.prompt = `Question ${q.questionNumber}`;
+  }
+  return sanitized;
+}
+
+/**
  * Strip sensitive master key information from questions before delivering to client.
  * Guarantees that scrapers inspecting the test page or public API will get ZERO answers,
- * ZERO explanations, and ZERO transcripts.
+ * ZERO explanations, ZERO transcripts, ZERO Part 1-2 spoken text, and ZERO Part 3-4 passages.
  */
 export function stripSensitiveToeicData(
   questions: ToeicUnifiedQuestion[]
 ): ToeicSanitizedQuestion[] {
-  return questions.map((q) => {
-    // Explicitly create clean object without sensitive fields
-    const {
-      correctAnswer,
-      explanationVi,
-      transcript,
-      passageTranslationVi,
-      dichNghia,
-      ...sanitized
-    } = q;
-    return sanitized;
-  });
+  return questions.map((q) => sanitizeToeicQuestionForClient(q));
 }
 
 /**
@@ -2383,18 +2414,7 @@ export function stripSensitiveClusterData(
     endQuestionNumber: cluster.endQuestionNumber,
     audioUrl: cluster.audioUrl,
     imageUrl: cluster.imageUrl,
-    questions: cluster.questions.map((q) => {
-      const sanitized = {
-        ...q,
-        options: q.options ? q.options.map((o) => ({ ...o })) : [],
-      };
-      delete (sanitized as any).correctAnswer;
-      delete (sanitized as any).explanationVi;
-      delete (sanitized as any).transcript;
-      delete (sanitized as any).passageTranslationVi;
-      delete (sanitized as any).dichNghia;
-      return sanitized as ToeicSanitizedQuestion;
-    }),
+    questions: cluster.questions.map((q) => sanitizeToeicQuestionForClient(q)),
   };
 }
 

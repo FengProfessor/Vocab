@@ -8,6 +8,24 @@ export const runtime = 'nodejs';
 export type ToeicLearningTrack = 'lr_only' | 'four_skills';
 export type ToeicTargetBand = '350' | '450' | '600' | '730' | '860' | '990';
 
+export interface ToeicPlacementCloudSummary {
+  takenAt: string;
+  mode: 'lr' | 'reading_only';
+  estimatedTotal: number;
+  rangeMin: number;
+  rangeMax: number;
+  estimatedListening: number;
+  estimatedReading: number;
+  cefr: 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+  route: 'foundation' | 'intermediate' | 'advanced';
+  recommendedBand: ToeicTargetBand;
+  weakAreas: string[];
+  dailyMinutes: number;
+  questionsCount: number;
+  skippedCount: number;
+  recentQuestionIds?: string[];
+}
+
 export interface EncyclopediaCloudProgress {
   updatedAt: string;
   completedChapters: string[];
@@ -21,6 +39,7 @@ export interface EncyclopediaCloudProgress {
   passedCheckpoints?: string[];
   learningTrack?: ToeicLearningTrack;
   targetBand?: ToeicTargetBand;
+  placement?: ToeicPlacementCloudSummary;
 }
 
 const NO_STORE_HEADERS = {
@@ -188,6 +207,62 @@ function sanitizeProgressPayload(raw: unknown): EncyclopediaCloudProgress | null
       ? (obj.targetBand as ToeicTargetBand)
       : undefined;
 
+  let placement: ToeicPlacementCloudSummary | undefined;
+  if (obj.placement && typeof obj.placement === 'object') {
+    const p = obj.placement as Record<string, unknown>;
+    const validCefr = new Set(['A1', 'A2', 'B1', 'B2', 'C1']);
+    const validRoute = new Set(['foundation', 'intermediate', 'advanced']);
+    if (
+      typeof p.takenAt === 'string' &&
+      !Number.isNaN(Date.parse(p.takenAt)) &&
+      (p.mode === 'lr' || p.mode === 'reading_only') &&
+      typeof p.estimatedTotal === 'number' &&
+      Number.isFinite(p.estimatedTotal) &&
+      typeof p.cefr === 'string' &&
+      validCefr.has(p.cefr) &&
+      typeof p.route === 'string' &&
+      validRoute.has(p.route) &&
+      typeof p.recommendedBand === 'string' &&
+      VALID_TARGET_BANDS.has(p.recommendedBand)
+    ) {
+      const clampInt = (val: unknown, min: number, max: number, fb: number) =>
+        typeof val === 'number' && Number.isFinite(val)
+          ? Math.max(min, Math.min(max, Math.round(val)))
+          : fb;
+      const total = clampInt(p.estimatedTotal, 10, 990, 350);
+      placement = {
+        takenAt: new Date(Date.parse(p.takenAt)).toISOString(),
+        mode: p.mode,
+        estimatedTotal: total,
+        rangeMin: clampInt(p.rangeMin, 10, 990, Math.max(10, total - 40)),
+        rangeMax: clampInt(p.rangeMax, 10, 990, Math.min(990, total + 40)),
+        estimatedListening: clampInt(p.estimatedListening, 0, 495, 0),
+        estimatedReading: clampInt(p.estimatedReading, 5, 495, 175),
+        cefr: p.cefr as ToeicPlacementCloudSummary['cefr'],
+        route: p.route as ToeicPlacementCloudSummary['route'],
+        recommendedBand: p.recommendedBand as ToeicTargetBand,
+        weakAreas: Array.isArray(p.weakAreas)
+          ? p.weakAreas
+              .filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 40)
+              .slice(0, 5)
+          : [],
+        dailyMinutes:
+          p.dailyMinutes === 15 || p.dailyMinutes === 30 || p.dailyMinutes === 45
+            ? p.dailyMinutes
+            : 30,
+        questionsCount: clampInt(p.questionsCount, 1, 60, 26),
+        skippedCount: clampInt(p.skippedCount, 0, 60, 0),
+        ...(Array.isArray(p.recentQuestionIds)
+          ? {
+              recentQuestionIds: p.recentQuestionIds
+                .filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 80)
+                .slice(-60),
+            }
+          : {}),
+      };
+    }
+  }
+
   const parsedUpdatedAt =
     typeof obj.updatedAt === 'string' && !Number.isNaN(Date.parse(obj.updatedAt))
       ? new Date(Date.parse(obj.updatedAt)).toISOString()
@@ -206,6 +281,7 @@ function sanitizeProgressPayload(raw: unknown): EncyclopediaCloudProgress | null
     passedCheckpoints: Array.from(new Set(passedCheckpoints)),
     ...(learningTrack ? { learningTrack } : {}),
     ...(targetBand ? { targetBand } : {}),
+    ...(placement ? { placement } : {}),
   };
 }
 

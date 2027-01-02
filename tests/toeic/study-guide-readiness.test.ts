@@ -240,7 +240,7 @@ export async function runStudyGuideReadinessTests(runner: TestRunner): Promise<v
       }
     });
 
-    runner.it('SG-04: All checkpoints in elite-990-* have explanationVi >= 260 chars and analyze A/B/C/D', () => {
+    runner.it('SG-04: All checkpoints in elite-990-* have explanationVi >= 260 chars and analyze every option key (A/B/C for Part 2, A/B/C/D otherwise)', () => {
       const eliteLessons: TheoryLesson[] = [
         ...elite990GrammarLessons,
         ...elite990ListeningLessons,
@@ -260,13 +260,17 @@ export async function runStudyGuideReadinessTests(runner: TestRunner): Promise<v
         if (exp.length < 260) {
           failures.push(`${lessonId}/${cp.id}: length=${exp.length} < 260`);
         }
-        const hasA = /\(\s*A\s*\)|(?:^|[\s•\-*;,])A\s*[:.)]/.test(exp);
-        const hasB = /\(\s*B\s*\)|(?:^|[\s•\-*;,])B\s*[:.)]/.test(exp);
-        const hasC = /\(\s*C\s*\)|(?:^|[\s•\-*;,])C\s*[:.)]/.test(exp);
-        const hasD = /\(\s*D\s*\)|(?:^|[\s•\-*;,])D\s*[:.)]/.test(exp);
-        if (!hasA || !hasB || !hasC || !hasD) {
+        const optKeys = cp.options.map((o) => o.key);
+        const missingKeys: string[] = [];
+        for (const key of optKeys) {
+          const re = new RegExp(`\\(\\s*${key}\\s*\\)|(?:^|[\\s•\\-*;,])${key}\\s*[:.)]`);
+          if (!re.test(exp)) {
+            missingKeys.push(key);
+          }
+        }
+        if (missingKeys.length > 0) {
           failures.push(
-            `${lessonId}/${cp.id}: missing option analysis (A=${hasA}, B=${hasB}, C=${hasC}, D=${hasD})`
+            `${lessonId}/${cp.id}: missing option analysis (${missingKeys.join(',')})`
           );
         }
       }
@@ -455,7 +459,7 @@ export async function runStudyGuideReadinessTests(runner: TestRunner): Promise<v
       expect(learnSrc.includes('...(encProgress.passedCheckpoints || [])')).toBe(true);
     });
 
-    runner.it('SG-16: All 133 checkpoints across 34 lessons analyze A/B/C/D individually with zero generic boilerplate filler', () => {
+    runner.it('SG-16: All 133 checkpoints across 34 lessons analyze every option key individually (3 for Part 2, 4 otherwise) with zero boilerplate filler', () => {
       const bannedPhrases = [
         'sai cấu trúc ngữ pháp, dạng từ hoặc collocation chuẩn',
         'không khớp với thông tin/ngữ dụng chính trong audio',
@@ -472,10 +476,10 @@ export async function runStudyGuideReadinessTests(runner: TestRunner): Promise<v
               issues.push(`${lesson.id}/${cp.id}: boilerplate "${phrase}"`);
             }
           }
-          for (const key of ['A', 'B', 'C', 'D'] as const) {
-            const re = new RegExp(`\\(${key}\\)|\\b${key}\\b`);
+          for (const opt of cp.options) {
+            const re = new RegExp(`\\(${opt.key}\\)|\\b${opt.key}\\b`);
             if (!re.test(exp)) {
-              issues.push(`${lesson.id}/${cp.id}: missing option ${key}`);
+              issues.push(`${lesson.id}/${cp.id}: missing option ${opt.key}`);
             }
           }
         }
@@ -483,11 +487,11 @@ export async function runStudyGuideReadinessTests(runner: TestRunner): Promise<v
       expect(issues).toEqual([]);
     });
 
-    runner.it('SG-17: All 69 Listening audioUrls are free of TTS speech artifacts and Part 2/3/4 prompts do not leak spoken transcripts', () => {
+    runner.it('SG-17: All 71 Listening audioUrls are free of TTS speech artifacts and Part 2/3/4 prompts do not leak spoken transcripts', () => {
       const listeningMod = getModuleById('listening-tactics');
       const listeningLessons = listeningMod ? listeningMod.lessons : [];
       const carriers = collectAudioCarriers(listeningLessons);
-      expect(carriers.length).toBe(69);
+      expect(carriers.length).toBe(71);
 
       const artifacts: string[] = [];
       for (const carrier of carriers) {

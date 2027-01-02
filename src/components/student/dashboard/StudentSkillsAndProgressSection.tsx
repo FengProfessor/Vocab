@@ -361,7 +361,7 @@ export function StudentSkillsAndProgressSection({
               className="group relative flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-sky-200/80 bg-sky-50/70 p-1.5 text-center text-sky-700 shadow-2xs transition-all hover:border-sky-300 hover:bg-sky-50 hover:shadow-xs active:scale-[0.98] sm:min-h-[58px] sm:flex-row sm:justify-start sm:gap-2 sm:p-2 sm:px-2.5 sm:text-left"
             >
               <span className="absolute -top-1.5 right-1.5 hidden rounded-full bg-sky-600 px-1.5 py-0.5 text-[8px] font-black leading-tight text-white ring-1 ring-white shadow-2xs sm:inline">
-                A1–C1
+                A0–B2
               </span>
               <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-sky-600 shadow-2xs sm:h-8 sm:w-8">
                 <Code2 className="h-3.5 w-3.5" strokeWidth={2.3} />

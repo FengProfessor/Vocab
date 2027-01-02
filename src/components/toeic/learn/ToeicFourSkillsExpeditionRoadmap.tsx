@@ -30,12 +30,17 @@ import { buildBankPracticeRoute } from '@/lib/toeic-practice-types';
 export interface ToeicFourSkillsExpeditionRoadmapProps {
   progress: EncyclopediaProgressState;
   learningTrack?: 'lr_only' | 'four_skills';
+  targetBand?: '350' | '450' | '600' | '730' | '860' | '990';
   onOpenChapter: (chId: string) => void;
   onOpenLesson?: (lessonId: string) => void;
   onOpenWordFamilyStudio: () => void;
   onOpenSpeakingWritingStudio: () => void;
   onOpenCertificate: () => void;
 }
+
+const SW_ONLY_CHAPTERS = new Set<string>([
+  'ch36', 'ch37', 'ch38', 'ch39', 'ch40', 'ch41', 'ch42', 'ch43', 'ch44', 'ch45', 'ch46', 'ch47',
+]);
 
 interface RoadmapWeekSpec {
   week: number;
@@ -305,9 +310,25 @@ const RESCUE_CHUNKS: ReadonlyArray<{ en: string; vi: string }> = [
   },
 ];
 
+const RESCUE_CHUNKS_FOUNDATION: ReadonlyArray<{ en: string; vi: string }> = [
+  {
+    en: 'The woman is typing on a laptop at her desk.',
+    vi: 'Part 1 cơ bản: Ai + is V-ing + ở đâu',
+  },
+  {
+    en: 'Where is the meeting room? Down the hall on your left.',
+    vi: 'Part 2 Where -> trả lời nơi chốn, bỏ qua Yes/No',
+  },
+  {
+    en: 'Please send the signed form before five o’clock.',
+    vi: 'Câu đơn văn phòng: Động từ + Tân ngữ + Thời gian',
+  },
+];
+
 export function ToeicFourSkillsExpeditionRoadmap({
   progress,
   learningTrack = 'lr_only',
+  targetBand = '450',
   onOpenChapter,
   onOpenLesson,
   onOpenWordFamilyStudio,
@@ -315,6 +336,9 @@ export function ToeicFourSkillsExpeditionRoadmap({
   onOpenCertificate,
 }: ToeicFourSkillsExpeditionRoadmapProps) {
   const isLrOnly = learningTrack === 'lr_only';
+  const isFoundationUser =
+    targetBand === '350' ||
+    (progress.placement !== undefined && progress.placement.estimatedTotal < 450);
   const completedChSet = useMemo(
     () => new Set(progress.completedChapters),
     [progress.completedChapters]
@@ -324,12 +348,13 @@ export function ToeicFourSkillsExpeditionRoadmap({
     [progress.speakingCompletedDays]
   );
 
-  // Compute completion stats per stage and auto-detect learner's active mountain station
+  // Compute completion stats per stage (exclude S&W chapters & speaking days when learningTrack === 'lr_only')
   const stageStats = useMemo(() => {
     return EXPEDITION_STAGES.map((st) => {
-      const chIds = st.weeks.flatMap((w) => w.chapterIds);
+      const rawChIds = st.weeks.flatMap((w) => w.chapterIds);
+      const chIds = isLrOnly ? rawChIds.filter((id) => !SW_ONLY_CHAPTERS.has(id)) : rawChIds;
       const doneCh = chIds.filter((id) => completedChSet.has(id)).length;
-      const spkDays = st.weeks.flatMap((w) => w.speakingDays);
+      const spkDays = isLrOnly ? [] : st.weeks.flatMap((w) => w.speakingDays);
       const doneSpk = spkDays.filter((d) => completedSpkSet.has(d)).length;
       const totalUnits = chIds.length + spkDays.length;
       const doneUnits = doneCh + doneSpk;
@@ -343,7 +368,9 @@ export function ToeicFourSkillsExpeditionRoadmap({
         pct,
       };
     });
-  }, [completedChSet, completedSpkSet]);
+  }, [completedChSet, completedSpkSet, isLrOnly]);
+
+  const rescueChunks = isFoundationUser || isLrOnly ? RESCUE_CHUNKS_FOUNDATION : RESCUE_CHUNKS;
 
   const recommendedStageNum = useMemo((): 1 | 2 | 3 | 4 => {
     const firstIncomplete = stageStats.find((s) => s.pct < 100);
@@ -494,9 +521,11 @@ export function ToeicFourSkillsExpeditionRoadmap({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
               <div className="lg:col-span-7 space-y-2">
                 <div className="font-mono text-[11px] font-bold uppercase text-slate-700 dark:text-slate-300">
-                  Bước 1 (90 giây) · Bấm nghe &amp; nhẩm theo 3 cụm ăn điểm C1:
+                  {isFoundationUser || isLrOnly
+                    ? 'Bước 1 (90 giây) · Nghe & nhẩm lại 3 câu lõi L&R:'
+                    : 'Bước 1 (90 giây) · Bấm nghe & nhẩm theo 3 cụm ăn điểm C1:'}
                 </div>
-                {RESCUE_CHUNKS.map((item) => (
+                {rescueChunks.map((item) => (
                   <div
                     key={item.en}
                     className="p-2.5 rounded-xs bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-800 flex items-center justify-between gap-2"
@@ -559,38 +588,80 @@ export function ToeicFourSkillsExpeditionRoadmap({
           </div>
         )}
 
-        {/* Chặng 0: 0 → 450 Foundation Orientation Card */}
-        <div className="p-4 sm:p-5 rounded-xs border border-teal-300 dark:border-teal-800/80 bg-teal-50/70 dark:bg-teal-950/25 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-extrabold uppercase text-teal-800 dark:text-teal-300">
-              <span className="px-2 py-0.5 rounded-xs bg-teal-700 text-white">Chặng 0</span>
-              <span>0 → 450 · Lấy Lại Gốc Ngữ Âm &amp; Câu Đơn S-V-O</span>
+        {/* Chặng 0: 0 → 450 Foundation Orientation Card (Connected to Live A0-A2 Assets + Placement) */}
+        <div
+          className={`p-4 sm:p-5 rounded-xs border space-y-3 ${
+            isFoundationUser
+              ? 'border-2 border-teal-600 bg-teal-50/90 dark:bg-teal-950/35'
+              : 'border-teal-300 dark:border-teal-800/80 bg-teal-50/70 dark:bg-teal-950/25'
+          }`}
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-extrabold uppercase text-teal-800 dark:text-teal-300">
+                <span className="px-2 py-0.5 rounded-xs bg-teal-700 text-white">Chặng 0</span>
+                <span>0 → 450 · Lấy Lại Gốc Ngữ Âm &amp; Câu Đơn S-V-O</span>
+                {isFoundationUser && (
+                  <span className="px-2 py-0.5 rounded-xs bg-amber-500 text-slate-950 font-black">
+                    ▲ BẠN Ở ĐÂY
+                  </span>
+                )}
+                {progress.placement && (
+                  <span className="px-2 py-0.5 rounded-xs border border-teal-400 bg-white dark:bg-slate-900 text-teal-900 dark:text-teal-200 tabular-nums">
+                    Test gần nhất: ~{progress.placement.estimatedTotal} ({progress.placement.cefr})
+                  </span>
+                )}
+              </div>
+              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                Dành cho sinh viên mất gốc hoặc mới bắt đầu: đi theo đúng thứ tự Test đầu vào → 44 âm IPA → 29 bài ngữ pháp A0–A2 → 100 động từ cốt lõi → G00/L00 trước khi lên Chặng 1.
+              </p>
             </div>
-            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-              Dành cho người mất gốc hoặc chưa từng thi TOEIC: củng cố cấu trúc câu đơn S-V-O, nhận diện từ loại cơ bản và làm quen nối âm/giảm âm trước khi vào Chặng 1.
-            </p>
+            <div className="flex flex-wrap items-center gap-2 shrink-0 font-mono text-xs">
+              <Link
+                href="/toeic/placement"
+                className="px-3 py-2 min-h-[38px] rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 font-bold inline-flex items-center gap-1"
+              >
+                <span>{progress.placement ? 'Test lại đầu vào (15p)' : 'Test đầu vào thích ứng (15p)'}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => onOpenLesson?.('toeic-grammar-00-svo-foundation')}
+                className="px-3 py-2 min-h-[38px] rounded-xs bg-teal-700 hover:bg-teal-600 text-white font-bold cursor-pointer"
+              >
+                G00: S-V-O
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenLesson?.('toeic-listening-00-phonetics-linking-starter')}
+                className="px-3 py-2 min-h-[38px] rounded-xs border border-teal-400 dark:border-teal-700 bg-white dark:bg-slate-900 text-teal-900 dark:text-teal-200 font-bold hover:bg-teal-100/70 cursor-pointer"
+              >
+                L00: Nối âm
+              </button>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0 font-mono text-xs">
-            <button
-              type="button"
-              onClick={() => onOpenLesson?.('toeic-grammar-00-svo-foundation')}
-              className="px-3 py-2 min-h-[38px] rounded-xs bg-teal-700 hover:bg-teal-600 text-white font-bold cursor-pointer"
-            >
-              G00: Câu đơn S-V-O
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenLesson?.('toeic-listening-00-phonetics-linking-starter')}
-              className="px-3 py-2 min-h-[38px] rounded-xs border border-teal-400 dark:border-teal-700 bg-white dark:bg-slate-900 text-teal-900 dark:text-teal-200 font-bold hover:bg-teal-100/70 cursor-pointer"
-            >
-              L00: Ngữ âm &amp; Nối âm
-            </button>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-teal-200/80 dark:border-teal-800/60 font-mono text-xs">
             <Link
-              href={buildBankPracticeRoute({ part: 5, limit: 15, mode: 'practice', filterMode: 'unseen' })}
-              className="px-3 py-2 min-h-[38px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold inline-flex items-center gap-1 hover:bg-slate-100 dark:hover:bg-slate-800"
+              href="/ipa"
+              className="px-3 py-2 rounded-xs border border-teal-200 dark:border-teal-800 bg-white/90 dark:bg-slate-900/90 hover:border-teal-600 flex items-center justify-between gap-2 text-slate-800 dark:text-slate-200"
             >
-              <span>Chẩn đoán nhanh 15 câu</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span className="truncate font-bold">44 âm IPA chuẩn</span>
+              <span className="text-[10px] text-teal-700 dark:text-teal-300 shrink-0">Miễn phí →</span>
+            </Link>
+            <Link
+              href="/grammar?level=A0"
+              className="px-3 py-2 rounded-xs border border-teal-200 dark:border-teal-800 bg-white/90 dark:bg-slate-900/90 hover:border-teal-600 flex items-center justify-between gap-2 text-slate-800 dark:text-slate-200"
+            >
+              <span className="truncate font-bold">29 bài Ngữ pháp A0–A2</span>
+              <span className="text-[10px] text-teal-700 dark:text-teal-300 shrink-0">851 bài tập →</span>
+            </Link>
+            <Link
+              href="/practice/vocab-station"
+              className="px-3 py-2 rounded-xs border border-teal-200 dark:border-teal-800 bg-white/90 dark:bg-slate-900/90 hover:border-teal-600 flex items-center justify-between gap-2 text-slate-800 dark:text-slate-200"
+            >
+              <span className="truncate font-bold">100 Động từ S–V–O gốc</span>
+              <span className="text-[10px] text-teal-700 dark:text-teal-300 shrink-0">Miễn phí →</span>
             </Link>
           </div>
         </div>
@@ -604,8 +675,9 @@ export function ToeicFourSkillsExpeditionRoadmap({
                 Bản Đồ Leo Đỉnh 4 Trạm (Bấm Trực Tiếp Vào Trạm Để Xem Chi Tiết)
               </span>
               <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                Đã xong {completedChSet.size}/47 chương · {knownVocabCount} thẻ thuộc ·{' '}
-                {completedSpkSet.size}/30 ngày nói
+                {isLrOnly
+                  ? `Đã xong ${completedChSet.size} chương · ${knownVocabCount} thẻ FSRS (Chỉ L&R)`
+                  : `Đã xong ${completedChSet.size}/47 chương · ${knownVocabCount} thẻ thuộc · ${completedSpkSet.size}/30 ngày nói`}
               </span>
             </div>
 
@@ -671,14 +743,14 @@ export function ToeicFourSkillsExpeditionRoadmap({
               {/* 4 Clickable Station Nodes */}
               {(
                 [
-                  { st: 1 as const, cx: 112, cy: 214, label: 'Chặng 1', sub: '550 → 700' },
+                  { st: 1 as const, cx: 112, cy: 214, label: 'Chặng 1', sub: '450 → 700' },
                   { st: 2 as const, cx: 254, cy: 158, label: 'Chặng 2', sub: '700 → 830' },
                   { st: 3 as const, cx: 390, cy: 96, label: 'Chặng 3', sub: '830 → 930' },
-                  { st: 4 as const, cx: 514, cy: 48, label: 'Đỉnh 990', sub: '+ 200 S&W' },
+                  { st: 4 as const, cx: 514, cy: 48, label: 'Đỉnh 990', sub: isLrOnly ? 'L&R 990' : '+ 200 S&W' },
                 ] as const
               ).map((node) => {
                 const isSel = selectedStage === node.st;
-                const isHere = recommendedStageNum === node.st;
+                const isHere = !isFoundationUser && recommendedStageNum === node.st;
                 const stat = stageStats[node.st - 1];
                 const fillHex = isSel
                   ? '#D97706'

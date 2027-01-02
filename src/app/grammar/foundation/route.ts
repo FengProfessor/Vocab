@@ -5,15 +5,17 @@ import { NextRequest, NextResponse } from 'next/server';
  * Redirects to canonical `/grammar?level=A0` roadmap view.
  */
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const target = new URL('/grammar', request.url);
-  target.searchParams.set('level', 'A0');
-
-  // Preserve any additional query parameters
+  const params = new URLSearchParams();
+  params.set('level', 'A0');
   request.nextUrl.searchParams.forEach((value, key) => {
     if (key !== 'level') {
-      target.searchParams.set(key, value);
+      params.set(key, value);
     }
   });
-
-  return NextResponse.redirect(target, 308);
+  return new NextResponse(null, {
+    status: 308,
+    headers: {
+      Location: `/grammar?${params.toString()}`,
+    },
+  });
 }

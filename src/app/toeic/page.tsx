@@ -65,7 +65,12 @@ import type {
   ToeicCatalogIndex,
   ToeicCatalogTestItem,
 } from '@/lib/toeic-test-loader';
-import { readUnifiedToeicStudySummary } from '@/lib/use-toeic-encyclopedia';
+import {
+  readUnifiedToeicStudySummary,
+  saveToeicTargetBandLocal,
+  type ToeicPlacementSummary,
+  type ToeicTargetBand,
+} from '@/lib/use-toeic-encyclopedia';
 
 const catalog = catalogIndexRaw as unknown as ToeicCatalogIndex;
 
@@ -462,6 +467,8 @@ function ToeicCatalogContent({
     knownCards: number;
     speakingDays: number;
     nextCh: string;
+    targetBand?: ToeicTargetBand;
+    placement?: ToeicPlacementSummary;
   }>({ chapters: 0, lessons: 0, knownCards: 0, speakingDays: 0, nextCh: 'ch01' });
 
   useEffect(() => {
@@ -473,6 +480,8 @@ function ToeicCatalogContent({
         knownCards: summary.knownCardsCount,
         speakingDays: summary.speakingDaysCount,
         nextCh: summary.nextCh,
+        targetBand: summary.targetBand,
+        placement: summary.placement,
       });
       if (!bandParam && summary.targetBand) {
         setSelectedBand(summary.targetBand as ToeicScoreBandCode);
@@ -958,32 +967,69 @@ function ToeicCatalogContent({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-center">
-              <Link
-                href={`/toeic/learn?view=encyclopedia&ch=${encSummary.nextCh}`}
-                className="inline-flex items-center gap-1.5 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 px-4 py-2.5 min-h-[42px] font-mono text-xs font-extrabold text-white dark:text-slate-950 transition"
-              >
-                <BookOpen className="h-3.5 w-3.5 shrink-0" />
-                <span>Học tiếp {encSummary.nextCh.toUpperCase()} (12p hôm nay)</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('full_test');
-                  setSearchQuery('');
-                  if (typeof document !== 'undefined') {
-                    setTimeout(() => {
-                      document
-                        .getElementById('toeic-exam-catalog')
-                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }, 50);
-                  }
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3.5 py-2.5 min-h-[42px] font-mono text-xs font-bold text-slate-800 dark:text-slate-200 transition cursor-pointer"
-              >
-                <Clock className="h-3.5 w-3.5 shrink-0" />
-                <span>Thi thử 200 câu bấm giờ</span>
-              </button>
+              {!encSummary.placement && encSummary.chapters === 0 && encSummary.lessons === 0 ? (
+                <>
+                  <Link
+                    href="/toeic/placement"
+                    className="inline-flex items-center gap-1.5 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 px-4 py-2.5 min-h-[42px] font-mono text-xs font-extrabold text-white dark:text-slate-950 transition"
+                  >
+                    <Target className="h-3.5 w-3.5 shrink-0" />
+                    <span>Làm Test Đầu Vào (15p · Miễn phí)</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                  </Link>
+                  <Link
+                    href="/toeic/learn?view=syllabus"
+                    className="inline-flex items-center gap-1.5 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3.5 py-2.5 min-h-[42px] font-mono text-xs font-bold text-slate-800 dark:text-slate-200 transition"
+                  >
+                    <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                    <span>Mở Chặng 0 Mất Gốc (G00 · L00)</span>
+                  </Link>
+                </>
+              ) : (encSummary.placement && encSummary.placement.estimatedTotal < 450) ||
+                encSummary.targetBand === '350' ? (
+                <>
+                  <Link
+                    href="/toeic/learn?view=syllabus"
+                    className="inline-flex items-center gap-1.5 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 px-4 py-2.5 min-h-[42px] font-mono text-xs font-extrabold text-white dark:text-slate-950 transition"
+                  >
+                    <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      Học Chặng 0 (G00 · L00)
+                      {encSummary.placement ? ` · Đã test ~${encSummary.placement.estimatedTotal}` : ''}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                  </Link>
+                  <Link
+                    href="/toeic/placement"
+                    className="inline-flex items-center gap-1.5 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3.5 py-2.5 min-h-[42px] font-mono text-xs font-bold text-slate-800 dark:text-slate-200 transition"
+                  >
+                    <Target className="h-3.5 w-3.5 shrink-0" />
+                    <span>Test lại đầu vào</span>
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href={`/toeic/learn?view=encyclopedia&ch=${encSummary.nextCh}`}
+                    className="inline-flex items-center gap-1.5 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 px-4 py-2.5 min-h-[42px] font-mono text-xs font-extrabold text-white dark:text-slate-950 transition"
+                  >
+                    <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                    <span>Học tiếp {encSummary.nextCh.toUpperCase()} (12p hôm nay)</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                  </Link>
+                  <Link
+                    href="/toeic/placement"
+                    className="inline-flex items-center gap-1.5 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3.5 py-2.5 min-h-[42px] font-mono text-xs font-bold text-slate-800 dark:text-slate-200 transition"
+                  >
+                    <Target className="h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      {encSummary.placement
+                        ? `Đầu vào: ~${encSummary.placement.estimatedTotal} (${encSummary.placement.cefr})`
+                        : 'Test đầu vào 15p'}
+                    </span>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
 
@@ -996,6 +1042,8 @@ function ToeicCatalogContent({
                 <button
                   type="button"
                   onClick={() => {
+                    saveToeicTargetBandLocal('350');
+                    setEncSummary((prev) => ({ ...prev, targetBand: '350' }));
                     setSelectedBand('350' as ToeicScoreBandCode);
                     setActiveTab('roadmap');
                   }}
@@ -1006,6 +1054,8 @@ function ToeicCatalogContent({
                 <button
                   type="button"
                   onClick={() => {
+                    saveToeicTargetBandLocal('450');
+                    setEncSummary((prev) => ({ ...prev, targetBand: '450' }));
                     setSelectedBand('450');
                     setActiveTab('roadmap');
                   }}
@@ -1016,6 +1066,8 @@ function ToeicCatalogContent({
                 <button
                   type="button"
                   onClick={() => {
+                    saveToeicTargetBandLocal('730');
+                    setEncSummary((prev) => ({ ...prev, targetBand: '730' }));
                     setSelectedBand('730');
                     setActiveTab('roadmap');
                   }}
@@ -1024,10 +1076,10 @@ function ToeicCatalogContent({
                   730+ Đi làm
                 </button>
                 <Link
-                  href="/toeic/learn?view=syllabus"
+                  href="/toeic/placement"
                   className="px-2.5 py-1 min-h-[30px] inline-flex items-center rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 font-bold whitespace-nowrap shrink-0"
                 >
-                  Lộ trình &amp; Chẩn đoán →
+                  Test đầu vào 15p →
                 </Link>
               </div>
             </div>

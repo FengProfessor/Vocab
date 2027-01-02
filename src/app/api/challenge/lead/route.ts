@@ -40,7 +40,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         success: true,
         message: 'Đăng ký nhận sổ tay thành công!',
         downloadUrl: '/resources/So-Tay-3000-Tu-Vung-LingoPro.pdf',
-        testUrl: '/toeic/exam',
+        testUrl: '/toeic/placement',
         voucherCode: 'CHALLENGE50K',
       });
     }
@@ -124,7 +124,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       success: true,
       message: 'Chúc mừng bạn! Sổ tay 3000 từ vựng và link test đã sẵn sàng.',
       downloadUrl: '/resources/So-Tay-3000-Tu-Vung-LingoPro.pdf',
-      testUrl: '/toeic/exam',
+      testUrl: '/toeic/placement',
       voucherCode: 'CHALLENGE50K',
       voucherDiscount: '50.000đ',
     });

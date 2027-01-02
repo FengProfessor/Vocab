@@ -118,6 +118,12 @@ function ToeicLearnContent() {
   const learningTrack: ToeicLearningTrack = encProgress.learningTrack || 'lr_only';
   const targetBand: ToeicTargetBand = encProgress.targetBand || '450';
 
+  const hasExplicitViewOrCh = Boolean(
+    searchParams.get('view') ||
+      searchParams.get('lesson') ||
+      searchParams.get('slug') ||
+      searchParams.get('ch')
+  );
   const [viewMode, setViewMode] = useState<ViewMode>(() =>
     resolveViewModeFromParams(
       searchParams.get('view'),
@@ -125,6 +131,7 @@ function ToeicLearnContent() {
       searchParams.get('slug')
     )
   );
+  const hasAutoRoutedDefaultRef = useRef<boolean>(false);
 
   const [activeChapterId, setActiveChapterId] = useState<string>(() => {
     const chParam = searchParams.get('ch');
@@ -156,6 +163,20 @@ function ToeicLearnContent() {
   const [isCertModalOpen, setIsCertModalOpen] = useState<boolean>(false);
   const [isMissionExpanded, setIsMissionExpanded] = useState<boolean>(false);
   const [isMissionDismissed, setIsMissionDismissed] = useState<boolean>(false);
+
+  // When a beginner or brand-new user opens raw /toeic/learn without ?view= or ?ch=,
+  // open the Roadmap + Chặng 0 Foundation instead of dropping them into C1 ch01.
+  useEffect(() => {
+    if (!isHydrated || hasExplicitViewOrCh || hasAutoRoutedDefaultRef.current) return;
+    hasAutoRoutedDefaultRef.current = true;
+    const isFoundationUser =
+      targetBand === '350' ||
+      (encProgress.placement !== undefined && encProgress.placement.estimatedTotal < 450) ||
+      (encProgress.completedChapters.length === 0 && (encProgress.completedLessons?.length || 0) === 0);
+    if (isFoundationUser) {
+      setViewMode('syllabus');
+    }
+  }, [isHydrated, hasExplicitViewOrCh, targetBand, encProgress.placement, encProgress.completedChapters.length, encProgress.completedLessons]);
 
   useEffect(() => {
     try {
@@ -593,35 +614,67 @@ function ToeicLearnContent() {
                   <Flame className="h-3.5 w-3.5 text-amber-600 shrink-0" />
                   <span>Nhịp 12p:</span>
                 </span>
-                <button
-                  type="button"
-                  onClick={() => handleSelectEncyclopediaChapter(nextRecommendedChapter.id)}
-                  className="px-2.5 py-1 min-h-[30px] rounded-xs bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-bold whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  1. {nextRecommendedChapter.id.toUpperCase()} (4p) →
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSwitchViewMode('word-family')}
-                  className="px-2.5 py-1 min-h-[30px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  2. 10 thẻ FSRS (4p) →
-                </button>
-                {isLrOnly ? (
-                  <Link
-                    href="/toeic/exam/bank?part=5&limit=10&mode=practice&filterMode=unseen"
-                    className="px-2.5 py-1 min-h-[30px] inline-flex items-center rounded-xs border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-200 font-bold whitespace-nowrap shrink-0"
-                  >
-                    3. 10 câu Ngữ pháp L&amp;R (4p) →
-                  </Link>
+                {targetBand === '350' || (encProgress.placement && encProgress.placement.estimatedTotal < 450) ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleSelectLesson(
+                          completedLessonIds.has('toeic-grammar-00-svo-foundation')
+                            ? 'toeic-listening-00-phonetics-linking-starter'
+                            : 'toeic-grammar-00-svo-foundation'
+                        )
+                      }
+                      className="px-2.5 py-1 min-h-[30px] rounded-xs bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-bold whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      1. {completedLessonIds.has('toeic-grammar-00-svo-foundation') ? 'L00 Nối âm (6p)' : 'G00 S-V-O (6p)'} →
+                    </button>
+                    <Link
+                      href="/grammar?level=A0"
+                      className="px-2.5 py-1 min-h-[30px] inline-flex items-center rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold whitespace-nowrap shrink-0"
+                    >
+                      2. Ngữ pháp A0 (4p) →
+                    </Link>
+                    <Link
+                      href={encProgress.placement ? '/toeic/exam/bank?part=1&limit=6&mode=practice&filterMode=unseen' : '/toeic/placement'}
+                      className="px-2.5 py-1 min-h-[30px] inline-flex items-center rounded-xs border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-200 font-bold whitespace-nowrap shrink-0"
+                    >
+                      3. {encProgress.placement ? 'Part 1 cơ bản (4p)' : 'Test đầu vào (15p)'} →
+                    </Link>
+                  </>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => handleSwitchViewMode('speaking-writing')}
-                    className="px-2.5 py-1 min-h-[30px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    3. Nói Ngày {nextRecommendedSpeakingDay} (4p) →
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectEncyclopediaChapter(nextRecommendedChapter.id)}
+                      className="px-2.5 py-1 min-h-[30px] rounded-xs bg-slate-900 dark:bg-amber-500 text-white dark:text-slate-950 font-bold whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      1. {nextRecommendedChapter.id.toUpperCase()} (4p) →
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchViewMode('word-family')}
+                      className="px-2.5 py-1 min-h-[30px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      2. 10 thẻ FSRS (4p) →
+                    </button>
+                    {isLrOnly ? (
+                      <Link
+                        href="/toeic/exam/bank?part=5&limit=10&mode=practice&filterMode=unseen"
+                        className="px-2.5 py-1 min-h-[30px] inline-flex items-center rounded-xs border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 text-blue-900 dark:text-blue-200 font-bold whitespace-nowrap shrink-0"
+                      >
+                        3. 10 câu Ngữ pháp L&amp;R (4p) →
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleSwitchViewMode('speaking-writing')}
+                        className="px-2.5 py-1 min-h-[30px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        3. Nói Ngày {nextRecommendedSpeakingDay} (4p) →
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
 
@@ -717,6 +770,7 @@ function ToeicLearnContent() {
               <ToeicFourSkillsExpeditionRoadmap
                 progress={encProgress}
                 learningTrack={learningTrack}
+                targetBand={targetBand}
                 onOpenChapter={handleSelectEncyclopediaChapter}
                 onOpenWordFamilyStudio={() => handleSwitchViewMode('word-family')}
                 onOpenSpeakingWritingStudio={() => handleSwitchViewMode('speaking-writing')}
@@ -796,10 +850,13 @@ function ToeicLearnContent() {
                   }),
                 getLessonTopicConfig(currentLesson.id)?.canonicalTopic
               )}
-              className="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xs bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-mono text-xs font-bold shadow-xs"
+              className="flex-1 min-w-0 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xs bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-mono text-xs font-bold shadow-xs"
             >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span className="truncate">
+              <Play className="h-3.5 w-3.5 fill-current shrink-0" />
+              <span className="truncate sm:hidden">
+                Luyện {currentLesson.bridgeToPractice?.recommendedQuestionCount || 10} câu P{currentLesson.targetPart}
+              </span>
+              <span className="truncate hidden sm:inline">
                 {currentLesson.bridgeToPractice?.ctaText || `Luyện Part ${currentLesson.targetPart}`}
               </span>
             </Link>

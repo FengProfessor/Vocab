@@ -514,9 +514,17 @@ export function ExamInteractiveText({
     disableSave,
   ]);
 
-  // If not enabled or empty text, render plain text with zero overhead AFTER all hooks have executed
-  if (!enabled || !text) {
-    return <Component className={className}>{cleanText || text}</Component>;
+  // If not enabled, empty text, or predominantly Vietnamese prose, render plain text cleanly
+  // AFTER all hooks have executed (never drop Vietnamese text when tokens array is empty).
+  if (!enabled || !text || isLikelyVietnameseProse) {
+    const plain = cleanText || text;
+    return (
+      <Component
+        className={`${plain.includes('\n') ? 'whitespace-pre-wrap ' : ''}${className}`.trim()}
+      >
+        {plain}
+      </Component>
+    );
   }
 
   const defaultWordClasses = inheritClassName
