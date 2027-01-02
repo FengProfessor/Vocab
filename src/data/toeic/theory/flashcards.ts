@@ -14,6 +14,57 @@ export { KIN_NO_PHRASE_ALL_120, getKinPhrasesByTierAndDomain, type KinNoPhraseEn
  * Chuẩn bị theo phương pháp Spaced Repetition (SRS) & Coursera Micro-Learning
  */
 const foundationLessonFlashcards: LessonFlashcard[] = [
+  // ── G00: Nhập môn 0–350 S–V–O ──
+  {
+    id: 'fc-g00-01',
+    lessonId: 'toeic-grammar-00-svo-foundation',
+    term: 'Subject + Main Verb (S + V)',
+    ipa: '/ˈsʌb.dʒekt + meɪn vɜːrb/',
+    partOfSpeech: 'formula',
+    vietnamese: 'Chủ ngữ + Động từ chính (khung xương bắt buộc của mọi câu)',
+    collocation: 'The manager (S) approved (V) the budget (O).',
+    exampleSentence: 'The price of these office chairs is reasonable for small startups.',
+    exampleTranslation: 'Giá của những chiếc ghế văn phòng này hợp lý cho các công ty khởi nghiệp nhỏ.',
+    trapWarning: 'Gạt cụm "of these office chairs" để không chia nhầm động từ theo danh từ số nhiều chairs.',
+  },
+  {
+    id: 'fc-g00-02',
+    lessonId: 'toeic-grammar-00-svo-foundation',
+    term: 'submit / launch (main verb)',
+    ipa: '/səbˈmɪt/ · /lɔːntʃ/',
+    partOfSpeech: 'verb',
+    vietnamese: 'nộp (báo cáo) / ra mắt (sản phẩm mới)',
+    collocation: 'submit a weekly report / launch a new product',
+    exampleSentence: 'The marketing department will launch a new product brochure next month.',
+    exampleTranslation: 'Phòng marketing sẽ ra mắt tờ rơi sản phẩm mới vào tháng tới.',
+    trapWarning: 'Đừng chọn V-ing trơ trọi (launching) hay to-V (to launch) khi câu chưa có động từ chính.',
+  },
+  // ── L00: Nhập môn 0–350 Nối âm & Từ để hỏi ──
+  {
+    id: 'fc-l00-01',
+    lessonId: 'toeic-listening-00-phonetics-linking-starter',
+    term: 'pick up (linking: pi-kup)',
+    ipa: '/pɪk ʌp/',
+    partOfSpeech: 'phrase',
+    vietnamese: 'lấy, nhận (thẻ/hàng) hoặc đón ai đó',
+    collocation: 'pick up my visitor badge / pick up a package',
+    exampleSentence: 'Where can I pick up my visitor badge? — At the front reception desk.',
+    exampleTranslation: 'Tôi có thể nhận thẻ khách ở đâu? — Tại quầy lễ tân phía trước.',
+    trapWarning: 'Trong audio, "pick up" thường đọc dính liền thành một nhịp /ˈpɪkʌp/.',
+  },
+  {
+    id: 'fc-l00-02',
+    lessonId: 'toeic-listening-00-phonetics-linking-starter',
+    term: 'depart (When -> time)',
+    ipa: '/dɪˈpɑːrt/',
+    partOfSpeech: 'verb',
+    vietnamese: 'khởi hành, rời đi (tàu/xe/chuyến bay)',
+    collocation: 'depart from platform four / depart in fifteen minutes',
+    exampleSentence: 'When does the train to the airport depart? — In about fifteen minutes.',
+    exampleTranslation: 'Khi nào chuyến tàu ra sân bay khởi hành? — Trong khoảng mười lăm phút nữa.',
+    trapWarning: 'Với câu hỏi Who/Where/When, loại ngay mọi đáp án mở đầu bằng Yes hoặc No.',
+  },
+
   // ── G01: Từ loại & Trật tự từ cơ bản ──
   {
     id: 'fc-g01-01',

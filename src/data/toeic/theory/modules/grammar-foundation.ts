@@ -11,13 +11,211 @@ export const grammarFoundationModule: TheoryModule = {
   badgeColor: 'blue',
   lessons: [
     // =========================================================================
+    // LESSON G00: S-V-O Sentence Foundation (0-350 Starter for Beginners)
+    // =========================================================================
+    {
+      id: 'toeic-grammar-00-svo-foundation',
+      moduleId: 'grammar-foundation',
+      slug: 'svo-sentence-foundation',
+      order: 1,
+      title: 'Nhập Môn 0–350: Khung Xương Câu S–V–O Cho Người Mất Gốc',
+      englishTitle: 'Core S–V–O Sentence Structure: Finding Subject & Main Verb Without Jargon',
+      targetPart: 5,
+      targetSections: ['reading'],
+      difficulty: 'foundation',
+      estimatedMinutes: 12,
+      textbookSources: [
+        'Very Easy TOEIC Second Edition - Starter Grammar Guide',
+        'Hackers TOEIC Start Reading - Sentence Basics',
+      ],
+      objectives: [
+        'Hiểu bản chất câu tiếng Anh giống hệt câu tiếng Việt: Ai (S) + Làm gì (V) + Cái gì (O).',
+        'Biết cách "gạt bỏ râu ria" (cụm in/on/at/of...) để tìm đúng Chủ ngữ và Động từ chính trong 5 giây.',
+        'Tránh bẫy kinh điển của người mới: chọn nhầm động từ có đuôi -ing hoặc to-V làm động từ chính của câu.',
+      ],
+      sections: [
+        {
+          id: 'g00-s1-svo-core',
+          order: 1,
+          title: '1. Bản Chất Cực Dễ Của Một Câu Tiếng Anh: Ai + Làm Gì + Cái Gì',
+          sectionType: 'concept',
+          contentMarkdown:
+            'Đừng sợ các thuật ngữ dài dòng! Một câu tiếng Anh cơ bản giống hệt tiếng Việt:\n\n- **S (Subject - Chủ ngữ):** Là **người hoặc vật** đứng đầu câu, gây ra hành động (trả lời câu hỏi *"Ai? / Cái gì?"*).\n- **V (Verb - Động từ chính):** Là **hành động hoặc trạng thái** (trả lời câu hỏi *"Làm gì? / Như thế nào?"*). Mỗi câu hoàn chỉnh **bắt buộc phải có ít nhất 1 động từ chính** đã chia thì.\n- **O (Object - Tân ngữ):** Là **đối tượng chịu tác động** đứng sau động từ (nếu động từ cần đối tượng).\n\nVí dụ tiếng Việt: *"Cô Lan (S) ký (V) hợp đồng (O)."*\nTiếng Anh: *"Ms. Lan (S) signed (V) the contract (O)."*',
+          formula: {
+            pattern: '[ S: Ai / Cái gì ]  +  [ V: Làm gì ]  +  [ O: Cái gì ]',
+            elements: [
+              {
+                symbol: 'S',
+                label: 'Chủ ngữ (Người/Vật)',
+                explanation: 'Đứng trước động từ chính, thường là tên riêng, danh từ hoặc I/we/they/he/she/it.',
+                color: 'blue',
+              },
+              {
+                symbol: 'V',
+                label: 'Động từ chính (Đã chia thì)',
+                explanation: 'Bắt buộc có trong mọi câu: signs, signed, will sign, is, are, was, were...',
+                color: 'emerald',
+              },
+              {
+                symbol: 'O',
+                label: 'Tân ngữ (Không bắt buộc)',
+                explanation: 'Người hoặc vật nhận hành động: the email, the report, our clients.',
+                color: 'amber',
+              },
+            ],
+            notes: 'Đọc câu dài 20 từ? Cứ tìm S và V trước, mọi thứ còn lại chỉ là thông tin phụ thêm thời gian/nơi chốn!',
+          },
+        },
+        {
+          id: 'g00-s2-cut-the-fluff',
+          order: 2,
+          title: '2. Mẹo "Gạt Bỏ Râu Ria" Để Tìm Chủ Ngữ Thật & Động Từ Chính',
+          sectionType: 'shortcuts',
+          contentMarkdown:
+            'Trong TOEIC, câu thường được kéo dài bằng các cụm bắt đầu bằng giới từ như **of, in, on, at, for, with, from**. Những cụm này chỉ làm rõ nghĩa cho danh từ đứng trước, **không bao giờ là Chủ ngữ thật** của động từ chính.',
+          tipBox: {
+            title: 'Quy Tắc 3 Bước Tìm S–V Trong 5 Giây',
+            type: 'shortcut',
+            content:
+              'Gạch nháp trong đầu mọi cụm bắt đầu bằng of/in/on/at/for nằm giữa danh từ đầu câu và động từ. Danh từ còn sót lại ngay trước cụm bị gạch chính là Chủ ngữ thật!',
+            keySignals: [
+              'The manager [of the three stores] + IS (chủ ngữ là manager - số ít, không phải stores).',
+              'Đứng một mình mà chỉ có V-ing hoặc to-V (không có am/is/are đi kèm) -> CHƯA PHẢI động từ chính.',
+              'Mỗi câu đơn giản chỉ có 1 động từ chính; muốn có động từ thứ 2 phải có từ nối (and, but, because, who...).',
+            ],
+          },
+          examples: [
+            {
+              context: 'Office Notice (Thông báo văn phòng)',
+              english: 'The team in the Tokyo office submits a weekly report every Friday.',
+              vietnamese: 'Đội ngũ tại văn phòng Tokyo nộp một báo cáo hằng tuần vào mỗi thứ Sáu.',
+              analysis: 'Gạt cụm phụ "in the Tokyo office" và thời gian "every Friday". Khung xương còn lại siêu gọn: The team (S) + submits (V) + a weekly report (O).',
+              highlights: ['The team', 'submits', 'a weekly report'],
+            },
+            {
+              context: 'Daily Email (Email công việc hằng ngày)',
+              english: 'Our clients appreciate the fast delivery of all orders.',
+              vietnamese: 'Khách hàng của chúng tôi đánh giá cao việc giao hàng nhanh của mọi đơn hàng.',
+              analysis: 'Gạt cụm "of all orders". Khung xương chính là: Our clients (S) + appreciate (V) + the fast delivery (O).',
+              highlights: ['Our clients', 'appreciate', 'the fast delivery'],
+            },
+          ],
+        },
+        {
+          id: 'g00-s3-beginner-trap',
+          order: 3,
+          title: '3. Bẫy Số 1 Của Người Mất Gốc: Nhầm V-ing / To-V Là Động Từ Chính',
+          sectionType: 'traps',
+          trapAlert: {
+            trapName: 'Bẫy Câu Thiếu Động Từ Chính (Missing Main Verb)',
+            trapLevel: 'common',
+            trapDescription:
+              'Người mới học thường tưởng "working" hay "to sign" là động từ chính nên chọn đại vào chỗ trống ngay sau chủ ngữ. Thực tế, "to V" và "V-ing đứng một mình" KHÔNG thể làm động từ chính của câu!',
+            distractorExample: {
+              prompt: 'Mr. Tan _____ the safety form before entering the lab.',
+              incorrectChoice: 'signing / to sign',
+              correctChoice: 'signed',
+              whyDistractorFails:
+                'Cả "signing" (V-ing không có is/was) và "to sign" (nguyên mẫu có to) đều không chia thì nên câu sẽ trở thành câu cụt, thiếu động từ chính.',
+            },
+            antidote:
+              'Bước 1: Quét cả câu xem đã có động từ chia thì nào chưa. Bước 2: Nếu CHƯA có -> loại ngay đáp án chỉ có V-ing trơ trọi hoặc to-V, chọn động từ chia thì phù hợp với chủ ngữ.',
+          },
+          comparisonTable: {
+            title: 'Phân Biệt Động Từ Chính vs Từ Giả Động Từ (Cho Người Mới)',
+            headers: ['Dạng từ', 'Ví dụ', 'Có làm V chính không?', 'Ghi nhớ nhanh'],
+            rows: [
+              { colValues: ['Động từ chia thì', 'works, worked, will work', 'CÓ', 'Dùng ngay sau Chủ ngữ (S)'], highlight: true, badge: 'CHUẨN' },
+              { colValues: ['am/is/are/was/were + V-ing', 'is working', 'CÓ', 'Có trợ động từ "be" đi kèm'], highlight: true },
+              { colValues: ['V-ing đứng một mình', 'working', 'KHÔNG', 'Cần thêm is/are/was/were mới thành V chính'] },
+              { colValues: ['to + V nguyên mẫu', 'to work', 'KHÔNG', 'Chỉ mục đích ("để làm gì"), không làm V chính'] },
+            ],
+          },
+        },
+      ],
+      checkpoints: [
+        {
+          id: 'cp-g00-01',
+          order: 1,
+          prompt: 'Ms. Hana _____ the final schedule to all team members yesterday.',
+          options: [
+            { key: 'A', text: 'sends' },
+            { key: 'B', text: 'sent' },
+            { key: 'C', text: 'sending' },
+            { key: 'D', text: 'to send' },
+          ],
+          correctAnswer: 'B',
+          trapSignal: 'Missing Main Verb & Past Time Cue',
+          explanationVi:
+            'Đáp án đúng là (B) sent vì cả câu chưa có động từ chính và có dấu hiệu quá khứ "yesterday" (hôm qua) nên cần động từ quá khứ đơn (V2). Loại (A) sends vì là thì hiện tại đơn, lệch thời gian với "yesterday". Loại (C) sending vì V-ing đứng một mình không có is/was không thể làm động từ chính. Loại (D) to send vì to-V chỉ mục đích, không tạo thành câu hoàn chỉnh sau chủ ngữ Ms. Hana.',
+          timeTargetSeconds: 15,
+        },
+        {
+          id: 'cp-g00-02',
+          order: 2,
+          prompt: 'The price of these office chairs _____ reasonable for small startups.',
+          options: [
+            { key: 'A', text: 'are' },
+            { key: 'B', text: 'were' },
+            { key: 'C', text: 'is' },
+            { key: 'D', text: 'being' },
+          ],
+          correctAnswer: 'C',
+          trapSignal: 'Fake Plural Subject (of these chairs)',
+          explanationVi:
+            'Đáp án đúng là (C) is. Khi gạt bỏ cụm râu ria "of these office chairs", chủ ngữ thật còn lại là "The price" (số ít) nên động từ to be hiện tại phải là "is". Loại (A) are vì thí sinh bị đánh lừa bởi danh từ số nhiều "chairs" đứng gần chỗ trống. Loại (B) were vì vừa sai số ít/số nhiều vừa tự ý lùi về quá khứ dù không có mốc quá khứ. Loại (D) being vì V-ing đứng một mình không làm động từ chính.',
+          timeTargetSeconds: 18,
+        },
+        {
+          id: 'cp-g00-03',
+          order: 3,
+          prompt: 'Our new interns _____ the training manual every Monday morning.',
+          options: [
+            { key: 'A', text: 'review' },
+            { key: 'B', text: 'reviews' },
+            { key: 'C', text: 'reviewing' },
+            { key: 'D', text: 'to review' },
+          ],
+          correctAnswer: 'A',
+          trapSignal: 'Plural Subject Verb Agreement',
+          explanationVi:
+            'Đáp án đúng là (A) review. Chủ ngữ "Our new interns" là số nhiều (có đuôi -s) và dấu hiệu "every Monday morning" chỉ thói quen hiện tại đơn nên dùng động từ nguyên mẫu không thêm -s. Loại (B) reviews vì dạng thêm -s chỉ dùng cho chủ ngữ số ít (he/she/it/intern). Loại (C) reviewing và (D) to review vì đều không phải động từ chính đã chia thì, làm câu thiếu vị ngữ.',
+          timeTargetSeconds: 15,
+        },
+        {
+          id: 'cp-g00-04',
+          order: 4,
+          prompt: 'The marketing department _____ a new product brochure next month.',
+          options: [
+            { key: 'A', text: 'launching' },
+            { key: 'B', text: 'to launch' },
+            { key: 'C', text: 'launched' },
+            { key: 'D', text: 'will launch' },
+          ],
+          correctAnswer: 'D',
+          trapSignal: 'Future Time Cue & Non-Finite Verb Trap',
+          explanationVi:
+            'Đáp án đúng là (D) will launch vì câu thiếu động từ chính và có mốc thời gian tương lai rõ ràng "next month" (tháng tới). Loại (A) launching vì V-ing đứng một mình không thể làm động từ chính sau chủ ngữ. Loại (B) to launch vì to-V không chia thì, gây câu cụt. Loại (C) launched vì là thì quá khứ đơn, mâu thuẫn hoàn toàn với "next month".',
+          timeTargetSeconds: 15,
+        },
+      ],
+      bridgeToPractice: {
+        targetPart: 5,
+        partName: 'Part 5 – Cấu Trúc Câu & Từ Loại Cơ Bản',
+        recommendedQuestionCount: 10,
+        filterMode: 'unseen',
+        practiceUrl: '/toeic/exam/bank?part=5&limit=10&mode=practice&filterMode=unseen',
+        ctaText: 'Luyện ngay 10 câu Part 5 nền tảng S–V–O',
+      },
+    },
+    // =========================================================================
     // LESSON G01: Parts of Speech & Syntax Rules
     // =========================================================================
     {
       id: 'toeic-grammar-01-parts-of-speech',
       moduleId: 'grammar-foundation',
       slug: 'parts-of-speech',
-      order: 1,
+      order: 2,
       title: 'Chiến Thuật Phân Tích Cú Pháp Từ Loại (Noun, Verb, Adj, Adv)',
       englishTitle: 'Parts of Speech & Core Syntax Recognition Rules',
       targetPart: 5,
@@ -193,7 +391,7 @@ export const grammarFoundationModule: TheoryModule = {
               { colValues: ['initiative', '-ive', 'Danh từ (Noun)', 'sáng kiến, chiến lược mới'], highlight: false },
               { colValues: ['alternative', '-ive', 'Danh từ (Noun)', 'phương án thay thế'], highlight: false },
             ],
-            summaryNote: 'Khi thấy representative đứng sau a/the/our -> Chắc chắn là Danh từ (chỉ người), đừng nhầm là tính từ!',
+            summaryNote: 'Khi thấy representative đứng sau a/the/our và không có danh từ chính theo sau -> thường là Danh từ (chỉ người); nếu đứng trước một danh từ khác thì là tính từ bổ nghĩa.',
           },
         },
         {
@@ -223,7 +421,7 @@ export const grammarFoundationModule: TheoryModule = {
           ],
           correctAnswer: 'B',
           explanationVi:
-            'Phân tích cấu trúc: Sau cụm từ chỉ định và tính từ so sánh nhất "the most advanced" (tính từ), vị trí chỗ trống bắt buộc phải là một Danh từ để làm trung tâm của cụm danh từ. "Equipment" mang đuôi danh từ không đếm được -ment. (A) equip là động từ nguyên mẫu; (C) equipped là phân từ/quá khứ; (D) equippable là tính từ. Lưu ý: Equipment là danh từ không đếm được trong tiếng Anh, không bao giờ thêm "s".',
+            'Đáp án đúng là (B) "equipment". Đứng sau cụm tính từ so sánh nhất "the most advanced" và trước cụm giới từ "in the medical technology sector", chỗ trống bắt buộc là một Danh từ làm hạt nhân cụm danh từ ("equipment": trang thiết bị — lưu ý là danh từ không đếm được, không bao giờ thêm -s). Loại (A) "equip" vì là ngoại động từ nguyên mẫu (trang bị), không thể đứng làm tân ngữ sau tính từ; loại (C) "equipped" vì là quá khứ phân từ mang nghĩa "được trang bị", thiếu danh từ chính theo sau; loại (D) "equippable" vì là tính từ đuôi -able ("có thể trang bị"), khiến cụm danh từ vẫn khuyết danh từ trung tâm.',
           trapSignal: 'Chọn động từ equip hoặc tính từ equippable do nhầm vị trí sau tính từ.',
           timeTargetSeconds: 12,
         },
@@ -239,7 +437,7 @@ export const grammarFoundationModule: TheoryModule = {
           ],
           correctAnswer: 'C',
           explanationVi:
-            'Phân tích cấu trúc: Đứng sau tính từ sở hữu "their" và tính từ "final", chỗ trống bắt buộc phải là Danh từ. "Approval" là danh từ mang nghĩa "sự phê chuẩn/chấp thuận". (A) approve là động từ; (B) approved là quá khứ phân từ; (D) approvingly là trạng từ. Đây là bẫy đuôi -al kinh điển: nhiều thí sinh nhầm tưởng từ tận cùng -al là tính từ nên không dám chọn làm danh từ.',
+            'Đáp án đúng là (C) "approval". Đứng sau tính từ sở hữu "their" cùng tính từ "final" và trước giới từ "for", vị trí này bắt buộc điền Danh từ; "approval" là danh từ ngoại lệ đuôi -al mang nghĩa "sự phê chuẩn/chấp thuận" (grant final approval for...). Loại (A) "approve" vì là động từ nguyên mẫu, không thể đứng sau tính từ "final"; loại (B) "approved" vì là động từ V-ed/tính từ phân từ, nếu điền vào sẽ thiếu danh từ gốc trước giới từ "for"; loại (D) "approvingly" vì là trạng từ đuôi -ly ("một cách tán thành"), không làm tân ngữ cho ngoại động từ "granted".',
           trapSignal: 'Bẫy đuôi -al: Tưởng approval là tính từ nên phân vân hoặc chọn nhầm trạng từ approvingly.',
           timeTargetSeconds: 15,
         },
@@ -255,7 +453,7 @@ export const grammarFoundationModule: TheoryModule = {
           ],
           correctAnswer: 'B',
           explanationVi:
-            'Phân tích cấu trúc: Vị trí đứng xen giữa trợ động từ "has" và quá khứ phân từ "concluded" (thì Hiện tại hoàn thành) luôn luôn là TRẠNG TỪ (Adverb) để bổ nghĩa cho động từ đó. Công thức: have/has + [ ADV ] + V3/ed. Do đó "successfully" (-ly) là đáp án duy nhất đúng. (A) successful là tính từ; (C) success là danh từ; (D) succeed là động từ.',
+            'Đáp án đúng là (B) "successfully". Xen giữa trợ động từ "has" và quá khứ phân từ "concluded" trong thì Hiện tại hoàn thành (has + [ADV] + V3), chỗ trống bắt buộc là Trạng từ bổ nghĩa cho hành động hoàn tất đợt đánh giá. Loại (A) "successful" vì là tính từ đuôi -ful, chỉ bổ nghĩa cho danh từ hoặc đứng sau linking verb chứ không bổ nghĩa cho ngoại động từ "concluded"; loại (C) "success" vì là danh từ chỉ sự thành công, không thể chèn giữa "has" và V3; loại (D) "succeed" vì là động từ nguyên mẫu, gây thừa hai động từ chính trong cùng một mệnh đề.',
           trapSignal: 'Chọn tính từ successful vì nghĩ đứng trước concluded là tính từ.',
           timeTargetSeconds: 10,
         },
@@ -271,7 +469,7 @@ export const grammarFoundationModule: TheoryModule = {
           ],
           correctAnswer: 'A',
           explanationVi:
-            'Phân tích cấu trúc: Trước danh từ "response" và sau sở hữu cách "maintenance crew’s", ta cần một TÍNH TỪ để bổ nghĩa cho "response". "Timely" là tính từ đặc biệt có đuôi -ly, mang nghĩa "kịp thời, đúng lúc" (a timely response = phản hồi kịp thời). (B) timed là quá khứ phân từ mang nghĩa được tính giờ; (C) timeliness là danh từ; (D) timer là danh từ chỉ thiết bị hẹn giờ.',
+            'Đáp án đúng là (A) "timely". Đứng sau sở hữu cách "maintenance crew’s" và ngay trước danh từ "response", chỗ trống cần một Tính từ chỉ tính chất; "timely" là tính từ đặc biệt tận cùng bằng -ly (Noun + -ly = Adj) mang nghĩa "kịp thời, đúng lúc" (a timely response). Loại (B) "timed" vì là tính từ phân từ mang nghĩa "được bấm giờ/hẹn giờ trước" (như a timed test), sai hoàn toàn ngữ cảnh xử lý sự cố mất điện; loại (C) "timeliness" vì là danh từ trừu tượng ("tính kịp thời"), ghép với "response" tạo cụm danh từ thừa thãi không tự nhiên; loại (D) "timer" vì là danh từ đếm được chỉ đồng hồ hẹn giờ, hoàn toàn lệch nghĩa.',
           trapSignal: 'Né tránh timely vì nghĩ đuôi -ly là trạng từ, dẫn đến chọn sai danh từ timeliness hoặc timed.',
           timeTargetSeconds: 15,
         },
@@ -293,7 +491,7 @@ export const grammarFoundationModule: TheoryModule = {
       id: 'toeic-grammar-02-tenses-sv-agreement',
       moduleId: 'grammar-foundation',
       slug: 'tenses-and-agreement',
-      order: 2,
+      order: 3,
       title: 'Thì Thời Gian & Sự Hòa Hợp Chủ Vị (Tenses & S-V Agreement)',
       englishTitle: 'Verb Tenses & Subject-Verb Agreement Mastery',
       targetPart: 5,
@@ -613,7 +811,7 @@ export const grammarFoundationModule: TheoryModule = {
       id: 'toeic-grammar-03-prepositions-conjunctions',
       moduleId: 'grammar-foundation',
       slug: 'prepositions-vs-conjunctions',
-      order: 3,
+      order: 4,
       title: 'Đại Chiến: Giới Từ vs. Liên Từ vs. Trạng Từ Liên Kết',
       englishTitle: 'Prepositions vs. Conjunctions vs. Conjunctive Adverbs',
       targetPart: 5,
@@ -661,7 +859,7 @@ export const grammarFoundationModule: TheoryModule = {
                 color: 'purple',
               },
             ],
-            notes: 'Nếu sau chỗ trống chỉ là một cụm danh từ dài mà không có động từ chia thì -> 100% chọn GIỚI TỪ!',
+            notes: 'Ưu tiên chọn GIỚI TỪ khi theo sau chỉ là cụm danh từ/V-ing (lưu ý kiểm tra xem sau cụm đó có động từ chia thì của mệnh đề phụ bị ẩn hay không).',
           },
           examples: [
             {
@@ -690,7 +888,7 @@ export const grammarFoundationModule: TheoryModule = {
                   'Despite, In spite of, Regardless of',
                 ],
                 highlight: true,
-                badge: 'Tần suất 100%',
+                badge: 'Rất thường gặp',
               },
               {
                 colValues: [
@@ -699,7 +897,7 @@ export const grammarFoundationModule: TheoryModule = {
                   'Because of, Due to, Owing to, On account of, Thanks to',
                 ],
                 highlight: true,
-                badge: 'Tần suất 100%',
+                badge: 'Rất thường gặp',
               },
               {
                 colValues: [
@@ -884,7 +1082,7 @@ export const grammarFoundationModule: TheoryModule = {
       id: 'toeic-grammar-04-participles-reduced-clauses',
       moduleId: 'grammar-foundation',
       slug: 'participles-and-reduced-clauses',
-      order: 4,
+      order: 5,
       title: 'Phân Từ & Rút Gọn Mệnh Đề Quan Hệ (Participles & Reduced Clauses)',
       englishTitle: 'Participles & Reduced Relative Clauses',
       targetPart: 5,
@@ -988,7 +1186,7 @@ export const grammarFoundationModule: TheoryModule = {
                 highlight: false,
               },
             ],
-            summaryNote: 'Nếu câu đã có sẵn Động từ chính ở vế sau, chỗ trống bổ nghĩa cho danh từ đứng trước CHẮC CHẮN là Phân từ rút gọn.',
+            summaryNote: 'Nếu câu đã có sẵn Động từ chính và không có liên từ nối hai mệnh đề, chỗ trống bổ nghĩa cho danh từ đứng trước thường là Phân từ rút gọn (V-ing / V3-ed).',
           },
           examples: [
             {
@@ -1147,7 +1345,7 @@ export const grammarFoundationModule: TheoryModule = {
       id: 'toeic-grammar-05-passive-voice-special-verbs',
       moduleId: 'grammar-foundation',
       slug: 'passive-voice-special-verbs',
-      order: 5,
+      order: 6,
       title: 'Cấu Trúc Bị Động Chuyên Sâu & Động Từ Đặc Biệt (Passive Voice Mastery)',
       englishTitle: 'Passive Voice Mastery & Special Verb Patterns',
       targetPart: 5,
@@ -1404,7 +1602,7 @@ export const grammarFoundationModule: TheoryModule = {
       id: 'toeic-grammar-06-part6-text-completion',
       moduleId: 'grammar-foundation',
       slug: 'part6-text-completion',
-      order: 6,
+      order: 7,
       title: 'Chiến Lược Điền Đoạn Văn Part 6 & Chèn Câu Hoàn Chỉnh (Part 6 Mastery)',
       englishTitle: 'Part 6 Text Completion & Sentence Insertion Tactics',
       targetPart: 6,

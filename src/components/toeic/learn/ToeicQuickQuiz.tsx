@@ -37,6 +37,7 @@ export function ToeicQuickQuiz({
 }: ToeicQuickQuizProps) {
   const [userAnswers, setUserAnswers] = useState<Record<string, UserAnswerState>>({});
   const [expandedExplanations, setExpandedExplanations] = useState<Record<string, boolean>>({});
+  const [revealedTranscripts, setRevealedTranscripts] = useState<Record<string, boolean>>({});
   const [mounted, setMounted] = useState(false);
 
   const storageKey = `lingo_toeic_theory_quiz_${lessonId}`;
@@ -107,6 +108,7 @@ export function ToeicQuickQuiz({
   const handleResetQuiz = () => {
     setUserAnswers({});
     setExpandedExplanations({});
+    setRevealedTranscripts({});
     try {
       localStorage.removeItem(storageKey);
     } catch {
@@ -209,20 +211,66 @@ export function ToeicQuickQuiz({
                 )}
               </div>
 
-              {/* Optional Passage */}
-              {checkpoint.passage && (
-                <div className="rounded-xs border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 p-3 text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-200">
-                  <ExamInteractiveText text={checkpoint.passage} enabled={true} />
-                </div>
-              )}
+              {/* Optional Audio Stimulus (preload="none" protects TTS quota & bandwidth) */}
+              {checkpoint.audioUrl && (() => {
+                const accMatch = /[?&]accent=([A-Z]{2})/i.exec(checkpoint.audioUrl);
+                const accCode = accMatch ? accMatch[1].toUpperCase() : 'US';
+                return (
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-xs border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/60 dark:bg-slate-800/90 text-xs">
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-blue-800 dark:text-blue-300 shrink-0 px-1.5 py-0.5 rounded-xs bg-blue-100 dark:bg-blue-950">
+                      <Volume2 className="h-3.5 w-3.5" />
+                      Audio ({accCode})
+                    </span>
+                    <audio controls preload="none" aria-label={`Phát audio câu hỏi giọng ${accCode}`} src={checkpoint.audioUrl} className="w-full h-8" />
+                  </div>
+                );
+              })()}
 
-              {/* Optional Audio Stimulus */}
-              {checkpoint.audioUrl && (
-                <div className="flex items-center gap-2 p-2 rounded-xs bg-slate-100 dark:bg-slate-800 text-xs">
-                  <Volume2 className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <audio controls src={checkpoint.audioUrl} className="w-full h-8" />
-                </div>
-              )}
+              {/* Optional Passage / Blind-Listening Transcript Guard */}
+              {checkpoint.passage && (() => {
+                const rawPassage = checkpoint.passage;
+                const hasAudio = Boolean(checkpoint.audioUrl);
+                const splitMatch = hasAudio
+                  ? /^(.*?)(?:\s+[—-]\s+)?((?:Audio\s+)?Transcript[^:]*:[\s\S]*)$/i.exec(rawPassage)
+                  : null;
+                const visualContext = splitMatch ? splitMatch[1].trim() : (!hasAudio ? rawPassage : '');
+                const transcriptPart = splitMatch
+                  ? splitMatch[2].trim()
+                  : hasAudio && /^(?:Audio\s+)?Transcript/i.test(rawPassage)
+                    ? rawPassage
+                    : '';
+                const nonTranscriptPassage = !splitMatch && !(hasAudio && /^(?:Audio\s+)?Transcript/i.test(rawPassage))
+                  ? rawPassage
+                  : visualContext;
+                const showTranscript = isAnswered || Boolean(revealedTranscripts[checkpoint.id]);
+
+                return (
+                  <div className="space-y-2">
+                    {nonTranscriptPassage && (
+                      <div className="rounded-xs border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/50 p-3 text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                        <ExamInteractiveText text={nonTranscriptPassage} enabled={true} />
+                      </div>
+                    )}
+                    {transcriptPart && (
+                      showTranscript ? (
+                        <div className="rounded-xs border border-amber-200 dark:border-amber-900/60 bg-amber-50/60 dark:bg-amber-950/20 p-3 text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                          <ExamInteractiveText text={transcriptPart} enabled={true} />
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setRevealedTranscripts((prev) => ({ ...prev, [checkpoint.id]: true }))
+                          }
+                          className="inline-flex min-h-[32px] items-center gap-1.5 rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1 font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                        >
+                          <span>Nghe không nhìn chữ trước · Bấm nếu cần mở Transcript gợi ý</span>
+                        </button>
+                      )
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Optional Image */}
               {checkpoint.imageUrl && (

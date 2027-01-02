@@ -312,6 +312,21 @@ export default function ToeicSpeakingPage() {
             </span>
           </div>
 
+          <div className="rounded-sm border border-amber-500/30 bg-amber-950/30 px-3 py-2.5 text-xs text-amber-200 leading-relaxed">
+            <strong className="text-amber-300">Lưu ý kỳ thi tại IIG Việt Nam:</strong>{' '}
+            <strong>TOEIC Speaking &amp; Writing</strong> là kỳ thi đăng ký{' '}
+            <strong>riêng biệt</strong> với{' '}
+            <strong>TOEIC Listening &amp; Reading (200 câu)</strong>. Nếu bạn chỉ cần chứng chỉ ra
+            trường hoặc xin việc phổ thông, hãy ưu tiên ôn L&amp;R trước tại{' '}
+            <Link
+              href="/toeic/learn?view=syllabus"
+              className="underline font-semibold text-amber-300 hover:text-amber-200"
+            >
+              Lộ trình TOEIC
+            </Link>
+            .
+          </div>
+
           {currentExam.businessOverviewVi && (
             <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 flex items-start gap-2.5 text-xs text-slate-300">
               <div className="p-1 rounded bg-indigo-500/10 text-indigo-400 shrink-0 mt-0.5">

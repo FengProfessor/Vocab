@@ -107,6 +107,7 @@ const MIGRATIONS = [
   'supabase/migrations/20261222_drop_redundant_indexes.sql',
   'supabase/migrations/20261223_arena_pvp_and_leaderboard.sql',
   'supabase/migrations/20270102_tracking_and_health_watchdog.sql',
+  'supabase/migrations/20261231_user_toeic_study_progress.sql',
 ];
 
 async function runWithClient(cs) {

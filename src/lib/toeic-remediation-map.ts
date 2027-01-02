@@ -106,7 +106,7 @@ export const PART_TO_ENCYCLOPEDIA_MAP: Record<number, readonly EncyclopediaChapt
     {
       ch: 'ch28',
       shortLabel: 'Ch28 · Kỷ luật Đồng hồ 75 Phút',
-      focusVi: '5 mốc đồng hồ sống còn (65:00 · 57:00 · 32:00 · 20:00 · 02:00) chống cháy giờ cuối đề.',
+      focusVi: '5 mốc đồng hồ sống còn (65:00 · 57:00 · 31:00 · 20:00 · 02:00) chống cháy giờ cuối đề.',
       href: '/toeic/learn?view=encyclopedia&ch=ch28',
     },
   ],

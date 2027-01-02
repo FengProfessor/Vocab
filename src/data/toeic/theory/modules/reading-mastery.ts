@@ -61,7 +61,7 @@ export const readingMasteryModule: TheoryModule = {
                 badge: 'Cán đích',
               },
               {
-                colValues: ['Dự phòng soát phiếu tô (Buffer)', 'Kiểm tra mã đề và tô đậm ô', '1 - 2 phút', 'An toàn 100%'],
+                colValues: ['Dự phòng soát phiếu tô (Buffer)', 'Kiểm tra mã đề và tô đậm ô', '1 - 2 phút', 'Đủ biên an toàn'],
               },
             ],
             summaryNote: 'Tuyệt đối không dừng lại quá 90 giây ở bất kỳ câu hỏi đơn lẻ nào. Nếu gặp câu khó, hãy gắn cờ (Flag) hoặc đánh dấu để quay lại sau.',
@@ -433,7 +433,7 @@ export const readingMasteryModule: TheoryModule = {
           correctAnswer: 'C',
           timeTargetSeconds: 45,
           trapSignal: 'Bẫy nhầm lẫn địa điểm của khách thường và khách VIP',
-          explanationVi: 'Scanning từ khóa "Standard ticket holders" ở dòng footnote: "Standard ticket holders may dine at the on-site convention center cafe or nearby local bistros".\n- Cụm "nearby local bistros" (các quán ăn nhỏ tại địa phương lân cận) được paraphrase thành "neighborhood restaurants".\n- Phương án C ("To the convention center cafe or neighborhood restaurants") hoàn toàn chính xác.\n- Phương án B sai vì Garden Ballroom dành cho khách có VIP meal badge.',
+          explanationVi: 'Đáp án đúng là (C) "To the convention center cafe or neighborhood restaurants". Dòng chú thích (*Note) cuối lịch trình ghi rõ: "Standard ticket holders may dine at the on-site convention center cafe or nearby local bistros", trong đó "nearby local bistros" được paraphrase thành "neighborhood restaurants". Loại (A) "To Auditorium A" vì đây là hội trường phát biểu khai mạc (Keynote Address) lúc 9:00–10:30 sáng, không phục vụ ăn trưa; loại (B) "To the Garden Ballroom" vì tiệc trưa tại đây bắt buộc phải có thẻ ăn VIP mua trước ("pre-purchased VIP meal badge"), khách vé thường không được vào; loại (D) "To the executive reception area on the rooftop" vì sân thượng chỉ mở cho tiệc chiêu đãi bế mạc lúc 3:45–5:00 chiều.',
         },
       ],
       bridgeToPractice: {
@@ -601,7 +601,7 @@ export const readingMasteryModule: TheoryModule = {
           correctAnswer: 'B',
           timeTargetSeconds: 60,
           trapSignal: 'Bẫy chốt non dữ liệu ở Văn bản 1 (quên nhân 2 năm hoặc quên trừ khuyến mãi)',
-          explanationVi: 'Đây là câu hỏi liên kết chéo kinh điển giữa Văn bản 1 và Văn bản 2:\n1. Văn bản 2 cho biết: Orion Logistics chọn "Gold Plan" và trả trước cho "two-year contract".\n2. Văn bản 1 cho biết: Gold Plan có giá $240/năm. Hợp đồng 2 năm có giá gốc là $240 * 2 = $480.\n3. Văn bản 1 cũng nêu: Hợp đồng 2 năm được giảm giá ngay 15% ("receive an instant 15% discount").\n- Số tiền giảm giá: $480 * 0.15 = $72.\n- Tổng số tiền thực trả: $480 - $72 = $408.\n- Phương án B ($408) là đáp án đúng duy nhất.\n- Bẫy A ($240): Thí sinh lấy giá 1 năm của Gold Plan mà quên nhân 2 năm.\n- Bẫy C ($480): Thí sinh lấy giá 2 năm mà quên trừ đi 15% chiết khấu khuyến mãi.',
+          explanationVi: 'Đáp án đúng là (B) "$408". Kết hợp dữ kiện chéo giữa 2 văn bản: ở Email (Doc 2), Orion Logistics đăng ký "Gold Plan" và trả trước hợp đồng 2 năm ("prepay for the two-year contract"); dóng lên Bảng giá (Doc 1), Gold Plan có giá $240/năm (2 năm = $480) và mục *Special Promotion giảm ngay 15% cho hợp đồng trả trước 2 năm ($480 × 0.85 = $408). Loại (A) "$240" vì đây mới là phí thuê bao 1 năm đơn lẻ của gói Gold, quên nhân thời hạn 2 năm; loại (C) "$480" vì là tổng giá gốc 2 năm khi chưa trừ mức chiết khấu khuyến mãi 15% ($72); loại (D) "$340" vì tính nhầm từ gói Platinum 1 năm giảm 15% ($400 × 0.85 = $340), sai cả tên gói lẫn số năm.',
         },
         {
           id: 'cp-r03-03',
@@ -666,7 +666,7 @@ export const readingMasteryModule: TheoryModule = {
         'ETS Official Test Guide',
       ],
       objectives: [
-        'Làm chủ bản chất khoa học của câu hỏi suy luận TOEIC (Inference): Bước nhảy logic ngắn dựa 100% trên dữ kiện thực tế, không võ đoán.',
+        'Làm chủ bản chất khoa học của câu hỏi suy luận TOEIC (Inference): Bước nhảy logic ngắn bám sát dữ kiện văn bản thực tế, hạn chế suy diễn xa.',
         'Thuần thục quy trình giải câu hỏi NOT/TRUE bằng phương pháp đối chiếu và loại trừ 3 manh mối có thật trong bài.',
         'Nhận diện và hóa giải bẫy Từ vựng Cực đoan (Extreme Words: always, never, only, completely, all).',
         'Khắc phục lỗi "Suy diễn quá đà" (Over-inference) khi áp đặt định kiến hoặc kiến thức ngoài đời thực vào bài thi.',
@@ -1048,7 +1048,7 @@ export const readingMasteryModule: TheoryModule = {
           correctAnswer: 'B',
           timeTargetSeconds: 55,
           trapSignal: 'Bẫy đại từ chỉ định số nhiều (These comprehensive guidelines)',
-          explanationVi: 'Mổ xẻ câu cần chèn:\n"These comprehensive guidelines ensure that every branch maintains uniform quality and customer satisfaction standards."\n- Dấu hiệu nhận biết then chốt là cụm đại từ chỉ định: **"These comprehensive guidelines"** (Những nguyên tắc chỉ đạo toàn diện này).\n- Phía trước câu này BẮT BUỘC phải vừa liệt kê hoặc nhắc đến các quy định/nguyên tắc đó.\n- Nhìn vào câu trước vị trí [2]: "The initiative focuses on updating guest check-in technology, implementing eco-friendly housekeeping protocols, and introducing specialized front-desk training programs." (Liệt kê một loạt các công nghệ, quy trình buồng phòng và chương trình đào tạo).\n- Khi chèn vào vị trí [2], cụm "These comprehensive guidelines" sẽ thay thế và liên kết hoàn hảo với các quy trình được liệt kê ngay trước đó.\n- Phương án B là đáp án chính xác nhất.',
+          explanationVi: 'Đáp án đúng là (B) "[2]". Câu cần chèn mở đầu bằng cụm danh từ chỉ định số nhiều "These comprehensive guidelines" (Những quy chuẩn toàn diện này), đòi hỏi câu liền trước phải liệt kê các quy định/chương trình vận hành cụ thể — khớp hoàn hảo với câu ngay trước [2] ("updating guest check-in technology, implementing eco-friendly housekeeping protocols, and introducing specialized front-desk training programs"). Loại (A) "[1]" vì câu mở đầu mới thông báo tin cải tổ chung ("a nationwide operational revamp" — số ít), chưa nêu bất kỳ bộ quy tắc số nhiều nào để quy chiếu bằng "These guidelines"; loại (C) "[3]" vì câu trước [3] chỉ nói riêng về một học phần trực tuyến của nhân viên mới ("an interactive online module"), phạm vi quá hẹp so với "comprehensive guidelines"; loại (D) "[4]" vì câu trước [4] đang bàn về kỳ vọng tăng độ trung thành khách hàng trong năm tài chính tới, chèn vào làm đứt mạch sang kết quả khảo sát phòng chờ.',
         },
         {
           id: 'cp-r05-04',
@@ -1064,7 +1064,7 @@ export const readingMasteryModule: TheoryModule = {
           correctAnswer: 'C',
           timeTargetSeconds: 55,
           trapSignal: 'Bẫy liên từ tương phản (However) và kết quả (Consequently)',
-          explanationVi: 'Mổ xẻ câu cần chèn:\n"However, a sudden surge in raw material costs severely impacted overall profit margins." (Tuy nhiên, sự gia tăng đột ngột trong chi phí nguyên vật liệu thô đã ảnh hưởng nghiêm trọng đến biên lợi nhuận tổng thể).\n- Dấu hiệu liên kết then chốt:\n  1. Liên từ phản biện **"However"**: Bắt buộc phía trước phải là thông tin tích cực, thành công (doanh thu tăng 14%, xuất khẩu mở rộng ở câu trước [3]).\n  2. Câu đi liền sau vị trí [3] bắt đầu bằng liên từ kết quả **"Consequently"** (Hậu quả là / Do đó): "Consequently, net earnings for the quarter were somewhat lower than the preliminary forecasts...". Lợi nhuận ròng thấp hơn dự báo CHÍNH LÀ HẬU QUẢ của việc chi phí nguyên vật liệu tăng cao đột ngột!\n- Lắp câu vào vị trí [3] tạo ra mạch logic hoàn hảo: Doanh thu tăng (tích cực) $\\rightarrow$ [3] Tuy nhiên chi phí vật liệu tăng vọt (tiêu cực) $\\rightarrow$ Do đó lợi nhuận ròng bị giảm (hậu quả).\n- Phương án C là đáp án đúng tuyệt đối.',
+          explanationVi: 'Đáp án đúng là (C) "[3]". Câu cần chèn bắt đầu bằng trạng từ phản đề "However" nêu cú sốc tiêu cực ("chi phí nguyên liệu thô tăng vọt làm giảm biên lợi nhuận"), vừa đảo chiều mạch tin tốt ở hai câu trước [3] (doanh thu gộp tăng 14%, xuất khẩu mở rộng), vừa làm nguyên nhân trực tiếp cho trạng từ chỉ kết quả "Consequently" ngay sau [3] ("Do đó, lợi nhuận ròng thấp hơn dự báo"). Loại (A) "[1]" vì câu mở đầu chỉ giới thiệu thời điểm công bố báo cáo tài chính quý 2, chưa có mệnh đề tích cực nào để dùng "However" phản biện; loại (B) "[2]" vì ngay sau [2] là câu chứa "also expanded significantly" (xuất khẩu CŨNG tăng mạnh), nếu chèn câu tiêu cực vào [2] sẽ phá vỡ chuỗi song hành tích cực "14% increase... also expanded"; loại (D) "[4]" vì nếu đặt sau câu "Consequently, net earnings... were somewhat lower", câu "Consequently" sẽ mất nguyên nhân giải thích tại sao doanh thu tăng mà lợi nhuận ròng lại giảm.',
         },
       ],
       bridgeToPractice: {

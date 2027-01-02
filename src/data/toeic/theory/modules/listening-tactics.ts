@@ -11,13 +11,208 @@ export const listeningTacticsModule: TheoryModule = {
   badgeColor: 'amber',
   lessons: [
     // =========================================================================
+    // LESSON L00: Phonetics, Linking Sounds & Starter Listening (0-350)
+    // =========================================================================
+    {
+      id: 'toeic-listening-00-phonetics-linking-starter',
+      moduleId: 'listening-tactics',
+      slug: 'phonetics-linking-starter',
+      order: 1,
+      title: 'Nhập Môn 0–350: Bắt Nối Âm, Âm Cuối /s/ /ed/ & Từ Để Hỏi Cơ Bản',
+      englishTitle: 'Starter Listening: Basic Linking Sounds, Final /s/ & /ed/, and Wh-Word Reflexes',
+      targetPart: 1,
+      targetSections: ['listening'],
+      difficulty: 'foundation',
+      estimatedMinutes: 12,
+      textbookSources: [
+        'Very Easy TOEIC Second Edition - Starter Listening Basics',
+        'Hackers TOEIC Start Listening - Sound Linking & Part 1-2 Intro',
+      ],
+      objectives: [
+        'Hiểu vì sao đọc nhìn chữ thì hiểu nhưng nghe lại "không kịp": do nối âm phụ âm–nguyên âm (check in -> che-kin).',
+        'Nghe nhanh các động từ hành động quen thuộc nhất trong tranh Part 1 (holding, sitting, reading, typing).',
+        'Phản xạ trong 1 giây với 3 từ để hỏi dễ ăn điểm nhất Part 2: Who (Ai), Where (Ở đâu), When (Khi nào).',
+      ],
+      sections: [
+        {
+          id: 'l00-s1-linking-and-endings',
+          order: 1,
+          title: '1. Ba Quy Tắc Nghe Vỡ Lòng: Nối Âm & Âm Cuối /s/, /ed/',
+          sectionType: 'concept',
+          contentMarkdown:
+            'Người mất gốc hay nói *"băng đọc nhanh quá"* nhưng thật ra người bản xứ chỉ **nối âm** lại cho liền mạch:\n\n- **Nối âm phụ âm + nguyên âm:** *"check in"* đọc dính như **che-kin**; *"pick up"* đọc như **pi-kup**; *"an email"* đọc như **a-neemail**.\n- **Âm cuối /s/ và /ed/:** Nghe thấy **/ɪz/** (*fixes, closes*) hoặc **/ɪd/** (*needed, printed*) thường chỉ số nhiều, hiện tại ngôi ba hoặc quá khứ/bị động.\n- **Mẹo nghe nhẹ nhàng:** Đừng cố bắt đủ 100% từng từ nhỏ (*a, the, of*). Hãy bắt **Động từ + Danh từ chính** mang nghĩa!',
+          formula: {
+            pattern: 'Phụ âm cuối + Nguyên âm đầu  ->  Đọc dính 1 nhịp',
+            elements: [
+              {
+                symbol: 'check + in',
+                label: '/tʃek ɪn/',
+                explanation: 'Chuyển âm /k/ sang /ɪ/ -> nghe như "che-kin" (làm thủ tục).',
+                color: 'blue',
+              },
+              {
+                symbol: 'look + at',
+                label: '/lʊk æt/',
+                explanation: 'Nối /k/ sang /æ/ -> nghe như "lu-kat" (nhìn vào).',
+                color: 'emerald',
+              },
+              {
+                symbol: 'Who / Where / When',
+                label: 'Từ khóa vàng Part 2',
+                explanation: 'Who -> Tên/chức vụ; Where -> Địa điểm; When -> Giờ/ngày/tháng.',
+                color: 'amber',
+              },
+            ],
+            notes: 'Khi nghe Part 2, hãy dồn 80% sự tập trung vào 2 từ ĐẦU TIÊN của câu hỏi để không bị mất dấu!',
+          },
+        },
+        {
+          id: 'l00-s2-part1-verbs',
+          order: 2,
+          title: '2. Nghe Nhanh Động Từ Hành Động Part 1 & Từ Để Hỏi Part 2',
+          sectionType: 'shortcuts',
+          tipBox: {
+            title: 'Bộ Đôi Phản Xạ Ăn Điểm Ngay Tuần Đầu',
+            type: 'shortcut',
+            content:
+              'Trong Part 1, hầu hết câu miêu tả người chỉ xoay quanh 8 động từ rất dễ. Trong Part 2, chỉ cần nghe trúng 1 từ đầu (Who/Where/When) là đã loại được 2 đáp án sai.',
+            keySignals: [
+              'Part 1 tay/mắt: holding (cầm), carrying (xách), typing (gõ máy), looking at (nhìn vào).',
+              'Part 2 Who -> người (Mr. Park, the manager); Where -> nơi (on the third floor, at the lobby).',
+              'Part 2 When -> thời gian (next Tuesday, at 2 P.M., tomorrow morning).',
+            ],
+          },
+          examples: [
+            {
+              context: 'Part 1 - Office Photo (US Accent)',
+              english: 'A woman is holding a folder and looking at a computer screen.',
+              vietnamese: 'Một người phụ nữ đang cầm tập tài liệu và nhìn vào màn hình máy tính.',
+              analysis: 'Nghe nối âm "looking at a" -> "lu-kin-ga-tə". Chỉ cần bắt đúng 2 cụm hành động chính: holding folder + looking at screen.',
+              audioUrl: '/api/tts?q=A%20woman%20is%20holding%20a%20folder%20and%20looking%20at%20a%20computer%20screen.&accent=US',
+              highlights: ['holding a folder', 'looking at', 'computer screen'],
+            },
+            {
+              context: 'Part 2 - Basic When Question (UK Accent)',
+              english: 'When will the delivery arrive? At three o’clock this afternoon.',
+              vietnamese: 'Khi nào hàng giao sẽ tới? Vào lúc ba giờ chiều nay.',
+              analysis: 'Bắt ngay từ đầu "When" -> đợi đáp án chỉ thời gian ("At three o’clock this afternoon"). Bỏ qua các câu có Yes/No.',
+              audioUrl: '/api/tts?q=When%20will%20the%20delivery%20arrive%3F%20At%20three%20o%27clock%20this%20afternoon.&accent=UK',
+              highlights: ['When', 'three o’clock'],
+            },
+          ],
+        },
+        {
+          id: 'l00-s3-starter-trap',
+          order: 3,
+          title: '3. Bẫy Dễ Dính Nhất Cho Người Mới: Trả Lời Yes/No Cho Câu Hỏi Who/Where/When',
+          sectionType: 'traps',
+          trapAlert: {
+            trapName: 'Bẫy Yes/No & Trùng Từ Với Câu Hỏi',
+            trapLevel: 'common',
+            trapDescription:
+              'Người mới nghe thường vui mừng khi nghe thấy từ giống trong câu hỏi lặp lại ở đáp án, hoặc thấy đáp án mở đầu bằng "Yes, ..." rất tự nhiên nên chọn nhầm.',
+            distractorExample: {
+              prompt: 'Where is the meeting room?',
+              incorrectChoice: 'Yes, we will meet tomorrow.',
+              correctChoice: 'Down the hall on your left.',
+              whyDistractorFails:
+                'Câu hỏi bắt đầu bằng "Where" (hỏi nơi chốn) thì KHÔNG bao giờ trả lời bằng "Yes/No", và từ "meet" chỉ là bẫy lặp gốc từ của "meeting".',
+            },
+            antidote:
+              'Hễ nghe thấy Who / Where / When -> gạch ngay trong đầu mọi phương án bắt đầu bằng Yes, No hoặc Sure.',
+          },
+        },
+      ],
+      checkpoints: [
+        {
+          id: 'cp-l00-01',
+          order: 1,
+          prompt: 'Nghe câu hỏi Part 2 (giọng Mỹ - US) và chọn lời hồi đáp tự nhiên nhất.',
+          passage: 'Audio Transcript (US): "Where can I pick up my visitor badge?"',
+          audioUrl: '/api/tts?q=Where%20can%20I%20pick%20up%20my%20visitor%20badge%3F&accent=US',
+          options: [
+            { key: 'A', text: 'At the front reception desk.' },
+            { key: 'B', text: 'Yes, he visited yesterday.' },
+            { key: 'C', text: 'Because I lost my key.' },
+            { key: 'D', text: 'At nine o’clock tomorrow.' },
+          ],
+          correctAnswer: 'A',
+          trapSignal: 'Where Question -> Location Match',
+          explanationVi:
+            'Đáp án đúng là (A) At the front reception desk (tại quầy lễ tân phía trước) vì câu hỏi bắt đầu bằng "Where" (ở đâu) và có cụm nối âm "pick up" (nhận lấy). Loại (B) vì câu hỏi Where không trả lời bằng Yes và từ "visited" chỉ là bẫy lặp từ "visitor". Loại (C) vì "Because" trả lời cho câu hỏi Why. Loại (D) vì nói giờ giấc, phù hợp với câu hỏi When hơn là Where.',
+          timeTargetSeconds: 15,
+        },
+        {
+          id: 'cp-l00-02',
+          order: 2,
+          prompt: 'Nghe câu hỏi Part 2 (giọng Anh - UK) và chọn lời hồi đáp tự nhiên nhất.',
+          passage: 'Audio Transcript (UK): "Who is leading the morning workshop?"',
+          audioUrl: '/api/tts?q=Who%20is%20leading%20the%20morning%20workshop%3F&accent=UK',
+          options: [
+            { key: 'A', text: 'In conference room B.' },
+            { key: 'B', text: 'No, I am not tired.' },
+            { key: 'C', text: 'Mr. Patel from human resources.' },
+            { key: 'D', text: 'For about two hours.' },
+          ],
+          correctAnswer: 'C',
+          trapSignal: 'Who Question -> Person Match',
+          explanationVi:
+            'Đáp án đúng là (C) Mr. Patel from human resources (ông Patel bên phòng nhân sự) vì câu hỏi mở đầu bằng "Who" (ai) nên cần tên người hoặc chức danh. Loại (A) vì chỉ địa điểm (trả lời cho Where). Loại (B) vì câu hỏi Wh- không trả lời bằng No. Loại (D) vì nói khoảng thời gian (trả lời cho How long).',
+          timeTargetSeconds: 15,
+        },
+        {
+          id: 'cp-l00-03',
+          order: 3,
+          prompt: 'Nghe câu hỏi Part 2 (giọng Úc - AU) và chọn lời hồi đáp tự nhiên nhất.',
+          passage: 'Audio Transcript (AU): "When does the train to the airport depart?"',
+          audioUrl: '/api/tts?q=When%20does%20the%20train%20to%20the%20airport%20depart%3F&accent=AU',
+          options: [
+            { key: 'A', text: 'By bus or taxi.' },
+            { key: 'B', text: 'In about fifteen minutes.' },
+            { key: 'C', text: 'From platform number four.' },
+            { key: 'D', text: 'Yes, it was on time.' },
+          ],
+          correctAnswer: 'B',
+          trapSignal: 'When Question -> Time Match',
+          explanationVi:
+            'Đáp án đúng là (B) In about fifteen minutes (khoảng 15 phút nữa) vì từ để hỏi "When" yêu cầu mốc thời gian. Loại (A) vì nói phương tiện di chuyển (trả lời cho How). Loại (C) vì nói sân ga/địa điểm (trả lời cho Where/Which platform). Loại (D) vì dùng Yes để trả lời câu hỏi When.',
+          timeTargetSeconds: 15,
+        },
+        {
+          id: 'cp-l00-04',
+          order: 4,
+          prompt: '[Audio Part 1 - CA] Nghe câu miêu tả tranh văn phòng: Hành động nào đang diễn ra?',
+          audioUrl: '/api/tts?q=A%20man%20is%20typing%20on%20a%20laptop%20at%20his%20desk.&accent=CA',
+          options: [
+            { key: 'A', text: 'Người đàn ông đang rời khỏi văn phòng.' },
+            { key: 'B', text: 'Người đàn ông đang sửa chữa chiếc bàn.' },
+            { key: 'C', text: 'Người đàn ông đang gọi điện thoại.' },
+            { key: 'D', text: 'Người đàn ông đang gõ máy tính xách tay tại bàn.' },
+          ],
+          correctAnswer: 'D',
+          trapSignal: 'Basic Action Verb Recognition (typing)',
+          explanationVi:
+            'Đáp án đúng là (D) vì audio đọc "A man is typing on a laptop at his desk" (người đàn ông đang gõ trên laptop tại bàn của anh ấy). Loại (A) vì "leaving" (rời đi) không xuất hiện. Loại (B) vì "repairing/fixing" (sửa chữa) không được nhắc tới. Loại (C) vì "talking on the phone" (gọi điện thoại) sai hoàn toàn so với "typing on a laptop".',
+          timeTargetSeconds: 15,
+        },
+      ],
+      bridgeToPractice: {
+        targetPart: 1,
+        partName: 'Part 1 – Mô Tả Tranh Cơ Bản',
+        recommendedQuestionCount: 6,
+        filterMode: 'unseen',
+        practiceUrl: '/toeic/exam/bank?part=1&limit=6&mode=practice&filterMode=unseen',
+        ctaText: 'Luyện ngay 6 câu Part 1 khởi động',
+      },
+    },
+    // =========================================================================
     // LESSON 01: Part 1 Photo Tactics
     // =========================================================================
     {
       id: 'toeic-listening-01-part1-photos',
       moduleId: 'listening-tactics',
       slug: 'part1-photo-tactics',
-      order: 1,
+      order: 2,
       title: 'Chiến Thuật Bắt Tranh Part 1: Tranh Người vs Tranh Vật',
       englishTitle: "Part 1 Photo Tactics: Action vs State, The Deadly 'Being' Trap & Scene Scanning",
       targetPart: 1,
@@ -65,6 +260,7 @@ export const listeningTacticsModule: TheoryModule = {
               vietnamese: 'Một người phụ nữ đang xem lại tài liệu trong khi gõ bàn phím trên máy tính xách tay.',
               analysis:
                 'Tranh có người: Động từ kết hợp giữa mắt (reviewing a document) và tay (typing on a laptop).',
+              audioUrl: '/api/tts?q=A%20woman%20is%20reviewing%20a%20document%20while%20typing%20on%20a%20laptop%20computer.&accent=US',
               highlights: ['reviewing a document', 'typing on a laptop'],
             },
             {
@@ -73,6 +269,7 @@ export const listeningTacticsModule: TheoryModule = {
               vietnamese: 'Các công nhân xây dựng đang nghiên cứu bản thiết kế trên chiếc bàn gỗ.',
               analysis:
                 'Nhóm người: Hành động chung của cả nhóm là cùng nhìn chăm chú vào bản thiết kế (examining blueprints).',
+              audioUrl: '/api/tts?q=Construction%20workers%20are%20examining%20blueprints%20on%20a%20wooden%20table.&accent=UK',
               highlights: ['examining blueprints'],
             },
           ],
@@ -102,7 +299,7 @@ Nếu trong tranh nhân vật đang ngồi làm việc và đã đội sẵn chi
                 'Putting on là động tác tay đang cầm mũ đội lên đầu. Trong tranh hai tay anh ta đang cầm tài liệu, chiếc mũ đã đội sẵn nên chỉ được dùng wearing.',
             },
             antidote:
-              'Nhìn nhanh vào bàn tay nhân vật: Nếu hai tay KHÔNG chạm vào mũ/kính/áo để xỏ vào, 100% LOẠI BỎ các phương án có "putting on", "trying on", "taking off".',
+              'Với tranh tĩnh không có người đang thao tác mặc/tháo (hai tay không chạm vào mũ/kính/áo), ưu tiên loại trừ "putting on", "trying on", "taking off" (trừ khi nhân vật thực sự đang thực hiện động tác đó).',
           },
           comparisonTable: {
             title: 'Bảng So Sánh Các Cặp Từ Hành Động (Action) vs Trạng Thái (State)',
@@ -310,6 +507,7 @@ Cấu trúc: \`S + is/are being + V3/ed\`
           order: 1,
           prompt:
             '[Hình ảnh mô tả]: Một người đàn ông mặc áo sơ mi trắng đang ngồi tại bàn làm việc. Chiếc kính cận đã được đeo ngay ngắn trên mắt. Hai bàn tay anh ta đang đặt trên bàn phím máy tính xách tay và mắt nhìn chăm chú vào màn hình.',
+          audioUrl: '/api/tts?q=Option%20A.%20He%20is%20putting%20on%20his%20eyeglasses.%20Option%20B.%20He%20is%20typing%20on%20a%20keyboard.%20Option%20C.%20He%20is%20shutting%20down%20a%20laptop%20computer.%20Option%20D.%20He%20is%20adjusting%20his%20office%20chair.&accent=US',
           options: [
             { key: 'A', text: 'He is putting on his eyeglasses.' },
             { key: 'B', text: 'He is typing on a keyboard.' },
@@ -327,6 +525,7 @@ Cấu trúc: \`S + is/are being + V3/ed\`
           order: 2,
           prompt:
             '[Hình ảnh mô tả]: Một bến cảng lúc hoàng hôn, hoàn toàn không có bóng dáng con người. Một vài chiếc thuyền buồm nhỏ đang được neo đậu cố định dọc theo cầu tàu bằng gỗ.',
+          audioUrl: '/api/tts?q=Option%20A.%20Passengers%20are%20boarding%20a%20ferry.%20Option%20B.%20Boats%20are%20being%20loaded%20with%20cargo.%20Option%20C.%20Some%20vessels%20are%20tied%20up%20at%20a%20pier.%20Option%20D.%20The%20pier%20is%20crowded%20with%20fishermen.&accent=UK',
           options: [
             { key: 'A', text: 'Passengers are boarding a ferry.' },
             { key: 'B', text: 'Boats are being loaded with cargo.' },
@@ -344,6 +543,7 @@ Cấu trúc: \`S + is/are being + V3/ed\`
           order: 3,
           prompt:
             '[Hình ảnh mô tả]: Trong nhà kho, một chiếc thang kim loại đang được dựng tựa nghiêng vào một bức tường gạch cao. Dưới sàn có vài chiếc thùng carton được xếp ngay ngắn.',
+          audioUrl: '/api/tts?q=Option%20A.%20A%20ladder%20has%20been%20propped%20against%20a%20wall.%20Option%20B.%20A%20worker%20is%20climbing%20up%20a%20ladder.%20Option%20C.%20Boxes%20are%20being%20unpacked%20on%20the%20floor.%20Option%20D.%20Bricks%20are%20being%20laid%20along%20the%20path.&accent=AU',
           options: [
             { key: 'A', text: 'A ladder has been propped against a wall.' },
             { key: 'B', text: 'A worker is climbing up a ladder.' },
@@ -361,6 +561,7 @@ Cấu trúc: \`S + is/are being + V3/ed\`
           order: 4,
           prompt:
             '[Hình ảnh mô tả]: Một người phụ nữ đang đứng trước giá sách trong thư viện, một tay cô ấy đang vươn ra chạm vào gáy một cuốn sách trên kệ cao.',
+          audioUrl: '/api/tts?q=Option%20A.%20She%20is%20checking%20out%20books%20at%20the%20front%20desk.%20Option%20B.%20She%20is%20reaching%20for%20a%20book%20on%20a%20shelf.%20Option%20C.%20She%20is%20returning%20a%20library%20card.%20Option%20D.%20She%20is%20sitting%20at%20a%20study%20carrel.&accent=CA',
           options: [
             { key: 'A', text: 'She is checking out books at the front desk.' },
             { key: 'B', text: 'She is reaching for a book on a shelf.' },
@@ -391,7 +592,7 @@ Cấu trúc: \`S + is/are being + V3/ed\`
       id: 'toeic-listening-02-part2-traps',
       moduleId: 'listening-tactics',
       slug: 'part2-trap-elimination',
-      order: 2,
+      order: 3,
       title: 'Quy Tắc Loại Trừ 3 Bẫy Kinh Điển Part 2 (Question - Response)',
       englishTitle: 'Part 2 Mastery: 3-Trap Elimination Rules & Indirect Responses',
       targetPart: 2,
@@ -477,6 +678,7 @@ Các nhóm từ đầu câu cần đóng băng trong tâm trí:
                 'Question: "When will the construction on the north bridge be completed?"\n(A) "Yes, the bridge is very wide."\n(B) "He works as a construction engineer."\n(C) "It is scheduled to finish by late November."',
               vietnamese:
                 'Câu hỏi: "Khi nào việc thi công cây cầu phía bắc sẽ hoàn tất?"\n(A) "Vâng, cây cầu rất rộng." [Bẫy Yes/No cho Wh- Question]\n(B) "Anh ấy làm kỹ sư xây dựng." [Bẫy lặp từ construction & sai đại từ He]\n(C) "Dự kiến sẽ hoàn thành vào cuối tháng 11." [Đáp án đúng]',
+              audioUrl: '/api/tts?q=When%20will%20the%20construction%20on%20the%20north%20bridge%20be%20completed%3F%20Option%20A.%20Yes%2C%20the%20bridge%20is%20very%20wide.%20Option%20B.%20He%20works%20as%20a%20construction%20engineer.%20Option%20C.%20It%20is%20scheduled%20to%20finish%20by%20late%20November.&accent=US',
               analysis:
                 '3 từ đầu tiên "When will the..." xác định ngay cần tìm mốc thời gian. Loại trừ lập tức phương án (A) vì bắt đầu bằng "Yes", loại trừ phương án (B) vì lặp từ "construction" và dùng sai đại từ "He". Phương án (C) cung cấp mốc thời gian chuẩn xác.',
               highlights: ['When will the', 'scheduled to finish by late November'],
@@ -542,6 +744,7 @@ Khi một thí sinh nghe câu hỏi không trọn vẹn nhưng bắt được t�
                 'Question: "Could you please help me make a copy of this financial report?"\n(A) "I prefer black coffee without sugar."\n(B) "No, I didn\'t see the reporter."\n(C) "Sure, how many copies do you need?"',
               vietnamese:
                 'Câu hỏi: "Bạn có thể giúp tôi phôtô bản báo cáo tài chính này được không?"\n(A) "Tôi thích cà phê đen không đường hơn." [Bẫy gần âm: copy /ˈkɒp.i/ vs coffee /ˈkɒf.i/]\n(B) "Không, tôi không nhìn thấy người phóng viên." [Bẫy lặp gốc từ: report vs reporter]\n(C) "Chắc chắn rồi, bạn cần bao nhiêu bản sao chép?" [Đáp án đúng]',
+              audioUrl: '/api/tts?q=Could%20you%20please%20help%20me%20make%20a%20copy%20of%20this%20financial%20report%3F%20Option%20A.%20I%20prefer%20black%20coffee%20without%20sugar.%20Option%20B.%20No%2C%20I%20didn%27t%20see%20the%20reporter.%20Option%20C.%20Sure%2C%20how%20many%20copies%20do%20you%20need%3F&accent=UK',
               analysis:
                 'Phương án (A) là bẫy từ gần âm kinh điển (copy vs coffee). Phương án (B) bẫy liên tưởng từ vựng (report -> reporter). Phương án (C) phản hồi tự nhiên và giải quyết trực tiếp yêu cầu giúp đỡ.',
               highlights: ['make a copy', 'how many copies do you need', 'coffee', 'reporter'],
@@ -585,6 +788,7 @@ Ví dụ:
                 'Question: "Where did Ms. Tanaka leave the signed client agreements?"\n(A) "Yes, she signed them this morning."\n(B) "Mr. Tanaka is out of town today."\n(C) "In the blue folder on your desk."',
               vietnamese:
                 'Câu hỏi: "Cô Tanaka đã để các hợp đồng khách hàng đã ký ở đâu?"\n(A) "Vâng, cô ấy đã ký chúng sáng nay." [Bẫy Yes/No cho câu hỏi Where]\n(B) "Ông Tanaka hôm nay đi công tác rồi." [Bẫy sai chức danh/đối tượng Ms. vs Mr.]\n(C) "Trong tập hồ sơ màu xanh trên bàn của bạn." [Đáp án đúng]',
+              audioUrl: '/api/tts?q=Where%20did%20Ms.%20Tanaka%20leave%20the%20signed%20client%20agreements%3F%20Option%20A.%20Yes%2C%20she%20signed%20them%20this%20morning.%20Option%20B.%20Mr.%20Tanaka%20is%20out%20of%20town%20today.%20Option%20C.%20In%20the%20blue%20folder%20on%20your%20desk.&accent=AU',
               analysis:
                 'Câu hỏi bắt đầu bằng "Where" (ở đâu) tuyệt đối không trả lời bằng "Yes" -> Gạch bỏ phương án (A) trong 0.1 giây. Phương án (B) bẫy lặp họ Tanaka nhưng đổi từ Ms. sang Mr. Phương án (C) cung cấp chính xác vị trí nơi chốn.',
               highlights: ['Where did', 'signed client agreements', 'In the blue folder'],
@@ -654,6 +858,7 @@ So sánh:
                 'Question: "Who was chosen to lead the European marketing campaign?"\n(A) "Yes, it was a very successful campaign."\n(B) "To increase international sales."\n(C) "They haven\'t announced the committee\'s decision yet."',
               vietnamese:
                 'Câu hỏi: "Ai đã được chọn để dẫn dắt chiến dịch tiếp thị châu Âu?"\n(A) "Vâng, đó là một chiến dịch rất thành công." [Bẫy Yes/No + lặp từ campaign]\n(B) "Để tăng doanh số bán hàng quốc tế." [Bẫy trả lời cho câu hỏi mục đích Why]\n(C) "Họ vẫn chưa công bố quyết định của ủy ban." [Đáp án đúng: Gián tiếp né tránh]',
+              audioUrl: '/api/tts?q=Who%20was%20chosen%20to%20lead%20the%20European%20marketing%20campaign%3F%20Option%20A.%20Yes%2C%20it%20was%20a%20very%20successful%20campaign.%20Option%20B.%20To%20increase%20international%20sales.%20Option%20C.%20They%20haven%27t%20announced%20the%20committee%27s%20decision%20yet.&accent=CA',
               analysis:
                 'Câu hỏi "Who" nhưng phương án đúng không đưa ra tên người cụ thể mà dùng mẫu câu gián tiếp an toàn "They haven\'t announced... yet" (Chưa công bố). Cấu trúc né tránh trách nhiệm/thông tin chưa chốt có xác suất đúng 99% trong TOEIC.',
               highlights: ['Who was chosen', 'haven\'t announced', 'decision yet'],
@@ -662,7 +867,7 @@ So sánh:
           keyTakeaways: [
             'Đóng băng 3 từ đầu tiên: Xác định ngay dạng câu hỏi và từ để hỏi.',
             'Loại bỏ 85% phương án có từ lặp lại hoặc từ gần âm với câu hỏi.',
-            'Wh- questions thì 100% không trả lời bằng Yes/No/Sure.',
+            'Wh- questions hiếm khi trả lời trực tiếp bằng Yes/No/Sure; ưu tiên loại trừ chúng trừ khi là câu đáp gián tiếp chuyển hướng ngữ dụng.',
             'Tự tin chọn các câu trả lời gián tiếp: "Let me check", "I\'m not sure", "Ask someone else".',
           ],
         },
@@ -671,7 +876,9 @@ So sánh:
         {
           id: 'cp-l02-01',
           order: 1,
-          prompt: '[Audio Question]: "Where did you leave the spare keys to the supply closet?"',
+          prompt: 'Nghe câu hỏi Part 2 (giọng Mỹ - US) và chọn phương án hóa giải bẫy Wh-question.',
+          passage: 'Audio Transcript (US): "Where did you leave the spare keys to the supply closet?"',
+          audioUrl: '/api/tts?q=Where%20did%20you%20leave%20the%20spare%20keys%20to%20the%20supply%20closet%3F&accent=US',
           options: [
             { key: 'A', text: 'Yes, in the top drawer.' },
             { key: 'B', text: 'He leaves the office at five o\'clock.' },
@@ -687,7 +894,9 @@ So sánh:
         {
           id: 'cp-l02-02',
           order: 2,
-          prompt: '[Audio Question]: "When is the final inspection of the new laboratory scheduled?"',
+          prompt: 'Nghe câu hỏi Part 2 (giọng Anh - UK) và chọn câu trả lời gián tiếp chuẩn xác nhất.',
+          passage: 'Audio Transcript (UK): "When is the final inspection of the new laboratory scheduled?"',
+          audioUrl: '/api/tts?q=When%20is%20the%20final%20inspection%20of%20the%20new%20laboratory%20scheduled%3F&accent=UK',
           options: [
             { key: 'A', text: 'Yes, it was thoroughly inspected.' },
             { key: 'B', text: 'The spectrometer is very modern.' },
@@ -703,7 +912,9 @@ So sánh:
         {
           id: 'cp-l02-03',
           order: 3,
-          prompt: '[Audio Question]: "Could you help me move these filing cabinets into Room 204?"',
+          prompt: 'Nghe lời nhờ vả Part 2 (giọng Úc - AU) và chọn câu từ chối khéo hợp ngữ cảnh.',
+          passage: 'Audio Transcript (AU): "Could you help me move these filing cabinets into Room 204?"',
+          audioUrl: '/api/tts?q=Could%20you%20help%20me%20move%20these%20filing%20cabinets%20into%20Room%20204%3F&accent=AU',
           options: [
             { key: 'A', text: 'I moved here about two years ago.' },
             { key: 'B', text: 'Room 204 is painted blue.' },
@@ -719,7 +930,9 @@ So sánh:
         {
           id: 'cp-l02-04',
           order: 4,
-          prompt: '[Audio Question]: "The photocopier on the third floor is out of paper again, isn\'t it?"',
+          prompt: 'Nghe câu hỏi đuôi Part 2 (giọng Canada - CA) và chọn phản hồi thực tế nhất.',
+          passage: 'Audio Transcript (CA): "The photocopier on the third floor is out of paper again, isn\'t it?"',
+          audioUrl: '/api/tts?q=The%20photocopier%20on%20the%20third%20floor%20is%20out%20of%20paper%20again%2C%20isn%27t%20it%3F&accent=CA',
           options: [
             { key: 'A', text: 'I prefer to make black and white copies.' },
             { key: 'B', text: 'No, he didn\'t receive the document.' },
@@ -750,7 +963,7 @@ So sánh:
       id: 'toeic-listening-03-part3-conversations',
       moduleId: 'listening-tactics',
       slug: 'part3-prereading-paraphrase',
-      order: 3,
+      order: 4,
       title: 'Kỹ Thuật Đón Đầu Băng 1 Nhịp & Bắt Sóng Paraphrase (Part 3 Conversations)',
       englishTitle: 'Part 3 Tactics: The 30s Pre-Reading Rhythm, Positioning & Paraphrase Decoding',
       targetPart: 3,
@@ -841,6 +1054,7 @@ So sánh:
                 'Man: "Good afternoon, Apex Electronics. How may I direct your call?"\nWoman: "Hello, I\'m calling about order number 408 for ten office monitors. They were supposed to arrive yesterday, but our loading dock hasn\'t received anything yet."\nMan: "Let me check the tracking status right away... Ah, it appears the shipment was delayed due to severe road closures. I will contact the dispatch team immediately and email you an updated delivery time."',
               vietnamese:
                 'Nam: "Xin chào buổi chiều, Điện tử Apex xin nghe. Tôi có thể chuyển máy cho bạn tới ai ạ?"\nNữ: "Xin chào, tôi gọi về đơn hàng số 408 gồm 10 màn hình văn phòng. Hàng dự kiến giao hôm qua, nhưng khu vực bốc dỡ hàng của chúng tôi vẫn chưa nhận được gì cả."\nNam: "Để tôi kiểm tra trạng thái vận đơn ngay... À, có vẻ lô hàng bị hoãn do tắc nghẽn giao thông nghiêm trọng. Tôi sẽ liên hệ với đội điều phối ngay lập tức và gửi email cho bạn thời gian giao hàng cập nhật."',
+              audioUrl: '/api/tts?q=Good%20afternoon%2C%20Apex%20Electronics.%20How%20may%20I%20direct%20your%20call%3F%20Hello%2C%20I%27m%20calling%20about%20order%20number%20408%20for%20ten%20office%20monitors.%20They%20were%20supposed%20to%20arrive%20yesterday%2C%20but%20our%20loading%20dock%20hasn%27t%20received%20anything%20yet.%20Let%20me%20check%20the%20tracking%20status%20right%20away...%20Ah%2C%20it%20appears%20the%20shipment%20was%20delayed%20due%20to%20severe%20road%20closures.&accent=US',
               analysis:
                 '- Tọa độ 1 (Mở đầu - Câu 1): Mục đích cuộc gọi (calling about order #408 -> order status inquiry).\n- Tọa độ 2 (Thân bài - Câu 2): Vấn đề phát sinh (supposed to arrive yesterday, hasn\'t received anything -> delivery delay due to road closures).\n- Tọa độ 3 (Kết bài - Câu 3): Hành động kế tiếp (contact dispatch team and email updated delivery time -> notify the customer).',
               highlights: [
@@ -926,6 +1140,7 @@ So sánh:
                 'Woman: "Our design team has expanded significantly this quarter, and we\'ve completely run out of desk space in the main studio."\nMan: "Why don\'t we convert the old storage archive on the fourth floor into additional workstations?"\nWoman: "That sounds like a practical solution. Let\'s draft a budget proposal for the refurbishment."',
               vietnamese:
                 'Nữ: "Đội ngũ thiết kế của chúng ta đã mở rộng đáng kể trong quý này, và chúng ta đã hoàn toàn hết chỗ kê bàn làm việc ở xưởng chính rồi."\nNam: "Sao chúng ta không chuyển đổi kho lưu trữ cũ ở tầng 4 thành các bàn làm việc bổ sung nhỉ?"\nNữ: "Nghe có vẻ là một giải pháp thiết thực đấy. Hãy cùng soạn thảo bản đề xuất ngân sách cho việc tu sửa nhé."',
+              audioUrl: '/api/tts?q=Our%20design%20team%20has%20expanded%20significantly%20this%20quarter%2C%20and%20we%27ve%20completely%20run%20out%20of%20desk%20space%20in%20the%20main%20studio.%20Why%20don%27t%20we%20convert%20the%20old%20storage%20archive%20on%20the%20fourth%20floor%20into%20additional%20workstations%3F%20That%20sounds%20like%20a%20practical%20solution.%20Let%27s%20draft%20a%20budget%20proposal%20for%20the%20refurbishment.&accent=UK',
               analysis:
                 '- Audio: "run out of desk space" -> Paraphrased in Question as "The department requires more workspace."\n- Audio: "convert the old storage archive... into additional workstations" -> Paraphrased in Options as "remodel an existing room".\n- Audio: "draft a budget proposal for the refurbishment" -> Paraphrased as "submit a cost estimate".',
               highlights: [
@@ -967,6 +1182,7 @@ So sánh:
                 'Man: "Should we book the conference room for our client presentation on Thursday morning?"\nWoman: "Thursday morning looks clear on my schedule, so that should work."\nMan: "Actually, I just remembered our regional director is flying in Thursday at ten. Let\'s push our session to Friday afternoon instead."\nWoman: "Good catch. I will send out the revised calendar invite right away."',
               vietnamese:
                 'Nam: "Chúng ta có nên đặt phòng hội thảo cho bài thuyết trình với khách hàng vào sáng thứ Năm không?"\nNữ: "Sáng thứ Năm lịch của tôi trống, thế nên chắc là được đấy."\nNam: "Thực ra, tôi vừa nhớ ra giám đốc khu vực sẽ bay đến vào 10 giờ thứ Năm. Chúng ta hãy chuyển phiên họp sang chiều thứ Sáu thay vào đó nhé."\nNữ: "May mà anh nhớ ra. Tôi sẽ gửi thư mời lịch họp đã sửa đổi ngay lập tức."',
+              audioUrl: '/api/tts?q=Should%20we%20book%20the%20conference%20room%20for%20our%20client%20presentation%20on%20Thursday%20morning%3F%20Thursday%20morning%20looks%20clear%20on%20my%20schedule%2C%20so%20that%20should%20work.%20Actually%2C%20I%20just%20remembered%20our%20regional%20director%20is%20flying%20in%20Thursday%20at%20ten.%20Let%27s%20push%20our%20session%20to%20Friday%20afternoon%20instead.%20Good%20catch.&accent=AU',
               analysis:
                 '- Thí sinh nghe thấy "Thursday morning" ở lượt thoại đầu sẽ vội vàng chọn đáp án Thứ Năm (BẪY).\n- Người nam đổi ý bằng cụm từ tín hiệu: "Actually, I just remembered... Let\'s push our session to Friday afternoon instead".\n- Đáp án đúng cho câu hỏi "When will the presentation be held?" phải là Friday afternoon.',
               highlights: [
@@ -1014,7 +1230,8 @@ Việc phân biệt trước giới tính người nói giúp bạn biết chín
           prompt:
             '[Questions 1-3 refer to the following conversation]\n\nWhere do the speakers most likely work?',
           passage:
-            'Woman: Marcus, have you had a chance to review the catering contract for the annual banquet at the Riverside Hotel?\nMan: Yes, Ms. Vance. The prices look reasonable, but they noted that the main ballroom is undergoing minor renovations until October fifteenth.\nWoman: That might be cutting it close since our banquet is scheduled for October eighteenth. Could you please call the banquet coordinator to verify whether the construction noise will be completely cleared by then?\nMan: Absolutely. I will get in touch with them right after lunch and update you.',
+            'Audio Transcript:\nWoman: Marcus, have you had a chance to review the catering contract for the annual banquet at the Riverside Hotel?\nMan: Yes, Ms. Vance. The prices look reasonable, but they noted that the main ballroom is undergoing minor renovations until October fifteenth.\nWoman: That might be cutting it close since our banquet is scheduled for October eighteenth. Could you please call the banquet coordinator to verify whether the construction noise will be completely cleared by then?\nMan: Absolutely. I will get in touch with them right after lunch and update you.',
+          audioUrl: '/api/tts?q=Marcus%2C%20have%20you%20had%20a%20chance%20to%20review%20the%20catering%20contract%20for%20the%20annual%20banquet%20at%20the%20Riverside%20Hotel%3F%20Yes%2C%20Ms.%20Vance.%20The%20prices%20look%20reasonable%2C%20but%20they%20noted%20that%20the%20main%20ballroom%20is%20undergoing%20minor%20renovations%20until%20October%20fifteenth.%20That%20might%20be%20cutting%20it%20close%20since%20our%20banquet%20is%20scheduled%20for%20October%20eighteenth.%20Could%20you%20please%20call%20the%20banquet%20coordinator%20to%20verify%20whether%20the%20construction%20noise%20will%20be%20completely%20cleared%20by%20then%3F%20Absolutely.%20I%20will%20get%20in%20touch%20with%20them%20right%20after%20lunch%20and%20update%20you.&accent=US',
           options: [
             { key: 'A', text: 'At a catering service company' },
             { key: 'B', text: 'At a hotel reception desk' },
@@ -1032,7 +1249,8 @@ Việc phân biệt trước giới tính người nói giúp bạn biết chín
           order: 2,
           prompt: 'What problem does the man mention regarding the venue?',
           passage:
-            'Woman: Marcus, have you had a chance to review the catering contract for the annual banquet at the Riverside Hotel?\nMan: Yes, Ms. Vance. The prices look reasonable, but they noted that the main ballroom is undergoing minor renovations until October fifteenth.\nWoman: That might be cutting it close since our banquet is scheduled for October eighteenth. Could you please call the banquet coordinator to verify whether the construction noise will be completely cleared by then?\nMan: Absolutely. I will get in touch with them right after lunch and update you.',
+            'Audio Transcript:\nWoman: Marcus, have you had a chance to review the catering contract for the annual banquet at the Riverside Hotel?\nMan: Yes, Ms. Vance. The prices look reasonable, but they noted that the main ballroom is undergoing minor renovations until October fifteenth.\nWoman: That might be cutting it close since our banquet is scheduled for October eighteenth. Could you please call the banquet coordinator to verify whether the construction noise will be completely cleared by then?\nMan: Absolutely. I will get in touch with them right after lunch and update you.',
+          audioUrl: '/api/tts?q=Marcus%2C%20have%20you%20had%20a%20chance%20to%20review%20the%20catering%20contract%20for%20the%20annual%20banquet%20at%20the%20Riverside%20Hotel%3F%20Yes%2C%20Ms.%20Vance.%20The%20prices%20look%20reasonable%2C%20but%20they%20noted%20that%20the%20main%20ballroom%20is%20undergoing%20minor%20renovations%20until%20October%20fifteenth.%20That%20might%20be%20cutting%20it%20close%20since%20our%20banquet%20is%20scheduled%20for%20October%20eighteenth.%20Could%20you%20please%20call%20the%20banquet%20coordinator%20to%20verify%20whether%20the%20construction%20noise%20will%20be%20completely%20cleared%20by%20then%3F%20Absolutely.%20I%20will%20get%20in%20touch%20with%20them%20right%20after%20lunch%20and%20update%20you.&accent=UK',
           options: [
             { key: 'A', text: 'The rental fees exceed their allocated budget.' },
             { key: 'B', text: 'The catering staff is currently unavailable.' },
@@ -1050,7 +1268,8 @@ Việc phân biệt trước giới tính người nói giúp bạn biết chín
           order: 3,
           prompt: 'What will the man probably do after lunch?',
           passage:
-            'Woman: Marcus, have you had a chance to review the catering contract for the annual banquet at the Riverside Hotel?\nMan: Yes, Ms. Vance. The prices look reasonable, but they noted that the main ballroom is undergoing minor renovations until October fifteenth.\nWoman: That might be cutting it close since our banquet is scheduled for October eighteenth. Could you please call the banquet coordinator to verify whether the construction noise will be completely cleared by then?\nMan: Absolutely. I will get in touch with them right after lunch and update you.',
+            'Audio Transcript:\nWoman: Marcus, have you had a chance to review the catering contract for the annual banquet at the Riverside Hotel?\nMan: Yes, Ms. Vance. The prices look reasonable, but they noted that the main ballroom is undergoing minor renovations until October fifteenth.\nWoman: That might be cutting it close since our banquet is scheduled for October eighteenth. Could you please call the banquet coordinator to verify whether the construction noise will be completely cleared by then?\nMan: Absolutely. I will get in touch with them right after lunch and update you.',
+          audioUrl: '/api/tts?q=Marcus%2C%20have%20you%20had%20a%20chance%20to%20review%20the%20catering%20contract%20for%20the%20annual%20banquet%20at%20the%20Riverside%20Hotel%3F%20Yes%2C%20Ms.%20Vance.%20The%20prices%20look%20reasonable%2C%20but%20they%20noted%20that%20the%20main%20ballroom%20is%20undergoing%20minor%20renovations%20until%20October%20fifteenth.%20That%20might%20be%20cutting%20it%20close%20since%20our%20banquet%20is%20scheduled%20for%20October%20eighteenth.%20Could%20you%20please%20call%20the%20banquet%20coordinator%20to%20verify%20whether%20the%20construction%20noise%20will%20be%20completely%20cleared%20by%20then%3F%20Absolutely.%20I%20will%20get%20in%20touch%20with%20them%20right%20after%20lunch%20and%20update%20you.&accent=AU',
           options: [
             { key: 'A', text: 'Contact a representative at the venue' },
             { key: 'B', text: 'Sign the catering service agreement' },
@@ -1081,7 +1300,7 @@ Việc phân biệt trước giới tính người nói giúp bạn biết chín
       id: 'toeic-listening-04-implied-and-graphics',
       moduleId: 'listening-tactics',
       slug: 'implied-meaning-graphics',
-      order: 4,
+      order: 5,
       title: 'Bẻ Khóa Câu Hỏi Ngụ Ý & Kèm Biểu Bảng Đồ Họa (Part 3 & 4 Graphics)',
       englishTitle: 'Part 3 & 4 Advanced: Decoding Speaker Intent & Graphic Cross-Referencing',
       targetPart: 3,
@@ -1123,6 +1342,7 @@ Dấu hiệu: \`What does the woman imply when she says, "[Quoted text]"?\` ho�
                 'Speaker A: "Would you like to grab some lunch at the Italian bistro across the street?"\nSpeaker B: "I have a board presentation at one o\'clock."',
               vietnamese:
                 'Người A: "Cậu có muốn đi ăn trưa ở quán Ý đối diện không?"\nNgười B: "Tôi có bài thuyết trình trước hội đồng quản trị lúc 1 giờ."',
+              audioUrl: '/api/tts?q=Would%20you%20like%20to%20grab%20some%20lunch%20at%20the%20Italian%20bistro%20across%20the%20street%3F%20I%20have%20a%20board%20presentation%20at%20one%20o%27clock.&accent=CA',
               analysis:
                 'Nghĩa đen: Người B có cuộc họp lúc 1 giờ. Ngụ ý giao tiếp: Người B từ chối lời mời ăn trưa vì quá bận / không có thời gian.',
               highlights: ['board presentation at one o\'clock', 'declining an invitation'],
@@ -1133,6 +1353,7 @@ Dấu hiệu: \`What does the woman imply when she says, "[Quoted text]"?\` ho�
                 'Speaker A: "Should we add three more case studies to this financial proposal?"\nSpeaker B: "The document is already forty pages long."',
               vietnamese:
                 'Người A: "Chúng ta có nên thêm 3 nghiên cứu điển hình nữa vào bản đề xuất tài chính không?"\nNgười B: "Tài liệu này đã dài tới 40 trang rồi đấy."',
+              audioUrl: '/api/tts?q=Should%20we%20add%20three%20more%20case%20studies%20to%20this%20financial%20proposal%3F%20The%20document%20is%20already%20forty%20pages%20long.&accent=US',
               analysis:
                 'Nghĩa đen: Tài liệu dài 40 trang. Ngụ ý giao tiếp: Người B phản đối việc bổ sung thêm nội dung vì tài liệu đã quá dài.',
               highlights: ['already forty pages long', 'disagreeing with an addition'],
@@ -1285,6 +1506,7 @@ Ví dụ:
             '[Questions 1-3 refer to the following conversation and schedule]\n\nLook at the graphic. Which workshop session will the man attend?',
           passage:
             'Conference Schedule - Room Assignments:\n| Time | Topic | Speaker | Room |\n| 09:00 AM | Cloud Architecture | Dr. Aris Thorne | Room 101 |\n| 10:30 AM | AI Cybersecurity | Ms. Elena Rostova | Room 104 |\n| 01:00 PM | Data Pipeline Optimization | Mr. Kenji Sato | Room 202 |\n| 02:30 PM | Quantum Computing Trends | Dr. Sarah Jenkins | Room 205 |\n\nAudio Transcript:\nWoman: Kenji, are you ready for your afternoon presentation in Room 202?\nMan: Almost ready, Ms. Vance. But before that, I am planning to sit in on the morning session led by Ms. Rostova. Her research on threat detection is directly related to our upcoming client project.\nWoman: That is a great idea. Just keep in mind that our team lunch is scheduled for twelve thirty sharp.\nMan: I will be there on time. Why would I miss the team lunch?',
+          audioUrl: '/api/tts?q=Kenji%2C%20are%20you%20ready%20for%20your%20afternoon%20presentation%20in%20Room%20202%3F%20Almost%20ready%2C%20Ms.%20Vance.%20But%20before%20that%2C%20I%20am%20planning%20to%20sit%20in%20on%20the%20morning%20session%20led%20by%20Ms.%20Rostova.%20Her%20research%20on%20threat%20detection%20is%20directly%20related%20to%20our%20upcoming%20client%20project.%20That%20is%20a%20great%20idea.%20Just%20keep%20in%20mind%20that%20our%20team%20lunch%20is%20scheduled%20for%20twelve%20thirty%20sharp.%20I%20will%20be%20there%20on%20time.%20Why%20would%20I%20miss%20the%20team%20lunch%3F&accent=CA',
           options: [
             { key: 'A', text: 'Cloud Architecture' },
             { key: 'B', text: 'AI Cybersecurity' },
@@ -1303,6 +1525,7 @@ Ví dụ:
           prompt: 'What does the man imply when he says, "Why would I miss the team lunch?"',
           passage:
             'Conference Schedule - Room Assignments:\n| Time | Topic | Speaker | Room |\n| 09:00 AM | Cloud Architecture | Dr. Aris Thorne | Room 101 |\n| 10:30 AM | AI Cybersecurity | Ms. Elena Rostova | Room 104 |\n| 01:00 PM | Data Pipeline Optimization | Mr. Kenji Sato | Room 202 |\n| 02:30 PM | Quantum Computing Trends | Dr. Sarah Jenkins | Room 205 |\n\nAudio Transcript:\nWoman: Kenji, are you ready for your afternoon presentation in Room 202?\nMan: Almost ready, Ms. Vance. But before that, I am planning to sit in on the morning session led by Ms. Rostova. Her research on threat detection is directly related to our upcoming client project.\nWoman: That is a great idea. Just keep in mind that our team lunch is scheduled for twelve thirty sharp.\nMan: I will be there on time. Why would I miss the team lunch?',
+          audioUrl: '/api/tts?q=Kenji%2C%20are%20you%20ready%20for%20your%20afternoon%20presentation%20in%20Room%20202%3F%20Almost%20ready%2C%20Ms.%20Vance.%20But%20before%20that%2C%20I%20am%20planning%20to%20sit%20in%20on%20the%20morning%20session%20led%20by%20Ms.%20Rostova.%20Her%20research%20on%20threat%20detection%20is%20directly%20related%20to%20our%20upcoming%20client%20project.%20That%20is%20a%20great%20idea.%20Just%20keep%20in%20mind%20that%20our%20team%20lunch%20is%20scheduled%20for%20twelve%20thirty%20sharp.%20I%20will%20be%20there%20on%20time.%20Why%20would%20I%20miss%20the%20team%20lunch%3F&accent=US',
           options: [
             { key: 'A', text: 'He does not know where the restaurant is located.' },
             { key: 'B', text: 'He certainly intends to join his colleagues for lunch.' },
@@ -1311,7 +1534,7 @@ Ví dụ:
           ],
           correctAnswer: 'B',
           explanationVi:
-            'Phân tích chi tiết:\n- Người phụ nữ nhắc nhở: "Just keep in mind that our team lunch is scheduled for twelve thirty sharp" (Hãy nhớ bữa trưa cả nhóm lúc 12h30 đúng giờ đấy nhé).\n- Người nam phản hồi: "I will be there on time. Why would I miss the team lunch?" (Tôi sẽ đến đúng giờ mà. Sao tôi lại bỏ lỡ bữa trưa cả nhóm được chứ?).\n- Câu hỏi tu từ này thể hiện sự khẳng định chắc chắn rằng anh ta nhất định sẽ tham gia ăn trưa cùng đồng nghiệp (He certainly intends to join his colleagues for lunch).\n- Phương án A, C, D đều là bẫy suy diễn sai lệch so với tinh thần câu nói.',
+            'Đáp án đúng là (B) "He certainly intends to join his colleagues for lunch.". Khi người phụ nữ dặn bữa trưa nhóm bắt đầu đúng 12:30, Kenji khẳng định "I will be there on time" rồi dùng câu hỏi tu từ "Why would I miss the team lunch?" (Sao tôi lại bỏ lỡ bữa trưa cả nhóm được chứ?) để nhấn mạnh chắc chắn anh sẽ tham dự. Loại (A) vì Kenji không hề hỏi địa chỉ nhà hàng trong hội thoại; loại (C) vì anh chủ động hứa có mặt đúng giờ nên không hề quên lịch hẹn; loại (D) vì anh cam kết đến đúng 12:30 ("on time"), trái ngược với việc xin phép đến muộn.',
           trapSignal: 'Giải mã câu hỏi tu từ ngụ ý khẳng định tham gia',
           timeTargetSeconds: 10,
         },
@@ -1321,6 +1544,7 @@ Ví dụ:
           prompt: 'What will the man do at 1:00 PM?',
           passage:
             'Conference Schedule - Room Assignments:\n| Time | Topic | Speaker | Room |\n| 09:00 AM | Cloud Architecture | Dr. Aris Thorne | Room 101 |\n| 10:30 AM | AI Cybersecurity | Ms. Elena Rostova | Room 104 |\n| 01:00 PM | Data Pipeline Optimization | Mr. Kenji Sato | Room 202 |\n| 02:30 PM | Quantum Computing Trends | Dr. Sarah Jenkins | Room 205 |\n\nAudio Transcript:\nWoman: Kenji, are you ready for your afternoon presentation in Room 202?\nMan: Almost ready, Ms. Vance. But before that, I am planning to sit in on the morning session led by Ms. Rostova. Her research on threat detection is directly related to our upcoming client project.\nWoman: That is a great idea. Just keep in mind that our team lunch is scheduled for twelve thirty sharp.\nMan: I will be there on time. Why would I miss the team lunch?',
+          audioUrl: '/api/tts?q=Kenji%2C%20are%20you%20ready%20for%20your%20afternoon%20presentation%20in%20Room%20202%3F%20Almost%20ready%2C%20Ms.%20Vance.%20But%20before%20that%2C%20I%20am%20planning%20to%20sit%20in%20on%20the%20morning%20session%20led%20by%20Ms.%20Rostova.%20Her%20research%20on%20threat%20detection%20is%20directly%20related%20to%20our%20upcoming%20client%20project.%20That%20is%20a%20great%20idea.%20Just%20keep%20in%20mind%20that%20our%20team%20lunch%20is%20scheduled%20for%20twelve%20thirty%20sharp.%20I%20will%20be%20there%20on%20time.%20Why%20would%20I%20miss%20the%20team%20lunch%3F&accent=UK',
           options: [
             { key: 'A', text: 'Deliver a presentation to attendees' },
             { key: 'B', text: 'Meet with a potential corporate client' },
@@ -1329,7 +1553,7 @@ Ví dụ:
           ],
           correctAnswer: 'A',
           explanationVi:
-            'Phân tích chi tiết:\n- Nhìn vào bảng lịch trình tại mốc 01:00 PM, diễn giả là "Mr. Kenji Sato" (chính là người nam trong hội thoại, do người nữ gọi: "Kenji, are you ready for your afternoon presentation in Room 202?").\n- Do đó lúc 1:00 PM anh ta sẽ thuyết trình bài phát biểu của mình (Deliver a presentation to attendees).\n- Cụm "afternoon presentation" được diễn giải chuẩn xác trong đáp án A.',
+            'Đáp án đúng là (A) "Deliver a presentation to attendees". Câu đầu hội thoại người nữ gọi tên người nam là "Kenji" và nhắc bài thuyết trình chiều ở Room 202; dóng sang bảng lịch trình tại mốc 01:00 PM ("Data Pipeline Optimization | Mr. Kenji Sato | Room 202") suy ra lúc 1:00 chiều anh là diễn giả thuyết trình. Loại (B) vì dự án khách hàng ("upcoming client project") chỉ được nhắc như lý do anh dự buổi sáng của bà Rostova chứ không phải lịch họp lúc 1:00 PM; loại (C) vì Dr. Aris Thorne diễn thuyết lúc 09:00 AM ở Room 101, không liên quan đến khung 01:00 PM của Kenji; loại (D) vì "threat detection" là chủ đề nghiên cứu buổi 10:30 AM của bà Rostova chứ Kenji không đi cài đặt phần mềm.',
           trapSignal: 'Khớp danh tính nhân vật với lịch trình buổi chiều',
           timeTargetSeconds: 10,
         },
@@ -1351,7 +1575,7 @@ Ví dụ:
       id: 'toeic-listening-05-part4-talks',
       moduleId: 'listening-tactics',
       slug: 'part4-workplace-monologues',
-      order: 5,
+      order: 6,
       title: 'Cẩm Nang Độc Thoại Công Sở Part 4 (Short Talks: Memos, Voicemails, Broadcasts)',
       englishTitle: 'Part 4 Mastery: Short Talks Classification & Workplace Monologues',
       targetPart: 4,
@@ -1442,6 +1666,7 @@ Ví dụ:
                 '"May I have your attention, please. Passengers booked on Pacific Rim Airways Flight 840 with non-stop service to Tokyo Narita: Due to the late arrival of the inbound aircraft, our departure has been delayed by approximately forty-five minutes. Boarding will now commence at Gate 24B at three fifteen PM. Business-class passengers and families traveling with small children are invited to proceed to the podium first. Please have your boarding pass and passport ready for inspection. We apologize for any inconvenience."',
               vietnamese:
                 '"Xin quý hành khách chú ý. Các hành khách đã đặt vé trên Chuyến bay 840 của Hãng hàng không Pacific Rim bay thẳng đến Tokyo Narita: Do máy bay đến muộn, giờ khởi hành của chúng ta bị hoãn khoảng 45 phút. Việc lên máy bay sẽ bắt đầu tại Cổng 24B lúc 3 giờ 15 phút chiều. Hành khách hạng thương gia và gia đình có trẻ nhỏ xin mời tiến tới bục cửa trước tiên. Xin vui lòng chuẩn bị sẵn thẻ lên máy bay và hộ chiếu để kiểm tra. Chúng tôi thành thật xin lỗi vì sự bất tiện này."',
+              audioUrl: '/api/tts?q=May%20I%20have%20your%20attention%2C%20please.%20Passengers%20booked%20on%20Pacific%20Rim%20Airways%20Flight%20840%20with%20non-stop%20service%20to%20Tokyo%20Narita%3A%20Due%20to%20the%20late%20arrival%20of%20the%20inbound%20aircraft%2C%20our%20departure%20has%20been%20delayed%20by%20approximately%20forty-five%20minutes.%20Boarding%20will%20now%20commence%20at%20Gate%2024B%20at%20three%20fifteen%20PM.&accent=UK',
               analysis:
                 '- Thể loại bài nói: Public Announcement (Thông báo công cộng tại nhà ga hàng không).\n- Cấu trúc 3 phần rõ nét:\n  1. Opening (Mở đầu): Hướng sự chú ý và định danh chuyến bay (Flight 840 to Tokyo Narita).\n  2. Body (Thân bài): Vấn đề & Thay đổi (delayed by 45 minutes, Gate 24B at 3:15 PM).\n  3. Closing (Kết bài): Hướng dẫn hành khách (have boarding pass and passport ready).',
               highlights: [
@@ -1468,7 +1693,7 @@ Audio mở đầu: *"Good morning, everyone. As the chief medical officer of St.
 - Nếu đề hỏi: *Who is the speaker?* $\\rightarrow$ Đáp án: **A hospital official / Chief doctor** (Bác sĩ trưởng).
 - Nếu đề hỏi: *Who are the listeners?* $\\rightarrow$ Đáp án: **Medical interns / New employees** (Bác sĩ thực tập mới).
 
-Thí sinh nghe thấy cụm từ hoành tráng "chief medical officer" ngay đầu câu bèn vội vàng chọn đáp án "Hospital executives" cho câu hỏi về *listeners* $\\rightarrow$ **DÍNH BẪY 100%!**`,
+Thí sinh nghe thấy cụm từ hoành tráng "chief medical officer" ngay đầu câu bèn vội vàng chọn đáp án "Hospital executives" cho câu hỏi về *listeners* $\\rightarrow$ **rất dễ dính bẫy đảo vai người nói/người nghe!**`,
           trapAlert: {
             trapName: 'Bẫy Nhầm Lẫn Speaker (Người nói) và Listeners (Người nghe)',
             trapLevel: 'high_distractor',
@@ -1492,6 +1717,7 @@ Thí sinh nghe thấy cụm từ hoành tráng "chief medical officer" ngay đ�
                 '"Good morning, everyone, and welcome to Metro Financial Group. As the Vice President of Human Resources, I am thrilled to lead your orientation session this morning. Over the next three days, you will be introduced to our corporate compliance guidelines, client management software, and benefits packages. Before we begin our campus tour, please make sure you have submitted your tax withholding forms to Ms. Diaz at the registration desk."',
               vietnamese:
                 '"Chào buổi sáng mọi người, và chào mừng quý vị đến với Tập đoàn Tài chính Metro. Với tư cách là Phó Chủ tịch phụ trách Nhân sự, tôi rất vui mừng được hướng dẫn buổi định hướng sáng nay của quý vị. Trong 3 ngày tới, quý vị sẽ được giới thiệu về các quy định tuân thủ doanh nghiệp, phần mềm quản lý khách hàng và các gói phúc lợi. Trước khi bắt đầu chuyến tham quan khuôn viên công ty, xin hãy đảm bảo quý vị đã nộp biểu mẫu khấu trừ thuế cho cô Diaz tại bàn đăng ký."',
+              audioUrl: '/api/tts?q=Good%20morning%2C%20everyone%2C%20and%20welcome%20to%20Metro%20Financial%20Group.%20As%20the%20Vice%20President%20of%20Human%20Resources%2C%20I%20am%20thrilled%20to%20lead%20your%20orientation%20session%20this%20morning.%20Over%20the%20next%20three%20days%2C%20you%20will%20be%20introduced%20to%20our%20corporate%20compliance%20guidelines%2C%20client%20management%20software%2C%20and%20benefits%20packages.&accent=AU',
               analysis:
                 '- Speaker (Người nói): "Vice President of Human Resources" -> Giám đốc/Phó chủ tịch nhân sự.\n- Listeners (Người nghe): "welcome to Metro Financial... your orientation session" -> Nhân viên mới tuyển dụng (New employees / Hires).\n- Call to action (Kết bài): "submit your tax withholding forms to Ms. Diaz" -> Nộp giấy tờ thuế tại bàn đăng ký.',
               highlights: [
@@ -1610,6 +1836,7 @@ Người nói phát âm một thông tin ban đầu rất rõ ràng, nhưng sau 
                 '"Hi David, this is Sandra from Marketing. I\'m calling about our project review scheduled for Thursday afternoon. Originally, we planned to meet at two o\'clock in Conference Room B, but the regional director requested to join remotely via video link. Because Room B lacks video conferencing gear, we\'ve moved the meeting to the executive boardroom on the tenth floor instead. The time remains the same. Please let me know if you need me to print copies of the agenda."',
               vietnamese:
                 '"Chào David, tôi là Sandra bên phòng Marketing. Tôi gọi về buổi đánh giá dự án dự kiến vào chiều thứ Năm. Ban đầu, chúng ta định họp lúc 2 giờ ở Phòng họp B, nhưng giám đốc khu vực đã yêu cầu tham gia từ xa qua liên kết video. Vì Phòng B thiếu thiết bị hội nghị truyền hình, chúng ta đã chuyển cuộc họp sang phòng họp ban giám đốc ở tầng 10 thay vào đó. Giờ họp vẫn giữ nguyên. Vui lòng cho tôi biết nếu anh cần tôi in các bản sao chương trình họp nhé."',
+              audioUrl: '/api/tts?q=Hi%20David%2C%20this%20is%20Sandra%20from%20Marketing.%20I%27m%20calling%20about%20our%20project%20review%20scheduled%20for%20Thursday%20afternoon.%20Originally%2C%20we%20planned%20to%20meet%20at%20two%20o%27clock%20in%20Conference%20Room%20B%2C%20but%20the%20regional%20director%20requested%20to%20join%20remotely%20via%20video%20link.%20Because%20Room%20B%20lacks%20video%20conferencing%20gear%2C%20we%27ve%20moved%20the%20meeting%20to%20the%20executive%20boardroom%20on%20the%20tenth%20floor%20instead.&accent=CA',
               analysis:
                 '- Bẫy tự đính chính: "Originally, we planned to meet in Room B... but moved the meeting to the executive boardroom on the tenth floor instead."\n- Nếu câu hỏi hỏi "Where will the meeting take place?", chọn Room B là dính bẫy (kế hoạch ban đầu đã bị hủy); phương án đúng phải là phòng họp ban giám đốc ở tầng 10.',
               highlights: [
@@ -1633,7 +1860,8 @@ Người nói phát âm một thông tin ban đầu rất rõ ràng, nhưng sau 
           prompt:
             '[Questions 1-3 refer to the following telephone message]\n\nWho most likely is the speaker?',
           passage:
-            'Hello, Mr. Delgado. This is Brenda Walsh calling from Apex Fleet Management. I am reaching out regarding the commercial delivery vans your logistics company leased from us last month. Our maintenance records show that two of the vehicles are now due for their mandatory thirty-day engine checkup. To ensure your warranty remains valid, these inspections must be carried out before this Friday. We can provide courtesy replacement vans while the service is being performed so your deliveries won\'t be disrupted. Please call me back at 555-0182 by four o\'clock today to schedule an appointment time that works for your drivers. Thank you.',
+            'Audio Transcript:\nHello, Mr. Delgado. This is Brenda Walsh calling from Apex Fleet Management. I am reaching out regarding the commercial delivery vans your logistics company leased from us last month. Our maintenance records show that two of the vehicles are now due for their mandatory thirty-day engine checkup. To ensure your warranty remains valid, these inspections must be carried out before this Friday. We can provide courtesy replacement vans while the service is being performed so your deliveries won\'t be disrupted. Please call me back at 555-0182 by four o\'clock today to schedule an appointment time that works for your drivers. Thank you.',
+          audioUrl: '/api/tts?q=Hello%2C%20Mr.%20Delgado.%20This%20is%20Brenda%20Walsh%20calling%20from%20Apex%20Fleet%20Management.%20I%20am%20reaching%20out%20regarding%20the%20commercial%20delivery%20vans%20your%20logistics%20company%20leased%20from%20us%20last%20month.%20Our%20maintenance%20records%20show%20that%20two%20of%20the%20vehicles%20are%20now%20due%20for%20their%20mandatory%20thirty-day%20engine%20checkup.%20To%20ensure%20your%20warranty%20remains%20valid%2C%20these%20inspections%20must%20be%20carried%20out%20before%20this%20Friday.%20We%20can%20provide%20courtesy%20replacement%20vans%20while%20the%20service%20is%20being%20performed%20so%20your%20deliveries%20won%27t%20be%20disrupted.%20Please%20call%20me%20back%20at%20555-0182%20by%20four%20o%27clock%20today%20to%20schedule%20an%20appointment%20time%20that%20works%20for%20your%20drivers.%20Thank%20you.&accent=AU',
           options: [
             { key: 'A', text: 'A logistics delivery driver' },
             { key: 'B', text: 'An insurance claims adjuster' },
@@ -1651,7 +1879,8 @@ Người nói phát âm một thông tin ban đầu rất rõ ràng, nhưng sau 
           order: 2,
           prompt: 'Why must the maintenance inspections be completed before Friday?',
           passage:
-            'Hello, Mr. Delgado. This is Brenda Walsh calling from Apex Fleet Management. I am reaching out regarding the commercial delivery vans your logistics company leased from us last month. Our maintenance records show that two of the vehicles are now due for their mandatory thirty-day engine checkup. To ensure your warranty remains valid, these inspections must be carried out before this Friday. We can provide courtesy replacement vans while the service is being performed so your deliveries won\'t be disrupted. Please call me back at 555-0182 by four o\'clock today to schedule an appointment time that works for your drivers. Thank you.',
+            'Audio Transcript:\nHello, Mr. Delgado. This is Brenda Walsh calling from Apex Fleet Management. I am reaching out regarding the commercial delivery vans your logistics company leased from us last month. Our maintenance records show that two of the vehicles are now due for their mandatory thirty-day engine checkup. To ensure your warranty remains valid, these inspections must be carried out before this Friday. We can provide courtesy replacement vans while the service is being performed so your deliveries won\'t be disrupted. Please call me back at 555-0182 by four o\'clock today to schedule an appointment time that works for your drivers. Thank you.',
+          audioUrl: '/api/tts?q=Hello%2C%20Mr.%20Delgado.%20This%20is%20Brenda%20Walsh%20calling%20from%20Apex%20Fleet%20Management.%20I%20am%20reaching%20out%20regarding%20the%20commercial%20delivery%20vans%20your%20logistics%20company%20leased%20from%20us%20last%20month.%20Our%20maintenance%20records%20show%20that%20two%20of%20the%20vehicles%20are%20now%20due%20for%20their%20mandatory%20thirty-day%20engine%20checkup.%20To%20ensure%20your%20warranty%20remains%20valid%2C%20these%20inspections%20must%20be%20carried%20out%20before%20this%20Friday.%20We%20can%20provide%20courtesy%20replacement%20vans%20while%20the%20service%20is%20being%20performed%20so%20your%20deliveries%20won%27t%20be%20disrupted.%20Please%20call%20me%20back%20at%20555-0182%20by%20four%20o%27clock%20today%20to%20schedule%20an%20appointment%20time%20that%20works%20for%20your%20drivers.%20Thank%20you.&accent=CA',
           options: [
             { key: 'A', text: 'To avoid late payment penalty fees' },
             { key: 'B', text: 'To prepare the vans for resale' },
@@ -1669,7 +1898,8 @@ Người nói phát âm một thông tin ban đầu rất rõ ràng, nhưng sau 
           order: 3,
           prompt: 'What does the speaker offer to do to assist the listener?',
           passage:
-            'Hello, Mr. Delgado. This is Brenda Walsh calling from Apex Fleet Management. I am reaching out regarding the commercial delivery vans your logistics company leased from us last month. Our maintenance records show that two of the vehicles are now due for their mandatory thirty-day engine checkup. To ensure your warranty remains valid, these inspections must be carried out before this Friday. We can provide courtesy replacement vans while the service is being performed so your deliveries won\'t be disrupted. Please call me back at 555-0182 by four o\'clock today to schedule an appointment time that works for your drivers. Thank you.',
+            'Audio Transcript:\nHello, Mr. Delgado. This is Brenda Walsh calling from Apex Fleet Management. I am reaching out regarding the commercial delivery vans your logistics company leased from us last month. Our maintenance records show that two of the vehicles are now due for their mandatory thirty-day engine checkup. To ensure your warranty remains valid, these inspections must be carried out before this Friday. We can provide courtesy replacement vans while the service is being performed so your deliveries won\'t be disrupted. Please call me back at 555-0182 by four o\'clock today to schedule an appointment time that works for your drivers. Thank you.',
+          audioUrl: '/api/tts?q=Hello%2C%20Mr.%20Delgado.%20This%20is%20Brenda%20Walsh%20calling%20from%20Apex%20Fleet%20Management.%20I%20am%20reaching%20out%20regarding%20the%20commercial%20delivery%20vans%20your%20logistics%20company%20leased%20from%20us%20last%20month.%20Our%20maintenance%20records%20show%20that%20two%20of%20the%20vehicles%20are%20now%20due%20for%20their%20mandatory%20thirty-day%20engine%20checkup.%20To%20ensure%20your%20warranty%20remains%20valid%2C%20these%20inspections%20must%20be%20carried%20out%20before%20this%20Friday.%20We%20can%20provide%20courtesy%20replacement%20vans%20while%20the%20service%20is%20being%20performed%20so%20your%20deliveries%20won%27t%20be%20disrupted.%20Please%20call%20me%20back%20at%20555-0182%20by%20four%20o%27clock%20today%20to%20schedule%20an%20appointment%20time%20that%20works%20for%20your%20drivers.%20Thank%20you.&accent=US',
           options: [
             { key: 'A', text: 'Supply temporary vehicles during the service' },
             { key: 'B', text: 'Waive the cost of the routine maintenance' },

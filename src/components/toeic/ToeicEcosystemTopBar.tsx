@@ -60,7 +60,7 @@ export function ToeicEcosystemTopBar() {
   const navItems = [
     {
       id: 'roadmap',
-      label: '1. Lộ Trình 4 Kỹ Năng',
+      label: '1. Lộ Trình 0–990',
       href: '/toeic/learn?view=syllabus',
       icon: Compass,
       active:

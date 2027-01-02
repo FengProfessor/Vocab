@@ -116,6 +116,20 @@ export function getCefrDescriptor(level: ToeicCefrLevel): {
 }
 
 /**
+ * Extended score result indicating whether the exam was a partial practice set (< 200 questions).
+ */
+export interface ToeicScoreResultWithMeta extends ToeicScoreResult {
+  isPartialExam?: boolean;
+}
+
+/**
+ * Helper to determine if a question set represents a full-length 200-question TOEIC L&R exam.
+ */
+export function isFullLengthToeicExam(questionCount: number): boolean {
+  return questionCount >= 200;
+}
+
+/**
  * Pure calculation function: computes full TOEIC score, scaled scores,
  * Part 1-7 accuracy statistics, and CEFR level.
  *
@@ -127,7 +141,7 @@ export function calculateToeicScore(
   answers: Record<number, 'A' | 'B' | 'C' | 'D' | string>,
   questions: (ToeicUnifiedQuestion | ToeicClientQuestion)[],
   timeSpentSeconds: number = 0
-): ToeicScoreResult {
+): ToeicScoreResultWithMeta {
   let rawListening = 0;
   let rawReading = 0;
 
@@ -186,5 +200,6 @@ export function calculateToeicScore(
     cefrLevel,
     partStats,
     timeSpentSeconds,
+    isPartialExam: !isFullLengthToeicExam(questions.length),
   };
 }

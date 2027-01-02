@@ -1,11 +1,11 @@
 /**
  * TOEIC Theory & Tactics Curriculum Index
  * 
- * Tổng hợp toàn bộ chương trình lý thuyết TOEIC:
- * - Module 1: Khối Ngữ Pháp Cốt Lõi & Điền Từ (Part 5 & 6) - 6 bài học, 24 checkpoints
- * - Module 2: Chiến Thuật Nghe & Bẫy Đề Thi (Part 1 - 4) - 5 bài học, 17 checkpoints
- * - Module 3: Kỹ Thuật Đọc Hiểu & Xử Lý Đoạn Văn (Part 7) - 5 bài học, 20 checkpoints
- * Tổng cộng: 16 bài học, 61 checkpoints tương tác.
+ * Tổng hợp toàn bộ chương trình lý thuyết TOEIC (0–990 Master):
+ * - Module 1: Khối Ngữ Pháp Cốt Lõi, Từ Đa Nghĩa C1 & Điền Từ 990 (Part 5 & 6) - 13 bài học (gồm 1 Nhập môn 0–350 + 6 Cơ bản/Trung cấp + 6 Elite 990), 52 checkpoints
+ * - Module 2: Chiến Thuật Nghe Phản Xạ, Đa Giọng & Bẫy Ngữ Dụng 495/495 (Part 1 - 4) - 11 bài học (gồm 1 Nhập môn 0–350 + 5 Cơ bản/Trung cấp + 5 Elite 990), 41 checkpoints
+ * - Module 3: Kỹ Thuật Đọc Hiểu Đa Văn Bản, Paraphrase & Marathon 495/495 (Part 7) - 10 bài học (5 Cơ bản/Trung cấp + 5 Elite 990), 40 checkpoints
+ * Tổng cộng: 34 bài học, 133 checkpoints tương tác.
  */
 
 import {

@@ -7,6 +7,56 @@ import { elite990CheatSheets, resolveTheoryLessonShortCode } from './elite-990-s
  */
 const foundationLessonCheatSheets: LessonCheatSheet[] = [
   {
+    lessonId: 'toeic-grammar-00-svo-foundation',
+    title: 'Nhập Môn 0–350: Khung Xương Câu S–V–O',
+    targetScore: '0–350+',
+    formulaSummary: 'S (Ai/Cái gì) + V (Động từ đã chia thì) + O (Cái gì)',
+    coreRules: [
+      'Mọi câu tiếng Anh hoàn chỉnh đều bắt buộc có Chủ ngữ (S) và Động từ chính (V) đã chia thì.',
+      'Gạt bỏ các cụm giới từ râu ria (of/in/on/at/for + Noun) để tìm đúng Chủ ngữ thật.',
+      'V-ing đứng một mình (không có is/are/was) và to-V KHÔNG thể làm động từ chính.',
+    ],
+    speedTricks: [
+      'Thấy "yesterday / last week" -> ưu tiên động từ quá khứ đơn (V2/ed).',
+      'Thấy "next month / tomorrow" -> ưu tiên "will + V nguyên mẫu".',
+      'Thấy "every day / every Monday" -> ưu tiên hiện tại đơn (số ít thêm s/es, số nhiều giữ nguyên).',
+    ],
+    commonTraps: [
+      'Bị lừa bởi danh từ số nhiều đứng ngay trước chỗ trống trong cụm "of + N số nhiều".',
+      'Chọn nhầm V-ing hoặc to-V vào vị trí cần động từ chính của câu.',
+    ],
+    examChecklist: [
+      'Hỏi ngay: Câu này đã có động từ chia thì chưa?',
+      'Tìm chủ ngữ thật (gạch bỏ cụm of/in/on/at ở giữa).',
+      'So khớp số ít/số nhiều và mốc thời gian.',
+    ],
+  },
+  {
+    lessonId: 'toeic-listening-00-phonetics-linking-starter',
+    title: 'Nhập Môn 0–350: Nối Âm, /s/ /ed/ & Từ Để Hỏi Cơ Bản',
+    targetScore: '0–350+',
+    formulaSummary: 'Phụ âm cuối + Nguyên âm đầu -> Đọc dính 1 nhịp | Who->Người | Where->Nơi | When->Giờ',
+    coreRules: [
+      'Nối âm phụ âm sang nguyên âm: check in (/tʃek ɪn/), pick up (/pɪk ʌp/), look at (/lʊk æt/).',
+      'Dồn sự chú ý vào 2 từ đầu tiên của câu hỏi Part 2 (Who / Where / When).',
+      'Không cố nghe từng từ nhỏ (a/an/the); tập trung bắt động từ hành động chính.',
+    ],
+    speedTricks: [
+      'Nghe Who -> đợi tên người/chức vụ; loại ngay đáp án nói nơi chốn hoặc giờ giấc.',
+      'Nghe Where -> đợi giới từ chỉ nơi (at/in/on + chỗ); loại ngay Yes/No.',
+      'Nghe When -> đợi giờ/ngày/tháng (at 2 P.M., tomorrow, in 15 minutes).',
+    ],
+    commonTraps: [
+      'Chọn đáp án lặp lại từ giống câu hỏi (visitor -> visited, meeting -> meet).',
+      'Chọn đáp án bắt đầu bằng Yes/No cho câu hỏi Wh-.',
+    ],
+    examChecklist: [
+      'Bắt 2 từ đầu tiên của câu hỏi Part 2.',
+      'Loại ngay Yes/No khi nghe Who/Where/When.',
+      'Nghe kỹ động từ chính trong tranh người Part 1 (holding, typing, sitting).',
+    ],
+  },
+  {
     lessonId: 'G01',
     title: 'Từ Loại & Trật Tự Từ Cơ Bản',
     targetScore: '450–600+',

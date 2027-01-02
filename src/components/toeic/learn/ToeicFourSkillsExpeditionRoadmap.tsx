@@ -29,7 +29,9 @@ import { buildBankPracticeRoute } from '@/lib/toeic-practice-types';
 
 export interface ToeicFourSkillsExpeditionRoadmapProps {
   progress: EncyclopediaProgressState;
+  learningTrack?: 'lr_only' | 'four_skills';
   onOpenChapter: (chId: string) => void;
+  onOpenLesson?: (lessonId: string) => void;
   onOpenWordFamilyStudio: () => void;
   onOpenSpeakingWritingStudio: () => void;
   onOpenCertificate: () => void;
@@ -305,11 +307,14 @@ const RESCUE_CHUNKS: ReadonlyArray<{ en: string; vi: string }> = [
 
 export function ToeicFourSkillsExpeditionRoadmap({
   progress,
+  learningTrack = 'lr_only',
   onOpenChapter,
+  onOpenLesson,
   onOpenWordFamilyStudio,
   onOpenSpeakingWritingStudio,
   onOpenCertificate,
 }: ToeicFourSkillsExpeditionRoadmapProps) {
+  const isLrOnly = learningTrack === 'lr_only';
   const completedChSet = useMemo(
     () => new Set(progress.completedChapters),
     [progress.completedChapters]
@@ -395,17 +400,26 @@ export function ToeicFourSkillsExpeditionRoadmap({
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
           <div className="space-y-1">
             <div className="font-mono text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-              Bản Đồ Tư Duy Một Dòng Chảy · Học Đan Xen 4 Kỹ Năng Từ Ngày Đầu
+              {isLrOnly
+                ? 'Lộ Trình Chuẩn IIG Phổ Biến · Tập Trung 2 Kỹ Năng L&R (0–990)'
+                : 'Bản Đồ Tư Duy Một Dòng Chảy · Học Đan Xen 4 Kỹ Năng Từ Ngày Đầu'}
             </div>
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-              Hành Trình 4 Chặng Chinh Phục TOEIC 990 L&amp;R + 200 Speaking &amp; Writing
+              {isLrOnly
+                ? 'Hành Trình Chinh Phục TOEIC Listening & Reading (Từ Chặng 0 Mất Gốc Đến 990)'
+                : 'Hành Trình Chinh Phục TOEIC L&R + Speaking & Writing (Chặng 0 → 4)'}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl">
               Gom gọn <strong>47 chương sách có âm thanh</strong>, <strong>1.294 thẻ FSRS</strong>,{' '}
               <strong>30 ngày nói 4/3/2 tự đo WPM</strong> và <strong>39.930 câu đề thật</strong>{' '}
-              thành 4 trạm leo đỉnh trực quan. Bấm vào bất kỳ trạm nào trên sườn núi bên dưới để mở
+              thành bản đồ leo đỉnh trực quan. Bấm vào bất kỳ trạm nào trên sườn núi bên dưới để mở
               danh sách bài học và cổng vượt chặng.
             </p>
+            {isLrOnly && (
+              <p className="text-[11px] font-mono text-sky-800 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/80 px-2.5 py-1.5 rounded-xs inline-block">
+                Lưu ý IIG Việt Nam: TOEIC L&amp;R (200 câu) và TOEIC S&amp;W là 2 kỳ thi đăng ký riêng biệt. Các phần S&amp;W bên dưới được đánh dấu tùy chọn.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -544,6 +558,42 @@ export function ToeicFourSkillsExpeditionRoadmap({
             </div>
           </div>
         )}
+
+        {/* Chặng 0: 0 → 450 Foundation Orientation Card */}
+        <div className="p-4 sm:p-5 rounded-xs border border-teal-300 dark:border-teal-800/80 bg-teal-50/70 dark:bg-teal-950/25 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-extrabold uppercase text-teal-800 dark:text-teal-300">
+              <span className="px-2 py-0.5 rounded-xs bg-teal-700 text-white">Chặng 0</span>
+              <span>0 → 450 · Lấy Lại Gốc Ngữ Âm &amp; Câu Đơn S-V-O</span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+              Dành cho người mất gốc hoặc chưa từng thi TOEIC: củng cố cấu trúc câu đơn S-V-O, nhận diện từ loại cơ bản và làm quen nối âm/giảm âm trước khi vào Chặng 1.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0 font-mono text-xs">
+            <button
+              type="button"
+              onClick={() => onOpenLesson?.('toeic-grammar-00-svo-foundation')}
+              className="px-3 py-2 min-h-[38px] rounded-xs bg-teal-700 hover:bg-teal-600 text-white font-bold cursor-pointer"
+            >
+              G00: Câu đơn S-V-O
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenLesson?.('toeic-listening-00-phonetics-linking-starter')}
+              className="px-3 py-2 min-h-[38px] rounded-xs border border-teal-400 dark:border-teal-700 bg-white dark:bg-slate-900 text-teal-900 dark:text-teal-200 font-bold hover:bg-teal-100/70 cursor-pointer"
+            >
+              L00: Ngữ âm &amp; Nối âm
+            </button>
+            <Link
+              href={buildBankPracticeRoute({ part: 5, limit: 15, mode: 'practice', filterMode: 'unseen' })}
+              className="px-3 py-2 min-h-[38px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-bold inline-flex items-center gap-1 hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <span>Chẩn đoán nhanh 15 câu</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
 
         {/* ── 2. CLICKABLE 2-PANEL VISUAL GRAPHICS: MOUNTAIN MAP + 20-MIN DAILY LOOP ── */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
@@ -913,10 +963,11 @@ export function ToeicFourSkillsExpeditionRoadmap({
                       <strong>Thẻ FSRS:</strong> {wk.fsrsTarget}
                     </span>
                   </div>
-                  <div className="flex items-start gap-2">
+                  <div className={`flex items-start gap-2 ${isLrOnly ? 'opacity-65' : ''}`}>
                     <Mic className="h-3.5 w-3.5 text-rose-600 shrink-0 mt-0.5" />
                     <span>
-                      <strong>Nói &amp; Viết:</strong> {wk.speakingDaysLabel}
+                      <strong>{isLrOnly ? 'Nói & Viết (Tùy chọn):' : 'Nói & Viết:'}</strong>{' '}
+                      {wk.speakingDaysLabel}
                     </span>
                   </div>
                   <div className="flex items-start gap-2">
@@ -945,13 +996,15 @@ export function ToeicFourSkillsExpeditionRoadmap({
                 >
                   Ôn Thẻ FSRS
                 </button>
-                <button
-                  type="button"
-                  onClick={onOpenSpeakingWritingStudio}
-                  className="px-2.5 py-1.5 min-h-[36px] rounded-xs border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 font-mono text-xs font-bold cursor-pointer"
-                >
-                  Phòng Nói &amp; Ảnh
-                </button>
+                {!isLrOnly && (
+                  <button
+                    type="button"
+                    onClick={onOpenSpeakingWritingStudio}
+                    className="px-2.5 py-1.5 min-h-[36px] rounded-xs border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 font-mono text-xs font-bold cursor-pointer"
+                  >
+                    Phòng Nói &amp; Ảnh
+                  </button>
+                )}
                 <Link
                   href={wk.bankHref}
                   className="px-2.5 py-1.5 min-h-[36px] rounded-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs font-bold inline-flex items-center gap-1"

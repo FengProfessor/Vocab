@@ -12,6 +12,7 @@ import {
   Layers,
   Sparkles,
   Volume2,
+  Square,
   Check,
   Tag,
   BarChart,
@@ -148,6 +149,67 @@ const LESSON_MARKDOWN_COMPONENTS: Components = {
   ),
 };
 
+function ExampleAudioPlayButton({ audioUrl }: { audioUrl: string }) {
+  const [playing, setPlaying] = useState(false);
+  const audioRef = React.useRef<HTMLAudioElement | null>(null);
+  const accentMatch = /[?&]accent=([A-Z]{2})/i.exec(audioUrl);
+  const accentLabel = accentMatch ? accentMatch[1].toUpperCase() : 'US';
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, [audioUrl]);
+
+  const togglePlay = () => {
+    if (playing && audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      setPlaying(false);
+      return;
+    }
+    try {
+      if (!audioRef.current) {
+        audioRef.current = new Audio(audioUrl);
+      } else if (audioRef.current.src !== new URL(audioUrl, window.location.origin).href) {
+        audioRef.current.pause();
+        audioRef.current = new Audio(audioUrl);
+      }
+      const el = audioRef.current;
+      el.onended = () => setPlaying(false);
+      el.onerror = () => setPlaying(false);
+      setPlaying(true);
+      const p = el.play();
+      if (p) p.catch(() => setPlaying(false));
+    } catch {
+      setPlaying(false);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={togglePlay}
+      aria-label={playing ? 'Dừng nghe câu mẫu' : `Nghe câu mẫu giọng ${accentLabel}`}
+      className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-xs border px-2.5 py-1 font-mono text-[11px] font-bold transition cursor-pointer ${
+        playing
+          ? 'border-blue-600 bg-blue-600 text-white'
+          : 'border-blue-200 dark:border-blue-800 bg-blue-50/80 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60'
+      }`}
+    >
+      {playing ? (
+        <Square className="h-3 w-3 fill-current" />
+      ) : (
+        <Volume2 className="h-3.5 w-3.5" />
+      )}
+      <span>{playing ? 'Đang phát...' : `Nghe mẫu (${accentLabel})`}</span>
+    </button>
+  );
+}
+
 export function ToeicLessonViewer({
   lesson,
   onCheckpointComplete,
@@ -166,28 +228,35 @@ export function ToeicLessonViewer({
   }, [lesson.id]);
 
   // Difficulty label helper
-  const difficultyBadge = {
-    starter: {
-      text: 'Mục Tiêu 450–550 (Starter)',
-      className:
-        'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
-    },
-    intermediate: {
-      text: 'Mục Tiêu 600–750 (Intermediate)',
-      className:
-        'bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300 border-blue-300 dark:border-blue-800',
-    },
-    advanced: {
-      text: 'Mục Tiêu 800+ (Mastery)',
-      className:
-        'bg-purple-100 text-purple-800 dark:bg-purple-950/70 dark:text-purple-300 border-purple-300 dark:border-purple-800',
-    },
-    elite_990: {
-      text: 'Mục Tiêu 900–990 (Elite Master)',
-      className:
-        'bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300 border-amber-400 dark:border-amber-700',
-    },
-  }[lesson.difficulty] || {
+  const difficultyBadge = (
+    {
+      foundation: {
+        text: 'Nhập Môn 0–350 (Foundation)',
+        className:
+          'bg-teal-100 text-teal-800 dark:bg-teal-950/70 dark:text-teal-300 border-teal-300 dark:border-teal-800',
+      },
+      starter: {
+        text: 'Mục Tiêu 450–550 (Starter)',
+        className:
+          'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800',
+      },
+      intermediate: {
+        text: 'Mục Tiêu 600–750 (Intermediate)',
+        className:
+          'bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300 border-blue-300 dark:border-blue-800',
+      },
+      advanced: {
+        text: 'Mục Tiêu 800+ (Mastery)',
+        className:
+          'bg-purple-100 text-purple-800 dark:bg-purple-950/70 dark:text-purple-300 border-purple-300 dark:border-purple-800',
+      },
+      elite_990: {
+        text: 'Mục Tiêu 900–990 (Elite Master)',
+        className:
+          'bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-300 border-amber-400 dark:border-amber-700',
+      },
+    } as Record<string, { text: string; className: string }>
+  )[lesson.difficulty] || {
     text: 'Chuẩn ETS',
     className:
       'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-700',
@@ -652,10 +721,7 @@ function RealWorldExampleCard({ example }: { example: RealWorldExample }) {
         </span>
 
         {example.audioUrl && (
-          <div className="flex items-center gap-1 font-mono text-[11px] text-blue-600 dark:text-blue-400">
-            <Volume2 className="h-3.5 w-3.5" />
-            <span>Audio mẫu</span>
-          </div>
+          <ExampleAudioPlayButton audioUrl={example.audioUrl} />
         )}
       </div>
 

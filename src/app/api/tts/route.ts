@@ -4,13 +4,13 @@ import { assertScrapeQuota, QUOTA } from '@/lib/anti-scrape';
 
 /**
  * Proxy TTS neural miễn phí cho phát âm từ vựng & câu giao tiếp.
- * Hỗ trợ câu dài tới 450 ký tự bằng cách tách theo ranh giới câu <= 175 ký tự
+ * Hỗ trợ đoạn hội thoại/bài nói TOEIC dài tới 750 ký tự bằng cách tách theo ranh giới câu <= 175 ký tự
  * và ghép nối luồng MP3 liên tục (khắc phục lỗi HTTP 400 trên câu chào AI Speaking Tutor).
  */
 
 export const runtime = 'nodejs';
 
-const MAX_LEN = 450;
+const MAX_LEN = 750;
 const CHUNK_LEN = 175;
 const UA =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36';
@@ -63,9 +63,25 @@ function splitTtsSegments(text: string): string[] {
   return segments;
 }
 
-async function fetchGoogleTtsSegment(text: string): Promise<ArrayBuffer | null> {
+type TtsAccent = 'US' | 'UK' | 'AU' | 'CA';
+
+const GOOGLE_TTS_LANG: Record<TtsAccent, string> = {
+  US: 'en',
+  UK: 'en-GB',
+  AU: 'en-AU',
+  CA: 'en-CA',
+};
+
+function resolveAccent(raw: string | null): TtsAccent {
+  const upper = (raw || 'US').trim().toUpperCase();
+  if (upper === 'UK' || upper === 'AU' || upper === 'CA') return upper;
+  return 'US';
+}
+
+async function fetchGoogleTtsSegment(text: string, accent: TtsAccent): Promise<ArrayBuffer | null> {
+  const tl = GOOGLE_TTS_LANG[accent];
   const url =
-    'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' +
+    `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=` +
     encodeURIComponent(text);
   try {
     const res = await fetch(url, {
@@ -86,9 +102,10 @@ async function fetchGoogleTtsSegment(text: string): Promise<ArrayBuffer | null> 
   }
 }
 
-async function fetchYoudaoTtsSegment(text: string): Promise<ArrayBuffer | null> {
+async function fetchYoudaoTtsSegment(text: string, accent: TtsAccent): Promise<ArrayBuffer | null> {
+  const type = accent === 'UK' ? 1 : 2;
   const url =
-    'https://dict.youdao.com/dictvoice?type=2&audio=' + encodeURIComponent(text);
+    `https://dict.youdao.com/dictvoice?type=${type}&audio=` + encodeURIComponent(text);
   try {
     const res = await fetch(url, {
       headers: { 'User-Agent': UA },
@@ -104,10 +121,14 @@ async function fetchYoudaoTtsSegment(text: string): Promise<ArrayBuffer | null> 
   }
 }
 
-async function synthesizeFullText(text: string): Promise<Uint8Array | null> {
+async function synthesizeFullText(text: string, accent: TtsAccent): Promise<Uint8Array | null> {
   const segments = splitTtsSegments(text);
   const buffers = await Promise.all(
-    segments.map(async (seg) => (await fetchGoogleTtsSegment(seg)) ?? (await fetchYoudaoTtsSegment(seg))),
+    segments.map(
+      async (seg) =>
+        (await fetchGoogleTtsSegment(seg, accent)) ??
+        (await fetchYoudaoTtsSegment(seg, accent)),
+    ),
   );
   if (buffers.some((b) => !b)) return null;
 
@@ -135,10 +156,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'invalid q' }, { status: 400 });
   }
 
+  const accent = resolveAccent(req.nextUrl.searchParams.get('accent'));
+
   const denied = await assertScrapeQuota(`tts:${getClientIp(req)}`, QUOTA.tts);
   if (denied) return denied;
 
-  const audioBytes = await synthesizeFullText(q);
+  const audioBytes = await synthesizeFullText(q, accent);
   if (!audioBytes) {
     return NextResponse.json({ error: 'tts unavailable' }, { status: 502 });
   }
@@ -151,6 +174,7 @@ export async function GET(req: NextRequest) {
       'CDN-Cache-Control': 'public, s-maxage=31536000',
       'Cloudflare-CDN-Cache-Control': 'public, s-maxage=31536000',
       'X-TTS-Source': 'neural',
+      'X-TTS-Accent': accent,
     },
   });
 }

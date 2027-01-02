@@ -106,6 +106,22 @@ export interface LessonTopicConfig {
 }
 
 export const LESSON_TOPIC_MAP: Record<string, LessonTopicConfig> = {
+  'toeic-grammar-00-svo-foundation': {
+    lessonId: 'toeic-grammar-00-svo-foundation',
+    shortCode: 'G00',
+    targetPart: 5,
+    canonicalTopic: 'pos-word-form',
+    fallbackTopics: ['tenses-sv-agreement'],
+    internationalStandardRef: 'CEFR A1–A2 Core S-V-O Sentence Architecture · Very Easy TOEIC Ch.1',
+  },
+  'toeic-listening-00-phonetics-linking-starter': {
+    lessonId: 'toeic-listening-00-phonetics-linking-starter',
+    shortCode: 'L00',
+    targetPart: 2,
+    canonicalTopic: 'multi-accent-phonetics',
+    fallbackTopics: ['p2-direct-traps', 'p1-people-action'],
+    internationalStandardRef: 'ETS Connected Speech & Basic WH-Question Decoding (0–350 Starter)',
+  },
   'toeic-grammar-01-parts-of-speech': { lessonId: 'toeic-grammar-01-parts-of-speech', shortCode: 'G01', targetPart: 5, canonicalTopic: 'pos-word-form', fallbackTopics: ['executive-collocations'], internationalStandardRef: 'TEX Kato Deru 1000 Ch.1 (50.7% Part 5) · Hackers RC Sec.1' },
   'toeic-grammar-02-tenses-sv-agreement': { lessonId: 'toeic-grammar-02-tenses-sv-agreement', shortCode: 'G02', targetPart: 5, canonicalTopic: 'tenses-sv-agreement', fallbackTopics: ['passive-gerund-inf'], internationalStandardRef: 'Deru 1000 Ch.2 · Masao Seki Core Grammar Timeline' },
   'toeic-grammar-03-prepositions-conjunctions': { lessonId: 'toeic-grammar-03-prepositions-conjunctions', shortCode: 'G03', targetPart: 5, canonicalTopic: 'prep-conjunctions', fallbackTopics: ['c1-participle-preps'], internationalStandardRef: 'Deru 1000 Ch.4–5 · Hackers RC Sec.4' },
@@ -141,7 +157,7 @@ export const LESSON_TOPIC_MAP: Record<string, LessonTopicConfig> = {
 };
 
 export type ToeicTopicClusterGroup = 'grammar_c1' | 'listening_sla' | 'reading_multi';
-export type ToeicScoreBandCode = '450' | '600' | '730' | '860' | '990';
+export type ToeicScoreBandCode = '350' | '450' | '600' | '730' | '860' | '990';
 
 export interface ToeicTopicCatalogEntry {
   slug: ToeicTopicSlug;
@@ -200,6 +216,25 @@ export interface ScoreBandRoadmapItem {
 }
 
 export const TOEIC_SCORE_BAND_ROADMAP: readonly ScoreBandRoadmapItem[] = [
+  {
+    band: '350',
+    titleVi: 'Chặng 0–350+ · Lấy Lại Gốc Từ Số 0',
+    cefrRef: 'CEFR A1 → A2 (Mất gốc / Mới bắt đầu)',
+    targetRawSpec: '38/100 LC + 32/100 RC (Ưu tiên câu ngắn, rõ nghĩa)',
+    kinTierLabel: 'Từ vựng nền tảng S-V-O & Giao tiếp văn phòng cơ bản',
+    focusSummaryVi: 'Xây dựng lại cấu trúc câu đơn S-V-O, phản xạ nghe nối âm cơ bản, từ loại cốt lõi và tranh tả người quen thuộc Part 1 trước khi tăng tốc vào đề dài.',
+    coreLessons: [
+      { code: 'G00', id: 'toeic-grammar-00-svo-foundation', label: 'Nền tảng cấu trúc câu S-V-O' },
+      { code: 'L00', id: 'toeic-listening-00-phonetics-linking-starter', label: 'Ngữ âm & Nối âm cơ bản' },
+      { code: 'G01', id: 'toeic-grammar-01-parts-of-speech', label: 'Từ loại & Hậu tố (50.7% Part 5)' },
+      { code: 'L01', id: 'toeic-listening-01-part1-photos', label: 'Part 1 Tranh tả người' },
+    ],
+    recommendedTestId: 'ets-pro-01',
+    recommendedTestLabel: 'Đề chuẩn ETS-PRO-01 (Có dịch song ngữ)',
+    drillPart: 1,
+    drillTopic: 'p1-people-action',
+    drillLimit: 6,
+  },
   {
     band: '450',
     titleVi: 'Chặng 450–550 · Khóa Nền Cốt Lõi',
@@ -271,7 +306,7 @@ export const TOEIC_SCORE_BAND_ROADMAP: readonly ScoreBandRoadmapItem[] = [
       { code: 'R07', id: 'toeic-reading-07-sentence-insertion-locks', label: 'Part 7 Khóa chèn câu [1]–[4]' },
     ],
     recommendedTestId: 'ets-2026-01',
-    recommendedTestLabel: 'Bộ đề Format Mới ETS 2026 — Test 01',
+    recommendedTestLabel: 'Bộ đề ETS 2026 (Chuẩn 200 câu) — Test 01',
     drillPart: 7,
     drillTopic: 'p7-sentence-insertion',
     drillLimit: 12,

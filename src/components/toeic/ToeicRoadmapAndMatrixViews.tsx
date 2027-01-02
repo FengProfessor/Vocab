@@ -23,17 +23,50 @@ import {
 } from '@/lib/toeic-practice-types';
 
 export interface ToeicScoreBandRoadmapViewProps {
-  selectedBand: ToeicScoreBandCode;
+  selectedBand: ToeicScoreBandCode | '350';
   onSelectBand: (band: ToeicScoreBandCode) => void;
 }
+
+const BAND_350_FALLBACK_PLAN = {
+  band: '350' as ToeicScoreBandCode,
+  cefrRef: 'A1–A2 (Mất gốc)',
+  kinTierLabel: 'Cốt lõi S-V-O & 300 từ vựng văn phòng cơ bản',
+  titleVi: 'Lấy Lại Gốc Ngữ Âm, Câu Đơn S-V-O & Phản Xạ Part 1–2',
+  targetRawSpec: 'Đúng 35–45/100 L + 30–40/100 R · Không áp lực thời gian',
+  focusSummaryVi:
+    'Tập trung xây lại nền móng tiếng Anh công sở: nhận diện cấu trúc câu đơn S-V-O, thì cơ bản, nối âm/giảm âm trong Part 1–2 và đọc hiểu thông báo ngắn Part 7.',
+  coreLessons: [
+    { id: 'toeic-grammar-00-svo-foundation', code: 'G00', label: 'Nền tảng câu đơn S-V-O & Từ loại cốt lõi' },
+    { id: 'toeic-listening-00-phonetics-linking-starter', code: 'L00', label: 'Ngữ âm, nối âm & bắt từ khóa Part 1–2' },
+  ],
+  drillPart: 5,
+  drillLimit: 15,
+  drillTopic: 'pos-word-form',
+  recommendedTestId: 'ets-2026-01',
+  recommendedTestLabel: 'Làm thử 15 câu Part 5 trước khi thi 200 câu',
+};
 
 export function ToeicScoreBandRoadmapView({
   selectedBand,
   onSelectBand,
 }: ToeicScoreBandRoadmapViewProps) {
+  const has350InCatalog = useMemo(
+    () => TOEIC_SCORE_BAND_ROADMAP.some((b) => String(b.band) === '350'),
+    []
+  );
+
+  const roadmapBands = useMemo(() => {
+    if (has350InCatalog) return TOEIC_SCORE_BAND_ROADMAP;
+    return [BAND_350_FALLBACK_PLAN as (typeof TOEIC_SCORE_BAND_ROADMAP)[number], ...TOEIC_SCORE_BAND_ROADMAP];
+  }, [has350InCatalog]);
+
   const activeBandPlan = useMemo(() => {
-    return TOEIC_SCORE_BAND_ROADMAP.find((b) => b.band === selectedBand) || TOEIC_SCORE_BAND_ROADMAP[2];
-  }, [selectedBand]);
+    return (
+      roadmapBands.find((b) => String(b.band) === String(selectedBand)) ||
+      roadmapBands.find((b) => String(b.band) === '450') ||
+      roadmapBands[0]
+    );
+  }, [roadmapBands, selectedBand]);
 
   return (
     <div className="space-y-5 min-w-0">
@@ -41,13 +74,13 @@ export function ToeicScoreBandRoadmapView({
       <section className="rounded-sm border border-slate-900 dark:border-amber-500/80 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-            Lộ Trình Chính Thức 4 Kỹ Năng · 4 Chặng · 8 Tuần / 4 Tuần Fast-Track
+            Lộ Trình Chính Thức 0–990 · Từ Mất Gốc Đến Nâng Cao (L&amp;R &amp; 4 Kỹ Năng)
           </div>
           <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-[1.42]">
-            Bản Đồ Leo Đỉnh TOEIC 990 L&amp;R + 200 S&amp;W (47 Chương · 1.294 Thẻ FSRS · Khiên Cứu Hộ 3 Phút)
+            Bản Đồ Học TOEIC Theo Mục Tiêu (Chặng 0 → Chặng 4 · 47 Chương · 1.294 Thẻ FSRS)
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            Theo dõi trực tiếp phần trăm từng chặng, mở Khiên 3 Phút những ngày tăng ca bận rộn và kiểm tra 4 Cổng Đạt Chuẩn (Exit Gates).
+            Theo dõi trực tiếp phần trăm từng chặng, chọn chế độ Chỉ L&amp;R hoặc 4 Kỹ năng, và bật Khiên 3 Phút những ngày bận rộn.
           </p>
         </div>
         <Link
@@ -55,7 +88,7 @@ export function ToeicScoreBandRoadmapView({
           className="inline-flex items-center justify-center gap-1.5 rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:text-slate-950 px-4 py-2.5 min-h-[42px] font-mono text-xs font-extrabold text-white shrink-0"
         >
           <BookOpen className="h-3.5 w-3.5" />
-          <span>Mở Bản Đồ Tương Tác 4 Chặng →</span>
+          <span>Mở Bản Đồ Tương Tác →</span>
         </Link>
       </section>
 
@@ -72,11 +105,11 @@ export function ToeicScoreBandRoadmapView({
 
           <div className="flex flex-wrap items-center gap-2">
             <Link
-              href={buildBankPracticeRoute({ part: 5, limit: 30, mode: 'real', filterMode: 'unseen' })}
+              href={buildBankPracticeRoute({ part: 5, limit: 15, mode: 'practice', filterMode: 'unseen' })}
               className="inline-flex items-center gap-1.5 rounded-sm bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-3 py-1.5 font-mono text-xs font-bold"
             >
               <Play className="h-3 w-3 fill-current" />
-              <span>Chẩn đoán nhanh Reading (10p · 30 câu)</span>
+              <span>Chẩn đoán nhanh 15 câu (5p)</span>
             </Link>
             <Link
               href={buildBankPracticeRoute({ part: 2, limit: 25, mode: 'real', filterMode: 'unseen' })}
@@ -88,9 +121,15 @@ export function ToeicScoreBandRoadmapView({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          {TOEIC_SCORE_BAND_ROADMAP.map((b) => {
-            const isSelected = b.band === selectedBand;
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+          {roadmapBands.map((b) => {
+            const isSelected = String(b.band) === String(selectedBand);
+            const bandLabel =
+              String(b.band) === '350'
+                ? '0–350'
+                : String(b.band) === '990'
+                ? '945–990'
+                : `${b.band}+`;
             return (
               <button
                 key={b.band}
@@ -103,7 +142,7 @@ export function ToeicScoreBandRoadmapView({
                 }`}
               >
                 <div className="font-mono text-base sm:text-lg font-black tabular-nums">
-                  {b.band === '990' ? '945–990' : `${b.band}+`}
+                  {bandLabel}
                 </div>
                 <div
                   className={`font-mono text-[10px] mt-0.5 truncate ${

@@ -250,6 +250,17 @@ export function ToeicCurriculumNavigator({
 
                     {/* Badges Footer */}
                     <div className="flex flex-wrap items-center gap-1.5 mt-2 text-[10px] font-mono">
+                      {String(lesson.difficulty) === 'foundation' && (
+                        <span
+                          className={`px-1.5 py-0.2 rounded-xs font-bold ${
+                            isActive
+                              ? 'bg-teal-400/25 text-teal-200 dark:bg-teal-600/20 dark:text-teal-800'
+                              : 'bg-teal-100 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300'
+                          }`}
+                        >
+                          Nhập Môn 0–350
+                        </span>
+                      )}
                       <span
                         className={`px-1.5 py-0.2 rounded-xs ${
                           isActive

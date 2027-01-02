@@ -19,7 +19,9 @@ export interface ToeicCertificateModalProps {
   defaultLearnerName?: string;
   completionDate?: string;
   totalLessonsCompleted?: number;
+  totalLessons?: number;
   totalCheckpointsPassed?: number;
+  totalCheckpoints?: number;
   completedChapters?: number;
   totalChapters?: number;
   knownVocabCards?: number;
@@ -27,6 +29,7 @@ export interface ToeicCertificateModalProps {
   speakingDays?: number;
   totalSpeakingDays?: number;
   isMastered?: boolean;
+  isUnlocked?: boolean;
 }
 
 export function ToeicCertificateModal({
@@ -35,7 +38,9 @@ export function ToeicCertificateModal({
   defaultLearnerName = 'Học Viên LingoPro',
   completionDate,
   totalLessonsCompleted = 0,
+  totalLessons = 34,
   totalCheckpointsPassed = 0,
+  totalCheckpoints = 133,
   completedChapters,
   totalChapters = 47,
   knownVocabCards = 0,
@@ -43,8 +48,19 @@ export function ToeicCertificateModal({
   speakingDays = 0,
   totalSpeakingDays = 30,
   isMastered = false,
+  isUnlocked,
 }: ToeicCertificateModalProps) {
-  const displayChapters = completedChapters ?? totalLessonsCompleted;
+  const displayChapters = completedChapters ?? 0;
+  const safeTotalLessons = Math.max(1, totalLessons);
+  const safeTotalCheckpoints = Math.max(0, totalCheckpoints);
+  const unlocked =
+    typeof isUnlocked === 'boolean'
+      ? isUnlocked
+      : Boolean(
+          isMastered ||
+            (totalLessonsCompleted >= safeTotalLessons &&
+              (safeTotalCheckpoints === 0 || totalCheckpointsPassed >= safeTotalCheckpoints))
+        );
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -89,6 +105,7 @@ export function ToeicCertificateModal({
   };
 
   const handlePrint = () => {
+    if (!unlocked) return;
     if (typeof window !== 'undefined') {
       window.print();
     }
@@ -115,13 +132,15 @@ export function ToeicCertificateModal({
       className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2 sm:p-6 bg-slate-950/80 backdrop-blur-xs overflow-y-auto"
     >
       {/* Modal Card */}
-      <div className="relative w-full max-w-4xl max-h-[92svh] flex flex-col bg-white dark:bg-slate-900 rounded-sm border-2 border-slate-900 dark:border-slate-700 shadow-2xl overflow-hidden my-auto">
+      <div className="relative w-full max-w-4xl max-h-[92svh] flex flex-col bg-white dark:bg-slate-900 rounded-sm border-2 border-slate-900 dark:border-slate-700 shadow-lg overflow-hidden my-auto">
         {/* Top Control Bar (Sticky & Hidden on print) */}
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/80 print:hidden">
           <div className="flex items-center gap-2 min-w-0 font-mono text-xs font-bold text-slate-800 dark:text-slate-200">
             <Award className="h-4 w-4 text-amber-600 shrink-0" />
             <span className="truncate">
-              {isMastered ? 'CHỨNG NHẬN TỐT NGHIỆP TOEIC 990' : 'CHỨNG NHẬN TIẾN ĐỘ TOEIC 990'}
+              {unlocked
+                ? 'CHỨNG NHẬN TỐT NGHIỆP TOEIC 2026'
+                : 'BẢN XEM TRƯỚC — CHƯA ĐỦ ĐIỀU KIỆN CẤP CHỨNG CHỈ'}
             </span>
           </div>
 
@@ -129,11 +148,23 @@ export function ToeicCertificateModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="flex min-h-[38px] items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xs bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-mono text-xs font-bold hover:bg-slate-800 dark:hover:bg-slate-100 transition cursor-pointer shadow-xs"
+              disabled={!unlocked}
+              title={
+                unlocked
+                  ? 'In chứng chỉ hoặc lưu PDF'
+                  : 'Hoàn thành đủ bài học và checkpoint để mở khóa'
+              }
+              className={`flex min-h-[38px] items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xs font-mono text-xs font-bold transition ${
+                unlocked
+                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-100 cursor-pointer'
+                  : 'bg-slate-300 text-slate-500 dark:bg-slate-700 dark:text-slate-400 cursor-not-allowed'
+              }`}
             >
               <Printer className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">In Chứng Chỉ / Lưu PDF</span>
-              <span className="sm:hidden">In / PDF</span>
+              <span className="hidden sm:inline">
+                {unlocked ? 'In Chứng Chỉ / Lưu PDF' : 'Đã khóa (Chưa đủ bài)'}
+              </span>
+              <span className="sm:hidden">{unlocked ? 'In / PDF' : 'Đã khóa'}</span>
             </button>
 
             <button
@@ -147,6 +178,14 @@ export function ToeicCertificateModal({
             </button>
           </div>
         </div>
+
+        {!unlocked && (
+          <div className="shrink-0 bg-amber-50 dark:bg-amber-950/50 border-b border-amber-300 dark:border-amber-800 px-4 py-2 text-center font-mono text-xs font-semibold text-amber-900 dark:text-amber-200 print:hidden">
+            BẢN XEM TRƯỚC — Hoàn thành đủ bài giảng &amp; checkpoint để mở khóa chứng chỉ (
+            {totalLessonsCompleted}/{safeTotalLessons} bài · {totalCheckpointsPassed}/
+            {safeTotalCheckpoints} checkpoint đạt)
+          </div>
+        )}
 
         {/* ── PRINTABLE CERTIFICATE CANVAS ── */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-10 bg-white text-slate-900 font-sans print:p-8 relative">
@@ -245,6 +284,18 @@ export function ToeicCertificateModal({
               <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 font-mono text-xs text-slate-700 pt-2">
                 <span className="inline-flex items-center gap-1 rounded-xs border border-slate-300 bg-slate-50 px-2.5 py-1">
                   <strong className="text-slate-900 font-bold tabular-nums">
+                    {totalLessonsCompleted}/{safeTotalLessons}
+                  </strong>
+                  Bài giảng
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-xs border border-slate-300 bg-slate-50 px-2.5 py-1">
+                  <strong className="text-slate-900 font-bold tabular-nums">
+                    {totalCheckpointsPassed}/{safeTotalCheckpoints}
+                  </strong>
+                  Checkpoints
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-xs border border-slate-300 bg-slate-50 px-2.5 py-1">
+                  <strong className="text-slate-900 font-bold tabular-nums">
                     {displayChapters}/{totalChapters}
                   </strong>
                   Chương
@@ -261,12 +312,6 @@ export function ToeicCertificateModal({
                   </strong>
                   Ngày Nói
                 </span>
-                {totalCheckpointsPassed > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-xs border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-emerald-800">
-                    <strong className="font-bold tabular-nums">{totalCheckpointsPassed}</strong>
-                    Câu đã luyện
-                  </span>
-                )}
               </div>
             </div>
 

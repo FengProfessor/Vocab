@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Volume2,
   VolumeX,
@@ -15,7 +15,7 @@ import {
   Check,
 } from 'lucide-react';
 import type { TheoryLesson } from '@/data/toeic/theory/types';
-import { speakLocal, silenceSpeech, type SpeakLang } from '@/lib/study';
+import { silenceSpeech, type SpeakLang } from '@/lib/study';
 import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
 
 export interface ToeicAudioNarratorProps {
@@ -31,11 +31,19 @@ interface AudioTrackItem {
   lang: SpeakLang;
 }
 
+function langToAccent(lang: SpeakLang): 'US' | 'UK' {
+  return lang === 'en-GB' ? 'UK' : 'US';
+}
+
 export function ToeicAudioNarrator({ lesson, className = '' }: ToeicAudioNarratorProps) {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [currentTrackIndex, setCurrentTrackIndex] = useState<number>(0);
   const [playbackRate, setPlaybackRate] = useState<number>(1.0);
   const [selectedLang, setSelectedLang] = useState<SpeakLang>('en-US');
+
+  const checkIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const fallbackAudioRef = useRef<HTMLAudioElement | null>(null);
+  const playTokenRef = useRef<number>(0);
 
   // Generate playlist from lesson contents
   const playlist = useMemo<AudioTrackItem[]>(() => {
@@ -93,34 +101,165 @@ export function ToeicAudioNarrator({ lesson, className = '' }: ToeicAudioNarrato
 
   const currentTrack = playlist[currentTrackIndex] || playlist[0];
 
+  const stopAllPlayback = useCallback(() => {
+    playTokenRef.current += 1;
+    if (checkIntervalRef.current) {
+      clearInterval(checkIntervalRef.current);
+      checkIntervalRef.current = null;
+    }
+    if (fallbackAudioRef.current) {
+      try {
+        fallbackAudioRef.current.onended = null;
+        fallbackAudioRef.current.onerror = null;
+        fallbackAudioRef.current.pause();
+      } catch {
+        // Ignore
+      }
+    }
+    silenceSpeech();
+  }, []);
+
+  const speakWithFallback = useCallback(
+    (track: AudioTrackItem, rate: number) => {
+      stopAllPlayback();
+      const myToken = playTokenRef.current;
+      const cleanText = String(track.textToSpeak || '').trim();
+      if (!cleanText) {
+        setIsPlaying(false);
+        return;
+      }
+
+      const finish = () => {
+        if (myToken !== playTokenRef.current) return;
+        if (checkIntervalRef.current) {
+          clearInterval(checkIntervalRef.current);
+          checkIntervalRef.current = null;
+        }
+        setIsPlaying(false);
+      };
+
+      const playServerTts = () => {
+        if (myToken !== playTokenRef.current) return;
+        try {
+          if (!fallbackAudioRef.current) {
+            fallbackAudioRef.current = new Audio();
+          }
+          const audio = fallbackAudioRef.current;
+          audio.pause();
+          audio.playbackRate = Math.max(0.75, Math.min(1.5, rate));
+          const words = cleanText.split(/\s+/).filter(Boolean);
+          const chunks: string[] = [];
+          let cur = '';
+          for (const w of words) {
+            if (!cur) {
+              cur = w.slice(0, 420);
+            } else if (cur.length + 1 + w.length <= 420) {
+              cur = `${cur} ${w}`;
+            } else {
+              chunks.push(cur);
+              cur = w.slice(0, 420);
+            }
+          }
+          if (cur) chunks.push(cur);
+          if (chunks.length === 0) {
+            finish();
+            return;
+          }
+          const accent = langToAccent(track.lang);
+          let idx = 0;
+          const playNextChunk = () => {
+            if (myToken !== playTokenRef.current) return;
+            if (idx >= chunks.length) {
+              finish();
+              return;
+            }
+            const seg = chunks[idx++];
+            audio.src = `/api/tts?q=${encodeURIComponent(seg)}&accent=${encodeURIComponent(accent)}`;
+            audio.onended = playNextChunk;
+            audio.onerror = finish;
+            const p = audio.play();
+            if (p) p.catch(finish);
+          };
+          setIsPlaying(true);
+          playNextChunk();
+        } catch {
+          finish();
+        }
+      };
+
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        playServerTts();
+        return;
+      }
+
+      try {
+        const voices = window.speechSynthesis.getVoices();
+        const prefix = track.lang.toLowerCase().slice(0, 2);
+        const exactMatch = voices.find((v) =>
+          v.lang.toLowerCase().replace('_', '-').startsWith(track.lang.toLowerCase())
+        );
+        const englishVoice =
+          exactMatch ||
+          voices.find((v) => v.lang.toLowerCase().startsWith(prefix)) ||
+          voices.find((v) => /^en/i.test(v.lang));
+
+        // On Zalo WebView / Android devices without English local voices, use /api/tts directly
+        if (voices.length > 0 && !englishVoice) {
+          playServerTts();
+          return;
+        }
+
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.lang = track.lang;
+        utterance.rate = Math.max(0.5, Math.min(2.0, rate));
+        if (englishVoice) utterance.voice = englishVoice;
+        utterance.onend = finish;
+        utterance.onerror = () => {
+          if (myToken !== playTokenRef.current) return;
+          playServerTts();
+        };
+
+        setIsPlaying(true);
+        window.speechSynthesis.speak(utterance);
+
+        // Safety watchdog in case a WebView never fires onend
+        checkIntervalRef.current = setInterval(() => {
+          if (myToken !== playTokenRef.current) {
+            if (checkIntervalRef.current) {
+              clearInterval(checkIntervalRef.current);
+              checkIntervalRef.current = null;
+            }
+            return;
+          }
+          if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+            finish();
+          }
+        }, 500);
+      } catch {
+        playServerTts();
+      }
+    },
+    [stopAllPlayback]
+  );
+
   // Stop speech when component unmounts or lesson changes
   useEffect(() => {
+    setIsPlaying(false);
+    setCurrentTrackIndex(0);
     return () => {
-      silenceSpeech();
+      stopAllPlayback();
     };
-  }, [lesson.id]);
+  }, [lesson.id, stopAllPlayback]);
 
   const handlePlayCurrent = useCallback(() => {
     if (!currentTrack) return;
-    silenceSpeech();
-    setIsPlaying(true);
-    speakLocal(currentTrack.textToSpeak, playbackRate, currentTrack.lang);
-
-    // Watch for SpeechSynthesis end
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      const checkInterval = setInterval(() => {
-        if (!window.speechSynthesis.speaking) {
-          setIsPlaying(false);
-          clearInterval(checkInterval);
-        }
-      }, 300);
-    }
-  }, [currentTrack, playbackRate]);
+    speakWithFallback(currentTrack, playbackRate);
+  }, [currentTrack, playbackRate, speakWithFallback]);
 
   const handlePause = useCallback(() => {
-    silenceSpeech();
+    stopAllPlayback();
     setIsPlaying(false);
-  }, []);
+  }, [stopAllPlayback]);
 
   const handleTogglePlay = () => {
     if (isPlaying) {
@@ -131,7 +270,7 @@ export function ToeicAudioNarrator({ lesson, className = '' }: ToeicAudioNarrato
   };
 
   const handleNextTrack = () => {
-    silenceSpeech();
+    stopAllPlayback();
     setIsPlaying(false);
     if (currentTrackIndex < playlist.length - 1) {
       setCurrentTrackIndex((prev) => prev + 1);
@@ -141,7 +280,7 @@ export function ToeicAudioNarrator({ lesson, className = '' }: ToeicAudioNarrato
   };
 
   const handlePrevTrack = () => {
-    silenceSpeech();
+    stopAllPlayback();
     setIsPlaying(false);
     if (currentTrackIndex > 0) {
       setCurrentTrackIndex((prev) => prev - 1);
@@ -151,7 +290,7 @@ export function ToeicAudioNarrator({ lesson, className = '' }: ToeicAudioNarrato
   };
 
   const handleSelectTrack = (idx: number) => {
-    silenceSpeech();
+    stopAllPlayback();
     setIsPlaying(false);
     setCurrentTrackIndex(idx);
   };
@@ -161,9 +300,8 @@ export function ToeicAudioNarrator({ lesson, className = '' }: ToeicAudioNarrato
     const nextIdx = (speeds.indexOf(playbackRate) + 1) % speeds.length;
     const newSpeed = speeds[nextIdx];
     setPlaybackRate(newSpeed);
-    if (isPlaying) {
-      silenceSpeech();
-      speakLocal(currentTrack.textToSpeak, newSpeed, currentTrack.lang);
+    if (isPlaying && currentTrack) {
+      speakWithFallback(currentTrack, newSpeed);
     }
   };
 
@@ -316,10 +454,8 @@ export function ToeicAudioNarrator({ lesson, className = '' }: ToeicAudioNarrato
           {playlist.map((track, idx) => {
             const isSelected = idx === currentTrackIndex;
             const triggerTrack = () => {
-              handleSelectTrack(idx);
-              silenceSpeech();
-              setIsPlaying(true);
-              speakLocal(track.textToSpeak, playbackRate, track.lang);
+              setCurrentTrackIndex(idx);
+              speakWithFallback(track, playbackRate);
             };
             return (
               <div

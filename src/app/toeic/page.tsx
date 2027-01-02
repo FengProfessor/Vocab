@@ -65,6 +65,7 @@ import type {
   ToeicCatalogIndex,
   ToeicCatalogTestItem,
 } from '@/lib/toeic-test-loader';
+import { readUnifiedToeicStudySummary } from '@/lib/use-toeic-encyclopedia';
 
 const catalog = catalogIndexRaw as unknown as ToeicCatalogIndex;
 
@@ -432,9 +433,14 @@ function ToeicCatalogContent({
   const initialPart = parseInt(partParam || '1', 10);
   const validPart = initialPart >= 1 && initialPart <= 7 ? initialPart : 1;
   const initialBand: ToeicScoreBandCode =
-    bandParam === '450' || bandParam === '600' || bandParam === '730' || bandParam === '860' || bandParam === '990'
-      ? bandParam
-      : '730';
+    bandParam === '350' ||
+    bandParam === '450' ||
+    bandParam === '600' ||
+    bandParam === '730' ||
+    bandParam === '860' ||
+    bandParam === '990'
+      ? (bandParam as ToeicScoreBandCode)
+      : '450';
 
   const [activeTab, setActiveTab] = useState<HubTab>(initialTab);
   const [selectedBand, setSelectedBand] = useState<ToeicScoreBandCode>(initialBand);
@@ -452,38 +458,29 @@ function ToeicCatalogContent({
   const [reviewCount, setReviewCount] = useState<number>(0);
   const [encSummary, setEncSummary] = useState<{
     chapters: number;
+    lessons: number;
     knownCards: number;
     speakingDays: number;
     nextCh: string;
-  }>({ chapters: 0, knownCards: 0, speakingDays: 0, nextCh: 'ch01' });
+  }>({ chapters: 0, lessons: 0, knownCards: 0, speakingDays: 0, nextCh: 'ch01' });
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem('lingo_toeic_encyclopedia_v1');
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as {
-        completedChapters?: string[];
-        vocabSrs?: Record<string, string>;
-        speakingCompletedDays?: number[];
-      };
-      const doneCh = Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [];
-      const known = parsed.vocabSrs
-        ? Object.values(parsed.vocabSrs).filter((v) => v === 'known').length
-        : 0;
-      const spk = Array.isArray(parsed.speakingCompletedDays) ? parsed.speakingCompletedDays.length : 0;
-      let nextId = 'ch01';
-      for (let i = 1; i <= 47; i += 1) {
-        const candidate = `ch${String(i).padStart(2, '0')}`;
-        if (!doneCh.includes(candidate)) {
-          nextId = candidate;
-          break;
-        }
+      const summary = readUnifiedToeicStudySummary();
+      setEncSummary({
+        chapters: summary.completedChaptersCount,
+        lessons: summary.completedLessonsCount,
+        knownCards: summary.knownCardsCount,
+        speakingDays: summary.speakingDaysCount,
+        nextCh: summary.nextCh,
+      });
+      if (!bandParam && summary.targetBand) {
+        setSelectedBand(summary.targetBand as ToeicScoreBandCode);
       }
-      setEncSummary({ chapters: doneCh.length, knownCards: known, speakingDays: spk, nextCh: nextId });
     } catch {
       // Ignore storage parse issues
     }
-  }, []);
+  }, [bandParam]);
   const [testFilter, setTestFilter] = useState<FullTestFilter>('all');
   const [showAllTierA, setShowAllTierA] = useState<boolean>(false);
   const [showTierBSupplemental, setShowTierBSupplemental] = useState<boolean>(false);
@@ -953,6 +950,7 @@ function ToeicCatalogContent({
               </h1>
               <p className="font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums">
                 Tiến độ cá nhân: <strong className="text-slate-900 dark:text-white">{encSummary.chapters}/47</strong> chương sách ·{' '}
+                <strong className="text-slate-900 dark:text-white">{encSummary.lessons}</strong> bài giảng ·{' '}
                 <strong className="text-emerald-700 dark:text-emerald-400">{encSummary.knownCards}/1.294</strong> thẻ FSRS ·{' '}
                 <strong className="text-slate-900 dark:text-white">{encSummary.speakingDays}/30</strong> ngày nói ·{' '}
                 <strong className="text-rose-700 dark:text-rose-400">{reviewCount}</strong> câu cần vá
@@ -988,6 +986,52 @@ function ToeicCatalogContent({
               </button>
             </div>
           </div>
+
+          {Object.keys(userExamStatus).length === 0 && (
+            <div className="rounded-xs border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/70 px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <span className="text-slate-700 dark:text-slate-300 shrink-0">
+                <strong className="text-slate-900 dark:text-white">Mới bắt đầu?</strong> Chọn mục tiêu trước khi thi thử 200 câu:
+              </span>
+              <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden font-mono">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedBand('350' as ToeicScoreBandCode);
+                    setActiveTab('roadmap');
+                  }}
+                  className="px-2.5 py-1 min-h-[30px] rounded-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-200 hover:border-slate-900 dark:hover:border-amber-400 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  0–350 Mất gốc
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedBand('450');
+                    setActiveTab('roadmap');
+                  }}
+                  className="px-2.5 py-1 min-h-[30px] rounded-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-200 hover:border-slate-900 dark:hover:border-amber-400 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  450–650 Ra trường
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedBand('730');
+                    setActiveTab('roadmap');
+                  }}
+                  className="px-2.5 py-1 min-h-[30px] rounded-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-200 hover:border-slate-900 dark:hover:border-amber-400 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  730+ Đi làm
+                </button>
+                <Link
+                  href="/toeic/learn?view=syllabus"
+                  className="px-2.5 py-1 min-h-[30px] inline-flex items-center rounded-xs bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 font-bold whitespace-nowrap shrink-0"
+                >
+                  Lộ trình &amp; Chẩn đoán →
+                </Link>
+              </div>
+            </div>
+          )}
 
           {/* Slim 1-Line Spec Ledger (replaces 4 tall inventory cards) */}
           <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">

@@ -97,7 +97,9 @@ Khi nhìn vào tranh có người, bạn thường chờ nghe những cử độ
 > **QUY TẮC SỐNG CÒN CHO BẠN:**  
 > • Tranh **KHÔNG CÓ NGƯỜI** mà nghe thấy chữ **"BEING"** → **GẠCH BỎ NGAY LẬP TỨC!**  
 > • Cấu trúc *is/are being + V3* mang nghĩa "đang bị tác động bởi con người". Tranh tĩnh không người thì hành động không thể đang diễn ra.  
-> • **2 ngoại lệ hiếm hoi vẫn đúng dù không người:** (1) Hàng hóa đang trưng bày: *Some goods are **being displayed**.* (2) Bóng râm: *Trees are **casting shadows**.*
+> • **2 lưu ý thường bị nhầm với bị động *being* khi không có người:**
+>   – Với hàng hóa trưng bày sẵn (không có người thao tác), dạng đúng là bị động trạng thái / cụm giới từ: *Some goods **are displayed** / **are on display**.* (Không dùng *being displayed* khi không có người đang bày hàng!)
+>   – Câu *Trees **are casting shadows**.* là **chủ động tiếp diễn** (*cast + tân ngữ*) miêu tả hiện tượng tự nhiên/cảnh vật, **không phải** bị động tiếp diễn *being + V3/ed*.
 
 ---
 

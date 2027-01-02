@@ -31,6 +31,7 @@ import {
   parseCustomItemModes,
   type ItemMode,
 } from '@/lib/review-modes';
+import { readUnifiedToeicStudySummary } from '@/lib/use-toeic-encyclopedia';
 
 export type ActionSelectionType =
   | 'review'
@@ -401,17 +402,17 @@ export function ActionSelectionModal({
 
     case 'toeic': {
       let toeicLessonsDone = 0;
+      let toeicChaptersDone = 0;
+      let toeicStudyTotal = 0;
       let toeicExamsDone = 0;
       let toeicQuestionsDone = 0;
       if (typeof window !== 'undefined') {
         try {
-          const rawLessons =
-            localStorage.getItem('lingo_toeic_completed_lessons') ||
-            localStorage.getItem('toeic_learn_completed_lessons_v1');
-          if (rawLessons) {
-            const parsed = JSON.parse(rawLessons);
-            if (Array.isArray(parsed)) toeicLessonsDone = parsed.length;
-          }
+          const summary = readUnifiedToeicStudySummary();
+          toeicLessonsDone = summary.completedLessonsCount;
+          toeicChaptersDone = summary.completedChaptersCount;
+          toeicStudyTotal = summary.totalStudyUnitsDone;
+
           const uniqueExams = new Set<string>();
           const rawExams = localStorage.getItem('lingo_toeic_exam_history');
           if (rawExams) {
@@ -447,8 +448,15 @@ export function ActionSelectionModal({
         }
       }
 
+      const studyBadge =
+        toeicStudyTotal > 0
+          ? toeicChaptersDone > 0 && toeicLessonsDone > 0
+            ? `${toeicChaptersDone} ch · ${toeicLessonsDone} bài`
+            : `${toeicStudyTotal} mục xong`
+          : '0–990';
+
       title = 'Luyện thi TOEIC';
-      subtitle = 'Chọn làm Full Test, luyện từng Part hoặc học từ vựng';
+      subtitle = 'Chọn làm Full Test, luyện từng Part hoặc học theo lộ trình';
       gridLayout = 'grid grid-cols-3 gap-2.5 py-1 md:gap-3.5';
       modalMaxWidth = 'md:max-w-[540px]';
       options = [
@@ -475,10 +483,10 @@ export function ActionSelectionModal({
         {
           id: 'toeic-vocab',
           icon: <BookOpen className="w-4 h-4 text-emerald-600" />,
-          title: 'Học TOEIC',
-          description: 'Lộ trình từ vựng & chiến thuật làm bài',
+          title: 'Học Lộ Trình & Lý Thuyết',
+          description: 'Từ mất gốc 0–350 đến 990 · Từ vựng & Chiến thuật',
           href: '/toeic/learn',
-          badge: toeicLessonsDone > 0 ? `${toeicLessonsDone} bài xong` : 'Từ vựng',
+          badge: studyBadge,
           badgeColor: 'bg-emerald-600 text-white',
           iconBg: 'bg-emerald-50/80 text-emerald-600',
         },

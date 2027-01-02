@@ -142,7 +142,7 @@ export function ToeicExamHeader({
                 ? 'border-rose-500 bg-rose-50 text-rose-600 dark:border-rose-600 dark:bg-rose-950/40 dark:text-rose-400'
                 : 'border-slate-300 bg-slate-100 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
             }`}
-            title={isTimeWarning ? 'Thời gian còn dưới 5 phút!' : 'Thời gian làm bài còn lại'}
+            title={isTimeWarning ? 'Thời gian còn dưới 5 phút!' : 'Thời gian làm bài còn lại · Mốc 75p RC: Q131 còn 65:00 · Q147 còn 57:00 · Q176 còn 31:00 · Q186 còn 20:00'}
           >
             {isTimeWarning ? (
               <AlertTriangle className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 shrink-0" />

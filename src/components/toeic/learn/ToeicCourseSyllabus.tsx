@@ -30,7 +30,7 @@ export interface ToeicCourseSyllabusProps {
   className?: string;
 }
 
-type BandDifficultyFilter = 'all' | 'starter' | 'intermediate' | 'advanced' | 'elite_990';
+type BandDifficultyFilter = 'all' | 'foundation' | 'starter' | 'intermediate' | 'advanced' | 'elite_990';
 
 export function ToeicCourseSyllabus({
   modules,
@@ -73,6 +73,7 @@ export function ToeicCourseSyllabus({
 
   const bandLabels: Record<BandDifficultyFilter, string> = {
     all: `Tất cả băng điểm (${totalLessons})`,
+    foundation: 'Nhập Môn 0–350 (Mất gốc)',
     starter: 'Chặng 450–550 (Nền tảng)',
     intermediate: 'Chặng 600–750 (Công sở B1+)',
     advanced: 'Chặng 785–860 (B2 Quốc tế)',
@@ -89,10 +90,10 @@ export function ToeicCourseSyllabus({
               Chuẩn Biên Tập Quốc Tế v2.1
             </span>
             <span className="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-xs bg-slate-800 text-amber-300 border border-amber-500/40">
-              Lộ Trình Băng Điểm 450–990 Master
+              Lộ Trình Băng Điểm 0–990
             </span>
             <span className="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-xs bg-slate-800 text-slate-300 border border-slate-700">
-              {totalLessons} Chương · {totalCheckpoints} Checkpoints · 184 Thẻ Kin no Phrase
+              {totalLessons} Chương · {totalCheckpoints} Checkpoints · 120 Cụm Kin no Phrase + 64 Thẻ Elite 990
             </span>
           </div>
 
@@ -204,7 +205,7 @@ export function ToeicCourseSyllabus({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <h2 className="text-base sm:text-lg font-mono font-bold uppercase tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-            <span>Mục Lục 32 Chương Theo Băng Điểm &amp; Kỹ Năng</span>
+            <span>Mục Lục {totalLessons} Chương Theo Băng Điểm &amp; Kỹ Năng</span>
           </h2>
 
           <div className="flex flex-wrap items-center gap-1.5">
@@ -229,7 +230,7 @@ export function ToeicCourseSyllabus({
           const filteredLessons =
             bandFilter === 'all'
               ? mod.lessons
-              : mod.lessons.filter((l) => l.difficulty === bandFilter);
+              : mod.lessons.filter((l) => String(l.difficulty) === bandFilter);
           if (filteredLessons.length === 0) return null;
 
           const isExpanded = expandedModules[mod.id] ?? true;

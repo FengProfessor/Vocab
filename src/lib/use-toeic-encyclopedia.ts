@@ -66,7 +66,7 @@ export async function fetchEncyclopediaVocabDeck(): Promise<EncyclopediaVocabCar
   if (vocabRamCache) return vocabRamCache;
   if (vocabInFlight) return vocabInFlight;
 
-  vocabInFlight = fetch('/api/toeic/encyclopedia?mode=vocab')
+  vocabInFlight = fetch('/api/toeic/encyclopedia?mode=vocab&v=3')
     .then(async (res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as {
@@ -324,12 +324,12 @@ export function playToeicSentenceAudio(
         // Warm next chunk in Cloudflare/Browser cache so dialogue transitions have 0ms gap
         if (idx + 1 < chunks.length) {
           preloadAudioEl.preload = 'auto';
-          preloadAudioEl.src = `/api/tts?q=${encodeURIComponent(chunks[idx + 1])}`;
+          preloadAudioEl.src = `/api/tts?q=${encodeURIComponent(chunks[idx + 1])}&accent=${encodeURIComponent(accent)}`;
         }
 
         sharedAudioEl.pause();
         sharedAudioEl.playbackRate = Math.max(0.75, Math.min(1.25, rate));
-        sharedAudioEl.src = `/api/tts?q=${encodeURIComponent(chunk)}`;
+        sharedAudioEl.src = `/api/tts?q=${encodeURIComponent(chunk)}&accent=${encodeURIComponent(accent)}`;
         sharedAudioEl.onended = () => {
           playChunkAt(idx + 1);
         };
@@ -405,9 +405,17 @@ export function isVocabCardDueToday(
 
 // ── 4. Offline-First + Debounced Cloud-Synced Progress Hook ──────────────────
 
-const LOCAL_PROGRESS_KEY = 'lingo_toeic_encyclopedia_v35_progress';
+export const TOEIC_ENCYCLOPEDIA_PROGRESS_KEY = 'lingo_toeic_encyclopedia_v35_progress';
+export const LEGACY_TOEIC_ENCYCLOPEDIA_PROGRESS_KEY = 'lingo_toeic_encyclopedia_v1';
+export const TOEIC_COMPLETED_LESSONS_KEY = 'lingo_toeic_completed_lessons';
+
+const LOCAL_PROGRESS_KEY = TOEIC_ENCYCLOPEDIA_PROGRESS_KEY;
+
+export type ToeicLearningTrack = 'lr_only' | 'four_skills';
+export type ToeicTargetBand = '350' | '450' | '600' | '730' | '860' | '990';
 
 export interface EncyclopediaProgressState {
+  updatedAt?: string;
   completedChapters: string[];
   answers: Record<string, string>;
   vocabSrs: Record<string, 'known' | 'review'>;
@@ -415,7 +423,13 @@ export interface EncyclopediaProgressState {
   speakingCompletedDays?: number[];
   vocabDueAt?: Record<string, number>;
   vocabStage?: Record<string, number>;
+  completedLessons?: string[];
+  passedCheckpoints?: string[];
+  learningTrack?: ToeicLearningTrack;
+  targetBand?: ToeicTargetBand;
 }
+
+const VALID_TARGET_BANDS = new Set<string>(['350', '450', '600', '730', '860', '990']);
 
 const EMPTY_PROGRESS: EncyclopediaProgressState = {
   completedChapters: [],
@@ -425,27 +439,83 @@ const EMPTY_PROGRESS: EncyclopediaProgressState = {
   speakingCompletedDays: [],
   vocabDueAt: {},
   vocabStage: {},
+  completedLessons: [],
+  passedCheckpoints: [],
 };
+
+function normalizeProgressObject(raw: unknown): EncyclopediaProgressState {
+  if (!raw || typeof raw !== 'object') return EMPTY_PROGRESS;
+  const parsed = raw as Partial<EncyclopediaProgressState>;
+  const learningTrack: ToeicLearningTrack | undefined =
+    parsed.learningTrack === 'lr_only' || parsed.learningTrack === 'four_skills'
+      ? parsed.learningTrack
+      : undefined;
+  const targetBand: ToeicTargetBand | undefined =
+    typeof parsed.targetBand === 'string' && VALID_TARGET_BANDS.has(parsed.targetBand)
+      ? (parsed.targetBand as ToeicTargetBand)
+      : undefined;
+  return {
+    updatedAt:
+      typeof parsed.updatedAt === 'string' && !Number.isNaN(Date.parse(parsed.updatedAt))
+        ? parsed.updatedAt
+        : undefined,
+    completedChapters: Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [],
+    answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
+    vocabSrs: parsed.vocabSrs && typeof parsed.vocabSrs === 'object' ? parsed.vocabSrs : {},
+    vocabStars: Array.isArray(parsed.vocabStars) ? parsed.vocabStars : [],
+    speakingCompletedDays: Array.isArray(parsed.speakingCompletedDays)
+      ? parsed.speakingCompletedDays
+      : [],
+    vocabDueAt:
+      parsed.vocabDueAt && typeof parsed.vocabDueAt === 'object' ? parsed.vocabDueAt : {},
+    vocabStage:
+      parsed.vocabStage && typeof parsed.vocabStage === 'object' ? parsed.vocabStage : {},
+    completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
+    passedCheckpoints: Array.isArray(parsed.passedCheckpoints) ? parsed.passedCheckpoints : [],
+    ...(learningTrack ? { learningTrack } : {}),
+    ...(targetBand ? { targetBand } : {}),
+  };
+}
+
+function readLocalCompletedLessons(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw =
+      localStorage.getItem(TOEIC_COMPLETED_LESSONS_KEY) ||
+      localStorage.getItem('toeic_learn_completed_lessons_v1');
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 function readLocalProgress(): EncyclopediaProgressState {
   if (typeof window === 'undefined') return EMPTY_PROGRESS;
   try {
-    const raw = localStorage.getItem(LOCAL_PROGRESS_KEY);
-    if (!raw) return EMPTY_PROGRESS;
-    const parsed = JSON.parse(raw) as Partial<EncyclopediaProgressState>;
-    return {
-      completedChapters: Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [],
-      answers: parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {},
-      vocabSrs: parsed.vocabSrs && typeof parsed.vocabSrs === 'object' ? parsed.vocabSrs : {},
-      vocabStars: Array.isArray(parsed.vocabStars) ? parsed.vocabStars : [],
-      speakingCompletedDays: Array.isArray(parsed.speakingCompletedDays)
-        ? parsed.speakingCompletedDays
-        : [],
-      vocabDueAt:
-        parsed.vocabDueAt && typeof parsed.vocabDueAt === 'object' ? parsed.vocabDueAt : {},
-      vocabStage:
-        parsed.vocabStage && typeof parsed.vocabStage === 'object' ? parsed.vocabStage : {},
-    };
+    let raw = localStorage.getItem(LOCAL_PROGRESS_KEY);
+    if (!raw) {
+      // One-way migrate from legacy key if present
+      const legacyRaw = localStorage.getItem(LEGACY_TOEIC_ENCYCLOPEDIA_PROGRESS_KEY);
+      if (legacyRaw) {
+        try {
+          const migrated = normalizeProgressObject(JSON.parse(legacyRaw));
+          localStorage.setItem(LOCAL_PROGRESS_KEY, JSON.stringify(migrated));
+          raw = JSON.stringify(migrated);
+        } catch {
+          // Ignore corrupted legacy payload
+        }
+      }
+    }
+    const base = raw ? normalizeProgressObject(JSON.parse(raw)) : { ...EMPTY_PROGRESS };
+    const localLessons = readLocalCompletedLessons();
+    if (localLessons.length > 0) {
+      base.completedLessons = Array.from(
+        new Set([...(base.completedLessons || []), ...localLessons])
+      );
+    }
+    return base;
   } catch {
     return EMPTY_PROGRESS;
   }
@@ -455,9 +525,57 @@ function writeLocalProgress(next: EncyclopediaProgressState): void {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(LOCAL_PROGRESS_KEY, JSON.stringify(next));
+    if (Array.isArray(next.completedLessons)) {
+      localStorage.setItem(TOEIC_COMPLETED_LESSONS_KEY, JSON.stringify(next.completedLessons));
+    }
   } catch {
     // Quota guard
   }
+}
+
+export interface UnifiedToeicStudySummary {
+  completedChaptersCount: number;
+  completedLessonsCount: number;
+  totalStudyUnitsDone: number;
+  knownCardsCount: number;
+  speakingDaysCount: number;
+  nextCh: string;
+  targetBand?: ToeicTargetBand;
+  learningTrack?: ToeicLearningTrack;
+}
+
+export function readUnifiedToeicStudySummary(): UnifiedToeicStudySummary {
+  const progress = readLocalProgress();
+  const doneCh = progress.completedChapters || [];
+  const doneLessons = progress.completedLessons || [];
+  const knownCardsCount = Object.values(progress.vocabSrs || {}).filter((v) => v === 'known').length;
+  const speakingDaysCount = progress.speakingCompletedDays?.length || 0;
+
+  let nextCh = 'ch01';
+  for (let i = 1; i <= 47; i += 1) {
+    const candidate = `ch${String(i).padStart(2, '0')}`;
+    if (!doneCh.includes(candidate)) {
+      nextCh = candidate;
+      break;
+    }
+  }
+
+  return {
+    completedChaptersCount: doneCh.length,
+    completedLessonsCount: doneLessons.length,
+    totalStudyUnitsDone: doneCh.length + doneLessons.length,
+    knownCardsCount,
+    speakingDaysCount,
+    nextCh,
+    targetBand: progress.targetBand,
+    learningTrack: progress.learningTrack,
+  };
+}
+
+function parseTimestamp(iso?: string): number {
+  if (!iso) return 0;
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? ms : 0;
 }
 
 export type CloudSyncBadgeState = 'local' | 'syncing' | 'synced';
@@ -481,7 +599,11 @@ export function useEncyclopediaProgress() {
           body: JSON.stringify(snapshot),
         });
         if (res.ok) {
-          const json = (await res.json()) as { synced?: boolean };
+          const json = (await res.json()) as { synced?: boolean; updatedAt?: string };
+          if (json.updatedAt) {
+            const stamped: EncyclopediaProgressState = { ...snapshot, updatedAt: json.updatedAt };
+            writeLocalProgress(stamped);
+          }
           setSyncBadge(json.synced ? 'synced' : 'local');
         } else {
           setSyncBadge('local');
@@ -511,33 +633,80 @@ export function useEncyclopediaProgress() {
         isAuthenticatedRef.current = true;
 
         if (json.data) {
-          const remote = json.data;
+          const remote = normalizeProgressObject(json.data);
+          const remoteTs = parseTimestamp(remote.updatedAt);
+          const localTs = parseTimestamp(local.updatedAt);
+          const localIsNewer = localTs > remoteTs;
+
+          // Newer side wins for scalar/object fields so a blank new device never wipes cloud progress
+          const olderAnswers = localIsNewer ? remote.answers : local.answers;
+          const newerAnswers = localIsNewer ? local.answers : remote.answers;
+          const olderSrs = localIsNewer ? remote.vocabSrs : local.vocabSrs;
+          const newerSrs = localIsNewer ? local.vocabSrs : remote.vocabSrs;
+          const olderDueAt = localIsNewer ? remote.vocabDueAt || {} : local.vocabDueAt || {};
+          const newerDueAt = localIsNewer ? local.vocabDueAt || {} : remote.vocabDueAt || {};
+          const olderStage = localIsNewer ? remote.vocabStage || {} : local.vocabStage || {};
+          const newerStage = localIsNewer ? local.vocabStage || {} : remote.vocabStage || {};
+
+          const learningTrack = localIsNewer
+            ? local.learningTrack ?? remote.learningTrack
+            : remote.learningTrack ?? local.learningTrack;
+          const targetBand = localIsNewer
+            ? local.targetBand ?? remote.targetBand
+            : remote.targetBand ?? local.targetBand;
+
           const merged: EncyclopediaProgressState = {
+            updatedAt: new Date(Math.max(remoteTs, localTs, Date.now())).toISOString(),
             completedChapters: Array.from(
-              new Set([...(remote.completedChapters || []), ...local.completedChapters])
+              new Set([...remote.completedChapters, ...local.completedChapters])
             ),
-            answers: { ...(remote.answers || {}), ...local.answers },
-            vocabSrs: { ...(remote.vocabSrs || {}), ...local.vocabSrs },
-            vocabStars: Array.from(new Set([...(remote.vocabStars || []), ...local.vocabStars])),
+            answers: { ...olderAnswers, ...newerAnswers },
+            vocabSrs: { ...olderSrs, ...newerSrs },
+            vocabStars: Array.from(new Set([...remote.vocabStars, ...local.vocabStars])),
             speakingCompletedDays: Array.from(
               new Set([
                 ...(remote.speakingCompletedDays || []),
                 ...(local.speakingCompletedDays || []),
               ])
             ).sort((a, b) => a - b),
-            vocabDueAt: { ...(remote.vocabDueAt || {}), ...(local.vocabDueAt || {}) },
-            vocabStage: { ...(remote.vocabStage || {}), ...(local.vocabStage || {}) },
+            vocabDueAt: { ...olderDueAt, ...newerDueAt },
+            vocabStage: { ...olderStage, ...newerStage },
+            completedLessons:
+              local.updatedAt && localIsNewer && Array.isArray(local.completedLessons)
+                ? Array.from(new Set(local.completedLessons))
+                : Array.isArray(remote.completedLessons) && (!local.updatedAt || remoteTs > localTs)
+                  ? Array.from(
+                      new Set([
+                        ...remote.completedLessons,
+                        ...(local.updatedAt ? [] : local.completedLessons || []),
+                      ])
+                    )
+                  : Array.from(
+                      new Set([...(remote.completedLessons || []), ...(local.completedLessons || [])])
+                    ),
+            passedCheckpoints: Array.from(
+              new Set([...(remote.passedCheckpoints || []), ...(local.passedCheckpoints || [])])
+            ),
+            ...(learningTrack ? { learningTrack } : {}),
+            ...(targetBand ? { targetBand } : {}),
           };
+
           setProgress(merged);
           writeLocalProgress(merged);
           setSyncBadge(json.synced ? 'synced' : 'local');
 
           const localHasExtra =
-            Object.keys(merged.vocabSrs).length > Object.keys(remote.vocabSrs || {}).length ||
-            Object.keys(merged.answers).length > Object.keys(remote.answers || {}).length ||
-            merged.completedChapters.length > (remote.completedChapters || []).length ||
+            localIsNewer ||
+            Object.keys(merged.vocabSrs).length > Object.keys(remote.vocabSrs).length ||
+            Object.keys(merged.answers).length > Object.keys(remote.answers).length ||
+            merged.completedChapters.length > remote.completedChapters.length ||
             (merged.speakingCompletedDays?.length || 0) >
-              (remote.speakingCompletedDays?.length || 0);
+              (remote.speakingCompletedDays?.length || 0) ||
+            (merged.completedLessons?.length || 0) > (remote.completedLessons?.length || 0) ||
+            (merged.passedCheckpoints?.length || 0) > (remote.passedCheckpoints?.length || 0) ||
+            (merged.learningTrack && merged.learningTrack !== remote.learningTrack) ||
+            (merged.targetBand && merged.targetBand !== remote.targetBand);
+
           if (localHasExtra) {
             scheduleCloudPush(merged);
           }
@@ -548,9 +717,13 @@ export function useEncyclopediaProgress() {
             Object.keys(local.answers).length > 0 ||
             Object.keys(local.vocabSrs).length > 0 ||
             local.vocabStars.length > 0 ||
-            (local.speakingCompletedDays?.length || 0) > 0;
+            (local.speakingCompletedDays?.length || 0) > 0 ||
+            (local.completedLessons?.length || 0) > 0 ||
+            (local.passedCheckpoints?.length || 0) > 0 ||
+            Boolean(local.learningTrack) ||
+            Boolean(local.targetBand);
           if (hasAnyLocal) {
-            scheduleCloudPush(local);
+            scheduleCloudPush({ ...local, updatedAt: local.updatedAt || new Date().toISOString() });
           }
         }
       } catch {
@@ -567,7 +740,10 @@ export function useEncyclopediaProgress() {
   const mutateProgress = useCallback(
     (updater: (prev: EncyclopediaProgressState) => EncyclopediaProgressState) => {
       setProgress((prev) => {
-        const next = updater(prev);
+        const next: EncyclopediaProgressState = {
+          ...updater(prev),
+          updatedAt: new Date().toISOString(),
+        };
         writeLocalProgress(next);
         scheduleCloudPush(next);
         return next;
@@ -711,6 +887,46 @@ export function useEncyclopediaProgress() {
     [mutateProgress]
   );
 
+  const syncCompletedLessons = useCallback(
+    (lessonIds: string[]) => {
+      mutateProgress((prev) => ({
+        ...prev,
+        completedLessons: Array.from(new Set(lessonIds)),
+      }));
+    },
+    [mutateProgress]
+  );
+
+  const syncPassedCheckpoints = useCallback(
+    (checkpointIds: string[]) => {
+      mutateProgress((prev) => ({
+        ...prev,
+        passedCheckpoints: Array.from(new Set(checkpointIds)),
+      }));
+    },
+    [mutateProgress]
+  );
+
+  const setLearningTrack = useCallback(
+    (track: ToeicLearningTrack) => {
+      mutateProgress((prev) => ({
+        ...prev,
+        learningTrack: track,
+      }));
+    },
+    [mutateProgress]
+  );
+
+  const setTargetBand = useCallback(
+    (band: ToeicTargetBand) => {
+      mutateProgress((prev) => ({
+        ...prev,
+        targetBand: band,
+      }));
+    },
+    [mutateProgress]
+  );
+
   return {
     progress,
     isHydrated,
@@ -722,5 +938,9 @@ export function useEncyclopediaProgress() {
     batchMarkVocabReview,
     toggleVocabStar,
     toggleSpeakingDayCompleted,
+    syncCompletedLessons,
+    syncPassedCheckpoints,
+    setLearningTrack,
+    setTargetBand,
   };
 }
