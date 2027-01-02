@@ -554,6 +554,12 @@ export function ToeicScrollRoadmapShowcase({
 
   const isFull = variant === 'full';
   const isEmbeddedToeic = variant === 'embedded-toeic';
+  const mobileRailTopClass =
+    variant === 'embedded-landing'
+      ? 'top-[65px]'
+      : variant === 'embedded-home'
+        ? 'top-14 sm:top-16'
+        : 'top-14';
 
   const activeIndex = Math.max(
     0,
@@ -694,7 +700,7 @@ export function ToeicScrollRoadmapShowcase({
 
       {/* Mobile (< lg): slim sticky top score rail */}
       <div
-        className={`lg:hidden sticky top-14 z-20 border-y ${t.railBg} backdrop-blur-xs px-3 py-2`}
+        className={`lg:hidden sticky ${mobileRailTopClass} z-20 border-y ${t.railBg} backdrop-blur-xs px-3 py-2`}
       >
         <div className="mx-auto max-w-6xl flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {SCROLL_ROADMAP_BEATS.map((beat) => {
@@ -1071,6 +1077,7 @@ export function ToeicScrollRoadmapShowcase({
                       <button
                         key={key}
                         type="button"
+                        aria-pressed={checked}
                         onClick={() =>
                           setCheckedCriteria((prev) => ({ ...prev, [key]: !prev[key] }))
                         }

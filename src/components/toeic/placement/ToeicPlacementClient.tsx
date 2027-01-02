@@ -518,7 +518,7 @@ export function ToeicPlacementClient() {
                 Bài Test Đầu Vào TOEIC Thích Ứng
               </h1>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Hệ thống rút ngẫu nhiên phân tầng từ <strong>kho 13.000+ câu ETS sạch (2019–2027)</strong> kết hợp câu nền tảng A0–A1. Sau 12 câu đầu, bài tự chọn độ khó phù hợp để bạn không bị ngợp và trả về đúng khoảng điểm L&amp;R, chuẩn CEFR ETS cùng lộ trình học cá nhân.
+                Hệ thống rút ngẫu nhiên phân tầng từ <strong>kho 13.000+ câu ETS sạch (2019–2027)</strong>&nbsp;kết hợp câu nền tảng A0–A1. Sau 12 câu đầu, bài tự chọn độ khó phù hợp để bạn không bị ngợp và trả về đúng khoảng điểm L&amp;R, chuẩn CEFR ETS cùng lộ trình học cá nhân.
               </p>
             </div>
 

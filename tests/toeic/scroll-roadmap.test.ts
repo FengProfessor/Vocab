@@ -102,15 +102,23 @@ const scrollIdx = landingSrc.indexOf('<ToeicScrollRoadmapShowcase');
 const firstCvIdx = landingSrc.indexOf('<div className="cv-auto">');
 assert.ok(heroIdx > 0 && scrollIdx > heroIdx && scrollIdx < firstCvIdx, 'SR-07: /landing showcase must sit right after ReferoHero and outside .cv-auto');
 
-// SR-08: Cosmetic regression guards (3 tiny fixes from 5f1eea2c audit)
+// SR-08: Cosmetic & live-audit regression guards
 const placementClientSrc = readText('src/components/toeic/placement/ToeicPlacementClient.tsx');
 assert.ok(
-  placementClientSrc.includes('</strong> kết hợp'),
-  'SR-08: Missing space between </strong> and "kết hợp" in ToeicPlacementClient.tsx'
+  placementClientSrc.includes('</strong>&nbsp;kết hợp'),
+  'SR-08: Non-breaking space required between </strong> and "kết hợp" in ToeicPlacementClient.tsx'
 );
 assert.ok(
   placementClientSrc.includes('dedupeExplanationWithTranscript'),
   'SR-08: Part 1-2 review card must deduplicate transcript from explanationVi'
+);
+assert.ok(
+  showcaseSrc.includes('top-[65px]') && showcaseSrc.includes('aria-pressed={checked}'),
+  'SR-08: Mobile rail offset for /landing (top-[65px]) and aria-pressed on drawer checks required'
+);
+assert.ok(
+  toeicPageSrc.includes('roadmapCollapsePref') && toeicPageSrc.includes("saved === '0'"),
+  'SR-08: /toeic roadmap collapse preference must persist explicit expanded ("0") state'
 );
 const roadmap4Src = readText('src/components/toeic/learn/ToeicFourSkillsExpeditionRoadmap.tsx');
 assert.ok(

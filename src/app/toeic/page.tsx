@@ -498,25 +498,26 @@ function ToeicCatalogContent({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [displayLayout, setDisplayLayout] = useState<'list' | 'grid'>('list');
   const [userExamStatus, setUserExamStatus] = useState<Record<string, UserExamStatus>>({});
-  const [outerRoadmapCollapsed, setOuterRoadmapCollapsed] = useState<boolean>(false);
-  const [roadmapToggleExplicit, setRoadmapToggleExplicit] = useState<boolean>(false);
+  const [roadmapCollapsePref, setRoadmapCollapsePref] = useState<'auto' | 'collapsed' | 'expanded'>('auto');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      if (localStorage.getItem('lingo_toeic_outer_roadmap_collapsed_v1') === '1') {
-        setOuterRoadmapCollapsed(true);
+      const saved = localStorage.getItem('lingo_toeic_outer_roadmap_collapsed_v1');
+      if (saved === '1') {
+        setRoadmapCollapsePref('collapsed');
+      } else if (saved === '0') {
+        setRoadmapCollapsePref('expanded');
       }
     } catch {}
   }, []);
 
-  const isOuterRoadmapCollapsed = roadmapToggleExplicit
-    ? outerRoadmapCollapsed
-    : outerRoadmapCollapsed || Object.keys(userExamStatus).length > 0;
+  const isOuterRoadmapCollapsed =
+    roadmapCollapsePref === 'collapsed' ||
+    (roadmapCollapsePref === 'auto' && Object.keys(userExamStatus).length > 0);
 
   const setRoadmapCollapsedPersisted = useCallback((collapsed: boolean) => {
-    setRoadmapToggleExplicit(true);
-    setOuterRoadmapCollapsed(collapsed);
+    setRoadmapCollapsePref(collapsed ? 'collapsed' : 'expanded');
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem('lingo_toeic_outer_roadmap_collapsed_v1', collapsed ? '1' : '0');
