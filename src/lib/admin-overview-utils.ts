@@ -23,6 +23,80 @@ export type AdminUserSort =
   | 'newest';
 
 /**
+ * Format currency safely for Vietnamese fonts (avoids missing `₫` glyphs).
+ */
+export function formatAdminVnd(amount: number | null | undefined): string {
+  const safe = typeof amount === 'number' && Number.isFinite(amount) ? Math.round(amount) : 0;
+  return `${safe.toLocaleString('vi-VN')} VNĐ`;
+}
+
+/**
+ * Format completion rate honestly: when completes > starts (e.g. multi-round FSRS
+ * review loops inside one session), display `×N/phiên` instead of impossible `366.7%`.
+ */
+export function formatCompletionRatio(completes: number, starts: number): string {
+  if (starts <= 0) return '—';
+  if (completes > starts) {
+    const ratio = completes / starts;
+    const rounded = ratio >= 10 ? Math.round(ratio) : Math.round(ratio * 10) / 10;
+    return `×${rounded.toLocaleString('vi-VN')}/phiên`;
+  }
+  const pct = Math.min(100, Math.round((completes / starts) * 1000) / 10);
+  return `${pct.toLocaleString('vi-VN')}%`;
+}
+
+const POPUP_SCOPE_LABELS: Record<string, string> = {
+  review: 'Ôn tập',
+  toeic: 'TOEIC',
+  vstep: 'VSTEP',
+  vnu: 'VNU Bậc 3',
+  reading: 'Bài đọc',
+  listening: 'Nghe hiểu',
+  grammar: 'Ngữ pháp',
+  speaking: 'Luyện nói',
+  vocab: 'Từ vựng',
+  arena: 'Đấu trường',
+  dictionary: 'Từ điển',
+};
+
+const POPUP_ACTION_LABELS: Record<string, string> = {
+  mcq: 'Trắc nghiệm',
+  mcq_en_vi: 'Trắc nghiệm Anh–Việt',
+  mcq_vi_en: 'Trắc nghiệm Việt–Anh',
+  type: 'Gõ từ',
+  typing: 'Gõ từ',
+  cloze: 'Điền từ',
+  flashcard: 'Flashcard',
+  mixed: 'Hỗn hợp',
+  listen: 'Nghe viết',
+  custom: 'Tùy chọn',
+  'toeic-exam': 'Phòng thi',
+  'toeic-drill': 'Luyện Part',
+  'toeic-learn': 'Cẩm nang',
+  exam: 'Thi thử',
+  practice: 'Luyện tập',
+  explain: 'Giải thích',
+  writing_eval: 'Chấm Viết AI',
+  save_word: 'Lưu từ',
+  lookup: 'Tra từ',
+};
+
+export function humanizePopupAction(raw: string | null | undefined): string {
+  const clean = (raw ?? '').trim();
+  if (!clean) return 'Không rõ';
+  if (POPUP_ACTION_LABELS[clean]) return POPUP_ACTION_LABELS[clean];
+
+  if (clean.includes(':')) {
+    const [scope, action] = clean.split(':', 2);
+    const scopeLabel = POPUP_SCOPE_LABELS[scope] ?? scope;
+    const actionLabel = POPUP_ACTION_LABELS[action] ?? action.replace(/[-_]+/g, ' ');
+    return `${scopeLabel}: ${actionLabel}`;
+  }
+
+  return clean.replace(/[-_]+/g, ' ');
+}
+
+/**
  * Normalize legacy accuracy values to integer percentage in [0, 100].
  * Supports ratios in [0, 1] (and safely clamps legacy overflow like 1.14 to 100).
  */
@@ -33,9 +107,9 @@ export function normalizeAccuracyPct(raw: number | null | undefined): number {
 }
 
 export function getAccuracyBadgeClass(pct: number): string {
-  if (pct >= 80) return 'text-emerald-700 dark:text-emerald-400';
-  if (pct >= 60) return 'text-amber-700 dark:text-amber-400';
-  return 'text-rose-700 dark:text-rose-400';
+  if (pct >= 80) return 'text-[#15803D] dark:text-[#4ADE80]';
+  if (pct >= 60) return 'text-[#B45309] dark:text-[#FBBF24]';
+  return 'text-[#B91C1C] dark:text-[#F87171]';
 }
 
 function toTimestamp(iso: string | null | undefined): number {

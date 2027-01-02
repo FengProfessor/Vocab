@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import {
   filterAndSortAdminUsers,
+  formatAdminVnd,
+  formatCompletionRatio,
   getAccuracyBadgeClass,
+  humanizePopupAction,
   normalizeAccuracyPct,
   paginateAdminUsers,
   type AdminUserStat,
@@ -14,7 +17,7 @@ import {
 } from '@/lib/health-watchdog-server';
 import { WATCHDOG_SYSTEM_LIMITS, type WatchdogOverviewPayload } from '@/lib/health-watchdog';
 
-// 1. normalizeAccuracyPct & badge class tests
+// 1. normalizeAccuracyPct, badge class, formatAdminVnd, formatCompletionRatio, humanizePopupAction
 assert.equal(normalizeAccuracyPct(0), 0);
 assert.equal(normalizeAccuracyPct(null), 0);
 assert.equal(normalizeAccuracyPct(-0.5), 0);
@@ -24,9 +27,20 @@ assert.equal(normalizeAccuracyPct(0.4), 40);
 assert.equal(normalizeAccuracyPct(1.142857), 100, 'Legacy overflow ratio >1.0 must clamp to 100%');
 assert.equal(normalizeAccuracyPct(150), 100);
 
-assert.match(getAccuracyBadgeClass(80), /emerald/);
-assert.match(getAccuracyBadgeClass(65), /amber/);
-assert.match(getAccuracyBadgeClass(40), /rose/);
+assert.match(getAccuracyBadgeClass(80), /#15803D/);
+assert.match(getAccuracyBadgeClass(65), /#B45309/);
+assert.match(getAccuracyBadgeClass(40), /#B91C1C/);
+
+assert.equal(formatAdminVnd(2119852), '2.119.852 VNĐ');
+assert.equal(formatAdminVnd(0), '0 VNĐ');
+
+assert.equal(formatCompletionRatio(0, 0), '—');
+assert.equal(formatCompletionRatio(5, 10), '50%');
+assert.equal(formatCompletionRatio(132, 36), '×3,7/phiên');
+
+assert.equal(humanizePopupAction('review:mcq'), 'Ôn tập: Trắc nghiệm');
+assert.equal(humanizePopupAction('toeic:toeic-exam'), 'TOEIC: Phòng thi');
+assert.equal(humanizePopupAction('type'), 'Gõ từ');
 
 // 2. filterAndSortAdminUsers & paginateAdminUsers tests
 const sampleUsers: AdminUserStat[] = [

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { GraduationCap } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 interface NavItem {
   href: string;
@@ -17,10 +17,10 @@ const ADMIN_NAV_ITEMS: readonly NavItem[] = [
   { href: '/admin', label: 'Tổng quan', mobileLabel: 'Tổng quan', exact: true },
   { href: '/admin/analytics', label: 'Thống kê', mobileLabel: 'Thống kê' },
   { href: '/admin/health', label: 'Sức khỏe Web', mobileLabel: 'Sức khỏe', isHealth: true },
-  { href: '/admin/crm', label: 'CRM Học viên', mobileLabel: 'CRM' },
-  { href: '/admin/billing', label: 'Đơn hàng & Doanh thu', mobileLabel: 'Doanh thu' },
+  { href: '/admin/crm', label: 'CRM', mobileLabel: 'CRM' },
+  { href: '/admin/billing', label: 'Doanh thu', mobileLabel: 'Doanh thu' },
   { href: '/admin/challenges', label: 'Thử thách', mobileLabel: 'Thử thách' },
-  { href: '/admin/pilot-leads', label: 'Lead thử nghiệm', mobileLabel: 'Leads' },
+  { href: '/admin/pilot-leads', label: 'Leads', mobileLabel: 'Leads' },
 ];
 
 type HealthDotState = 'ok' | 'warn' | 'err' | null;
@@ -47,9 +47,10 @@ function readCachedHealthStatus(): HealthDotState {
 }
 
 function getDotColor(status: HealthDotState): string {
-  if (status === 'err') return 'bg-rose-500';
-  if (status === 'warn') return 'bg-amber-500';
-  return 'bg-emerald-500';
+  if (status === 'err') return 'bg-[#B91C1C]';
+  if (status === 'warn') return 'bg-[#B45309]';
+  if (status === 'ok') return 'bg-[#15803D]';
+  return 'bg-[#A3A096]';
 }
 
 export function AdminNavBar() {
@@ -57,7 +58,12 @@ export function AdminNavBar() {
   const [healthStatus, setHealthStatus] = useState<HealthDotState>(null);
 
   useEffect(() => {
-    setHealthStatus(readCachedHealthStatus());
+    let active = true;
+    queueMicrotask(() => {
+      if (active) {
+        setHealthStatus(readCachedHealthStatus());
+      }
+    });
 
     const handleUpdate = (ev: Event) => {
       const detail = (ev as CustomEvent<{ overallStatus?: string }>).detail;
@@ -72,6 +78,7 @@ export function AdminNavBar() {
 
     window.addEventListener('lp-admin-health-updated', handleUpdate);
     return () => {
+      active = false;
       window.removeEventListener('lp-admin-health-updated', handleUpdate);
     };
   }, []);
@@ -83,26 +90,21 @@ export function AdminNavBar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-3.5 sm:px-6">
-        <div className="max-w-7xl mx-auto flex h-14 items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0 shrink-0">
-            <Link
-              href="/admin"
-              className="flex items-center gap-2 font-black text-slate-900 dark:text-white whitespace-nowrap"
-            >
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white font-black text-xs shadow-xs shrink-0">
-                A
-              </span>
-              <span className="text-sm font-extrabold tracking-tight">LingoPro Quản Trị</span>
-            </Link>
-            <span className="hidden lg:inline-block text-[11px] font-mono px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 font-semibold">
-              Portal
+      <header className="sticky top-0 z-40 border-b border-[#D8D5CC] dark:border-[#2C2C28] bg-white/95 dark:bg-[#181816]/95 backdrop-blur-sm">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 flex h-12 items-center justify-between gap-4">
+          <Link
+            href="/admin"
+            className="inline-flex min-h-[44px] md:min-h-0 items-center gap-2 text-[#141413] dark:text-[#F4F3EE] whitespace-nowrap shrink-0"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-[4px] bg-[#141413] text-[#F4F3EE] dark:bg-[#F4F3EE] dark:text-[#141413] font-bold text-[11px] font-mono shrink-0">
+              A
             </span>
-          </div>
+            <span className="text-sm font-bold tracking-[-0.015em]">LingoPro Quản Trị</span>
+          </Link>
 
           <nav
             aria-label="Điều hướng Quản trị"
-            className="hidden md:flex items-center gap-1 text-xs font-semibold min-w-0 overflow-x-auto scrollbar-none"
+            className="hidden md:flex items-center gap-5 h-12 min-w-0 overflow-x-auto scrollbar-none"
           >
             {ADMIN_NAV_ITEMS.map((item) => {
               const active = isActive(item);
@@ -111,21 +113,15 @@ export function AdminNavBar() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors ${
+                  className={`inline-flex h-12 items-center gap-1.5 border-b-2 text-xs whitespace-nowrap transition-colors ${
                     active
-                      ? item.isHealth
-                        ? 'bg-emerald-600 text-white shadow-xs'
-                        : 'bg-indigo-600 text-white shadow-xs'
-                      : item.isHealth
-                        ? 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'border-[#141413] text-[#141413] font-semibold dark:border-[#F4F3EE] dark:text-[#F4F3EE]'
+                      : 'border-transparent text-[#57554E] dark:text-[#A3A096] font-medium hover:text-[#141413] dark:hover:text-[#F4F3EE]'
                   }`}
                 >
                   {item.isHealth && (
                     <span
-                      className={`h-2 w-2 rounded-full shrink-0 ${
-                        active ? 'bg-white' : getDotColor(healthStatus)
-                      }`}
+                      className={`h-1.5 w-1.5 rounded-full shrink-0 ${getDotColor(healthStatus)}`}
                       aria-hidden="true"
                     />
                   )}
@@ -135,53 +131,51 @@ export function AdminNavBar() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              href="/student"
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap transition-colors"
-            >
-              <GraduationCap className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-              <span className="hidden sm:inline">Về Học viên</span>
-              <span className="sm:hidden">Học viên</span>
-            </Link>
-          </div>
+          <Link
+            href="/student"
+            className="inline-flex min-h-[44px] md:min-h-[30px] items-center gap-1 rounded-[4px] border border-[#D8D5CC] dark:border-[#2C2C28] bg-transparent px-2.5 text-xs font-medium text-[#141413] dark:text-[#F4F3EE] hover:bg-[#F2F1EC] dark:hover:bg-[#232320] whitespace-nowrap shrink-0 transition-colors"
+          >
+            <span className="hidden sm:inline">Về Học viên</span>
+            <span className="sm:hidden">Học viên</span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#57554E] dark:text-[#A3A096]" />
+          </Link>
         </div>
       </header>
 
-      <nav
-        aria-label="Điều hướng Quản trị trên di động"
-        className="md:hidden overflow-x-auto border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 flex items-center gap-1 text-xs font-semibold whitespace-nowrap scrollbar-none"
-      >
-        {ADMIN_NAV_ITEMS.map((item) => {
-          const active = isActive(item);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 px-3 py-1.5 rounded-lg shrink-0 transition-colors ${
-                active
-                  ? item.isHealth
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-indigo-600 text-white'
-                  : item.isHealth
-                    ? 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-            >
-              {item.isHealth && (
-                <span
-                  className={`h-2 w-2 rounded-full shrink-0 ${
-                    active ? 'bg-white' : getDotColor(healthStatus)
-                  }`}
-                  aria-hidden="true"
-                />
-              )}
-              <span>{item.mobileLabel}</span>
-            </Link>
-          );
-        })}
-      </nav>
+      <div className="md:hidden relative border-b border-[#D8D5CC] dark:border-[#2C2C28] bg-white dark:bg-[#181816]">
+        <nav
+          aria-label="Điều hướng Quản trị trên di động"
+          className="overflow-x-auto px-3 pr-8 flex items-center gap-4 text-xs whitespace-nowrap scrollbar-none"
+        >
+          {ADMIN_NAV_ITEMS.map((item) => {
+            const active = isActive(item);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                className={`inline-flex min-h-[44px] items-center gap-1.5 border-b-2 shrink-0 transition-colors ${
+                  active
+                    ? 'border-[#141413] text-[#141413] font-semibold dark:border-[#F4F3EE] dark:text-[#F4F3EE]'
+                    : 'border-transparent text-[#57554E] dark:text-[#A3A096] font-medium'
+                }`}
+              >
+                {item.isHealth && (
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full shrink-0 ${getDotColor(healthStatus)}`}
+                    aria-hidden="true"
+                  />
+                )}
+                <span>{item.mobileLabel}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-white dark:from-[#181816] to-transparent"
+        />
+      </div>
     </>
   );
 }

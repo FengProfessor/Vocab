@@ -360,9 +360,11 @@ function buildQuickInfraLights(params: {
     key: 'database',
     label: WATCHDOG_INFRA_LABELS.database,
     status: params.dbOk ? (params.dbMs > 2000 ? 'degraded' : 'ok') : 'down',
-    summary: params.dbOk
-      ? `Kết nối ổn định (${params.dbMs} ms)`
-      : 'Không phản hồi — cần kiểm tra ngay',
+    summary: !params.dbOk
+      ? 'Không phản hồi — cần kiểm tra ngay'
+      : params.dbMs > 2000
+        ? `Phản hồi chậm (${formatViNum(params.dbMs)} ms — vượt ngưỡng 2.000 ms)`
+        : `Phản hồi tốt (${formatViNum(params.dbMs)} ms)`,
   };
 
   const trackingLight: WatchdogInfraLight = {
