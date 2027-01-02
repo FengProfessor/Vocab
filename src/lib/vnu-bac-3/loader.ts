@@ -13,11 +13,18 @@ const DEV_FALLBACK_VNU_SECRET_KEY = 'vnu_b3_ulis_lingopro_secure_sig_2026';
 
 function getVnuSecretKey(): string | null {
   const envKey = process.env.VNU_B3_SECRET_KEY?.trim() || '';
-  if (process.env.NODE_ENV === 'production') {
-    if (!envKey || envKey.length < 16 || envKey === DEV_FALLBACK_VNU_SECRET_KEY) {
-      return null;
-    }
+  if (envKey && envKey.length >= 16 && envKey !== DEV_FALLBACK_VNU_SECRET_KEY) {
     return envKey;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    const authKey = process.env.AUTH_SESSION_ENCRYPTION_KEY?.trim() || '';
+    if (authKey.length >= 32) {
+      return crypto
+        .createHmac('sha256', authKey)
+        .update('lingopro:vnu-bac-3:session-hmac:v1')
+        .digest('hex');
+    }
+    return null;
   }
   return envKey || DEV_FALLBACK_VNU_SECRET_KEY;
 }
