@@ -4,7 +4,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getRawVnuBac3Exam, verifyVnuSessionToken } from '@/lib/vnu-bac-3/loader';
+import { getRawVnuBac3Exam, getVnuSessionHash, verifyVnuSessionToken } from '@/lib/vnu-bac-3/loader';
 import { gradeVnuBac3Exam } from '@/lib/vnu-bac-3/scoring';
 import { VnuBac3Submission } from '@/types/vnu-bac-3';
 import { checkRateLimitAsync, getAuthUser, getClientIp, rateLimitUnavailableResponse, tooManyRequests } from '@/lib/api-security';
@@ -20,19 +20,21 @@ function isRateLimitEnabled(): boolean {
   );
 }
 
+function shouldSkipLocalRateLimit(clientIp: string): boolean {
+  return process.env.NODE_ENV !== 'production' && (clientIp === '127.0.0.1' || clientIp === '::1');
+}
+
 export async function POST(request: NextRequest) {
   try {
     const clientIp = getClientIp(request);
+    const rateLimitActive = isRateLimitEnabled() && !shouldSkipLocalRateLimit(clientIp);
     const body = (await request.json().catch(() => ({}))) as VnuBac3Submission;
     const { examId, mode, answers, timeSpentSeconds = 0, sessionToken } = body;
 
-    if (isRateLimitEnabled() && clientIp !== '127.0.0.1' && clientIp !== '::1' && clientIp !== 'unknown') {
-      const rateSessionKey = sessionToken || clientIp;
-      const [sessionRl, ipRl] = await Promise.all([
-        checkRateLimitAsync(`vnu-submit:${rateSessionKey}`, 20, 60_000),
-        checkRateLimitAsync(`vnu-submit-ip:${clientIp}`, 400, 60_000),
-      ]);
-      if (!sessionRl.allowed || !ipRl.allowed) {
+    // 1. Chặn flood IP trước khi xác thực token
+    if (rateLimitActive) {
+      const ipRl = await checkRateLimitAsync(`vnu-submit-ip:${clientIp}`, 400, 60_000);
+      if (!ipRl.allowed) {
         return tooManyRequests();
       }
     }
@@ -44,21 +46,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 1. Kiểm tra session token (nếu được gửi kèm)
-    if (sessionToken) {
-      const isValid = verifyVnuSessionToken(sessionToken, examId);
-      if (!isValid) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: 'Phiên nộp bài không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.',
-          },
-          { status: 401 }
-        );
+    // 2. BẮT BUỘC session token hợp lệ để ngăn nộp bài giả/lấy đáp án hàng loạt
+    if (!sessionToken || !verifyVnuSessionToken(sessionToken, examId)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Phiên nộp bài không hợp lệ hoặc đã hết hạn. Vui lòng tải lại trang thi.',
+        },
+        { status: 401 }
+      );
+    }
+
+    // 3. Session rate limit dựa trên hash của token đã verify
+    if (rateLimitActive) {
+      const sessionRl = await checkRateLimitAsync(`vnu-submit:${getVnuSessionHash(sessionToken)}`, 20, 60_000);
+      if (!sessionRl.allowed) {
+        return tooManyRequests();
       }
     }
 
-    // 2. Nạp đề thi nguyên bản từ Server (Master Authoritative Data)
+    // 4. Nạp đề thi nguyên bản từ Server (Master Authoritative Data)
     const rawExam = getRawVnuBac3Exam(examId);
     if (!rawExam) {
       return NextResponse.json(
@@ -67,13 +74,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 3. Chấm điểm server-side độc lập
-    const result = gradeVnuBac3Exam(rawExam, answers || {}, timeSpentSeconds);
+    // Giới hạn trần timeSpentSeconds hợp lý (0 .. 24h)
+    const safeTimeSpent = Math.max(0, Math.min(86400, Math.round(Number(timeSpentSeconds) || 0)));
 
-    // 4. Lưu kết quả vào user_roadmap_assessments nếu học viên đã đăng nhập
+    // 5. Chấm điểm server-side độc lập (kèm writingSamples/speakingSamples cho Review Mode)
+    const result = gradeVnuBac3Exam(rawExam, answers || {}, safeTimeSpent);
+
+    // 6. Lưu kết quả vào user_roadmap_assessments nếu học viên đã đăng nhập
     let savedToDb = false;
     try {
-      const authUser = await getAuthUser(request).catch(() => null);
+      const authUser = await getAuthUser(request);
       if (authUser?.userId) {
         const supabase = createServiceClient();
         const scorePct = Math.round((result.overallScore || 0) * 10);
@@ -87,7 +97,7 @@ export async function POST(request: NextRequest) {
             examType: 'vnu-bac-3',
             examTitle: rawExam.title,
             mode: mode ?? 'full_simulation',
-            timeSpentSeconds,
+            timeSpentSeconds: safeTimeSpent,
             readingScore: result.readingScore,
             readingCorrect: result.readingCorrect,
             readingTotal: result.readingTotal,
@@ -101,7 +111,7 @@ export async function POST(request: NextRequest) {
         let { error: dbErr } = await supabase
           .from('user_roadmap_assessments')
           .insert({ ...basePayload, track: 'vnu-bac-3' });
-        if (dbErr) {
+        if (dbErr && dbErr.code === '23514') {
           const retryRes = await supabase
             .from('user_roadmap_assessments')
             .insert({ ...basePayload, track: 'cefr' });

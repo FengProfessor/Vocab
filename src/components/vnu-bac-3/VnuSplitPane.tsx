@@ -61,11 +61,37 @@ interface VnuSplitPaneProps {
   writingDrafts?: Record<string, string>;
   speakingNotes?: Record<string, string>;
   writingEvals?: Record<string, WritingEvalResult>;
+  writingEvalStale?: Record<string, boolean>;
+  writingSamples?: Record<string, string>;
+  speakingSamples?: Record<string, Record<string, string>>;
+  onRequestTaskSample?: (
+    taskId: string
+  ) => Promise<{ sampleAnswer?: string; speakingSamples?: Record<string, string> } | null>;
   evaluatingTaskId?: string | null;
   onWritingDraftChange?: (taskId: string, draft: string) => void;
   onSpeakingNotesChange?: (taskId: string, notes: string) => void;
   onEvaluateWriting?: (taskId: string, prompt: string, minWords: number, text: string) => Promise<void>;
   onOpenPalette?: () => void;
+  objectiveAnswered?: number;
+  objectiveTotal?: number;
+}
+
+const ALLOWED_EXPLANATION_TAGS = new Set(['b', 'strong', 'i', 'em', 'u', 'br', 'code']);
+
+function sanitizeExplanationHtml(raw?: string): string {
+  if (!raw) return '';
+  const escaped = raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+  return escaped.replace(/&lt;(\/?)([a-zA-Z]+)\s*(\/?)&gt;/g, (_match, slash, tagName, selfClose) => {
+    const tag = String(tagName).toLowerCase();
+    if (!ALLOWED_EXPLANATION_TAGS.has(tag)) return _match;
+    if (tag === 'br') return '<br />';
+    return `<${slash}${tag}${selfClose}>`;
+  });
 }
 
 function countWords(str?: string): number {
@@ -91,11 +117,17 @@ export function VnuSplitPane({
   writingDrafts,
   speakingNotes,
   writingEvals,
+  writingEvalStale,
+  writingSamples,
+  speakingSamples,
+  onRequestTaskSample,
   evaluatingTaskId,
   onWritingDraftChange,
   onSpeakingNotesChange,
   onEvaluateWriting,
   onOpenPalette,
+  objectiveAnswered = 0,
+  objectiveTotal = 45,
 }: VnuSplitPaneProps) {
   const [explanations, setExplanations] = useState<Record<string, ExplanationData>>({});
   const [loadingExplainId, setLoadingExplainId] = useState<string | null>(null);
@@ -105,6 +137,13 @@ export function VnuSplitPane({
   const [localWritingDraft, setLocalWritingDraft] = useState<string>('');
   const [showSampleAnswer, setShowSampleAnswer] = useState<boolean>(false);
   const [showWritingTemplate, setShowWritingTemplate] = useState<boolean>(true);
+
+  // Trạng thái bài mẫu tải on-demand (Practice mode)
+  const [fetchedWritingSamples, setFetchedWritingSamples] = useState<Record<string, string>>({});
+  const [fetchedSpeakingSamples, setFetchedSpeakingSamples] = useState<Record<string, Record<string, string>>>({});
+  const [loadingSampleTaskId, setLoadingSampleTaskId] = useState<string | null>(null);
+  const [sampleErrorByTask, setSampleErrorByTask] = useState<Record<string, string>>({});
+  const [openSpeakingSampleKey, setOpenSpeakingSampleKey] = useState<Record<string, boolean>>({});
 
   // Trạng thái cho Speaking
   const [localSpeakingNotes, setLocalSpeakingNotes] = useState<string>('');
@@ -215,7 +254,7 @@ export function VnuSplitPane({
 
   useEffect(() => {
     if (!isWritingSection || !currentTaskId) return;
-    const storageKey = `vnu_b3_writing_${exam.id}_${currentTaskId}`;
+    const storageKey = `vnu_b3_writing_${exam.id}_${mode}_${currentTaskId}`;
     let draft = writingDrafts?.[currentTaskId] || '';
     if (!draft && typeof window !== 'undefined') {
       try {
@@ -227,12 +266,12 @@ export function VnuSplitPane({
     }
     setLocalWritingDraft(draft);
     setShowSampleAnswer(false);
-  }, [isWritingSection, currentTaskId, exam.id, writingDrafts]);
+  }, [isWritingSection, currentTaskId, exam.id, mode, writingDrafts]);
 
   // Khôi phục ghi chú Speaking từ localStorage khi chuyển Task
   useEffect(() => {
     if (!isSpeakingSection || !currentTaskId) return;
-    const storageKey = `vnu_b3_speaking_${exam.id}_${currentTaskId}`;
+    const storageKey = `vnu_b3_speaking_${exam.id}_${mode}_${currentTaskId}`;
     let notes = speakingNotes?.[currentTaskId] || '';
     if (!notes && typeof window !== 'undefined') {
       try {
@@ -243,12 +282,18 @@ export function VnuSplitPane({
       }
     }
     setLocalSpeakingNotes(notes);
-  }, [isSpeakingSection, currentTaskId, exam.id, speakingNotes]);
+  }, [isSpeakingSection, currentTaskId, exam.id, mode, speakingNotes]);
 
-  // Fallback nếu chưa chọn mục nào hoặc id không tồn tại
-  if (!currentQuestion && !currentTask && allItemIds.length > 0) {
-    const firstId = allItemIds[0];
-    onNavigateQuestion(firstId);
+  // Fallback an toàn trong useEffect (không cập nhật state cha trong lúc render)
+  const needsFallbackRedirect = !currentQuestion && !currentTask && allItemIds.length > 0;
+  const fallbackFirstId = allItemIds[0] || '';
+  useEffect(() => {
+    if (needsFallbackRedirect && fallbackFirstId) {
+      onNavigateQuestion(fallbackFirstId);
+    }
+  }, [needsFallbackRedirect, fallbackFirstId, onNavigateQuestion]);
+
+  if (needsFallbackRedirect) {
     return null;
   }
 
@@ -272,7 +317,7 @@ export function VnuSplitPane({
     setLocalWritingDraft(text);
     if (currentTask) {
       try {
-        localStorage.setItem(`vnu_b3_writing_${exam.id}_${currentTask.id}`, text);
+        localStorage.setItem(`vnu_b3_writing_${exam.id}_${mode}_${currentTask.id}`, text);
       } catch {
         // ignore
       }
@@ -285,11 +330,35 @@ export function VnuSplitPane({
     setLocalSpeakingNotes(text);
     if (currentTask) {
       try {
-        localStorage.setItem(`vnu_b3_speaking_${exam.id}_${currentTask.id}`, text);
+        localStorage.setItem(`vnu_b3_speaking_${exam.id}_${mode}_${currentTask.id}`, text);
       } catch {
         // ignore
       }
       onSpeakingNotesChange?.(currentTask.id, text);
+    }
+  };
+
+  // Xử lý tải bài mẫu Writing/Speaking on-demand (Practice / Review fallback)
+  const handleEnsureTaskSample = async (taskId: string) => {
+    if (!onRequestTaskSample || loadingSampleTaskId === taskId) return;
+    setLoadingSampleTaskId(taskId);
+    setSampleErrorByTask((prev) => ({ ...prev, [taskId]: '' }));
+    try {
+      const data = await onRequestTaskSample(taskId);
+      if (!data) {
+        setSampleErrorByTask((prev) => ({ ...prev, [taskId]: 'Không thể tải bài mẫu lúc này. Vui lòng thử lại.' }));
+        return;
+      }
+      if (data.sampleAnswer) {
+        setFetchedWritingSamples((prev) => ({ ...prev, [taskId]: data.sampleAnswer! }));
+      }
+      if (data.speakingSamples) {
+        setFetchedSpeakingSamples((prev) => ({ ...prev, [taskId]: data.speakingSamples! }));
+      }
+    } catch {
+      setSampleErrorByTask((prev) => ({ ...prev, [taskId]: 'Lỗi kết nối khi tải bài mẫu.' }));
+    } finally {
+      setLoadingSampleTaskId(null);
     }
   };
 
@@ -303,11 +372,18 @@ export function VnuSplitPane({
     const wordCount = countWords(localWritingDraft);
     const isWordCountMet = wordCount >= minWords;
     const isFlagged = Boolean(flaggedQuestions[currentTask.id]);
+    const resolvedSampleAnswer =
+      writingSamples?.[currentTask.id] ||
+      fetchedWritingSamples[currentTask.id] ||
+      writingPrompt?.sampleAnswer ||
+      '';
+    const isSampleLoading = loadingSampleTaskId === currentTask.id;
+    const sampleError = sampleErrorByTask[currentTask.id];
 
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:h-[calc(100vh-140px)] min-h-[500px]">
         {/* CỘT TRÁI: ĐỀ BÀI WRITING & DATA CARD / TOPIC CHOICES */}
-        <div className="lg:col-span-6 flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm overflow-hidden shadow-xs">
+        <div className="lg:col-span-6 flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm overflow-hidden shadow-xs max-h-[42vh] lg:max-h-none">
           {/* Header Stimulus */}
           <div className="p-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div className="font-mono text-xs font-bold text-slate-700 dark:text-slate-200 tracking-wide flex items-center gap-2">
@@ -500,12 +576,18 @@ export function VnuSplitPane({
                   </div>
                 )}
 
-                {/* Bài viết mẫu (Hiển thị trong Practice Mode hoặc Review Mode) */}
-                {(mode === 'practice' || isReviewMode) && writingPrompt.sampleAnswer && (
+                {/* Bài viết mẫu (Hiển thị trong Practice Mode hoặc Review Mode — nạp on-demand nếu bị strip) */}
+                {(mode === 'practice' || isReviewMode) && (
                   <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800">
                     <button
                       type="button"
-                      onClick={() => setShowSampleAnswer(!showSampleAnswer)}
+                      onClick={() => {
+                        const nextOpen = !showSampleAnswer;
+                        setShowSampleAnswer(nextOpen);
+                        if (nextOpen && !resolvedSampleAnswer) {
+                          void handleEnsureTaskSample(currentTask.id);
+                        }
+                      }}
                       className="w-full flex items-center justify-between p-2.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 rounded-sm font-mono text-xs font-bold transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2">
@@ -517,26 +599,36 @@ export function VnuSplitPane({
 
                     {showSampleAnswer && (
                       <div className="mt-2 p-3.5 bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-800 rounded-sm space-y-2 animate-in fade-in duration-150">
-                        <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 border-b border-slate-100 dark:border-slate-800 pb-1.5">
-                          <span className="font-bold text-emerald-700 dark:text-emerald-300">
-                            Chuẩn B1 CEFR
-                          </span>
-                          <span>Độ dài: {countWords(writingPrompt.sampleAnswer)} từ</span>
-                        </div>
-                        <div className="text-xs leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line font-sans select-text">
-                          <ExamInteractiveText
-                            text={stripHtmlTags(writingPrompt.sampleAnswer)}
-                            enabled={isProdSkillInteractive}
-                          />
-                        </div>
-                        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 font-mono space-y-0.5">
-                          <p className="font-bold text-slate-600 dark:text-slate-400">
-                            Tiêu chí tự đối chiếu:
-                          </p>
-                          <p>• Trả lời đầy đủ thông tin đề bài với câu đơn đúng ngữ pháp.</p>
-                          <p>• Đạt độ dài tối thiểu (≥ {minWords} từ).</p>
-                          <p>• Sử dụng từ nối đơn giản (First, Second, Also, In short).</p>
-                        </div>
+                        {isSampleLoading ? (
+                          <p className="text-xs font-mono text-slate-500">Đang tải bài viết mẫu chuẩn B1...</p>
+                        ) : sampleError ? (
+                          <p className="text-xs font-mono text-rose-600 dark:text-rose-400">{sampleError}</p>
+                        ) : resolvedSampleAnswer ? (
+                          <>
+                            <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 border-b border-slate-100 dark:border-slate-800 pb-1.5">
+                              <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                                Chuẩn B1 CEFR
+                              </span>
+                              <span>Độ dài: {countWords(resolvedSampleAnswer)} từ</span>
+                            </div>
+                            <div className="text-xs leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line font-sans select-text">
+                              <ExamInteractiveText
+                                text={stripHtmlTags(resolvedSampleAnswer)}
+                                enabled={isProdSkillInteractive}
+                              />
+                            </div>
+                            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 font-mono space-y-0.5">
+                              <p className="font-bold text-slate-600 dark:text-slate-400">
+                                Tiêu chí tự đối chiếu:
+                              </p>
+                              <p>• Trả lời đầy đủ thông tin đề bài với câu đơn đúng ngữ pháp.</p>
+                              <p>• Đạt độ dài tối thiểu (≥ {minWords} từ).</p>
+                              <p>• Sử dụng từ nối đơn giản (First, Second, Also, In short).</p>
+                            </div>
+                          </>
+                        ) : (
+                          <p className="text-xs font-mono text-slate-500">Chưa có bài viết mẫu cho đề bài này.</p>
+                        )}
                       </div>
                     )}
                   </div>
@@ -634,7 +726,7 @@ export function VnuSplitPane({
                 </span>
               </div>
 
-              {onEvaluateWriting && (
+              {onEvaluateWriting && (mode === 'practice' || isReviewMode) && (
                 <button
                   type="button"
                   disabled={wordCount < 5 || evaluatingTaskId === currentTask.id}
@@ -667,8 +759,14 @@ export function VnuSplitPane({
             {/* Khung kết quả chấm bài Writing theo Rubric 4 tiêu chí */}
             {writingEvals?.[currentTask.id] && (() => {
               const evalData = writingEvals[currentTask.id];
+              const isStaleEval = Boolean(writingEvalStale?.[currentTask.id]);
               return (
                 <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 border border-indigo-200 dark:border-indigo-900 rounded-sm space-y-3 text-xs">
+                  {isStaleEval && (
+                    <div className="p-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 font-mono text-[11px]">
+                      Nội dung đã chỉnh sửa sau lần chấm này — bấm &ldquo;Chấm lại (Rubric B1)&rdquo; để cập nhật điểm.
+                    </div>
+                  )}
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
                     <div className="flex items-center gap-2 font-mono font-bold text-indigo-900 dark:text-indigo-200">
                       <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
@@ -751,33 +849,35 @@ export function VnuSplitPane({
           </div>
 
           {/* Footer điều hướng: Câu trước / Câu sau */}
-          <div className="p-3 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-xs border-t border-slate-200 dark:border-slate-800 flex items-center justify-between sticky bottom-0 z-20 shadow-md sm:static sm:shadow-none">
+          <div className="p-2 sm:p-3 gap-1.5 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-xs border-t border-slate-200 dark:border-slate-800 flex items-center justify-between sticky bottom-0 z-20 shadow-md sm:static sm:shadow-none">
             <button
               type="button"
               disabled={!prevId}
               onClick={() => prevId && onNavigateQuestion(prevId)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold rounded-sm border transition-all ${
+              className={`flex items-center gap-1 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-mono font-bold rounded-sm border transition-all whitespace-nowrap shrink-0 ${
                 prevId
                   ? 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 cursor-pointer shadow-xs'
                   : 'bg-slate-100 text-slate-400 border-slate-200 dark:bg-slate-800/40 dark:text-slate-600 cursor-not-allowed'
               }`}
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
-              <span>Câu trước</span>
+              <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">Câu trước</span>
+              <span className="sm:hidden">Trước</span>
             </button>
 
             {onOpenPalette ? (
               <button
                 type="button"
                 onClick={onOpenPalette}
-                className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-sm hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer shadow-2xs transition-colors"
+                className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-mono font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-sm hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer shadow-2xs transition-colors whitespace-nowrap shrink-0"
                 title="Mở danh sách câu hỏi"
               >
-                <FileText className="w-3.5 h-3.5 text-blue-600" />
-                <span>Mục {currentIndex + 1} / {allItemIds.length}</span>
+                <FileText className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <span className="xl:hidden">Mục lục ({objectiveAnswered}/{objectiveTotal})</span>
+                <span className="hidden xl:inline">Mục {currentIndex + 1} / {allItemIds.length}</span>
               </button>
             ) : (
-              <span className="text-xs font-mono text-slate-500">
+              <span className="text-[11px] sm:text-xs font-mono text-slate-500 whitespace-nowrap">
                 Mục {currentIndex + 1} / {allItemIds.length}
               </span>
             )}
@@ -786,14 +886,15 @@ export function VnuSplitPane({
               type="button"
               disabled={!nextId}
               onClick={() => nextId && onNavigateQuestion(nextId)}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-mono font-bold rounded-sm border transition-all ${
+              className={`flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-mono font-bold rounded-sm border transition-all whitespace-nowrap shrink-0 ${
                 nextId
                   ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700 active:scale-95 cursor-pointer shadow-xs'
                   : 'bg-slate-100 text-slate-400 border-slate-200 dark:bg-slate-800/40 dark:text-slate-600 cursor-not-allowed'
               }`}
             >
-              <span>Câu tiếp</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Câu tiếp</span>
+              <span className="sm:hidden">Tiếp</span>
+              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
             </button>
           </div>
         </div>
@@ -809,11 +910,15 @@ export function VnuSplitPane({
     const partNumber = currentTask.partNumber || speakingPrompt?.partNumber || 1;
     const isFlagged = Boolean(flaggedQuestions[currentTask.id]);
     const notesWordCount = countWords(localSpeakingNotes);
+    const currentTaskSpeakingSamples =
+      speakingSamples?.[currentTask.id] || fetchedSpeakingSamples[currentTask.id] || {};
+    const isSpeakingSampleLoading = loadingSampleTaskId === currentTask.id;
+    const speakingSampleError = sampleErrorByTask[currentTask.id];
 
     return (
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:h-[calc(100vh-140px)] min-h-[500px]">
         {/* CỘT TRÁI: ĐỀ BÀI SPEAKING & CÂU HỎI / CUE CARDS */}
-        <div className="lg:col-span-6 flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm overflow-hidden shadow-xs">
+        <div className="lg:col-span-6 flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm overflow-hidden shadow-xs max-h-[42vh] lg:max-h-none">
           {/* Header Stimulus */}
           <div className="p-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <div className="font-mono text-xs font-bold text-slate-700 dark:text-slate-200 tracking-wide flex items-center gap-2">
@@ -929,6 +1034,50 @@ export function VnuSplitPane({
                         </ol>
                       </div>
                     )}
+
+                    {(mode === 'practice' || isReviewMode) && (() => {
+                      const sampleKey = `${currentTask.id}:${card.code}`;
+                      const isOpen = Boolean(openSpeakingSampleKey[sampleKey]);
+                      const sampleText = currentTaskSpeakingSamples[card.code] || card.sampleResponse || '';
+                      return (
+                        <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const nextOpen = !isOpen;
+                              setOpenSpeakingSampleKey((prev) => ({ ...prev, [sampleKey]: nextOpen }));
+                              if (nextOpen && !sampleText) {
+                                void handleEnsureTaskSample(currentTask.id);
+                              }
+                            }}
+                            className="w-full flex items-center justify-between p-2 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 rounded-sm font-mono text-[11px] font-bold transition-colors cursor-pointer"
+                          >
+                            <span className="flex items-center gap-1.5">
+                              <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                              <span>Bài nói mẫu tham khảo (Chuẩn B1)</span>
+                            </span>
+                            <span>{isOpen ? '▲ Thu gọn' : '▼ Xem bài mẫu'}</span>
+                          </button>
+
+                          {isOpen && (
+                            <div className="mt-2 p-3 bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-800 rounded-sm text-xs leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line font-sans select-text">
+                              {isSpeakingSampleLoading ? (
+                                <span className="font-mono text-slate-500">Đang tải bài nói mẫu chuẩn B1...</span>
+                              ) : speakingSampleError ? (
+                                <span className="font-mono text-rose-600 dark:text-rose-400">{speakingSampleError}</span>
+                              ) : sampleText ? (
+                                <ExamInteractiveText
+                                  text={stripHtmlTags(sampleText)}
+                                  enabled={isProdSkillInteractive}
+                                />
+                              ) : (
+                                <span className="font-mono text-slate-500">Chưa có bài nói mẫu cho thẻ đề này.</span>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 ))}
               </div>
@@ -964,7 +1113,7 @@ export function VnuSplitPane({
           </div>
 
           {/* Textarea Outline & Hướng dẫn */}
-          <div className="flex-1 p-4 flex flex-col space-y-3 overflow-hidden">
+          <div className="flex-1 p-4 flex flex-col space-y-3 overflow-y-auto">
             <div className="p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 text-xs font-mono space-y-1">
               <div className="font-bold flex items-center gap-1.5">
                 <Mic className="w-3.5 h-3.5" />
@@ -994,33 +1143,35 @@ export function VnuSplitPane({
           </div>
 
           {/* Footer điều hướng: Câu trước / Câu sau */}
-          <div className="p-3 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-xs border-t border-slate-200 dark:border-slate-800 flex items-center justify-between sticky bottom-0 z-20 shadow-md sm:static sm:shadow-none">
+          <div className="p-2 sm:p-3 gap-1.5 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-xs border-t border-slate-200 dark:border-slate-800 flex items-center justify-between sticky bottom-0 z-20 shadow-md sm:static sm:shadow-none">
             <button
               type="button"
               disabled={!prevId}
               onClick={() => prevId && onNavigateQuestion(prevId)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold rounded-sm border transition-all ${
+              className={`flex items-center gap-1 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-mono font-bold rounded-sm border transition-all whitespace-nowrap shrink-0 ${
                 prevId
                   ? 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 cursor-pointer shadow-xs'
                   : 'bg-slate-100 text-slate-400 border-slate-200 dark:bg-slate-800/40 dark:text-slate-600 cursor-not-allowed'
               }`}
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
-              <span>Câu trước</span>
+              <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">Câu trước</span>
+              <span className="sm:hidden">Trước</span>
             </button>
 
             {onOpenPalette ? (
               <button
                 type="button"
                 onClick={onOpenPalette}
-                className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-sm hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer shadow-2xs transition-colors"
+                className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-mono font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-sm hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer shadow-2xs transition-colors whitespace-nowrap shrink-0"
                 title="Mở danh sách câu hỏi"
               >
-                <FileText className="w-3.5 h-3.5 text-blue-600" />
-                <span>Mục {currentIndex + 1} / {allItemIds.length}</span>
+                <FileText className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <span className="xl:hidden">Mục lục ({objectiveAnswered}/{objectiveTotal})</span>
+                <span className="hidden xl:inline">Mục {currentIndex + 1} / {allItemIds.length}</span>
               </button>
             ) : (
-              <span className="text-xs font-mono text-slate-500">
+              <span className="text-[11px] sm:text-xs font-mono text-slate-500 whitespace-nowrap">
                 Mục {currentIndex + 1} / {allItemIds.length}
               </span>
             )}
@@ -1029,14 +1180,15 @@ export function VnuSplitPane({
               type="button"
               disabled={!nextId}
               onClick={() => nextId && onNavigateQuestion(nextId)}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-mono font-bold rounded-sm border transition-all ${
+              className={`flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-mono font-bold rounded-sm border transition-all whitespace-nowrap shrink-0 ${
                 nextId
                   ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700 active:scale-95 cursor-pointer shadow-xs'
                   : 'bg-slate-100 text-slate-400 border-slate-200 dark:bg-slate-800/40 dark:text-slate-600 cursor-not-allowed'
               }`}
             >
-              <span>Câu tiếp</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Câu tiếp</span>
+              <span className="sm:hidden">Tiếp</span>
+              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
             </button>
           </div>
         </div>
@@ -1133,10 +1285,11 @@ export function VnuSplitPane({
             />
           </div>
 
-          {/* Nếu là bài nghe: Hiển thị Audio Player */}
+          {/* Nếu là bài nghe: Hiển thị Audio Player (keyed theo task/mode để tránh rò rỉ lượt nghe) */}
           {isListening && (
             <div className="sticky top-0 z-10 bg-white dark:bg-slate-900 pt-0.5 pb-2">
               <VnuAudioPlayer
+                key={`${exam.id}_${mode}_${currentTask.id}`}
                 examId={exam.id}
                 taskId={currentTask.id}
                 audioUrl={currentTask.media?.audioUrl}
@@ -1147,8 +1300,8 @@ export function VnuSplitPane({
             </div>
           )}
 
-          {/* Nếu là Reading Part 1 (Signs & Notices): Khung Biển Báo / Thông Báo gọn gàng */}
-          {currentSection.type === 'reading' && !currentTask.passage && currentQuestion.prompt && (
+          {/* Nếu là Reading Part 1 (Signs & Notices): Khung Biển Báo / Thông Báo gọn gàng (chỉ hiển thị ở cột trái khi xem từng câu để tránh trùng 2 lần) */}
+          {currentSection.type === 'reading' && !currentTask.passage && currentQuestion.prompt && currentViewMode === 'single' && (
             <div className="my-1 sm:my-2 flex flex-col items-center justify-center">
               <div className="w-full max-w-md bg-amber-50/70 dark:bg-slate-800/90 border border-slate-700 dark:border-slate-400 p-2.5 sm:p-3.5 text-center shadow-2xs">
                 <div className="inline-block px-2 py-0.5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-mono text-[10px] font-bold tracking-wider mb-1">
@@ -1161,6 +1314,12 @@ export function VnuSplitPane({
                   />
                 </div>
               </div>
+            </div>
+          )}
+
+          {currentSection.type === 'reading' && !currentTask.passage && currentViewMode === 'all' && (
+            <div className="p-2.5 bg-amber-50/60 dark:bg-slate-800/70 border border-amber-200 dark:border-slate-700 rounded-sm text-xs font-mono text-slate-700 dark:text-slate-300">
+              Đang hiển thị toàn bộ {taskQuestions.length} biển báo &amp; thông báo ngay trong từng thẻ câu hỏi bên phải để dễ đối chiếu. Chuyển sang chế độ &ldquo;Từng câu&rdquo; nếu muốn phóng to từng biển báo ở cột này.
             </div>
           )}
 
@@ -1486,6 +1645,7 @@ export function VnuSplitPane({
                             <ExamInteractiveText
                               text={cleanOptionText(opt.text, opt.key)}
                               enabled={isOptionInteractive}
+                              keyboardFocusable={false}
                             />
                           </span>
                           {qExplanation && isCorrectAnswer && (
@@ -1530,7 +1690,7 @@ export function VnuSplitPane({
                       </div>
                       <div
                         className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-sans"
-                        dangerouslySetInnerHTML={{ __html: qExplanation.explanationVi }}
+                        dangerouslySetInnerHTML={{ __html: sanitizeExplanationHtml(qExplanation.explanationVi) }}
                       />
 
                       {qExplanation.vocabularyNotes && qExplanation.vocabularyNotes.length > 0 && (
@@ -1674,6 +1834,7 @@ export function VnuSplitPane({
                       <ExamInteractiveText
                         text={cleanOptionText(opt.text, opt.key)}
                         enabled={isInteractiveEnabled}
+                        keyboardFocusable={false}
                       />
                     </span>
                     {explanation && isCorrectAnswer && (
@@ -1715,7 +1876,7 @@ export function VnuSplitPane({
                 </div>
                 <div
                   className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-sans"
-                  dangerouslySetInnerHTML={{ __html: explanation.explanationVi }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeExplanationHtml(explanation.explanationVi) }}
                 />
 
                 {explanation.vocabularyNotes && explanation.vocabularyNotes.length > 0 && (
@@ -1753,35 +1914,37 @@ export function VnuSplitPane({
         )}
 
         {/* Footer điều hướng: Câu trước / Câu sau hoặc Phần trước / Phần sau */}
-        <div className="p-3 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-xs border-t border-slate-200 dark:border-slate-800 flex items-center justify-between sticky bottom-0 z-20 shadow-md lg:static lg:shadow-none">
+        <div className="p-2 sm:p-3 gap-1.5 bg-slate-50/95 dark:bg-slate-800/95 backdrop-blur-xs border-t border-slate-200 dark:border-slate-800 flex items-center justify-between sticky bottom-0 z-20 shadow-md lg:static lg:shadow-none">
           {currentViewMode === 'all' ? (
             <>
               <button
                 type="button"
                 disabled={!prevTask}
                 onClick={() => prevTask && onNavigateQuestion(getTaskTargetId(prevTask))}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold rounded-sm border transition-all ${
+                className={`flex items-center gap-1 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-mono font-bold rounded-sm border transition-all whitespace-nowrap shrink-0 ${
                   prevTask
                     ? 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 cursor-pointer shadow-xs'
                     : 'bg-slate-100 text-slate-400 border-slate-200 dark:bg-slate-800/40 dark:text-slate-600 cursor-not-allowed'
                 }`}
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
-                <span>Phần trước</span>
+                <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Phần trước</span>
+                <span className="sm:hidden">Trước</span>
               </button>
 
               {onOpenPalette ? (
                 <button
                   type="button"
                   onClick={onOpenPalette}
-                  className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-sm hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer shadow-2xs transition-colors"
+                  className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-mono font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-sm hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer shadow-2xs transition-colors whitespace-nowrap shrink-0"
                   title="Mở danh sách câu hỏi"
                 >
-                  <FileText className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Đã làm {taskAnsweredCount}/{taskQuestions.length} câu</span>
+                  <FileText className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <span className="xl:hidden">Mục lục ({objectiveAnswered}/{objectiveTotal})</span>
+                  <span className="hidden xl:inline">Đã làm {taskAnsweredCount}/{taskQuestions.length} câu</span>
                 </button>
               ) : (
-                <span className="text-xs font-mono text-slate-500">
+                <span className="text-[11px] sm:text-xs font-mono text-slate-500 whitespace-nowrap">
                   Đã làm {taskAnsweredCount}/{taskQuestions.length} câu
                 </span>
               )}
@@ -1790,14 +1953,15 @@ export function VnuSplitPane({
                 type="button"
                 disabled={!nextTask}
                 onClick={() => nextTask && onNavigateQuestion(getTaskTargetId(nextTask))}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-mono font-bold rounded-sm border transition-all ${
+                className={`flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-mono font-bold rounded-sm border transition-all whitespace-nowrap shrink-0 ${
                   nextTask
                     ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700 active:scale-95 cursor-pointer shadow-xs'
                     : 'bg-slate-100 text-slate-400 border-slate-200 dark:bg-slate-800/40 dark:text-slate-600 cursor-not-allowed'
                 }`}
               >
-                <span>Phần tiếp</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Phần tiếp</span>
+                <span className="sm:hidden">Tiếp</span>
+                <ChevronRight className="w-3.5 h-3.5 shrink-0" />
               </button>
             </>
           ) : (
@@ -1806,28 +1970,30 @@ export function VnuSplitPane({
                 type="button"
                 disabled={!prevId}
                 onClick={() => prevId && onNavigateQuestion(prevId)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold rounded-sm border transition-all ${
+                className={`flex items-center gap-1 px-2 sm:px-3 py-1.5 text-[11px] sm:text-xs font-mono font-bold rounded-sm border transition-all whitespace-nowrap shrink-0 ${
                   prevId
                     ? 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 cursor-pointer shadow-xs'
                     : 'bg-slate-100 text-slate-400 border-slate-200 dark:bg-slate-800/40 dark:text-slate-600 cursor-not-allowed'
                 }`}
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
-                <span>Câu trước</span>
+                <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Câu trước</span>
+                <span className="sm:hidden">Trước</span>
               </button>
 
               {onOpenPalette ? (
                 <button
                   type="button"
                   onClick={onOpenPalette}
-                  className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-sm hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer shadow-2xs transition-colors"
+                  className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-mono font-bold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-sm hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer shadow-2xs transition-colors whitespace-nowrap shrink-0"
                   title="Mở danh sách câu hỏi"
                 >
-                  <FileText className="w-3.5 h-3.5 text-blue-600" />
-                  <span>{currentIndex + 1} / {allItemIds.length}</span>
+                  <FileText className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <span className="xl:hidden">Mục lục ({objectiveAnswered}/{objectiveTotal})</span>
+                  <span className="hidden xl:inline">{currentIndex + 1} / {allItemIds.length}</span>
                 </button>
               ) : (
-                <span className="text-xs font-mono text-slate-500">
+                <span className="text-[11px] sm:text-xs font-mono text-slate-500 whitespace-nowrap">
                   {currentIndex + 1} / {allItemIds.length}
                 </span>
               )}
@@ -1836,14 +2002,15 @@ export function VnuSplitPane({
                 type="button"
                 disabled={!nextId}
                 onClick={() => nextId && onNavigateQuestion(nextId)}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-mono font-bold rounded-sm border transition-all ${
+                className={`flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-mono font-bold rounded-sm border transition-all whitespace-nowrap shrink-0 ${
                   nextId
                     ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700 active:scale-95 cursor-pointer shadow-xs'
                     : 'bg-slate-100 text-slate-400 border-slate-200 dark:bg-slate-800/40 dark:text-slate-600 cursor-not-allowed'
                 }`}
               >
-                <span>Câu tiếp</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Câu tiếp</span>
+                <span className="sm:hidden">Tiếp</span>
+                <ChevronRight className="w-3.5 h-3.5 shrink-0" />
               </button>
             </>
           )}

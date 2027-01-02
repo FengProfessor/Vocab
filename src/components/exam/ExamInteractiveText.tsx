@@ -45,6 +45,7 @@ export interface ExamInteractiveTextProps {
   themeVariant?: LookupThemeVariant;
   disableSave?: boolean;
   contextSentence?: string;
+  keyboardFocusable?: boolean;
 }
 
 interface WordToken {
@@ -113,6 +114,7 @@ export function ExamInteractiveText({
   themeVariant = 'default',
   disableSave = false,
   contextSentence,
+  keyboardFocusable = true,
 }: ExamInteractiveTextProps) {
   const vocabLookup = useOptionalVocabLookup();
 
@@ -530,19 +532,23 @@ export function ExamInteractiveText({
         return (
           <span
             key={token.id}
-            role="button"
-            tabIndex={0}
+            role={keyboardFocusable ? 'button' : undefined}
+            tabIndex={keyboardFocusable ? 0 : undefined}
             onClick={(e) => handleWordClick(e, token)}
             onPointerDown={(e) => {
               e.stopPropagation();
             }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                e.stopPropagation();
-                handleWordClick(e, token);
-              }
-            }}
+            onKeyDown={
+              keyboardFocusable
+                ? (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleWordClick(e, token);
+                    }
+                  }
+                : undefined
+            }
             className={`exam-lookup-trigger inline-block rounded-xs px-0.5 transition-colors cursor-pointer outline-hidden select-text ${
               isCurrentlyActive
                 ? (activeWordClassName || 'bg-indigo-600 text-white dark:bg-indigo-500 font-semibold')

@@ -31,6 +31,7 @@ export interface VnuBac3Question {
   answerIndex?: number;               // 0: A, 1: B, 2: C (SERVER AUTHORITATIVE - purged on client requests)
   explanationVi?: string;             // Lời giải sư phạm tiếng Việt chi tiết (SERVER AUTHORITATIVE - purged before submit)
   vocabularyNotes?: VnuBac3VocabularyItem[]; // Từ vựng ghi chú kèm nghĩa và IPA
+  transcript?: string;                       // Tapescript riêng của câu hỏi (nếu có)
   orderNumber?: number;
 }
 
@@ -164,6 +165,8 @@ export interface VnuBac3ScoreResult {
     accuracy: number;
   }>;
   reviewQuestions?: VnuBac3QuestionReview[];
+  writingSamples?: Record<string, string>;
+  speakingSamples?: Record<string, Record<string, string>>;
 }
 
 export type VnuBac3Result = VnuBac3ScoreResult;
@@ -194,7 +197,7 @@ export interface VnuBac3CatalogItem {
   listeningQuestions: number;
   hasWritingAndSpeaking?: boolean;
   isSampleTest: boolean;
-  difficulty: 'Standard B1' | 'Chính thức ULIS';
+  difficulty: 'Standard B1' | 'Chính thức ULIS' | 'Chuẩn Bậc 3 (B1)';
   tags: string[];
 }
 

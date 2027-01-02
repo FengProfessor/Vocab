@@ -28,7 +28,7 @@ export function VnuAudioPlayer({
   onPlayLimitReached,
 }: VnuAudioPlayerProps) {
   const isExamMode = mode === 'full_simulation';
-  const storageKey = `vnu_b3_audio_${examId}_${taskId}`;
+  const storageKey = `vnu_b3_audio_${examId}_${mode}_${taskId}`;
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -42,8 +42,23 @@ export function VnuAudioPlayer({
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [playbackRate, setPlaybackRate] = useState<number>(1.0);
 
-  // 1. Khôi phục số lần nghe từ localStorage để chống reload F5
+  // 1. Reset toàn bộ trạng thái khi đổi bài nghe / taskId / mode, sau đó khôi phục nếu là Exam Mode
   useEffect(() => {
+    setAudioError(null);
+    setCurrentTime(0);
+    setDuration(0);
+    setIsPlaying(false);
+    setIsLoading(false);
+    setPlaybackRate(1.0);
+    setPlayCount(0);
+    setIsLocked(false);
+
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current.playbackRate = 1.0;
+    }
+
     if (!isExamMode) return;
     try {
       const saved = localStorage.getItem(storageKey);
@@ -59,16 +74,7 @@ export function VnuAudioPlayer({
     } catch {
       // ignore
     }
-  }, [storageKey, isExamMode, maxPlays]);
-
-  // Reset states when audioUrl changes
-  useEffect(() => {
-    setAudioError(null);
-    setCurrentTime(0);
-    setDuration(0);
-    setIsPlaying(false);
-    setIsLoading(false);
-  }, [audioUrl]);
+  }, [storageKey, isExamMode, maxPlays, audioUrl]);
 
   // 2. Ghi nhận persistent số lần nghe
   const recordPlayCount = useCallback(
@@ -102,7 +108,7 @@ export function VnuAudioPlayer({
       return;
     }
 
-    // Chỉ chặn khi đã khóa hoàn toàn sau khi phát xong maxPlays
+    // Chỉ chặn khi đã khóa hoàn toàn trong chế độ thi thử
     if (isExamMode && isLocked) {
       return;
     }
@@ -111,14 +117,19 @@ export function VnuAudioPlayer({
       audioRef.current.pause();
       setIsPlaying(false);
     } else {
-      // Khi bắt đầu lượt nghe mới từ đầu (vị trí 0 hoặc đã kết thúc bài)
-      if (audioRef.current.currentTime === 0 || audioRef.current.ended) {
-        if (playCount >= maxPlays) {
-          setIsLocked(true);
-          return;
+      const startingFromBeginning = audioRef.current.currentTime === 0 || audioRef.current.ended;
+      let nextCountToRecord: number | null = null;
+
+      if (startingFromBeginning) {
+        if (isExamMode) {
+          // Nếu đang ở đúng lượt cuối bị F5 giữa chừng (!isLocked), cho phép nghe tiếp mà không tăng vượt maxPlays
+          if (playCount < maxPlays) {
+            nextCountToRecord = playCount + 1;
+          }
+        } else {
+          // Practice mode: nghe tự do, chỉ đếm số lượt tham khảo
+          nextCountToRecord = playCount + 1;
         }
-        const nextCount = playCount + 1;
-        recordPlayCount(nextCount);
       }
 
       setIsLoading(true);
@@ -128,6 +139,9 @@ export function VnuAudioPlayer({
           setIsPlaying(true);
           setIsLoading(false);
           setAudioError(null);
+          if (nextCountToRecord !== null) {
+            recordPlayCount(nextCountToRecord);
+          }
         })
         .catch((err) => {
           setIsPlaying(false);
@@ -145,7 +159,7 @@ export function VnuAudioPlayer({
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
     }
-    // Chỉ khóa khi bài nghe lần thứ maxPlays đã thực sự phát xong đến hết
+    // Chỉ khóa khi ở chế độ Exam Mode và bài nghe lần thứ maxPlays đã thực sự phát xong đến hết
     if (isExamMode && playCount >= maxPlays) {
       setIsLocked(true);
       onPlayLimitReached?.();
@@ -215,6 +229,8 @@ export function VnuAudioPlayer({
     }
   };
 
+  const lockedInExam = isExamMode && isLocked;
+
   return (
     <div className="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-sm space-y-2.5">
       <audio
@@ -256,7 +272,7 @@ export function VnuAudioPlayer({
                   key={rate}
                   type="button"
                   onClick={() => handleRateChange(rate)}
-                  className={`px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-sm transition-colors ${
+                  className={`px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-sm transition-colors cursor-pointer ${
                     playbackRate === rate
                       ? 'bg-blue-600 text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -271,35 +287,35 @@ export function VnuAudioPlayer({
 
           {/* Counter Badge hiển thị số lần nghe */}
           <span
-            className={`text-[11px] font-mono px-2 py-0.5 rounded-sm border font-semibold ${
-              isLocked
+            className={`text-[11px] font-mono px-2 py-0.5 rounded-sm border font-semibold whitespace-nowrap ${
+              lockedInExam
                 ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800'
-                : playCount === 1
+                : isExamMode && playCount === 1
                 ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800'
                 : 'bg-white text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
             }`}
           >
-            Lượt nghe: {playCount}/{maxPlays}
+            {isExamMode ? `Lượt nghe: ${playCount}/${maxPlays}` : `Nghe tự do (${playCount} lượt)`}
           </span>
         </div>
       </div>
 
       {/* Main Controls: Play/Pause/Retry button, Scrubber progress, and Volume slider */}
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2 min-w-0">
         {/* Play / Pause / Retry / Lock button */}
         <button
           type="button"
           onClick={handleTogglePlay}
-          disabled={isExamMode && isLocked}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-sm text-xs font-mono font-bold transition-all shrink-0 ${
-            isLocked
+          disabled={lockedInExam}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-mono font-bold transition-all shrink-0 ${
+            lockedInExam
               ? 'bg-slate-200 text-slate-400 dark:bg-slate-800 dark:text-slate-600 cursor-not-allowed'
               : audioError
               ? 'bg-rose-600 hover:bg-rose-700 text-white cursor-pointer shadow-sm'
               : 'bg-blue-600 hover:bg-blue-700 text-white active:scale-95 cursor-pointer shadow-sm'
           }`}
         >
-          {isLocked ? (
+          {lockedInExam ? (
             <>
               <Lock className="w-3.5 h-3.5" />
               <span>Hết lượt ({maxPlays}/{maxPlays})</span>
@@ -329,8 +345,8 @@ export function VnuAudioPlayer({
         </button>
 
         {/* Progress slider & time display */}
-        <div className="flex-1 flex items-center gap-2 text-xs font-mono text-slate-500 tabular-nums min-w-0">
-          <span>{formatTime(currentTime)}</span>
+        <div className="flex-1 flex items-center gap-2 text-xs font-mono text-slate-500 tabular-nums min-w-0 overflow-hidden">
+          <span className="shrink-0 whitespace-nowrap">{formatTime(currentTime)}</span>
           <input
             type="range"
             min={0}
@@ -342,17 +358,17 @@ export function VnuAudioPlayer({
               setCurrentTime(val);
               if (audioRef.current) audioRef.current.currentTime = val;
             }}
-            className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-none appearance-none accent-blue-600 cursor-pointer disabled:cursor-not-allowed"
+            className="flex-1 min-w-0 w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-none appearance-none accent-blue-600 cursor-pointer disabled:cursor-not-allowed"
           />
-          <span>{duration > 0 ? formatTime(duration) : '--:--'}</span>
+          <span className="shrink-0 whitespace-nowrap">{duration > 0 ? formatTime(duration) : '--:--'}</span>
         </div>
 
         {/* Volume & Mute control */}
-        <div className="flex items-center gap-1.5 pl-1 border-l border-slate-200 dark:border-slate-800 shrink-0">
+        <div className="flex items-center gap-1.5 pl-1.5 border-l border-slate-200 dark:border-slate-800 shrink-0">
           <button
             type="button"
             onClick={toggleMute}
-            className="p-1 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 rounded-sm"
+            className="p-1 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 rounded-sm cursor-pointer"
             title={isMuted ? 'Bật âm thanh' : 'Tắt tiếng'}
           >
             {isMuted || volume === 0 ? (
@@ -370,7 +386,7 @@ export function VnuAudioPlayer({
             step={0.05}
             value={isMuted ? 0 : volume}
             onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-            className="hidden sm:block w-14 sm:w-18 h-1 bg-slate-200 dark:bg-slate-700 rounded-none appearance-none accent-slate-600 dark:accent-slate-300 cursor-pointer"
+            className="hidden sm:block w-14 h-1 bg-slate-200 dark:bg-slate-700 rounded-none appearance-none accent-slate-600 dark:accent-slate-300 cursor-pointer"
             title={`Âm lượng: ${Math.round((isMuted ? 0 : volume) * 100)}%`}
           />
         </div>
@@ -394,10 +410,10 @@ export function VnuAudioPlayer({
       )}
 
       {/* ULIS 2-play limit lock notice */}
-      {isExamMode && isLocked && (
+      {lockedInExam && (
         <div className="flex items-center gap-1.5 text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 p-1.5 rounded-sm border border-amber-200 dark:border-amber-800">
           <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-          <span>Bài nghe đã phát đủ 2 lần theo quy chế khảo thí.</span>
+          <span>Bài nghe đã phát đủ {maxPlays} lần theo quy chế khảo thí.</span>
         </div>
       )}
     </div>

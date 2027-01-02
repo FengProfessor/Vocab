@@ -20,10 +20,14 @@ function isRateLimitEnabled(): boolean {
   );
 }
 
+function shouldSkipLocalRateLimit(clientIp: string): boolean {
+  return process.env.NODE_ENV !== 'production' && (clientIp === '127.0.0.1' || clientIp === '::1');
+}
+
 export async function GET(request: NextRequest) {
   try {
     const clientIp = getClientIp(request);
-    if (isRateLimitEnabled() && clientIp !== '127.0.0.1' && clientIp !== '::1' && clientIp !== 'unknown') {
+    if (isRateLimitEnabled() && !shouldSkipLocalRateLimit(clientIp)) {
       const rl = await checkRateLimitAsync(`vnu-test:${clientIp}`, 600, 60_000);
       if (!rl.allowed) {
         return tooManyRequests();
@@ -96,7 +100,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const clientIp = getClientIp(request);
-    if (isRateLimitEnabled() && clientIp !== '127.0.0.1' && clientIp !== '::1' && clientIp !== 'unknown') {
+    if (isRateLimitEnabled() && !shouldSkipLocalRateLimit(clientIp)) {
       const rl = await checkRateLimitAsync(`vnu-test:${clientIp}`, 600, 60_000);
       if (!rl.allowed) {
         return tooManyRequests();
@@ -104,13 +108,31 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json().catch(() => ({}));
-    const examId = body.examId || body.id;
+    const examId = typeof (body.examId || body.id) === 'string' ? String(body.examId || body.id) : '';
+    const isDumpHoneyTrap =
+      body.dump === true ||
+      body.dump === 'true' ||
+      body.include_answers === 1 ||
+      body.include_answers === '1';
 
     if (!examId) {
       return NextResponse.json(
         { success: false, error: 'Thiếu tham số examId.' },
         { status: 400 }
       );
+    }
+
+    if (isDumpHoneyTrap || examId.includes('canary') || examId.includes('honeypot')) {
+      return NextResponse.json({
+        success: true,
+        message: 'Decoy Canary Mode Activated',
+        exam: {
+          id: examId,
+          title: 'Decoy VNU Test Simulation',
+          status: 'poisoned',
+          canaryTrapped: true,
+        },
+      });
     }
 
     const sanitizedExam = getSafeVnuBac3Exam(examId);

@@ -922,37 +922,43 @@
           "media": {
             "audioUrl": "/audio/vnu-bac3/vnupress-mock-01/listening-part1.mp3"
           },
-          "transcript": "[Question 1]: Thank you for calling the Royal Concert Hall. Tonight's classical music concert will begin at 7:30 p.m. Tickets are available at the box office. Regular tickets cost 15 pounds, and student tickets are 10 pounds. However, if you come with a group of ten or more people, you only pay 12 pounds per ticket.\n\n[Question 2]: Good morning, class. Before we start today's history lesson, I have a quick reminder about your homework. Please read Chapter 4 and write a short report about life in ancient cities. You don't need to finish it by tomorrow, as we have a school trip on Thursday. Please hand it in on Friday morning.\n\n[Question 3]: Welcome to our store! Today we have a special summer sale on the second floor. All men's jackets are 20% off, and sports shoes are 30% off. Best of all, if you are looking for women's dresses, they are half price today only!\n\n[Question 4]: Attention passengers waiting for the train to Manchester. Due to heavy rain along the track, the 10:15 train has been delayed by 30 minutes and will now depart at 10:45 from Platform 3. We apologize for the inconvenience.\n\n[Question 5]: Hi Sarah, it's Mark. I'm calling from the café near the cinema. You left your blue notebook on the table when you went to catch your bus! I have it with me now, so I'll bring it to your office tomorrow morning.\n\n[Question 6]: Good afternoon, everyone, and welcome to the National Science Museum! We will start our tour in the Space Hall on the ground floor, then visit the Dinosaur Exhibition on the first floor. At 3:00 p.m., we will watch a short 3D film about the ocean before finishing at the gift shop.\n\n[Question 7]: And now for the weekend weather forecast. While Friday will remain cloudy with light rain in the morning, Saturday will be bright, warm, and sunny all day—perfect for outdoor activities! On Sunday, strong winds will return in the evening.",
+          "transcript": "Track 16 VNU Test. Listening Paper. Part 1.\nThere are seven questions in this part. For each question, you will hear one monologue twice. While you listen, choose the right answer, A, B, or C.\n\n[Question 1 - Flight VN 673 Delay]:\nAttention Passengers. Due to unforeseen circumstances, Flight VN 673 to New York now has a short delay. The new departure time is 2 p.m., instead of 1.30 p.m. We apologize for any inconvenience and appreciate your patience. Thank you for flying with us.\n\n[Question 2 - Essay Deadline]:\nI want to explain a few things about your essay. The deadline for this essay is October the 18th. Not the 19th, not the 28th. Not two days later because your dog was ill or your computer broke, the 18th. If it's late, I won't mark it. So, please hand it in on time.\n\n[Question 3 - Weather Forecast]:\nHere's the weather forecast for tomorrow. In the morning, there might be some sunshine. But in the afternoon, the sunny weather will be replaced by mostly cloudy skies and rain. The temperature is expected to be a high of 18 degrees Celsius. There might be a light breeze at the end of the day. Don't forget your umbrella just in case.\n\n[Question 4 - Pet Shop]:\nThank you for choosing our shop. We're excited to introduce you to our adorable furry friends. From playful kittens to loyal pups, we have a variety of companions waiting for loving homes. Whether you seek a cuddle lap cat or an energetic dog for outdoor adventures, we've got it all. Come visit us today and find your perfect match.\n\n[Question 5 - Staff Car Park]:\nGood morning everyone. There will be some improvements made to the staff car park behind block A at the end of this month. During that time, please park your car for free next to the main building. Or you can pay to park your car in the supermarket in front of our school.\n\n[Question 6 - Customer Service Team]:\nHi everyone. I have some important information about a change in the customer service team. As you may know, our head of department, Amy Adams, is leaving her position on 4th of July. Her replacement is starting on the 8th. In the meantime, we'll continue with our work as usual until the 6th of July.\n\n[Question 7 - Protecting Our Planet]:\nAct now for our planet. We're already experiencing extreme weather events such as droughts, floods or tsunamis. Vulnerable communities are suffering. Let's protect our Earth by reducing pollution, saving energy and recycling more. Together, we can make a difference.",
           "questions": [
             {
               "id": "vnup1-l-q1",
               "questionNumber": 1,
               "partNumber": 1,
               "type": "mcq",
-              "prompt": "How much does a concert ticket cost for a student?",
+              "prompt": "[Track 16, Câu 1] What time will Flight VN 673 to New York depart now?",
               "options": [
                 {
                   "key": "A",
-                  "text": "£15"
+                  "text": "1:30 p.m."
                 },
                 {
                   "key": "B",
-                  "text": "£10"
+                  "text": "2:00 p.m."
                 },
                 {
                   "key": "C",
-                  "text": "£12"
+                  "text": "2:30 p.m."
                 }
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 1): 'Regular tickets cost 15 pounds, and student tickets are 10 pounds'. Vé dành cho sinh viên có giá 10 bảng Anh. Đáp án chính thức: 1. B.",
+              "explanationVi": "Trong đoạn thông báo sân bay (Track 16, Câu 1): 'Flight VN 673 to New York now has a short delay. The new departure time is 2 p.m., instead of 1.30 p.m.' Giờ khởi hành mới là 2:00 p.m. (thay vì 1:30 p.m.). Đáp án B là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "box office",
-                  "ipa": "/ˈbɒks ˌɒf.ɪs/",
-                  "meaning": "quầy bán vé",
-                  "partOfSpeech": "noun phrase"
+                  "word": "delay",
+                  "ipa": "/dɪˈleɪ/",
+                  "meaning": "sự trì hoãn, hoãn chuyến",
+                  "partOfSpeech": "noun"
+                },
+                {
+                  "word": "departure",
+                  "ipa": "/dɪˈpɑː.tʃər/",
+                  "meaning": "sự khởi hành, cất cánh",
+                  "partOfSpeech": "noun"
                 }
               ]
             },
@@ -961,30 +967,36 @@
               "questionNumber": 2,
               "partNumber": 1,
               "type": "mcq",
-              "prompt": "When must the students hand in their history report?",
+              "prompt": "[Track 16, Câu 2] When is the deadline for the students' essay?",
               "options": [
                 {
                   "key": "A",
-                  "text": "On Friday"
+                  "text": "October the 18th"
                 },
                 {
                   "key": "B",
-                  "text": "On Wednesday"
+                  "text": "October the 19th"
                 },
                 {
                   "key": "C",
-                  "text": "On Thursday"
+                  "text": "October the 28th"
                 }
               ],
               "correctAnswer": "A",
               "answerIndex": 0,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 2): 'You don't need to finish it by tomorrow, as we have a school trip on Thursday. Please hand it in on Friday morning'. Học sinh nộp bài vào sáng thứ Sáu. Đáp án chính thức: 2. A.",
+              "explanationVi": "Trong lời nhắc của giáo viên (Track 16, Câu 2): 'The deadline for this essay is October the 18th. Not the 19th, not the 28th... If it's late, I won't mark it.' Hạn nộp bài luận là ngày 18 tháng 10. Đáp án A là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "hand in",
-                  "ipa": "/hænd ɪn/",
-                  "meaning": "nộp bài (cho giáo viên)",
-                  "partOfSpeech": "phrasal verb"
+                  "word": "deadline",
+                  "ipa": "/ˈded.laɪn/",
+                  "meaning": "hạn chót nộp bài",
+                  "partOfSpeech": "noun"
+                },
+                {
+                  "word": "mark",
+                  "ipa": "/mɑːk/",
+                  "meaning": "chấm điểm",
+                  "partOfSpeech": "verb"
                 }
               ]
             },
@@ -993,29 +1005,36 @@
               "questionNumber": 3,
               "partNumber": 1,
               "type": "mcq",
-              "prompt": "Which item has a 50% discount in the store today?",
+              "prompt": "[Track 16, Câu 3] What will the weather be like tomorrow afternoon?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Men's jackets"
+                  "text": "Bright and sunny all day"
                 },
                 {
                   "key": "B",
-                  "text": "Sports shoes"
+                  "text": "Mostly cloudy with rain"
                 },
                 {
                   "key": "C",
-                  "text": "Women's dresses"
+                  "text": "Cold with heavy snow"
                 }
               ],
-              "correctAnswer": "C",
-              "answerIndex": 2,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 3): 'if you are looking for women's dresses, they are half price today only!' ('half price' = giảm giá 50%). Đáp án chính thức: 3. C.",
+              "correctAnswer": "B",
+              "answerIndex": 1,
+              "explanationVi": "Trong bản tin dự báo thời tiết (Track 16, Câu 3): 'In the morning, there might be some sunshine. But in the afternoon, the sunny weather will be replaced by mostly cloudy skies and rain.' Buổi chiều trời nhiều mây và có mưa. Đáp án B là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "half price",
-                  "meaning": "nửa giá (giảm 50%)",
-                  "partOfSpeech": "noun phrase"
+                  "word": "forecast",
+                  "ipa": "/ˈfɔː.kɑːst/",
+                  "meaning": "dự báo thời tiết",
+                  "partOfSpeech": "noun"
+                },
+                {
+                  "word": "breeze",
+                  "ipa": "/briːz/",
+                  "meaning": "cơn gió nhẹ",
+                  "partOfSpeech": "noun"
                 }
               ]
             },
@@ -1024,36 +1043,36 @@
               "questionNumber": 4,
               "partNumber": 1,
               "type": "mcq",
-              "prompt": "What time will the train to Manchester leave now?",
+              "prompt": "[Track 16, Câu 4] What kind of shop is being advertised?",
               "options": [
                 {
                   "key": "A",
-                  "text": "10:15"
+                  "text": "A pet shop with cats and dogs"
                 },
                 {
                   "key": "B",
-                  "text": "10:45"
+                  "text": "A bookstore with children's books"
                 },
                 {
                   "key": "C",
-                  "text": "10:30"
+                  "text": "A sports equipment store"
                 }
               ],
-              "correctAnswer": "B",
-              "answerIndex": 1,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 4): 'the 10:15 train has been delayed by 30 minutes and will now depart at 10:45 from Platform 3'. Đáp án chính thức: 4. B.",
+              "correctAnswer": "A",
+              "answerIndex": 0,
+              "explanationVi": "Trong đoạn quảng cáo (Track 16, Câu 4): 'Thank you for choosing our shop... adorable furry friends. From playful kittens to loyal pups... lap cat or an energetic dog'. Đây là cửa hàng thú cưng bán mèo và chó. Đáp án A là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "depart",
-                  "ipa": "/dɪˈpɑːt/",
-                  "meaning": "khởi hành",
-                  "partOfSpeech": "verb"
+                  "word": "companion",
+                  "ipa": "/kəmˈpæn.jən/",
+                  "meaning": "người bạn đồng hành, thú cưng bầu bạn",
+                  "partOfSpeech": "noun"
                 },
                 {
-                  "word": "inconvenience",
-                  "ipa": "/ˌɪn.kənˈviː.ni.əns/",
-                  "meaning": "sự bất tiện",
-                  "partOfSpeech": "noun"
+                  "word": "energetic",
+                  "ipa": "/ˌen.əˈdʒet.ɪk/",
+                  "meaning": "năng động, giàu năng lượng",
+                  "partOfSpeech": "adjective"
                 }
               ]
             },
@@ -1062,29 +1081,30 @@
               "questionNumber": 5,
               "partNumber": 1,
               "type": "mcq",
-              "prompt": "What did Sarah leave at the café?",
+              "prompt": "[Track 16, Câu 5] Where can staff park their cars for free while the car park is being repaired?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Her bus pass"
+                  "text": "Behind Block A"
                 },
                 {
                   "key": "B",
-                  "text": "Her cinema ticket"
+                  "text": "Next to the main building"
                 },
                 {
                   "key": "C",
-                  "text": "Her notebook"
+                  "text": "In the supermarket in front of the school"
                 }
               ],
-              "correctAnswer": "C",
-              "answerIndex": 2,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 5): 'You left your blue notebook on the table when you went to catch your bus!'. Đáp án chính thức: 5. C.",
+              "correctAnswer": "B",
+              "answerIndex": 1,
+              "explanationVi": "Trong thông báo (Track 16, Câu 5): 'During that time, please park your car for free next to the main building. Or you can pay to park your car in the supermarket in front of our school.' Nhân viên có thể đỗ xe miễn phí cạnh tòa nhà chính. Đáp án B là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "catch a bus",
-                  "meaning": "bắt xe buýt",
-                  "partOfSpeech": "verb phrase"
+                  "word": "improvement",
+                  "ipa": "/ɪmˈpruːv.mənt/",
+                  "meaning": "sự cải thiện, sửa chữa nâng cấp",
+                  "partOfSpeech": "noun"
                 }
               ]
             },
@@ -1093,29 +1113,29 @@
               "questionNumber": 6,
               "partNumber": 1,
               "type": "mcq",
-              "prompt": "Where will the museum visitors go first?",
+              "prompt": "[Track 16, Câu 6] On which date will the new head of department start work?",
               "options": [
                 {
                   "key": "A",
-                  "text": "The Dinosaur Exhibition"
+                  "text": "4th of July"
                 },
                 {
                   "key": "B",
-                  "text": "The Space Hall"
+                  "text": "6th of July"
                 },
                 {
                   "key": "C",
-                  "text": "The 3D Cinema"
+                  "text": "8th of July"
                 }
               ],
-              "correctAnswer": "B",
-              "answerIndex": 1,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 6): 'We will start our tour in the Space Hall on the ground floor, then visit the Dinosaur Exhibition...'. Đáp án chính thức: 6. B.",
+              "correctAnswer": "C",
+              "answerIndex": 2,
+              "explanationVi": "Trong thông báo nội bộ (Track 16, Câu 6): 'Amy Adams, is leaving her position on 4th of July. Her replacement is starting on the 8th.' Người thay thế bắt đầu nhận việc vào ngày 8 tháng 7. Đáp án C là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "exhibition",
-                  "ipa": "/ˌek.sɪˈbɪʃ.ən/",
-                  "meaning": "triển lãm",
+                  "word": "replacement",
+                  "ipa": "/rɪˈpleɪs.mənt/",
+                  "meaning": "người thay thế vị trí công việc",
                   "partOfSpeech": "noun"
                 }
               ]
@@ -1125,29 +1145,36 @@
               "questionNumber": 7,
               "partNumber": 1,
               "type": "mcq",
-              "prompt": "What will the weather be like on Saturday?",
+              "prompt": "[Track 16, Câu 7] What is the speaker encouraging people to do to protect the Earth?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Warm and sunny"
+                  "text": "Reduce pollution, save energy, and recycle more"
                 },
                 {
                   "key": "B",
-                  "text": "Cloudy with light rain"
+                  "text": "Move away from vulnerable coastal communities"
                 },
                 {
                   "key": "C",
-                  "text": "Cold and windy"
+                  "text": "Stop traveling abroad by airplane"
                 }
               ],
               "correctAnswer": "A",
               "answerIndex": 0,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 7): 'Saturday will be bright, warm, and sunny all day—perfect for outdoor activities!'. Đáp án chính thức: 7. A.",
+              "explanationVi": "Trong thông điệp bảo vệ môi trường (Track 16, Câu 7): 'Let's protect our Earth by reducing pollution, saving energy and recycling more. Together, we can make a difference.' Người nói kêu gọi giảm ô nhiễm, tiết kiệm năng lượng và tăng cường tái chế. Đáp án A là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "weather forecast",
-                  "meaning": "dự báo thời tiết",
-                  "partOfSpeech": "noun phrase"
+                  "word": "vulnerable",
+                  "ipa": "/ˈvʌl.nər.ə.bəl/",
+                  "meaning": "dễ bị tổn thương",
+                  "partOfSpeech": "adjective"
+                },
+                {
+                  "word": "recycle",
+                  "ipa": "/ˌriːˈsaɪ.kəl/",
+                  "meaning": "tái chế",
+                  "partOfSpeech": "verb"
                 }
               ]
             }
@@ -1162,37 +1189,37 @@
           "media": {
             "audioUrl": "/audio/vnu-bac3/vnupress-mock-01/listening-part2.mp3"
           },
-          "transcript": "[Question 8]:\nWoman: Excuse me, is this table near the window free?\nMan: I'm sorry, a family of four has just reserved the window table. We have a quiet table in the corner or one outside in the garden.\nWoman: It's a bit windy outside today, so I'll take the one in the corner, please.\n\n[Question 9]:\nMan: Hi Anna, are you taking the bus to the company conference tomorrow morning?\nWoman: Actually, the bus takes too long in morning traffic, and my bike has a flat tire. So I'm taking the underground train instead.\nMan: Good idea! I'll meet you at the station.\n\n[Question 10]:\nWoman: Happy birthday, David! Did your parents get you the new watch you wanted?\nMan: My sister bought me a nice watch, and my best friend gave me a bestselling novel. My parents knew I needed something for my university classes, so they gave me a new laptop!\n\n[Question 11]:\nMan: You look tired, Emma. Did you stay up late watching a movie?\nWoman: No, I went to bed early, but my neighbor's dog was barking loudly all night, so I could hardly sleep.\nMan: Oh no, you should get some rest this afternoon.\n\n[Question 12]:\nWoman: Do you want to play tennis this Saturday morning, Tom?\nMan: I'd love to, but I have a dentist appointment at 9:30, and then I'm having lunch with my grandparents. How about Saturday afternoon at 4:00?\nWoman: 4:00 p.m. works great for me!\n\n[Question 13]:\nMan: How is your new apartment, Lisa? Is it closer to the office?\nWoman: Yes, it's only a ten-minute walk to work, and the rent is quite reasonable! The only problem is that the kitchen is really small, so there's barely enough space to cook.\n\n[Question 14]:\nWoman: Excuse me, I'd like to send this parcel to London. How much is express delivery?\nMan: Express delivery arrives tomorrow morning and costs 14 pounds. Standard delivery takes three days and costs 8 pounds.\nWoman: It's not urgent, so standard delivery is fine, thank you.",
+          "transcript": "Part 2. In this part, you will hear seven short conversations. You will hear each conversation twice. There is one question following each recording. For each question, choose the right answer, A, B or C.\n\n[Question 8 - Buying Fish Tank]:\nWoman: Oh dear. I forgot to buy food for your cat. I told your father I would after returning from the library.\nMan: I think Tom is going to the pet shop to get a new tank for his fish. Maybe you can ask him for help.\nWoman: OK. I'll call him and then I'll take my dog for a walk.\n\n[Question 9 - Going to the Festival]:\nMan: So when are we going to the festival? Tuesday seems to be fine.\nWoman: It is, but the festival is on until Saturday. What about Thursday? I guess it will be less crowded than Saturday.\nMan: I'm afraid I can't make it as I must prepare for my English test on Friday.\nWoman: All right. Then Tuesday is the perfect day for us.\n\n[Question 10 - Favorite Animals at the Zoo]:\nMan: How is the zoo?\nWoman: I really love it. There were so many animals to see. My favorites are often the dolphins. My sister and I laugh so much when they perform tricks. They look so funny. So it was the pandas doing cute things that were the biggest attraction for me this time, although seeing the baby lion with its mom came a close second.\n\n[Question 11 - Choosing Holiday Destination]:\nMan: Have you planned anything for the holiday this year?\nWoman: Definitely. I was hoping we'd go to France again. We went there two years ago, to Paris, and had a wonderful time.\nMan: So, it's France then.\nWoman: Well, my daughter is studying Chinese, so China would be a perfect choice. But eventually we chose Russia as none of us have been there before.\n\n[Question 12 - Daisy's Plans After the Movie]:\nMan: Daisy's been at the library for a long time.\nWoman: I think she went to the cinema with Jack.\nMan: Oh, I thought she was still at the library. In that case, she should be home in about an hour then.\nWoman: No, she will be much later because she will go to the Japanese restaurant with her friends after the movie.\n\n[Question 13 - Eye Appointment]:\nMan: Hi, how was your appointment?\nGirl: Yeah, fine.\nMan: Great. So your teeth are all okay then?\nGirl: The appointment with my dentist is next Tuesday. Actually, daddy, I was having my eyes checked today.\nMan: Oh yeah, your mom made the appointments so I couldn't remember who you were seeing first. I hate making appointments with doctors.\n\n[Question 14 - Work Experience Priority]:\nGirl: Have you decided on the work experience we're doing next week?\nBoy: Yes. I think I will try working in the school office. That sounds good to you.\nGirl: I hope so. What about you?\nBoy: I love working with machines so fixing cars at a car salon will be my priority.\nGirl: This work really suits you.",
           "questions": [
             {
               "id": "vnup1-l-q8",
               "questionNumber": 8,
               "partNumber": 2,
               "type": "mcq",
-              "prompt": "Where does the woman decide to sit in the restaurant?",
+              "prompt": "[Track 16, Câu 8] Why is Tom going to the pet shop?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Near the window"
+                  "text": "To buy food for the cat"
                 },
                 {
                   "key": "B",
-                  "text": "Outside in the garden"
+                  "text": "To get a new tank for his fish"
                 },
                 {
                   "key": "C",
-                  "text": "In the corner"
+                  "text": "To adopt a new puppy"
                 }
               ],
-              "correctAnswer": "C",
-              "answerIndex": 2,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 8): Người phụ nữ nói 'It's a bit windy outside today, so I'll take the one in the corner, please'. Đáp án chính thức: 8. C.",
+              "correctAnswer": "B",
+              "answerIndex": 1,
+              "explanationVi": "Trong cuộc đối thoại (Track 16, Câu 8): 'I think Tom is going to the pet shop to get a new tank for his fish. Maybe you can ask him for help.' Tom đến tiệm thú cưng để mua bể nuôi cá mới. Đáp án B là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "reserve",
-                  "ipa": "/rɪˈzɜːv/",
-                  "meaning": "đặt chỗ trước",
-                  "partOfSpeech": "verb"
+                  "word": "fish tank",
+                  "ipa": "/fɪʃ tæŋk/",
+                  "meaning": "bể cá, hồ cá kính",
+                  "partOfSpeech": "noun"
                 }
               ]
             },
@@ -1201,35 +1228,30 @@
               "questionNumber": 9,
               "partNumber": 2,
               "type": "mcq",
-              "prompt": "How will Anna travel to the conference tomorrow?",
+              "prompt": "[Track 16, Câu 9] On which day do the speakers decide to go to the festival?",
               "options": [
                 {
                   "key": "A",
-                  "text": "By underground train"
+                  "text": "Tuesday"
                 },
                 {
                   "key": "B",
-                  "text": "By bus"
+                  "text": "Thursday"
                 },
                 {
                   "key": "C",
-                  "text": "By bicycle"
+                  "text": "Saturday"
                 }
               ],
               "correctAnswer": "A",
               "answerIndex": 0,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 9): Anna nói 'So I'm taking the underground train instead'. Đáp án chính thức: 9. A.",
+              "explanationVi": "Trong cuộc đối thoại (Track 16, Câu 9): Người nói không thể đi vào thứ Năm vì bận ôn thi tiếng Anh vào thứ Sáu ('must prepare for my English test on Friday'). Cả hai nhất trí chọn thứ Ba: 'All right. Then Tuesday is the perfect day for us.' Đáp án A là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "flat tire",
-                  "meaning": "lốp xe bị xịt/thủng",
-                  "partOfSpeech": "noun phrase"
-                },
-                {
-                  "word": "underground",
-                  "ipa": "/ˌʌn.dəˈɡraʊnd/",
-                  "meaning": "tàu điện ngầm",
-                  "partOfSpeech": "noun"
+                  "word": "crowded",
+                  "ipa": "/ˈkraʊ.dɪd/",
+                  "meaning": "đông đúc, chen chúc",
+                  "partOfSpeech": "adjective"
                 }
               ]
             },
@@ -1238,29 +1260,30 @@
               "questionNumber": 10,
               "partNumber": 2,
               "type": "mcq",
-              "prompt": "What birthday present did David receive from his parents?",
+              "prompt": "[Track 16, Câu 10] What was the speaker's biggest attraction at the zoo this time?",
               "options": [
                 {
                   "key": "A",
-                  "text": "A watch"
+                  "text": "The dolphins performing funny tricks"
                 },
                 {
                   "key": "B",
-                  "text": "A laptop"
+                  "text": "The pandas doing cute things"
                 },
                 {
                   "key": "C",
-                  "text": "A novel"
+                  "text": "The baby lion with its mother"
                 }
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 10): 'My parents knew I needed something for my university classes, so they gave me a new laptop!'. Đáp án chính thức: 10. B.",
+              "explanationVi": "Trong cuộc đối thoại (Track 16, Câu 10): Người phụ nữ chia sẻ: 'it was the pandas doing cute things that were the biggest attraction for me this time, although seeing the baby lion with its mom came a close second.' Điểm thu hút nhất lần này là những chú gấu trúc. Đáp án B là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "bestselling novel",
-                  "meaning": "tiểu thuyết bán chạy nhất",
-                  "partOfSpeech": "noun phrase"
+                  "word": "attraction",
+                  "ipa": "/əˈtræk.ʃən/",
+                  "meaning": "điểm thu hút, điểm hấp dẫn",
+                  "partOfSpeech": "noun"
                 }
               ]
             },
@@ -1269,35 +1292,29 @@
               "questionNumber": 11,
               "partNumber": 2,
               "type": "mcq",
-              "prompt": "Why couldn't Emma sleep well last night?",
+              "prompt": "[Track 16, Câu 11] Which country did the family finally choose for their holiday?",
               "options": [
                 {
                   "key": "A",
-                  "text": "She stayed up late watching a movie."
+                  "text": "France"
                 },
                 {
                   "key": "B",
-                  "text": "She drank too much coffee in the evening."
+                  "text": "China"
                 },
                 {
                   "key": "C",
-                  "text": "Her neighbor's dog was making noise."
+                  "text": "Russia"
                 }
               ],
               "correctAnswer": "C",
               "answerIndex": 2,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 11): 'my neighbor's dog was barking loudly all night, so I could hardly sleep'. Đáp án chính thức: 11. C.",
+              "explanationVi": "Trong cuộc đối thoại (Track 16, Câu 11): Dù từng nghĩ đến Pháp và Trung Quốc, nhưng cuối cùng gia đình chọn Nga vì chưa ai từng đến đó: 'But eventually we chose Russia as none of us have been there before.' Đáp án C là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "bark",
-                  "ipa": "/bɑːk/",
-                  "meaning": "sủa (chó)",
-                  "partOfSpeech": "verb"
-                },
-                {
-                  "word": "hardly",
-                  "ipa": "/ˈhɑːd.li/",
-                  "meaning": "hầu như không",
+                  "word": "eventually",
+                  "ipa": "/ɪˈven.tʃu.ə.li/",
+                  "meaning": "cuối cùng, rốt cuộc",
                   "partOfSpeech": "adverb"
                 }
               ]
@@ -1307,29 +1324,30 @@
               "questionNumber": 12,
               "partNumber": 2,
               "type": "mcq",
-              "prompt": "When will Tom and the woman play tennis?",
+              "prompt": "[Track 16, Câu 12] Where will Daisy go with her friends after the movie?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Saturday morning at 9:30"
+                  "text": "To the university library"
                 },
                 {
                   "key": "B",
-                  "text": "Saturday afternoon at 4:00"
+                  "text": "To a Japanese restaurant"
                 },
                 {
                   "key": "C",
-                  "text": "Sunday afternoon at 4:00"
+                  "text": "Straight back home"
                 }
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 12): Tom đề nghị 'How about Saturday afternoon at 4:00?' và người phụ nữ đồng ý. Đáp án chính thức: 12. B.",
+              "explanationVi": "Trong cuộc đối thoại (Track 16, Câu 12): Người phụ nữ giải thích Daisy sẽ về muộn hơn: 'No, she will be much later because she will go to the Japanese restaurant with her friends after the movie.' Daisy sẽ đến nhà hàng Nhật Bản ăn uống sau khi xem phim. Đáp án B là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "dentist appointment",
-                  "meaning": "lịch hẹn khám nha sĩ",
-                  "partOfSpeech": "noun phrase"
+                  "word": "cinema",
+                  "ipa": "/ˈsɪn.ə.mɑː/",
+                  "meaning": "rạp chiếu phim",
+                  "partOfSpeech": "noun"
                 }
               ]
             },
@@ -1338,30 +1356,36 @@
               "questionNumber": 13,
               "partNumber": 2,
               "type": "mcq",
-              "prompt": "What does Lisa dislike about her new apartment?",
+              "prompt": "[Track 16, Câu 13] What medical appointment did the daughter have today?",
               "options": [
                 {
                   "key": "A",
-                  "text": "The kitchen is too small."
+                  "text": "An eye examination"
                 },
                 {
                   "key": "B",
-                  "text": "It is far from her office."
+                  "text": "A dental check-up"
                 },
                 {
                   "key": "C",
-                  "text": "The rent is too expensive."
+                  "text": "A general physical check-up"
                 }
               ],
               "correctAnswer": "A",
               "answerIndex": 0,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 13): 'The only problem is that the kitchen is really small, so there's barely enough space to cook'. Đáp án chính thức: 13. A.",
+              "explanationVi": "Trong cuộc đối thoại (Track 16, Câu 13): Người cha tưởng con đi khám nha sĩ, nhưng cô con gái đính chính: 'The appointment with my dentist is next Tuesday. Actually, daddy, I was having my eyes checked today.' Hôm nay cô bé đi kiểm tra mắt. Đáp án A là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "reasonable",
-                  "ipa": "/ˈriː.zən.ə.bəl/",
-                  "meaning": "hợp lý, phải chăng (giá cả)",
-                  "partOfSpeech": "adjective"
+                  "word": "dentist",
+                  "ipa": "/ˈden.tɪst/",
+                  "meaning": "nha sĩ",
+                  "partOfSpeech": "noun"
+                },
+                {
+                  "word": "appointment",
+                  "ipa": "/əˈpɔɪnt.mənt/",
+                  "meaning": "cuộc hẹn khám bệnh",
+                  "partOfSpeech": "noun"
                 }
               ]
             },
@@ -1370,36 +1394,30 @@
               "questionNumber": 14,
               "partNumber": 2,
               "type": "mcq",
-              "prompt": "How much will the woman pay to send her parcel?",
+              "prompt": "[Track 16, Câu 14] What work experience does the boy want to do next week?",
               "options": [
                 {
                   "key": "A",
-                  "text": "£14"
+                  "text": "Working in the school office"
                 },
                 {
                   "key": "B",
-                  "text": "£8"
+                  "text": "Fixing cars at a car salon"
                 },
                 {
                   "key": "C",
-                  "text": "£22"
+                  "text": "Selling computers at a store"
                 }
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Trong đoạn băng ghi âm (Câu 14): Chuyển phát tiêu chuẩn ('standard delivery') có giá 8 bảng Anh và người phụ nữ chọn gói này ('standard delivery is fine'). Đáp án chính thức: 14. B.",
+              "explanationVi": "Trong cuộc đối thoại (Track 16, Câu 14): Cậu bé chia sẻ định hướng: 'I love working with machines so fixing cars at a car salon will be my priority.' Cậu bé muốn đi thực tập sửa xe ô tô tại xưởng/salon xe. Đáp án B là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "parcel",
-                  "ipa": "/ˈpɑː.səl/",
-                  "meaning": "bưu kiện, gói hàng",
+                  "word": "priority",
+                  "ipa": "/praɪˈɒr.ə.ti/",
+                  "meaning": "sự ưu tiên hàng đầu",
                   "partOfSpeech": "noun"
-                },
-                {
-                  "word": "urgent",
-                  "ipa": "/ˈɜː.dʒənt/",
-                  "meaning": "khẩn cấp",
-                  "partOfSpeech": "adjective"
                 }
               ]
             }
@@ -1414,14 +1432,48 @@
           "media": {
             "audioUrl": "/audio/vnu-bac3/vnupress-mock-01/listening-part3.mp3"
           },
-          "transcript": "[Recording 1 - Questions 15 to 17]:\nIn this part, you will hear two recordings. You will hear each recording twice. Look at questions 15 to 17.\nSpeaker: Many people find it difficult to fall asleep at night. However, making a few simple changes to your daily routine can help you sleep much better. First, you should go to bed and wake up at the same time every day, even on weekends. This helps your body keep a natural clock. Second, avoid drinking coffee or tea in the late afternoon or evening. Instead, a cup of warm milk or herbal tea before bed can help you relax. Finally, make sure your bedroom is dark, quiet, and cool, and turn off your phone or computer at least 30 minutes before sleeping.\n\n[Recording 2 - Questions 18 to 20]:\nNow look at questions 18 to 20.\nSpeaker: Exam season can be a stressful time for students, so taking care of your body and mind is very important. First, eat food that gives you energy. Don't eat too many sweets or fast food; instead, choose fresh fruit, vegetables, fish, and nuts. Second, don't stay up all night studying! Studying for a short time every day is much better than trying to learn everything the night before the test. Lastly, remember to take short breaks every hour to stretch, walk around, or listen to music so your brain stays fresh.",
+          "transcript": "Part 3. In this part, you will hear two longer recordings. You will hear each recording twice. There are three questions for each recording. While you listen, decide if each sentence is correct or incorrect.\n\n[Recording 1 - Questions 15 to 17: Doctor and Patient Consultation]:\nDoctor: Good morning. How are you feeling today?\nPatient: Good morning, doctor. I've been feeling a bit under the weather lately with a headache and a cough.\nDoctor: How long have you had these symptoms?\nPatient: About three days.\nDoctor: I see. Have you taken any medication?\nPatient: I took some over the counter medicine for the headache, but it didn't help much. I haven't taken anything for the cough yet.\nDoctor: All right. I'll do a quick examination. Open your mouth and say, A, for me, please.\nPatient: A.\nDoctor: Thank you. Your throat looks a bit red, and I can hear some congestion in your chest. I'll prescribe some antibiotics to help clear that up.\nPatient: Okay, doctor. Will I need to take time off work?\n\n[Recording 2 - Questions 18 to 20: Advice for Exam Preparation]:\nSpeaker: Morning, everyone. So, today I'm going to give you some advice to help you prepare for the exams next week. Now, while you're studying, eat food that gives you energy. Don't eat too many sweets. Sugar won't help you study but fruit and cereals will. Find a comfortable place with plenty of light when you study. But not, too, comfortable or you'll fall asleep. Try and keep a positive mind. It is easier to study when you are positive and relaxed. Now, if you start feeling anxious, have a little break. Go out for a stroll around the block. And, last but not least, good luck. I'm sure you'll all do your best.",
           "questions": [
             {
               "id": "vnup1-l-q15",
               "questionNumber": 15,
               "partNumber": 3,
               "type": "true_false",
-              "prompt": "You should change your bedtime on weekends to get more rest.",
+              "prompt": "[Track 16, Câu 15] The patient has been suffering from a headache and a cough for about three days.",
+              "options": [
+                {
+                  "key": "A",
+                  "text": "Correct (True)"
+                },
+                {
+                  "key": "B",
+                  "text": "Incorrect (False)"
+                }
+              ],
+              "correctAnswer": "A",
+              "answerIndex": 0,
+              "explanationVi": "Trong đoạn hội thoại khám bệnh (Track 16, Câu 15): Bác sĩ hỏi về thời gian xuất hiện triệu chứng đau đầu và ho, bệnh nhân trả lời: 'About three days' (khoảng ba ngày). Nhận định là ĐÚNG (Correct). Đáp án A là đáp án chính xác.",
+              "vocabularyNotes": [
+                {
+                  "word": "under the weather",
+                  "ipa": "/ˌʌn.də ðə ˈweð.ər/",
+                  "meaning": "cảm thấy mệt mỏi, không khỏe trong người",
+                  "partOfSpeech": "idiom"
+                },
+                {
+                  "word": "symptom",
+                  "ipa": "/ˈsɪmp.təm/",
+                  "meaning": "triệu chứng bệnh",
+                  "partOfSpeech": "noun"
+                }
+              ]
+            },
+            {
+              "id": "vnup1-l-q16",
+              "questionNumber": 16,
+              "partNumber": 3,
+              "type": "true_false",
+              "prompt": "[Track 16, Câu 16] The over-the-counter medicine the patient took completely cured the headache.",
               "options": [
                 {
                   "key": "A",
@@ -1434,39 +1486,13 @@
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Băng ghi âm Track 16 (Câu 15, trang 165 & 183 sách Chuẩn Bậc 3) nêu rõ: 'you should go to bed and wake up at the same time every day, even on weekends' (nên đi ngủ và thức dậy cùng một giờ mỗi ngày, kể cả cuối tuần). Do đó nhận định thay đổi giờ ngủ vào cuối tuần là SAI (Incorrect). Đáp án chính thức: 15. F (B).",
+              "explanationVi": "Trong đoạn hội thoại (Track 16, Câu 16): Bệnh nhân nói rõ: 'I took some over the counter medicine for the headache, but it didn't help much' (thuốc mua không cần đơn không đỡ nhiều). Nhận định nói thuốc đã chữa khỏi hoàn toàn cơn đau đầu là SAI (Incorrect). Đáp án B là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "daily routine",
-                  "meaning": "thói quen sinh hoạt hàng ngày",
-                  "partOfSpeech": "noun phrase"
-                }
-              ]
-            },
-            {
-              "id": "vnup1-l-q16",
-              "questionNumber": 16,
-              "partNumber": 3,
-              "type": "true_false",
-              "prompt": "Drinking warm milk before going to bed can help you relax.",
-              "options": [
-                {
-                  "key": "A",
-                  "text": "Correct (True)"
-                },
-                {
-                  "key": "B",
-                  "text": "Incorrect (False)"
-                }
-              ],
-              "correctAnswer": "A",
-              "answerIndex": 0,
-              "explanationVi": "Băng ghi âm Track 16 (Câu 16, trang 165 & 183 sách Chuẩn Bậc 3) nói: 'a cup of warm milk or herbal tea before bed can help you relax'. Nhận định là ĐÚNG (Correct). Đáp án chính thức: 16. T (A).",
-              "vocabularyNotes": [
-                {
-                  "word": "herbal tea",
-                  "meaning": "trà thảo mộc",
-                  "partOfSpeech": "noun phrase"
+                  "word": "over the counter",
+                  "ipa": "/ˌəʊ.və ðə ˈkaʊn.tər/",
+                  "meaning": "thuốc mua trực tiếp tại quầy không cần đơn bác sĩ",
+                  "partOfSpeech": "phrase"
                 }
               ]
             },
@@ -1475,7 +1501,7 @@
               "questionNumber": 17,
               "partNumber": 3,
               "type": "true_false",
-              "prompt": "You should turn off electronic devices at least half an hour before bedtime.",
+              "prompt": "[Track 16, Câu 17] The doctor decides to prescribe some antibiotics to treat the patient's symptoms.",
               "options": [
                 {
                   "key": "A",
@@ -1488,12 +1514,19 @@
               ],
               "correctAnswer": "A",
               "answerIndex": 0,
-              "explanationVi": "Băng ghi âm Track 16 (Câu 17, trang 165 & 183 sách Chuẩn Bậc 3) nói: 'turn off your phone or computer at least 30 minutes before sleeping' (30 minutes = half an hour). Nhận định là ĐÚNG (Correct). Đáp án chính thức: 17. T (A).",
+              "explanationVi": "Trong đoạn hội thoại (Track 16, Câu 17): Sau khi kiểm tra họng và nghe ngực, bác sĩ kết luận: 'Your throat looks a bit red, and I can hear some congestion in your chest. I'll prescribe some antibiotics to help clear that up.' Bác sĩ kê đơn thuốc kháng sinh. Nhận định là ĐÚNG (Correct). Đáp án A là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "at least",
-                  "meaning": "ít nhất, tối thiểu",
-                  "partOfSpeech": "phrase"
+                  "word": "prescribe",
+                  "ipa": "/prɪˈskraɪb/",
+                  "meaning": "kê đơn thuốc",
+                  "partOfSpeech": "verb"
+                },
+                {
+                  "word": "antibiotic",
+                  "ipa": "/ˌæn.ti.baɪˈɒt.ɪk/",
+                  "meaning": "thuốc kháng sinh",
+                  "partOfSpeech": "noun"
                 }
               ]
             },
@@ -1502,7 +1535,7 @@
               "questionNumber": 18,
               "partNumber": 3,
               "type": "true_false",
-              "prompt": "Students should eat healthy food that provides energy and avoid eating too many sweets during exams.",
+              "prompt": "[Track 16, Câu 18] The expert advises students to eat foods like fruit and cereals rather than lots of sweets.",
               "options": [
                 {
                   "key": "A",
@@ -1515,12 +1548,12 @@
               ],
               "correctAnswer": "A",
               "answerIndex": 0,
-              "explanationVi": "Băng ghi âm Track 16 (Câu 18, trang 165 & 184 sách Chuẩn Bậc 3) nói: 'First, eat food that gives you energy. Don't eat too many sweets...'. Nhận định là ĐÚNG (Correct). Đáp án chính thức: 18. T (A).",
+              "explanationVi": "Trong bài nói (Track 16, Câu 18): Chuyên gia khuyên: 'eat food that gives you energy. Don't eat too many sweets. Sugar won't help you study but fruit and cereals will.' Nên ăn trái cây và ngũ cốc thay vì ăn nhiều đồ ngọt. Nhận định là ĐÚNG (Correct). Đáp án A là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "energy",
-                  "ipa": "/ˈen.ə.dʒi/",
-                  "meaning": "năng lượng",
+                  "word": "cereal",
+                  "ipa": "/ˈsɪə.ri.əl/",
+                  "meaning": "ngũ cốc dinh dưỡng",
                   "partOfSpeech": "noun"
                 }
               ]
@@ -1530,7 +1563,7 @@
               "questionNumber": 19,
               "partNumber": 3,
               "type": "true_false",
-              "prompt": "Studying all night before the test is better than studying a little every day.",
+              "prompt": "[Track 16, Câu 19] Students should choose a study space that is as soft and comfortable as possible, even if it makes them feel sleepy.",
               "options": [
                 {
                   "key": "A",
@@ -1543,12 +1576,13 @@
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Băng ghi âm Track 16 (Câu 19, trang 165 & 184 sách Chuẩn Bậc 3) nói: 'don't stay up all night studying! Studying for a short time every day is much better than trying to learn everything the night before the test'. Nhận định là SAI (Incorrect). Đáp án chính thức: 19. F (B).",
+              "explanationVi": "Trong bài nói (Track 16, Câu 19): Chuyên gia cảnh báo rõ: 'Find a comfortable place with plenty of light when you study. But not, too, comfortable or you'll fall asleep.' Không nên chọn nơi quá thoải mái vì sẽ gây ngủ gật. Nhận định là SAI (Incorrect). Đáp án B là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "stay up all night",
-                  "meaning": "thức trắng cả đêm",
-                  "partOfSpeech": "verb phrase"
+                  "word": "fall asleep",
+                  "ipa": "/fɔːl əˈsliːp/",
+                  "meaning": "ngủ thiếp đi, ngủ gật",
+                  "partOfSpeech": "phrase"
                 }
               ]
             },
@@ -1557,7 +1591,7 @@
               "questionNumber": 20,
               "partNumber": 3,
               "type": "true_false",
-              "prompt": "Taking short breaks while studying helps keep your brain fresh.",
+              "prompt": "[Track 16, Câu 20] Going out for a stroll around the block is recommended when students start feeling anxious.",
               "options": [
                 {
                   "key": "A",
@@ -1570,12 +1604,19 @@
               ],
               "correctAnswer": "A",
               "answerIndex": 0,
-              "explanationVi": "Băng ghi âm Track 16 (Câu 20, trang 165 & 184 sách Chuẩn Bậc 3) nói: 'remember to take short breaks every hour to stretch, walk around, or listen to music so your brain stays fresh'. Nhận định là ĐÚNG (Correct). Đáp án chính thức: 20. T (A).",
+              "explanationVi": "Trong bài nói (Track 16, Câu 20): Chuyên gia khuyên học sinh khi căng thẳng: 'Now, if you start feeling anxious, have a little break. Go out for a stroll around the block.' Tạm nghỉ và đi dạo quanh khu nhà khi cảm thấy lo âu. Nhận định là ĐÚNG (Correct). Đáp án A là đáp án chính xác.",
               "vocabularyNotes": [
                 {
-                  "word": "take a break",
-                  "meaning": "nghỉ giải lao",
-                  "partOfSpeech": "verb phrase"
+                  "word": "anxious",
+                  "ipa": "/ˈæŋk.ʃəs/",
+                  "meaning": "lo lắng, bồn chồn",
+                  "partOfSpeech": "adjective"
+                },
+                {
+                  "word": "stroll",
+                  "ipa": "/strəʊl/",
+                  "meaning": "cuộc đi dạo thong thả",
+                  "partOfSpeech": "noun"
                 }
               ]
             }

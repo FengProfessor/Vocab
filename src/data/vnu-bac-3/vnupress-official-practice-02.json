@@ -873,14 +873,14 @@
           "media": {
             "audioUrl": "/audio/vnu-bac3/vnupress-practice-02/listening-part1.mp3"
           },
-          "transcript": "[Track 1 - Question 1]:\nAttention all office staff. Tomorrow morning, painters will arrive to paint the walls on the third floor. Please clear all papers from your desks and put your laptops and keyboards inside your lockers before leaving today.\n\n[Track 2 - Question 2]:\nGood morning everyone. Today's talk is about ways of socializing in the United States. Americans often invite new friends for a casual coffee or a backyard barbecue on weekends, and being on time is considered very polite.\n\n[Track 6 - Question 3]:\nWelcome to the annual dinner of TST Company! Tonight we are proud to celebrate 20 years since our company was founded. What started as a small team of five engineers has now grown into a national leader.\n\n[Track 7 - Question 4]:\nListen carefully, class. For our school trip to the City Museum tomorrow, the coach will leave the school gate at 8:00 a.m. sharp. Please remember to bring a notebook, a pen, and your own packed lunch.\n\n[Track 9 - Question 5 & 6]:\nItem 1: Mary is preparing dinner for her cousins tonight. She wanted to bake a chocolate cake, but she ran out of flour, so she decided to make crispy fried chicken instead.\nItem 2: Hi Peter, this is your guitar teacher. I have a meeting at 9:00 tomorrow morning, so let's start your music lesson a bit later at 9:45 a.m.\n\n[Track 10 - Question 7]:\nItem 1: Bookstore Announcement: Famous author David Green will visit our store to sign his new book on May 25th at 2:00 p.m.\nItem 2: Teacher: Our Math test won't be on Tuesday as planned; we will have it on Thursday instead.\nItem 3: To get to the train station, walk straight down this street until you see the city park; the station is right across the street, opposite the park.",
+          "transcript": "[Track 1 - Question 1]:\nAttention. Please. I have a short announcement before you leave. Our business office will be painted this Monday. The painters will be working from 8 a.m. to 5 p.m. Please cover your computers and avoid leaving files on the desks.\n\n[Track 2 - Question 2]:\nGood morning. I've been asked to talk to you briefly about certain aspects of life in the US before your arrival. So I'm going to talk first about the best ways of making social contacts there. Now you might be wondering why it is necessary. After all, we meet people all the time. But living in a foreign country can be more difficult, due to not only the language but also different customs. If you're planning to work in the US, you will probably be living in private accommodation, so it won't be quite so easy to meet people. But there are still things that you can do to help yourself.\n\n[Track 6 - Question 3]:\nThe TST company commenced operations 25 years ago. At first, it established as a retail chain selling outdoor gear. Then, two decades ago, it acquired a few nature retreats in the US, finishing into providing nature-themed vacations. Over the past 15 years, the company has expanded its holiday offerings to destinations across the globe.\n\n[Track 7 - Question 4]:\nWell, the bus fare and your museum entrance fee tomorrow are covered. But bring some small change in case you feel thirsty and want to drink. Only snacks are allowed on the bus. Bring some with you because it's a long trip and you may get hungry. Remember, no fruit or drink inside the museum and make sure to bring all your drawing materials for the activities I have planned for you there.\n\n[Track 10 - Questions 5, 6, 7]:\nIn this part, you will hear three short recordings. The recordings will be played twice. There is one question following each recording. For each question, choose the right answer, A, B, or C.\n\nRecording 1 (Question 5):\n1. On which date did the author sign books?\nLast month, our bookshop organized many exciting events for readers. The famous novel writer, Karen Baker, was here for the book signing event. Before that, she presented her latest novel, The Nightmare, at 7.30pm on May 23. The signing event took place two days later, on May 25. Many of our readers purchased the tickets from the 21st.\n\nRecording 2 (Question 6):\n2. When is the math test?\nCan you all please remember that the date of your math test has been changed? It's no longer on Tuesday at 8 o'clock. The test is now on Thursday at the same time. Don't forget to be here half an hour earlier to get ready for the test. Besides, make sure you have enough rest at the weekend because you have the English test next Monday at 10 o'clock.\n\nRecording 3 (Question 7):\n3. Where is the train station?\nThe train station? Oh, it's just off Greenfield Street. Go straight across this roundabout and then turn left at the crossroad. Oh, sorry. You have to turn right into Greenfield Street. Keep going and you will see the park on your left. The train station is on the right side of the road. It is easy to spot it.",
           "questions": [
             {
               "id": "vnup2-l-q1",
               "questionNumber": 1,
               "partNumber": 1,
               "type": "mcq",
-              "prompt": "Why should office staff put their computers away today?",
+              "prompt": "Why should office staff cover their computers and clear their desks?",
               "options": [
                 {
                   "key": "A",
@@ -892,17 +892,17 @@
                 },
                 {
                   "key": "C",
-                  "text": "The office walls are going to be painted tomorrow."
+                  "text": "The office is going to be painted this Monday."
                 }
               ],
               "correctAnswer": "C",
               "answerIndex": 2,
-              "explanationVi": "Track 1: 'Tomorrow morning, painters will arrive to paint the walls on the third floor... put your laptops and keyboards inside your lockers'. Đáp án chính thức: C.",
+              "explanationVi": "Track 1: Người thông báo nhắc nhở 'Our business office will be painted this Monday... Please cover your computers and avoid leaving files on the desks' (Văn phòng sẽ được sơn vào thứ Hai tới nên nhân viên cần che máy tính và cất dọn tài liệu). Đáp án đúng: C.",
               "vocabularyNotes": [
                 {
-                  "word": "locker",
-                  "ipa": "/ˈlɒk.ər/",
-                  "meaning": "tủ cá nhân có khóa",
+                  "word": "announcement",
+                  "ipa": "/əˈnaʊns.mənt/",
+                  "meaning": "thông báo chính thức",
                   "partOfSpeech": "noun"
                 }
               ]
@@ -929,13 +929,13 @@
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Track 2: 'Today's talk is about ways of socializing in the United States'. Đáp án chính thức: B.",
+              "explanationVi": "Track 2: Người nói nêu chủ đề: 'I'm going to talk first about the best ways of making social contacts there' (những cách tốt nhất để tạo mối quan hệ giao lưu xã hội tại Mỹ). Đáp án đúng: B.",
               "vocabularyNotes": [
                 {
-                  "word": "socialize",
-                  "ipa": "/ˈsəʊ.ʃəl.aɪz/",
-                  "meaning": "giao lưu, kết bạn xã hội",
-                  "partOfSpeech": "verb"
+                  "word": "social contacts",
+                  "ipa": "/ˈsəʊ.ʃəl ˈkɒn.tækts/",
+                  "meaning": "các mối quan hệ giao lưu xã hội",
+                  "partOfSpeech": "noun phrase"
                 }
               ]
             },
@@ -948,7 +948,7 @@
               "options": [
                 {
                   "key": "A",
-                  "text": "5 years"
+                  "text": "25 years"
                 },
                 {
                   "key": "B",
@@ -959,15 +959,15 @@
                   "text": "15 years"
                 }
               ],
-              "correctAnswer": "B",
-              "answerIndex": 1,
-              "explanationVi": "Track 6: 'Tonight we are proud to celebrate 20 years since our company was founded'. Đáp án chính thức: B.",
+              "correctAnswer": "A",
+              "answerIndex": 0,
+              "explanationVi": "Track 6: Người nói bắt đầu bằng: 'The TST company commenced operations 25 years ago' (Công ty TST bắt đầu đi vào hoạt động từ 25 năm trước, tức đã kinh doanh được 25 năm). 'Two decades ago' (20 năm trước) là lúc công ty mua lại các khu nghỉ dưỡng; 'Over the past 15 years' (15 năm qua) là lúc mở rộng thị trường du lịch quốc tế. Đáp án chính xác là A (25 years).",
               "vocabularyNotes": [
                 {
-                  "word": "found",
-                  "ipa": "/faʊnd/",
-                  "meaning": "thành lập, sáng lập",
-                  "partOfSpeech": "verb"
+                  "word": "commenced operations",
+                  "ipa": "/kəˈmenst ˌɒp.ərˈeɪ.ʃənz/",
+                  "meaning": "bắt đầu đi vào hoạt động",
+                  "partOfSpeech": "verb phrase"
                 }
               ]
             },
@@ -993,11 +993,12 @@
               ],
               "correctAnswer": "A",
               "answerIndex": 0,
-              "explanationVi": "Track 7: 'For our school trip to the City Museum tomorrow, the coach will leave the school gate at 8:00 a.m.'. Đáp án chính thức: A.",
+              "explanationVi": "Track 7: Giáo viên dặn dò về chuyến tham quan: 'the bus fare and your museum entrance fee tomorrow are covered... no fruit or drink inside the museum' (tiền vé vào bảo tàng đã được chi trả, không mang đồ ăn vào bảo tàng). Địa điểm đến là Bảo tàng. Đáp án đúng: A.",
               "vocabularyNotes": [
                 {
-                  "word": "packed lunch",
-                  "meaning": "bữa trưa mang theo",
+                  "word": "entrance fee",
+                  "ipa": "/ˈen.trəns fiː/",
+                  "meaning": "phí / vé vào cửa",
                   "partOfSpeech": "noun phrase"
                 }
               ]
@@ -1007,29 +1008,30 @@
               "questionNumber": 5,
               "partNumber": 1,
               "type": "mcq",
-              "prompt": "What dish is Mary making for dinner tonight, and what time is Peter's music lesson?",
+              "prompt": "[Track 10, Câu 1] On which date did the author sign books?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Chocolate cake — 9:00 a.m."
+                  "text": "On May 21st"
                 },
                 {
                   "key": "B",
-                  "text": "Roast beef — 9:30 a.m."
+                  "text": "On May 23rd"
                 },
                 {
                   "key": "C",
-                  "text": "Fried chicken — 9:45 a.m."
+                  "text": "On May 25th"
                 }
               ],
               "correctAnswer": "C",
               "answerIndex": 2,
-              "explanationVi": "Track 9: Câu 1 Mary làm món gà rán ('fried chicken' -> 1. C); Câu 2 giờ học nhạc của Peter là 9:45 sáng ('9:45 a.m.' -> 2. A). Đáp án chính thức: C.",
+              "explanationVi": "Track 10 (Ghi âm 1): 'The famous novel writer, Karen Baker, was here for the book signing event. Before that, she presented her latest novel, The Nightmare, at 7.30pm on May 23. The signing event took place two days later, on May 25'. Buổi ký tặng sách diễn ra sau đó 2 ngày, tức ngày 25 tháng 5. Ngày 21/5 là ngày độc giả bắt đầu mua vé, ngày 23/5 là buổi ra mắt tiểu thuyết. Đáp án chính xác: C.",
               "vocabularyNotes": [
                 {
-                  "word": "run out of",
-                  "meaning": "hết sạch (nguyên liệu)",
-                  "partOfSpeech": "phrasal verb"
+                  "word": "book signing event",
+                  "ipa": "/bʊk ˈsaɪ.nɪŋ ɪˌvent/",
+                  "meaning": "sự kiện ký tặng sách cho độc giả",
+                  "partOfSpeech": "noun phrase"
                 }
               ]
             },
@@ -1038,29 +1040,30 @@
               "questionNumber": 6,
               "partNumber": 1,
               "type": "mcq",
-              "prompt": "When will the author sign books, and on which day is the Math test?",
+              "prompt": "[Track 10, Câu 2] When is the math test?",
               "options": [
                 {
                   "key": "A",
-                  "text": "May 15th & Tuesday"
+                  "text": "On Tuesday at 8 o'clock"
                 },
                 {
                   "key": "B",
-                  "text": "May 25th & Thursday"
+                  "text": "On Thursday at 8 o'clock"
                 },
                 {
                   "key": "C",
-                  "text": "May 20th & Friday"
+                  "text": "Next Monday at 10 o'clock"
                 }
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Track 10: Tác giả ký tặng sách vào ngày 25 tháng 5 ('May 25th' -> 1. C) và bài kiểm tra Toán diễn ra vào thứ Năm ('Thursday' -> 2. B). Đáp án: B.",
+              "explanationVi": "Track 10 (Ghi âm 2): Giáo viên thông báo: 'It's no longer on Tuesday at 8 o'clock. The test is now on Thursday at the same time'. Lịch thi Toán đã đổi sang thứ Năm vào cùng khung giờ (8 giờ). Thứ Ba là lịch cũ đã hủy, còn thứ Hai tuần tới là bài kiểm tra tiếng Anh. Đáp án chính xác: B.",
               "vocabularyNotes": [
                 {
-                  "word": "sign books",
-                  "meaning": "ký tặng sách",
-                  "partOfSpeech": "verb phrase"
+                  "word": "no longer",
+                  "ipa": "/nəʊ ˈlɒŋ.ɡər/",
+                  "meaning": "không còn nữa",
+                  "partOfSpeech": "adverb phrase"
                 }
               ]
             },
@@ -1069,7 +1072,7 @@
               "questionNumber": 7,
               "partNumber": 1,
               "type": "mcq",
-              "prompt": "Where is the train station located?",
+              "prompt": "[Track 10, Câu 3] Where is the train station located?",
               "options": [
                 {
                   "key": "A",
@@ -1086,7 +1089,7 @@
               ],
               "correctAnswer": "C",
               "answerIndex": 2,
-              "explanationVi": "Track 10 Câu 3: 'the station is right across the street, opposite the park' (như vậy nghĩa là 'The train station is opposite the park' - Phương án C).",
+              "explanationVi": "Track 10 (Ghi âm 3): Người chỉ đường hướng dẫn: 'Keep going and you will see the park on your left. The train station is on the right side of the road' (Đi tiếp sẽ thấy công viên bên tay trái, nhà ga ở bên phải đường, tức là đối diện công viên). Đáp án đúng: C.",
               "vocabularyNotes": [
                 {
                   "word": "opposite",
@@ -1107,7 +1110,7 @@
           "media": {
             "audioUrl": "/audio/vnu-bac3/vnupress-practice-02/listening-part2.mp3"
           },
-          "transcript": "[Track 3 - Question 8]:\nStudent: Excuse me, the library is closing in five minutes. How can I return these books tomorrow morning before 7:00 a.m.?\nLibrarian: You don't need to wait until the counter opens. Just put them into the book return box outside the main door.\n\n[Track 4 - Question 9]:\nMan: Did you buy those black leather shoes we saw at the mall, Jenny?\nWoman: They didn't have my size, so I bought this brown handbag instead. It's big enough to carry my tablet to work!\n\n[Track 5 - Question 10]:\nWoman: Are we still flying to Da Nang on July 15th?\nMan: All morning flights on the 15th were fully booked, so I booked our tickets for July 17th instead.\n\n[Track 11 - Question 11 & 12]:\nDialogue 1:\nMan: You look worried, Lan. Was the final chemistry exam really that hard?\nWoman: Yes, the second part was so difficult that I couldn't finish the last two questions.\nDialogue 2:\nWoman: Look at this winter coat! The design is lovely.\nMan: Yes, it looks great, but look at the price tag—the clothes in this shop are not cheap at all!\n\n[Track 12 - Question 13 & 14]:\nDialogue 1: Who is the woman talking to on the phone? She is talking to her father about coming home for dinner.\nDialogue 2: The boy and girl are discussing how to travel to school tomorrow morning because the bus route is closed.\nDialogue 3: The man compliments the woman and says that wearing a dress to the formal reception was a very good choice.",
+          "transcript": "[Track 3 - Question 8]:\nLibrarian: Good morning.\nStudent: Hello. How can I help you? Well, I borrowed some books and now I'm wondering how to return them.\nLibrarian: Do you have a student card?\nStudent: Certainly. Here you are.\nLibrarian: Good. To return a book, I'll scan your student card and the book you want to return. Then, I will remove it from the account.\nStudent: Great. Thanks for your help.\n\n[Track 4 - Question 9]:\nMan: Oh, you've been to the duty free. What did you get? Cosmetics?\nGirl: You're kidding, right? They're cheaper at the local store. I spotted some stylish shoes, but what was really good value was this handbag look.\nMan: Oh, five dollars. Well, it costs less than the box of chocolates you bought last year.\n\n[Track 11 - Questions 10 & 11]:\nDialogue 1 (Question 10):\nBoy: This was the worst exam ever. I wasn't able to finish all the questions.\nGirl: Me neither. I think it's because I didn't study hard for the exam.\n\nDialogue 2 (Question 11):\nGirl: The new clothes shop on Night Street is so disappointing, isn't it?\nBoy: You're right. T-shirts are boring, and jeans are like the ones in the 19th century. More importantly, they are all too expensive.\n\n[Track 12 - Questions 12, 13, 14]:\nIn this part, you will hear three short conversations. The conversations will be played twice. There is one question for each conversation. For each question, choose the right answer, A, B, or C.\n\nConversation 1 (Question 12):\nBoy: Look. The carnival festival is on next Friday. Do you want to go?\nGirl: Of course. Yes, I really want to go, but I thought it was on in two weeks. There was an advertisement on the city's Facebook fanpage, but I didn't notice the dates.\nBoy: Well, I didn't realize it until my dad read the newspaper and told me.\n\nConversation 2 (Question 13):\nGirl: I didn't see your bike yesterday. How did you go to school?\nBoy: My mom drove me to school yesterday. You know, I couldn't see well in rainy weather. The bus came so late. What about you?\nGirl: It was raining hard yesterday when I walked to school. But I enjoyed the rain. It was such an exciting experience.\n\nConversation 3 (Question 14):\nGirl: Well, it's a shame you can't come to the concert this weekend. I don't want to go alone really. I was planning to wear a black t-shirt and jeans. Do you think that's smart enough?\nFriend: Well, maybe you want to try that pink dress you got from the boutique yesterday.\nGirl: Brilliant idea. Much better than jeans or trousers.\nFriend: Well, if I were you, I would take jeans and t-shirt. It's just a small concert.",
           "questions": [
             {
               "id": "vnup2-l-q8",
@@ -1122,7 +1125,7 @@
                 },
                 {
                   "key": "B",
-                  "text": "How to return library books when the counter is closed"
+                  "text": "How to return borrowed books"
                 },
                 {
                   "key": "C",
@@ -1131,11 +1134,12 @@
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Track 3: Sinh viên hỏi cách trả sách thư viện và thủ thư hướng dẫn bỏ sách vào hộp trả sách ('book return box') bên ngoài cửa chính. Đáp án chính thức: B.",
+              "explanationVi": "Track 3: Sinh viên đến quầy thư viện hỏi cách trả sách đã mượn: 'I borrowed some books and now I'm wondering how to return them'. Thủ thư quét thẻ sinh viên và sách để xóa khỏi tài khoản. Đáp án đúng: B.",
               "vocabularyNotes": [
                 {
-                  "word": "return books",
-                  "meaning": "trả sách thư viện",
+                  "word": "return borrowed books",
+                  "ipa": "/rɪˈtɜːn ˈbɒr.əʊd bʊks/",
+                  "meaning": "trả lại sách đã mượn",
                   "partOfSpeech": "verb phrase"
                 }
               ]
@@ -1145,30 +1149,30 @@
               "questionNumber": 9,
               "partNumber": 2,
               "type": "mcq",
-              "prompt": "What did Jenny buy at the shopping mall?",
+              "prompt": "What did the girl buy at the duty-free shop?",
               "options": [
                 {
                   "key": "A",
-                  "text": "A pair of black shoes"
+                  "text": "A pair of stylish shoes"
                 },
                 {
                   "key": "B",
-                  "text": "A brown handbag"
+                  "text": "A handbag"
                 },
                 {
                   "key": "C",
-                  "text": "A new tablet"
+                  "text": "A box of chocolates"
                 }
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Track 4: Giày không còn cỡ của Jenny nên cô ấy đã mua một chiếc túi xách ('bought this brown handbag instead'). Đáp án chính thức: B.",
+              "explanationVi": "Track 4: Cô gái mua sắm ở cửa hàng miễn thuế và khoe chiếc túi xách với giá hời 5 đô la: 'what was really good value was this handbag look... five dollars'. Cô không mua giày hay mỹ phẩm. Đáp án đúng: B.",
               "vocabularyNotes": [
                 {
-                  "word": "handbag",
-                  "ipa": "/ˈhænd.bæɡ/",
-                  "meaning": "túi xách tay",
-                  "partOfSpeech": "noun"
+                  "word": "duty-free shop",
+                  "ipa": "/ˌdjuː.tiˈfriː ʃɒp/",
+                  "meaning": "cửa hàng miễn thuế",
+                  "partOfSpeech": "noun phrase"
                 }
               ]
             },
@@ -1177,29 +1181,30 @@
               "questionNumber": 10,
               "partNumber": 2,
               "type": "mcq",
-              "prompt": "When will the speakers fly to Da Nang?",
+              "prompt": "[Track 11, Câu 1] What do the speakers say about their exam?",
               "options": [
                 {
                   "key": "A",
-                  "text": "On July 15th"
+                  "text": "They both finished the exam very early."
                 },
                 {
                   "key": "B",
-                  "text": "On July 16th"
+                  "text": "It was the worst exam and they couldn't finish it."
                 },
                 {
                   "key": "C",
-                  "text": "On July 17th"
+                  "text": "The exam questions were surprisingly easy."
                 }
               ],
-              "correctAnswer": "C",
-              "answerIndex": 2,
-              "explanationVi": "Track 5: Các chuyến bay ngày 15/7 đã hết chỗ nên người đàn ông đặt vé vào ngày 17 tháng 7 ('July 17th'). Đáp án chính thức: C.",
+              "correctAnswer": "B",
+              "answerIndex": 1,
+              "explanationVi": "Track 11 (Hội thoại 1): Cậu bé thốt lên: 'This was the worst exam ever. I wasn't able to finish all the questions' và cô gái đồng tình: 'Me neither'. Cả hai đều không làm kịp các câu hỏi và đánh giá đây là kỳ thi tệ nhất. Đáp án đúng: B.",
               "vocabularyNotes": [
                 {
-                  "word": "fully booked",
-                  "meaning": "hết sạch vé / kín chỗ",
-                  "partOfSpeech": "adjective phrase"
+                  "word": "worst",
+                  "ipa": "/wɜːst/",
+                  "meaning": "tồi tệ nhất (dạng so sánh nhất của bad)",
+                  "partOfSpeech": "adjective"
                 }
               ]
             },
@@ -1208,29 +1213,30 @@
               "questionNumber": 11,
               "partNumber": 2,
               "type": "mcq",
-              "prompt": "[Track 11 - Trang 81, Câu 1] Why does the woman feel worried?",
+              "prompt": "[Track 11, Câu 2] What do the speakers say about the clothes in the new shop?",
               "options": [
                 {
                   "key": "A",
-                  "text": "She missed the chemistry exam."
+                  "text": "They are on sale at low prices today."
                 },
                 {
                   "key": "B",
-                  "text": "The exam was very difficult."
+                  "text": "They are very modern and attractive."
                 },
                 {
                   "key": "C",
-                  "text": "She lost her textbook."
+                  "text": "They are boring and too expensive."
                 }
               ],
-              "correctAnswer": "B",
-              "answerIndex": 1,
-              "explanationVi": "Track 11 Câu 1: Bài thi quá khó khiến cô ấy không làm kịp 2 câu cuối ('the exam was so difficult'). Đáp án chính thức: 1. B.",
+              "correctAnswer": "C",
+              "answerIndex": 2,
+              "explanationVi": "Track 11 (Hội thoại 2): Hai người nhận xét về tiệm quần áo mới trên phố Night Street: 'T-shirts are boring, and jeans are like the ones in the 19th century. More importantly, they are all too expensive'. Quần áo vừa lỗi thời, nhàm chán vừa quá đắt đỏ. Đáp án đúng: C.",
               "vocabularyNotes": [
                 {
-                  "word": "final exam",
-                  "meaning": "kỳ thi cuối kỳ",
-                  "partOfSpeech": "noun phrase"
+                  "word": "disappointing",
+                  "ipa": "/ˌdɪs.əˈpɔɪn.tɪŋ/",
+                  "meaning": "gây thất vọng, không như mong đợi",
+                  "partOfSpeech": "adjective"
                 }
               ]
             },
@@ -1239,28 +1245,29 @@
               "questionNumber": 12,
               "partNumber": 2,
               "type": "mcq",
-              "prompt": "[Track 11 - Trang 81, Câu 2] What does the man say about the clothes in the shop?",
+              "prompt": "[Track 12, Câu 1] How did the boy find out about the date of the carnival festival?",
               "options": [
                 {
                   "key": "A",
-                  "text": "They are out of fashion."
+                  "text": "From an advertisement on the city's Facebook fanpage"
                 },
                 {
                   "key": "B",
-                  "text": "They are on sale today."
+                  "text": "From his teacher at school"
                 },
                 {
                   "key": "C",
-                  "text": "They are not cheap."
+                  "text": "His father read the newspaper and told him"
                 }
               ],
               "correctAnswer": "C",
               "answerIndex": 2,
-              "explanationVi": "Track 11 Câu 2: Người đàn ông nhìn bảng giá và nhận xét quần áo ở cửa hàng này không hề rẻ ('not cheap at all'). Đáp án chính thức: 2. C.",
+              "explanationVi": "Track 12 (Hội thoại 1): Cậu bé giải thích việc mình biết ngày hội: 'Well, I didn't realize it until my dad read the newspaper and told me' (Bố đọc báo và nói cho cậu biết). Cô gái thấy quảng cáo trên fanpage Facebook nhưng không để ý ngày tháng. Đáp án đúng: C.",
               "vocabularyNotes": [
                 {
-                  "word": "price tag",
-                  "meaning": "nhãn giá, mác giá",
+                  "word": "carnival festival",
+                  "ipa": "/ˈkɑː.nɪ.vəl ˈfes.tɪ.vəl/",
+                  "meaning": "lễ hội hóa trang đường phố",
                   "partOfSpeech": "noun phrase"
                 }
               ]
@@ -1270,28 +1277,29 @@
               "questionNumber": 13,
               "partNumber": 2,
               "type": "mcq",
-              "prompt": "[Track 12 - Trang 82, Câu 1 & 2] Who is the woman talking to in Dialogue 1, and what are the students discussing in Dialogue 2?",
+              "prompt": "[Track 12, Câu 2] How did the girl travel to school yesterday?",
               "options": [
                 {
                   "key": "A",
-                  "text": "Her boss & what to eat for lunch"
+                  "text": "Her mother drove her in a car"
                 },
                 {
                   "key": "B",
-                  "text": "Her father & how to travel to school"
+                  "text": "She walked to school in the heavy rain"
                 },
                 {
                   "key": "C",
-                  "text": "Her doctor & where to buy books"
+                  "text": "She rode her bicycle as usual"
                 }
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Track 12 Câu 1 & 2: Hội thoại 1 nói chuyện với bố ('her father' -> 1. C); Hội thoại 2 bàn về phương tiện đi học ('how to travel to school' -> 2. B). Đáp án: B.",
+              "explanationVi": "Track 12 (Hội thoại 2): Cậu bé được mẹ chở bằng ô tô vì trời mưa và xe buýt đến muộn. Còn cô gái chia sẻ: 'It was raining hard yesterday when I walked to school. But I enjoyed the rain' (Cô gái đã đi bộ đến trường dưới trời mưa to). Đáp án đúng: B.",
               "vocabularyNotes": [
                 {
-                  "word": "bus route",
-                  "meaning": "tuyến xe buýt",
+                  "word": "rainy weather",
+                  "ipa": "/ˈreɪ.ni ˈweð.ər/",
+                  "meaning": "thời tiết mưa",
                   "partOfSpeech": "noun phrase"
                 }
               ]
@@ -1301,30 +1309,30 @@
               "questionNumber": 14,
               "partNumber": 2,
               "type": "mcq",
-              "prompt": "[Track 12 - Trang 82, Câu 3] What does the man think about the woman's dress?",
+              "prompt": "[Track 12, Câu 3] What does the friend suggest the girl wear to the concert?",
               "options": [
                 {
                   "key": "A",
-                  "text": "It is too formal for the party."
+                  "text": "A black t-shirt and jeans"
                 },
                 {
                   "key": "B",
-                  "text": "Wearing a dress was a good choice."
+                  "text": "The pink dress from the boutique"
                 },
                 {
                   "key": "C",
-                  "text": "She should have worn a suit instead."
+                  "text": "A formal business suit"
                 }
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Track 12 Câu 3: Người đàn ông khen việc mặc chiếc váy đến buổi tiệc là một lựa chọn rất đúng đắn ('Wearing a dress was a good choice'). Đáp án chính thức: 3. B.",
+              "explanationVi": "Track 12 (Hội thoại 3): Người bạn gợi ý: 'maybe you want to try that pink dress you got from the boutique yesterday' và cô gái khen: 'Brilliant idea. Much better than jeans or trousers'. Người bạn khuyên nên thử chiếc váy màu hồng. Đáp án đúng: B.",
               "vocabularyNotes": [
                 {
-                  "word": "compliment",
-                  "ipa": "/ˈkɒm.plɪ.mənt/",
-                  "meaning": "khen ngợi",
-                  "partOfSpeech": "verb"
+                  "word": "boutique",
+                  "ipa": "/buːˈtiːk/",
+                  "meaning": "cửa hàng thời trang nhỏ bán đồ cao cấp",
+                  "partOfSpeech": "noun"
                 }
               ]
             }
@@ -1339,7 +1347,7 @@
           "media": {
             "audioUrl": "/audio/vnu-bac3/vnupress-practice-02/listening-part3.mp3"
           },
-          "transcript": "[Track 8 - Celine & Sarah]:\nCeline and Sarah are talking about their weekend plans. Celine is excited about going to the new art gallery on Saturday morning, while Sarah says she has to finish her marketing report first and will join Celine for lunch afterward.\n\n[Track 14 - Practice 1: Alice & Bob on History Assignment]:\nAlice: Hi Bob, have you started working on our History presentation about the Industrial Revolution yet?\nBob: Yes, Alice! I spent yesterday afternoon in the university library reading two books about steam engines and factories in 19th-century Britain. We have plenty of material!\nAlice: That's great. Did Professor Smith say we have to submit the slides this Friday?\nBob: No, he extended the deadline to next Tuesday, so we still have five days to prepare. Also, instead of writing a long essay, we only need to give a 10-minute presentation with slides.\n\n[Track 15 - Practice 2: Scientific Studies on Helping Others]:\nSpeaker: Many people think that spending money on themselves will make them happiest, or that volunteering takes too much free time. However, recent psychological studies show the opposite. Researchers found that people who spend just two hours a week helping others or doing charity work experience lower stress levels and much higher life satisfaction. In fact, helping other people activates the reward center in our brain and improves both mental and physical health.",
+          "transcript": "[Track 14 - Practice 1: Alice & Bob on History Assignment (Questions 15, 16, 17)]:\nIn this part, you will hear a long conversation. The conversation will be played twice. There are three questions for the conversation. For each question, decide whether the statement is correct or incorrect.\n\nAlice: Hey Bob, have you started the history assignment yet?\nBob: Hi Alice, yeah I started it last night. It's about the industrial revolution right?\nAlice: Yes, that's the one. I'm having trouble finding good sources. Do you have any suggestions?\nBob: I found some good articles on the university library website. Have you checked there?\nAlice: Not yet. I'll look there today. How many pages do we need to write?\nBob: The professor said it should be around 1,500 words. So about 5 to 6 pages.\nAlice: Okay, that's not too bad. Do you want to study together later?\nBob: Sure. How about we meet at the library at 3pm?\nAlice: Sounds good. See you then.\n\n[Track 15 - Practice 2: Scientific Studies on Helping Others (Questions 18, 19, 20)]:\nIn this part, you will hear a talk. The talk will be played twice. There are three questions for the talk. For each question, decide whether the statement is correct or incorrect.\n\nSpeaker: A large number of scientific studies have proved that helping others might be the secret to a happier and healthier life. They say that giving can be rewarding, and the more you give, the more you gain. Moreover, giving your time can often be more valuable to the recipient and more fulfilling to you than giving money. Everyone has time, even if we don't all have the same amount of money, and you can give a few hours a day or a few days a year to help others. In short, helping others can bring you joy, and the key is to find the method that suits you best.",
           "questions": [
             {
               "id": "vnup2-l-q15",
@@ -1359,10 +1367,11 @@
               ],
               "correctAnswer": "A",
               "answerIndex": 0,
-              "explanationVi": "Track 14 Câu 1: Alice hỏi Bob 'have you started working on our History presentation about the Industrial Revolution yet?'. Nhận định là ĐÚNG (Correct). Đáp án chính thức: 1. A.",
+              "explanationVi": "Track 14: Bob xác nhận: 'It's about the industrial revolution right? - Yes, that's the one'. Cả hai đang cùng chuẩn bị bài tập môn Lịch sử về Cách mạng Công nghiệp. Nhận định là ĐÚNG (Correct). Đáp án: A.",
               "vocabularyNotes": [
                 {
                   "word": "Industrial Revolution",
+                  "ipa": "/ɪnˌdʌs.tri.əl ˌrev.əˈluː.ʃən/",
                   "meaning": "Cuộc Cách mạng Công nghiệp",
                   "partOfSpeech": "noun phrase"
                 }
@@ -1373,7 +1382,7 @@
               "questionNumber": 16,
               "partNumber": 3,
               "type": "true_false",
-              "prompt": "[Track 14 - Trang 83, Câu 2] Bob couldn't find any useful books in the university library.",
+              "prompt": "[Track 14 - Trang 83, Câu 2] Bob couldn't find any useful sources for their assignment.",
               "options": [
                 {
                   "key": "A",
@@ -1386,12 +1395,13 @@
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Track 14 Câu 2: Bob nói đã đọc 2 cuốn sách rất hay tại thư viện và có rất nhiều tư liệu ('We have plenty of material!'). Nhận định là SAI (Incorrect). Đáp án chính thức: 2. B.",
+              "explanationVi": "Track 14: Bob nói: 'I found some good articles on the university library website' (Bob đã tìm thấy nhiều bài báo hữu ích trên website thư viện). Nhận định cho rằng Bob không tìm được nguồn tài liệu nào là SAI (Incorrect). Đáp án: B.",
               "vocabularyNotes": [
                 {
-                  "word": "plenty of",
-                  "meaning": "rất nhiều, dồi dào",
-                  "partOfSpeech": "quantifier"
+                  "word": "source",
+                  "ipa": "/sɔːs/",
+                  "meaning": "nguồn tài liệu tham khảo",
+                  "partOfSpeech": "noun"
                 }
               ]
             },
@@ -1400,7 +1410,7 @@
               "questionNumber": 17,
               "partNumber": 3,
               "type": "true_false",
-              "prompt": "[Track 14 - Trang 83, Câu 3] Professor Smith requires the students to hand in their work this Friday.",
+              "prompt": "[Track 14 - Trang 83, Câu 3] The professor requires the history assignment to be around 10 to 12 pages.",
               "options": [
                 {
                   "key": "A",
@@ -1413,12 +1423,13 @@
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Track 14 Câu 3: Bob nói 'No, he extended the deadline to next Tuesday' (Gia hạn sang thứ Ba tuần sau, không phải thứ Sáu tuần này). Nhận định là SAI (Incorrect). Đáp án chính thức: 3. B.",
+              "explanationVi": "Track 14: Bob thông báo: 'The professor said it should be around 1,500 words. So about 5 to 6 pages' (Giáo sư yêu cầu bài viết khoảng 1.500 từ, tương đương 5 đến 6 trang). Nhận định bài viết dài 10 đến 12 trang là SAI (Incorrect). Đáp án: B.",
               "vocabularyNotes": [
                 {
-                  "word": "extend the deadline",
-                  "meaning": "gia hạn thời hạn nộp bài",
-                  "partOfSpeech": "verb phrase"
+                  "word": "professor",
+                  "ipa": "/prəˈfes.ər/",
+                  "meaning": "giáo sư đại học",
+                  "partOfSpeech": "noun"
                 }
               ]
             },
@@ -1440,12 +1451,13 @@
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Track 15 Câu 1: Nghiên cứu chỉ ra rằng những người giúp đỡ người khác có mức độ căng thẳng thấp hơn ('lower stress levels and much higher life satisfaction'). Nhận định là SAI (Incorrect). Đáp án chính thức: 1. B.",
+              "explanationVi": "Track 15: Bài nói mở đầu: 'scientific studies have proved that helping others might be the secret to a happier and healthier life' (giúp đỡ người khác là bí quyết để sống hạnh phúc và khỏe mạnh hơn). Nhận định nói gây căng thẳng và mệt mỏi là SAI (Incorrect). Đáp án: B.",
               "vocabularyNotes": [
                 {
-                  "word": "life satisfaction",
-                  "meaning": "sự hài lòng với cuộc sống",
-                  "partOfSpeech": "noun phrase"
+                  "word": "rewarding",
+                  "ipa": "/rɪˈwɔː.dɪŋ/",
+                  "meaning": "đáng giá, mang lại cảm giác hài lòng",
+                  "partOfSpeech": "adjective"
                 }
               ]
             },
@@ -1467,10 +1479,11 @@
               ],
               "correctAnswer": "B",
               "answerIndex": 1,
-              "explanationVi": "Track 15 Câu 2: Bài nghe nói chỉ cần dành 2 giờ mỗi tuần ('spend just two hours a week helping others'), không phải 10 giờ. Nhận định là SAI (Incorrect). Đáp án chính thức: 2. B.",
+              "explanationVi": "Track 15: Bài nói nêu rõ: 'you can give a few hours a day or a few days a year to help others' (bạn có thể dành vài giờ một ngày hoặc chỉ vài ngày một năm). Nhận định bắt buộc ít nhất 10 giờ mỗi tuần là SAI (Incorrect). Đáp án: B.",
               "vocabularyNotes": [
                 {
                   "word": "charity work",
+                  "ipa": "/ˈtʃær.ə.ti wɜːk/",
                   "meaning": "công việc từ thiện",
                   "partOfSpeech": "noun phrase"
                 }
@@ -1481,7 +1494,7 @@
               "questionNumber": 20,
               "partNumber": 3,
               "type": "true_false",
-              "prompt": "[Track 15 - Trang 84, Câu 3] Volunteering and helping other people is beneficial for both mental and physical health.",
+              "prompt": "[Track 15 - Trang 84, Câu 3] Giving your time to help other people can be more valuable than giving money.",
               "options": [
                 {
                   "key": "A",
@@ -1494,12 +1507,13 @@
               ],
               "correctAnswer": "A",
               "answerIndex": 0,
-              "explanationVi": "Track 15 Câu 3: Câu cuối khẳng định 'helping other people activates the reward center in our brain and improves both mental and physical health'. Nhận định là ĐÚNG (Correct). Đáp án chính thức: 3. A.",
+              "explanationVi": "Track 15: Người nói khẳng định: 'Moreover, giving your time can often be more valuable to the recipient and more fulfilling to you than giving money' (Dành thời gian giúp đỡ thường có giá trị hơn và làm bạn thấy viên mãn hơn so với việc cho tiền). Nhận định là ĐÚNG (Correct). Đáp án: A.",
               "vocabularyNotes": [
                 {
-                  "word": "mental and physical health",
-                  "meaning": "sức khỏe tinh thần và thể chất",
-                  "partOfSpeech": "noun phrase"
+                  "word": "fulfilling",
+                  "ipa": "/fʊlˈfɪl.ɪŋ/",
+                  "meaning": "mang lại cảm giác thỏa mãn, ý nghĩa",
+                  "partOfSpeech": "adjective"
                 }
               ]
             }
