@@ -94,12 +94,12 @@ export async function runToeicSpeakingTests(runner: TestRunner): Promise<void> {
       expect(q10.speakTimeSeconds).toBe(30);
     });
 
-    runner.it('TSP-1.6: Q11 is Express Opinion with 45s prep, 60s speak, and robust OREO responses', () => {
+    runner.it('TSP-1.6: Q11 is Express Opinion with 30s prep (ETS post-Aug-2021 standard), 60s speak, and robust OREO responses', () => {
       const test = TOEIC_SPEAKING_TESTS[0];
       const q11 = test.questions[10];
 
       expect(q11.questionType).toBe('express_opinion');
-      expect(q11.prepTimeSeconds).toBe(45);
+      expect(q11.prepTimeSeconds).toBe(30);
       expect(q11.speakTimeSeconds).toBe(60);
       expect(q11.sampleAnswerLevel8.length > 200).toBe(true);
     });

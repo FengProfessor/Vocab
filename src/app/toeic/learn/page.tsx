@@ -466,13 +466,13 @@ function ToeicLearnContent() {
     <div className="min-h-[100svh] bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased font-sans flex flex-col justify-between overflow-x-clip">
       {/* ── 1. SINGLE-ROW CONTEXTUAL UTILITY BAR (No duplicate nav labels with ToeicEcosystemTopBar) ── */}
       <div className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-        <div className="mx-auto max-w-7xl px-3 py-1.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 min-w-0">
+        <div className="mx-auto max-w-7xl px-3 py-1.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex items-center gap-1.5 shrink-0">
             <select
               aria-label="Chọn mục tiêu điểm TOEIC cá nhân"
               value={targetBand}
               onChange={(e) => setTargetBand(e.target.value as ToeicTargetBand)}
-              className="h-8 rounded-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-2 font-mono text-[11px] font-bold text-slate-800 dark:text-slate-100 focus:outline-hidden focus:border-slate-900 dark:focus:border-amber-400 cursor-pointer shrink-0"
+              className="h-8 max-w-[114px] sm:max-w-none truncate rounded-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 px-1.5 sm:px-2 font-mono text-[11px] font-bold text-slate-800 dark:text-slate-100 focus:outline-hidden focus:border-slate-900 dark:focus:border-amber-400 cursor-pointer shrink-0"
             >
               <option value="350">0–350 · Mất gốc</option>
               <option value="450">450–650 · Ra trường</option>
@@ -489,7 +489,7 @@ function ToeicLearnContent() {
                 type="button"
                 onClick={() => setLearningTrack('lr_only')}
                 title="Chỉ 2 kỹ năng L&R (Chuẩn IIG phổ biến)"
-                className={`px-2 py-1 min-h-[26px] rounded-xs font-mono text-[11px] font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                className={`px-1.5 sm:px-2 py-1 min-h-[26px] rounded-xs font-mono text-[11px] font-bold whitespace-nowrap cursor-pointer transition-colors ${
                   isLrOnly
                     ? 'bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -502,7 +502,7 @@ function ToeicLearnContent() {
                 type="button"
                 onClick={() => setLearningTrack('four_skills')}
                 title="Đủ 4 kỹ năng (+Nói & Viết)"
-                className={`px-2 py-1 min-h-[26px] rounded-xs font-mono text-[11px] font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                className={`px-1.5 sm:px-2 py-1 min-h-[26px] rounded-xs font-mono text-[11px] font-bold whitespace-nowrap cursor-pointer transition-colors ${
                   !isLrOnly
                     ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -531,7 +531,7 @@ function ToeicLearnContent() {
               type="button"
               onClick={() => handleSwitchViewMode('classroom')}
               aria-label={`${stats.totalLessons} Bài giảng Classroom`}
-              className={`inline-flex min-h-[32px] items-center gap-1 px-2.5 py-1 rounded-xs border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+              className={`inline-flex min-h-[32px] items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xs border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
                 viewMode === 'classroom'
                   ? 'border-slate-900 bg-slate-900 text-white dark:border-white dark:bg-white dark:text-slate-900 font-bold'
                   : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
@@ -547,7 +547,8 @@ function ToeicLearnContent() {
               <button
                 type="button"
                 onClick={handleToggleCompleteLesson}
-                className={`inline-flex min-h-[32px] items-center gap-1 px-2.5 py-1 rounded-xs border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+                aria-label={isCurrentLessonCompleted ? 'Bỏ đánh dấu đã xong bài' : 'Đánh dấu đã xong bài'}
+                className={`inline-flex min-h-[32px] items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xs border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
                   isCurrentLessonCompleted
                     ? 'border-emerald-400 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
                     : 'border-slate-300 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
@@ -565,7 +566,7 @@ function ToeicLearnContent() {
               onClick={() => setIsCertModalOpen(true)}
               aria-label="Mở chứng chỉ TOEIC"
               title="Xem chứng chỉ hoàn thành lộ trình TOEIC"
-              className={`inline-flex min-h-[32px] items-center gap-1 px-2.5 py-1 rounded-xs border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
+              className={`inline-flex min-h-[32px] items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xs border text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
                 isCertificateUnlocked
                   ? 'border-amber-400 bg-amber-500 text-slate-950 font-bold'
                   : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'

@@ -275,6 +275,15 @@ export function ToeicLessonViewer({
     setShowAutoNext(true);
   };
 
+  const codePrefix =
+    lesson.moduleId === 'grammar-foundation'
+      ? 'G'
+      : lesson.moduleId === 'listening-tactics'
+      ? 'L'
+      : 'R';
+  const idNumMatch = lesson.id.match(/-(\d{2})(?:-|$)/);
+  const lessonCode = `${codePrefix}${idNumMatch ? idNumMatch[1] : String(lesson.order).padStart(2, '0')}`;
+
   return (
     <article
       aria-label={lesson.title}
@@ -298,9 +307,9 @@ export function ToeicLessonViewer({
 
         {/* Lesson Titles */}
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-xs bg-slate-900 text-white dark:bg-white dark:text-slate-900">
-              {lesson.id}
+          <div className="flex items-start sm:items-center gap-2">
+            <span className="shrink-0 whitespace-nowrap font-mono text-xs font-bold px-2 py-0.5 rounded-xs bg-slate-900 text-white dark:bg-white dark:text-slate-900">
+              {lessonCode}
             </span>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug">
               {lesson.title}
