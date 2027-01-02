@@ -74,6 +74,8 @@ interface VnuSplitPaneProps {
   onOpenPalette?: () => void;
   objectiveAnswered?: number;
   objectiveTotal?: number;
+  onAudioPlayStarted?: (taskId: string) => void;
+  onAudioError?: (taskId: string, audioUrl: string, detail: string) => void;
 }
 
 const ALLOWED_EXPLANATION_TAGS = new Set(['b', 'strong', 'i', 'em', 'u', 'br', 'code']);
@@ -128,6 +130,8 @@ export function VnuSplitPane({
   onOpenPalette,
   objectiveAnswered = 0,
   objectiveTotal = 45,
+  onAudioPlayStarted,
+  onAudioError,
 }: VnuSplitPaneProps) {
   const [explanations, setExplanations] = useState<Record<string, ExplanationData>>({});
   const [loadingExplainId, setLoadingExplainId] = useState<string | null>(null);
@@ -1296,6 +1300,8 @@ export function VnuSplitPane({
                 title={currentTask.title}
                 mode={mode}
                 maxPlays={currentTask.playCountLimit || 2}
+                onPlayStarted={onAudioPlayStarted}
+                onAudioError={onAudioError}
               />
             </div>
           )}

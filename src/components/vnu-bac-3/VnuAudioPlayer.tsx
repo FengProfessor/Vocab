@@ -16,6 +16,8 @@ interface VnuAudioPlayerProps {
   mode?: 'full_simulation' | 'practice';
   maxPlays?: number; // Mặc định 2 lần theo quy chế ULIS
   onPlayLimitReached?: () => void;
+  onPlayStarted?: (taskId: string) => void;
+  onAudioError?: (taskId: string, audioUrl: string, detail: string) => void;
 }
 
 export function VnuAudioPlayer({
@@ -26,11 +28,14 @@ export function VnuAudioPlayer({
   mode = 'full_simulation',
   maxPlays = 2,
   onPlayLimitReached,
+  onPlayStarted,
+  onAudioError,
 }: VnuAudioPlayerProps) {
   const isExamMode = mode === 'full_simulation';
   const storageKey = `vnu_b3_audio_${examId}_${mode}_${taskId}`;
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const hasFiredPlayStartedRef = useRef<boolean>(false);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
@@ -52,6 +57,7 @@ export function VnuAudioPlayer({
     setPlaybackRate(1.0);
     setPlayCount(0);
     setIsLocked(false);
+    hasFiredPlayStartedRef.current = false;
 
     if (audioRef.current) {
       audioRef.current.pause();
@@ -139,6 +145,10 @@ export function VnuAudioPlayer({
           setIsPlaying(true);
           setIsLoading(false);
           setAudioError(null);
+          if (!hasFiredPlayStartedRef.current) {
+            hasFiredPlayStartedRef.current = true;
+            onPlayStarted?.(taskId);
+          }
           if (nextCountToRecord !== null) {
             recordPlayCount(nextCountToRecord);
           }
@@ -184,6 +194,7 @@ export function VnuAudioPlayer({
     setIsLoading(false);
     setIsPlaying(false);
     setAudioError('Lỗi tải tệp âm thanh. Vui lòng thử lại.');
+    onAudioError?.(taskId, audioUrl || '', 'Audio element failed to load');
   };
 
   const handleRetry = () => {

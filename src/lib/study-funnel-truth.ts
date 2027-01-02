@@ -31,6 +31,8 @@ export const CORE_STUDY_FUNNEL_MODULES: readonly StudyFunnelModuleDef[] = [
   { key: 'games', label: 'Đấu Trường & Sân Chơi Arena', emoji: '🎮' },
   { key: 'verb_drill', label: 'Quiz Nhớ Nhanh A·B·C·D', emoji: '⚡' },
   { key: 'toeic', label: 'Thi Thử & Luyện TOEIC', emoji: '🎯' },
+  { key: 'vnu_bac_3', label: 'Thi Thử VNU Bậc 3', emoji: '🎓' },
+  { key: 'vstep', label: 'Thi Thử VSTEP', emoji: '🏅' },
   { key: 'listening', label: 'Luyện Nghe Video', emoji: '🎧' },
   { key: 'daily_reading', label: 'Bài Đọc Hàng Ngày (AI)', emoji: '📰' },
 ] as const;

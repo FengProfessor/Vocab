@@ -30,6 +30,18 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               Tổng quan
             </Link>
             <Link
+              href="/admin/analytics"
+              className="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              Thống kê
+            </Link>
+            <Link
+              href="/admin/health"
+              className="px-3 py-1.5 rounded-lg text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors"
+            >
+              Sức khỏe Web
+            </Link>
+            <Link
               href="/admin/crm"
               className="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
@@ -72,6 +84,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <div className="md:hidden overflow-x-auto border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 flex gap-1 text-xs font-semibold whitespace-nowrap scrollbar-none">
         <Link href="/admin" className="px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
           Tổng quan
+        </Link>
+        <Link href="/admin/analytics" className="px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          Thống kê
+        </Link>
+        <Link href="/admin/health" className="px-2.5 py-1 rounded-md text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40">
+          Sức khỏe Web
         </Link>
         <Link href="/admin/crm" className="px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
           CRM

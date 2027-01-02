@@ -28,6 +28,8 @@ import {
   WritingEvalResult,
 } from '@/types/vnu-bac-3';
 import { recordVnuB3Attempt } from '@/lib/vnu-bac-3/history';
+import { trackFeatureEvent } from '@/lib/feature-analytics';
+import { reportClientApiError, reportClientError } from '@/lib/client-error-reporter';
 import { VnuSplitPane } from './VnuSplitPane';
 import { VnuQuestionPalette } from './VnuQuestionPalette';
 
@@ -65,12 +67,15 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
   const [showMobilePalette, setShowMobilePalette] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [result, setResult] = useState<VnuBac3ScoreResult | null>(null);
+  const [savedToDb, setSavedToDb] = useState<boolean | null>(null);
   const [reviewMode, setReviewMode] = useState<boolean>(false);
 
   const isExamMode = initialMode === 'full_simulation';
+  const modeLabel = isExamMode ? 'exam' : 'practice';
   const draftKey = `vnu_b3_draft_${examId}_${initialMode}`;
   const writingEvalsKey = `vnu_b3_writing_evals_${examId}_${initialMode}`;
   const hasAutoSubmittedRef = useRef<boolean>(false);
+  const hasTrackedStartRef = useRef<boolean>(false);
   const deadlineRef = useRef<number | null>(null);
   const startedAtRef = useRef<number | null>(null);
   const timeLeftRef = useRef<number>(65 * 60);
@@ -91,16 +96,42 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
     currentQuestionId: '',
   });
 
+  const trackExamStartOnce = useCallback(
+    (trigger: string) => {
+      if (hasTrackedStartRef.current) return;
+      hasTrackedStartRef.current = true;
+      trackFeatureEvent({
+        feature: 'vnu_bac_3',
+        eventType: 'start',
+        mode: modeLabel,
+        meta: { examId, trigger },
+      });
+    },
+    [examId, modeLabel],
+  );
+
   // 1. Nạp đề thi an toàn từ API /api/vnu-bac-3/test
   useEffect(() => {
     let isMounted = true;
     hasAutoSubmittedRef.current = false;
+    hasTrackedStartRef.current = false;
+    setSavedToDb(null);
     setLoading(true);
     setError(null);
 
     fetch(`/api/vnu-bac-3/test?id=${examId}`)
       .then((res) => {
-        if (!res.ok) throw new Error(`Lỗi tải đề thi (HTTP ${res.status})`);
+        if (!res.ok) {
+          if (res.status >= 500) {
+            reportClientApiError({
+              path: '/api/vnu-bac-3/test',
+              method: 'GET',
+              status: res.status,
+              message: `Load exam failed HTTP ${res.status}`,
+            });
+          }
+          throw new Error(`Lỗi tải đề thi (HTTP ${res.status})`);
+        }
         return res.json();
       })
       .then((data) => {
@@ -303,9 +334,24 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
       const data = await res.json();
       if (data.success && data.result) {
         setResult(data.result);
+        setSavedToDb(Boolean(data.savedToDb));
         setShowSubmitModal(false);
         setShowResultModal(true);
         setReviewMode(true);
+        trackFeatureEvent({
+          feature: 'vnu_bac_3',
+          eventType: 'complete',
+          mode: modeLabel,
+          meta: {
+            examId,
+            overallScore: data.result.overallScore,
+            readingScore: data.result.readingScore,
+            listeningScore: data.result.listeningScore,
+            passed: Boolean(data.result.isPassed),
+            answeredCount: Object.keys(userAnswers).length,
+            savedToDb: Boolean(data.savedToDb),
+          },
+        });
         try {
           recordVnuB3Attempt({
             examId,
@@ -331,15 +377,29 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
         }
       } else {
         hasAutoSubmittedRef.current = false;
+        if (res.status >= 500) {
+          reportClientApiError({
+            path: '/api/vnu-bac-3/submit',
+            method: 'POST',
+            status: res.status,
+            message: data.error || 'Submit failed',
+          });
+        }
         toast.error(data.error || 'Lỗi khi gửi kết quả nộp bài.');
       }
-    } catch {
+    } catch (err) {
       hasAutoSubmittedRef.current = false;
+      reportClientApiError({
+        path: '/api/vnu-bac-3/submit',
+        method: 'POST',
+        isNetworkError: true,
+        message: err instanceof Error ? err.message : 'Network error on submit',
+      });
       toast.error('Không thể nộp bài do mất kết nối mạng. Vui lòng thử lại.');
     } finally {
       setSubmitting(false);
     }
-  }, [examId, exam, initialMode, userAnswers, writingDrafts, timeSpent, sessionToken, draftKey, writingEvalsKey]);
+  }, [examId, exam, initialMode, modeLabel, userAnswers, writingDrafts, timeSpent, sessionToken, draftKey, writingEvalsKey]);
 
   // Xử lý nộp bài tự động khi hết giờ (luôn giữ tham chiếu mới nhất tránh stale closure)
   const handleAutoSubmit = useCallback(() => {
@@ -391,6 +451,7 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
   // Xử lý chọn đáp án
   const handleAnswerSelect = (questionId: string, answer: string) => {
     if (result || reviewMode) return;
+    trackExamStartOnce('answer');
     setUserAnswers((prev) => ({
       ...prev,
       [questionId]: answer,
@@ -407,6 +468,9 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
 
   // Thay đổi bài nháp Writing (đánh dấu stale nếu đã từng chấm điểm)
   const handleWritingDraftChange = (taskId: string, draft: string) => {
+    if (draft.trim().length >= 5) {
+      trackExamStartOnce('writing');
+    }
     setWritingDrafts((prev) => ({
       ...prev,
       [taskId]: draft,
@@ -416,6 +480,9 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
 
   // Thay đổi ghi chú dàn ý Speaking
   const handleSpeakingNotesChange = (taskId: string, notes: string) => {
+    if (notes.trim().length >= 5) {
+      trackExamStartOnce('speaking');
+    }
     setSpeakingNotes((prev) => ({
       ...prev,
       [taskId]: notes,
@@ -425,10 +492,18 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
   // Chấm điểm bài viết Writing theo Rubric B1
   const handleEvaluateWriting = useCallback(
     async (taskId: string, prompt: string, minWords: number, text: string) => {
-      if (!text || text.trim().split(/\s+/).length < 5) {
+      const wordCount = text ? text.trim().split(/\s+/).filter(Boolean).length : 0;
+      if (wordCount < 5) {
         toast.error('Bài viết cần tối thiểu 5 từ để chấm điểm nhận xét.');
         return;
       }
+      trackExamStartOnce('writing_eval');
+      trackFeatureEvent({
+        feature: 'vnu_bac_3',
+        eventType: 'click',
+        mode: 'writing_eval',
+        meta: { examId, taskId, wordCount },
+      });
       setEvaluatingTaskId(taskId);
       try {
         const res = await fetch('/api/vnu-bac-3/writing-eval', {
@@ -446,6 +521,14 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
         });
         const data = await res.json();
         if (!res.ok || !data.success || !data.evaluation) {
+          if (res.status >= 500) {
+            reportClientApiError({
+              path: '/api/vnu-bac-3/writing-eval',
+              method: 'POST',
+              status: res.status,
+              message: data.error || 'Writing eval failed',
+            });
+          }
           throw new Error(data.error || 'Không thể chấm bài viết lúc này.');
         }
         setWritingEvals((prev) => {
@@ -466,7 +549,7 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
         setEvaluatingTaskId(null);
       }
     },
-    [examId, sessionToken, writingEvalsKey]
+    [examId, sessionToken, writingEvalsKey, trackExamStartOnce]
   );
 
   // Tìm kỹ năng chứa 1 ID câu hỏi/task
@@ -556,6 +639,12 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
 
   // Xin giải thích từng câu (On-Demand Explain)
   const handleRequestExplain = async (questionId: string) => {
+    trackFeatureEvent({
+      feature: 'vnu_bac_3',
+      eventType: 'click',
+      mode: 'explain',
+      meta: { examId, questionId },
+    });
     try {
       const res = await fetch('/api/vnu-bac-3/explain', {
         method: 'POST',
@@ -566,7 +655,17 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
           sessionToken,
         }),
       });
-      if (!res.ok) return null;
+      if (!res.ok) {
+        if (res.status >= 500) {
+          reportClientApiError({
+            path: '/api/vnu-bac-3/explain',
+            method: 'POST',
+            status: res.status,
+            message: `Explain failed HTTP ${res.status}`,
+          });
+        }
+        return null;
+      }
       const data = await res.json();
       if (data.success) {
         return {
@@ -835,6 +934,15 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
             onOpenPalette={() => setShowMobilePalette(true)}
             objectiveAnswered={objectiveAnswered}
             objectiveTotal={objectiveTotal}
+            onAudioPlayStarted={() => trackExamStartOnce('audio')}
+            onAudioError={(taskId, audioUrl, detail) => {
+              reportClientError({
+                kind: 'audio_error',
+                endpoint: audioUrl || `/vnu-bac-3/${examId}/${taskId}`,
+                errorCode: 'AUDIO_LOAD_FAILED',
+                rawMessage: `${detail} (task=${taskId})`,
+              });
+            }}
           />
         </div>
 
@@ -1040,6 +1148,21 @@ export function VnuExamRoom({ examId, initialMode }: VnuExamRoomProps) {
                 </div>
               </div>
             </div>
+
+            {/* Nhắc đăng nhập lưu điểm nếu kết quả chỉ lưu cục bộ (Guest hoặc hết phiên) */}
+            {savedToDb === false && (
+              <div className="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 rounded-sm text-xs font-mono text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  Kết quả đang chỉ lưu tạm trên trình duyệt này. Đăng nhập để lưu lịch sử thi vào tài khoản.
+                </span>
+                <Link
+                  href="/auth?next=/vnu-bac-3"
+                  className="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-sm whitespace-nowrap"
+                >
+                  Đăng nhập lưu điểm
+                </Link>
+              </div>
+            )}
 
             {/* Thông báo Writing & Speaking */}
             <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900 rounded-sm text-xs font-mono text-slate-700 dark:text-slate-300 space-y-1">

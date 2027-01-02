@@ -7,7 +7,7 @@
  * Optimized for mobile touch, dark mode, inflection-tolerant lookup, and smooth cloze rendering.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
@@ -37,6 +37,7 @@ import { ExamInteractiveText } from '@/components/exam/ExamInteractiveText';
 import { InteractiveFormattedText, InteractiveClozeText } from '@/components/vocab';
 import { playWordAudio } from '@/lib/audio';
 import { type WordItem } from '@/lib/daily-reading-morphology';
+import { trackFeatureEvent } from '@/lib/feature-analytics';
 
 // ── Types ──
 interface PassageQuestion {
@@ -146,6 +147,8 @@ export default function DailyReadingPage() {
   const [clozeAnswers, setClozeAnswers] = useState<Record<number, string>>({});
   const [clozeRevealed, setClozeRevealed] = useState(false);
   const [showWordBank, setShowWordBank] = useState(true);
+  const trackedStartIdsRef = useRef<Set<string>>(new Set());
+  const trackedCompleteIdsRef = useRef<Set<string>>(new Set());
 
   // Save word state
   const [savedWords, setSavedWords] = useState<Set<string>>(() => new Set());
@@ -314,6 +317,20 @@ export default function DailyReadingPage() {
   const submitCompletion = useCallback(
     async (mcqScoreVal: number, mcqTotalVal: number, clozeScoreVal: number, clozeTotalVal: number) => {
       if (!exercise) return;
+      if (!trackedCompleteIdsRef.current.has(exercise.id)) {
+        trackedCompleteIdsRef.current.add(exercise.id);
+        trackFeatureEvent({
+          feature: 'daily_reading',
+          eventType: 'complete',
+          meta: {
+            exerciseId: exercise.id,
+            mcqScore: mcqScoreVal,
+            mcqTotal: mcqTotalVal,
+            clozeScore: clozeScoreVal,
+            clozeTotal: clozeTotalVal,
+          },
+        });
+      }
       try {
         await authFetch('/api/practice/daily-reading', {
           method: 'POST',
@@ -910,12 +927,28 @@ export default function DailyReadingPage() {
                                     return;
                                   }
                                   setQAnswers((prev) => ({ ...prev, [qi]: opt }));
+                                  if (exercise && !trackedStartIdsRef.current.has(exercise.id)) {
+                                    trackedStartIdsRef.current.add(exercise.id);
+                                    trackFeatureEvent({
+                                      feature: 'daily_reading',
+                                      eventType: 'start',
+                                      meta: { exerciseId: exercise.id, trigger: 'mcq' },
+                                    });
+                                  }
                                 }}
                                 onKeyDown={(e) => {
                                   if (qRevealed || e.target !== e.currentTarget) return;
                                   if (e.key === 'Enter' || e.key === ' ') {
                                     e.preventDefault();
                                     setQAnswers((prev) => ({ ...prev, [qi]: opt }));
+                                  if (exercise && !trackedStartIdsRef.current.has(exercise.id)) {
+                                    trackedStartIdsRef.current.add(exercise.id);
+                                    trackFeatureEvent({
+                                      feature: 'daily_reading',
+                                      eventType: 'start',
+                                      meta: { exerciseId: exercise.id, trigger: 'mcq' },
+                                    });
+                                  }
                                   }
                                 }}
                                 className={`block w-full rounded-xl border px-3 py-2 text-left text-xs transition-colors min-h-[42px] ${
@@ -1070,9 +1103,17 @@ export default function DailyReadingPage() {
                             <select
                               className="bg-transparent text-current text-xs font-bold focus:outline-none cursor-pointer pr-1"
                               value={selected}
-                              onChange={(e) =>
-                                setClozeAnswers((prev) => ({ ...prev, [id]: e.target.value }))
-                              }
+                              onChange={(e) => {
+                                setClozeAnswers((prev) => ({ ...prev, [id]: e.target.value }));
+                                if (exercise && e.target.value.trim() && !trackedStartIdsRef.current.has(exercise.id)) {
+                                  trackedStartIdsRef.current.add(exercise.id);
+                                  trackFeatureEvent({
+                                    feature: 'daily_reading',
+                                    eventType: 'start',
+                                    meta: { exerciseId: exercise.id, trigger: 'cloze' },
+                                  });
+                                }
+                              }}
                               disabled={clozeRevealed}
                               aria-label={`Điền từ vị trí ${id + 1}`}
                             >

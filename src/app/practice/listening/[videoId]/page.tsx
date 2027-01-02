@@ -29,6 +29,7 @@ import { ListeningControls } from '../components/ListeningControls';
 import { SyncedTranscript } from '../components/SyncedTranscript';
 import { useListeningShortcuts } from '@/hooks/useListeningShortcuts';
 import { useOptionalVocabLookup } from '@/components/vocab/VocabLookupProvider';
+import { trackFeatureEvent } from '@/lib/feature-analytics';
 import type { SubtitleDisplayMode, ListeningVideo } from '@/types/listening';
 
 export default function InteractiveListeningPage() {
@@ -128,6 +129,13 @@ export default function InteractiveListeningPage() {
   // Throttle refs for watch progress persistence
   const lastSavedPercentRef = useRef<number>(-1);
   const lastSaveTimestampRef = useRef<number>(0);
+  const hasTrackedPlayStartRef = useRef<boolean>(false);
+  const hasTrackedPlayCompleteRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    hasTrackedPlayStartRef.current = false;
+    hasTrackedPlayCompleteRef.current = false;
+  }, [videoId]);
 
   // Active cues list wrapped in useMemo
   const cues = useMemo(() => video?.transcript || [], [video?.transcript]);
@@ -162,6 +170,16 @@ export default function InteractiveListeningPage() {
           playerState: state,
           completed: isEnded || pct >= 90,
         });
+
+        if ((isEnded || pct >= 90) && !hasTrackedPlayCompleteRef.current) {
+          hasTrackedPlayCompleteRef.current = true;
+          trackFeatureEvent({
+            feature: 'listening',
+            eventType: 'complete',
+            mode: 'video',
+            meta: { videoId: video.id, percent: pct },
+          });
+        }
       }
     },
     [video]
@@ -189,12 +207,21 @@ export default function InteractiveListeningPage() {
   const handleStateChange = useCallback(
     (state: number) => {
       setPlayerState(state);
+      if (state === 1 && !hasTrackedPlayStartRef.current) {
+        hasTrackedPlayStartRef.current = true;
+        trackFeatureEvent({
+          feature: 'listening',
+          eventType: 'start',
+          mode: 'video',
+          meta: { videoId },
+        });
+      }
       // If paused (2) or ended (0), flush watch progress immediately
       if (state === 2 || state === 0) {
         persistWatchProgress(currentTime, state, true);
       }
     },
-    [currentTime, persistWatchProgress]
+    [currentTime, persistWatchProgress, videoId]
   );
 
   // Seek helper
