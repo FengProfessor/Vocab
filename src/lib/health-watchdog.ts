@@ -172,6 +172,8 @@ export interface WatchdogOverviewPayload {
   vnuPulse: WatchdogVnuPulse;
   groups: WatchdogErrorGroup[];
   systemLimits: readonly WatchdogLimitGroup[];
+  cached?: boolean;
+  stale?: boolean;
 }
 
 export const WATCHDOG_SYSTEM_LIMITS: readonly WatchdogLimitGroup[] = [

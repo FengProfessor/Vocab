@@ -238,22 +238,22 @@ async function collectQuotaMeters(
   const since24h = new Date(Date.now() - DAY_MS).toISOString();
   const todayUtc = new Date().toISOString().slice(0, 10);
 
-  // Wave 1 (4 lightweight HEAD counts)
-  const [profilesRes, wordsRes, srsRes, reviewEventsRes] = await Promise.all([
+  // Wave 1 (6 lightweight counts — strictly <= 7 Nano-DB cap)
+  const [profilesRes, wordsRes, srsRes, reviewEventsRes, dictRes, assessmentsRes] = await Promise.all([
     supabase.from('profiles').select('id', { count: 'exact', head: true }),
     supabase.from('words').select('id', { count: 'estimated', head: true }),
     supabase.from('srs_progress').select('id', { count: 'estimated', head: true }),
     supabase.from('srs_review_events').select('id', { count: 'estimated', head: true }),
+    supabase.from('global_dictionary').select('id', { count: 'estimated', head: true }),
+    supabase.from('user_roadmap_assessments').select('id', { count: 'exact', head: true }),
   ]);
 
-  // Wave 2 (4 lightweight HEAD counts)
-  const [dictRes, usage24hRes, assessmentsRes, aiUsageRes] = await Promise.all([
-    supabase.from('global_dictionary').select('id', { count: 'estimated', head: true }),
+  // Wave 2 (2 lightweight queries)
+  const [usage24hRes, aiUsageRes] = await Promise.all([
     supabase
       .from('feature_usage_events')
       .select('id', { count: 'exact', head: true })
       .gte('created_at', since24h),
-    supabase.from('user_roadmap_assessments').select('id', { count: 'exact', head: true }),
     supabase
       .from('ai_daily_usage')
       .select('count')
@@ -476,25 +476,92 @@ export async function recordWatchdogEventServer(
   return { ok: !upsertErr, tableReady: true, fingerprint };
 }
 
-async function resolveSyntheticGroupIfOpen(
+const OVERVIEW_CACHE_TTL_MS = 2 * 60 * 1000;
+const OVERVIEW_CACHE_STALE_MS = 30 * 60 * 1000;
+
+let cachedOverviewEntry: { data: WatchdogOverviewPayload; updatedAt: number } | null = null;
+let inFlightOverview: Promise<WatchdogOverviewPayload> | null = null;
+
+export function seedWatchdogOverviewCache(payload: WatchdogOverviewPayload): void {
+  cachedOverviewEntry = { data: { ...payload, cached: false, stale: false }, updatedAt: Date.now() };
+}
+
+export function invalidateWatchdogOverviewCache(): void {
+  cachedOverviewEntry = null;
+}
+
+export async function getWatchdogOverviewCachedServer(
   supabase: WatchdogSupabase,
-  explicitFingerprint: string,
+  options: { forceRefresh?: boolean } = {},
+): Promise<WatchdogOverviewPayload> {
+  const now = Date.now();
+  if (!options.forceRefresh && cachedOverviewEntry) {
+    const age = now - cachedOverviewEntry.updatedAt;
+    if (age < OVERVIEW_CACHE_TTL_MS) {
+      return { ...cachedOverviewEntry.data, cached: true, stale: false };
+    }
+    if (age < OVERVIEW_CACHE_STALE_MS) {
+      if (!inFlightOverview) {
+        inFlightOverview = loadWatchdogOverviewServer(supabase)
+          .then((payload) => {
+            seedWatchdogOverviewCache(payload);
+            return payload;
+          })
+          .finally(() => {
+            inFlightOverview = null;
+          });
+        void inFlightOverview.catch(() => {});
+      }
+      return { ...cachedOverviewEntry.data, cached: true, stale: true };
+    }
+  }
+
+  if (!inFlightOverview) {
+    inFlightOverview = loadWatchdogOverviewServer(supabase)
+      .then((payload) => {
+        seedWatchdogOverviewCache(payload);
+        return payload;
+      })
+      .finally(() => {
+        inFlightOverview = null;
+      });
+  }
+
+  try {
+    const fresh = await inFlightOverview;
+    return { ...fresh, cached: false, stale: false };
+  } catch (err) {
+    if (cachedOverviewEntry) {
+      return { ...cachedOverviewEntry.data, cached: true, stale: true };
+    }
+    throw err;
+  }
+}
+
+async function resolveSyntheticGroupsBatch(
+  supabase: WatchdogSupabase,
+  explicitFingerprints: readonly string[],
 ): Promise<void> {
-  const fp = createHash('sha256').update(explicitFingerprint).digest('hex').slice(0, 16);
-  const id = `WD_ERR_${fp}`;
+  if (explicitFingerprints.length === 0) return;
+  const ids = explicitFingerprints.map(
+    (fpKey) => `WD_ERR_${createHash('sha256').update(fpKey).digest('hex').slice(0, 16)}`,
+  );
   const { data } = await supabase
     .from('watchdog_records')
-    .select('id, status, payload')
-    .eq('id', id)
-    .maybeSingle();
+    .select('id, status')
+    .in('id', ids)
+    .neq('status', 'resolved');
 
-  if (!data || data.status === 'resolved') return;
+  const openIds = Array.isArray(data)
+    ? (data as Array<{ id: string }>).map((r) => r.id).filter(Boolean)
+    : [];
+  if (openIds.length === 0) return;
+
   const nowIso = new Date().toISOString();
-  const payload = { ...((data.payload ?? {}) as Record<string, unknown>), resolvedAt: nowIso };
   await supabase
     .from('watchdog_records')
-    .update({ status: 'resolved', payload, updated_at: nowIso })
-    .eq('id', id);
+    .update({ status: 'resolved', updated_at: nowIso })
+    .in('id', openIds);
 }
 
 export async function runWatchdogPatrolServer(
@@ -513,61 +580,76 @@ export async function runWatchdogPatrolServer(
     { path: '/api/vnu-bac-3/test?id=ulis-sample-test-01', label: 'Dữ liệu đề thi mẫu VNU Bậc 3' },
   ];
 
-  // Probe public routes sequentially (fast, local loopback in production, respects timeout)
-  let okCount = 0;
-  let totalMs = 0;
-  const downLabels: string[] = [];
-  for (const route of probeRoutes) {
-    const t0 = Date.now();
-    let status = 0;
-    let errMsg = '';
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
+  // Probe all 6 routes concurrently (~5x faster than sequential loop)
+  const probeResults = await Promise.all(
+    probeRoutes.map(async (route) => {
+      const t0 = Date.now();
+      let status = 0;
+      let errMsg = '';
       try {
-        const res = await fetch(`${probeOrigin}${route.path}`, {
-          method: 'GET',
-          redirect: 'manual',
-          signal: controller.signal,
-          headers: {
-            'User-Agent': 'LingoPro-Watchdog-Patrol/1.0',
-            'X-LingoPro-Watchdog-Probe': '1',
-          },
-        });
-        status = res.status;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
         try {
-          await res.body?.cancel();
-        } catch {
-          /* ignore */
+          const res = await fetch(`${probeOrigin}${route.path}`, {
+            method: 'GET',
+            redirect: 'manual',
+            signal: controller.signal,
+            headers: {
+              'User-Agent': 'LingoPro-Watchdog-Patrol/1.0',
+              'X-LingoPro-Watchdog-Probe': '1',
+            },
+          });
+          status = res.status;
+          try {
+            await res.body?.cancel();
+          } catch {
+            /* ignore */
+          }
+        } finally {
+          clearTimeout(timeout);
         }
-      } finally {
-        clearTimeout(timeout);
+      } catch (err) {
+        errMsg = err instanceof Error ? err.message : 'PROBE_TIMEOUT';
       }
-    } catch (err) {
-      errMsg = err instanceof Error ? err.message : 'PROBE_TIMEOUT';
-    }
-    totalMs += Math.max(1, Date.now() - t0);
-    const healthy = status >= 200 && status < 400;
-    const fpKey = `patrol|probe_down|${route.path}`;
+      const elapsedMs = Math.max(1, Date.now() - t0);
+      const healthy = status >= 200 && status < 400;
+      return { route, status, errMsg, elapsedMs, healthy, fpKey: `patrol|probe_down|${route.path}` };
+    }),
+  );
 
-    if (healthy) {
-      okCount += 1;
-      await resolveSyntheticGroupIfOpen(supabase, fpKey).catch(() => {});
-    } else {
-      downLabels.push(route.label);
-      await recordWatchdogEventServer(supabase, {
-        explicitFingerprint: fpKey,
+  const okCount = probeResults.filter((r) => r.healthy).length;
+  const totalMs = probeResults.reduce((sum, r) => sum + r.elapsedMs, 0);
+  const downResults = probeResults.filter((r) => !r.healthy);
+  const healthyFps = probeResults.filter((r) => r.healthy).map((r) => r.fpKey);
+  const downLabels = downResults.map((r) => r.route.label);
+
+  // Check DB latency + VNU pulse + group rows + batch resolve healthy synthetic groups concurrently
+  const dbT0 = Date.now();
+  const [dbPing, vnuPulse, groupRowsRes] = await Promise.all([
+    supabase.from('profiles').select('id').limit(1),
+    fetchVnuPulse(supabase, 7),
+    supabase
+      .from('watchdog_records')
+      .select('id')
+      .eq('record_type', 'error_group')
+      .range(0, WATCHDOG_MAX_GROUPS),
+    resolveSyntheticGroupsBatch(supabase, healthyFps).catch(() => {}),
+    ...downResults.map((r) =>
+      recordWatchdogEventServer(supabase, {
+        explicitFingerprint: r.fpKey,
         kind: 'probe_down',
         role: 'guest',
-        screenPath: route.path,
-        screenLabel: route.label,
-        endpoint: route.path,
-        statusCode: status || 503,
-        errorCode: errMsg || `HTTP_${status || 0}`,
-        rawMessage: errMsg || `Route ${route.path} returned status ${status}`,
-      }).catch(() => {});
-    }
-  }
+        screenPath: r.route.path,
+        screenLabel: r.route.label,
+        endpoint: r.route.path,
+        statusCode: r.status || 503,
+        errorCode: r.errMsg || `HTTP_${r.status || 0}`,
+        rawMessage: r.errMsg || `Route ${r.route.path} returned status ${r.status}`,
+      }).catch(() => {}),
+    ),
+  ]);
+  const dbMs = Math.max(1, Date.now() - dbT0);
+  const dbOk = !dbPing.error;
 
   const avgMs = Math.round(totalMs / probeRoutes.length);
   const pageProbeLight: WatchdogInfraLight = {
@@ -580,21 +662,8 @@ export async function runWatchdogPatrolServer(
         : `${okCount}/${probeRoutes.length} trang & dữ liệu mẫu mở bình thường (${avgMs} ms)`,
   };
 
-  // Check DB latency + VNU pulse + quota meters
-  const dbT0 = Date.now();
-  const dbPing = await supabase.from('profiles').select('id').limit(1);
-  const dbMs = Math.max(1, Date.now() - dbT0);
-  const dbOk = !dbPing.error;
-
-  const vnuPulse = await fetchVnuPulse(supabase, 7);
-  const { data: groupRows, error: grpErr } = await supabase
-    .from('watchdog_records')
-    .select('id')
-    .eq('record_type', 'error_group')
-    .range(0, WATCHDOG_MAX_GROUPS);
-
-  const tableReady = !isMissingTableError(grpErr);
-  const groupCount = tableReady && Array.isArray(groupRows) ? groupRows.length : 0;
+  const tableReady = !isMissingTableError(groupRowsRes.error);
+  const groupCount = tableReady && Array.isArray(groupRowsRes.data) ? groupRowsRes.data.length : 0;
 
   if (tableReady) {
     // Auto-prune resolved entries older than 30 days
@@ -632,23 +701,27 @@ export async function runWatchdogPatrolServer(
   const infraLights = buildQuickInfraLights({ dbOk, dbMs, vnuPulse, pageProbeLight });
 
   if (tableReady) {
+    const healthyQuotaFps: string[] = [];
+    const quotaAlertTasks: Promise<unknown>[] = [];
     for (const meter of quotaMeters) {
       const fpKey = `patrol|quota_high|${meter.key}`;
       if (meter.percent >= 80) {
-        await recordWatchdogEventServer(supabase, {
-          explicitFingerprint: fpKey,
-          kind: 'quota_high',
-          role: 'admin',
-          severity: meter.percent >= 95 ? 'critical' : 'error',
-          screenPath: '/admin/health',
-          endpoint: `quota/${meter.key}`,
-          errorCode: `QUOTA_${meter.key.toUpperCase()}_HIGH`,
-          rawMessage: `${meter.label}: ${meter.usedLabel} / ${meter.limitLabel} (${meter.percent}%)`,
-          overridePlainTitle: `Hạn mức "${meter.label}" đã dùng tới ${meter.percent}%`,
-          overridePlainReason: `Đang ở mức ${meter.usedLabel} trên trần ${meter.limitLabel}. Nên dọn bớt hoặc nâng cấp sớm.`,
-        }).catch(() => {});
+        quotaAlertTasks.push(
+          recordWatchdogEventServer(supabase, {
+            explicitFingerprint: fpKey,
+            kind: 'quota_high',
+            role: 'admin',
+            severity: meter.percent >= 95 ? 'critical' : 'error',
+            screenPath: '/admin/health',
+            endpoint: `quota/${meter.key}`,
+            errorCode: `QUOTA_${meter.key.toUpperCase()}_HIGH`,
+            rawMessage: `${meter.label}: ${meter.usedLabel} / ${meter.limitLabel} (${meter.percent}%)`,
+            overridePlainTitle: `Hạn mức "${meter.label}" đã dùng tới ${meter.percent}%`,
+            overridePlainReason: `Đang ở mức ${meter.usedLabel} trên trần ${meter.limitLabel}. Nên dọn bớt hoặc nâng cấp sớm.`,
+          }).catch(() => {}),
+        );
       } else {
-        await resolveSyntheticGroupIfOpen(supabase, fpKey).catch(() => {});
+        healthyQuotaFps.push(fpKey);
       }
     }
 
@@ -658,25 +731,31 @@ export async function runWatchdogPatrolServer(
       quotaMeters,
     };
 
-    await supabase.from('watchdog_records').upsert(
-      {
-        id: PATROL_SNAPSHOT_ID,
-        record_type: 'patrol_snapshot',
-        fingerprint: 'patrol_snapshot',
-        status: 'open',
-        hit_count: 1,
-        payload: snapshot as unknown as Record<string, unknown>,
-        last_seen_at: nowIso,
-        updated_at: nowIso,
-      },
-      { onConflict: 'id' },
-    );
+    await Promise.all([
+      resolveSyntheticGroupsBatch(supabase, healthyQuotaFps).catch(() => {}),
+      ...quotaAlertTasks,
+      supabase.from('watchdog_records').upsert(
+        {
+          id: PATROL_SNAPSHOT_ID,
+          record_type: 'patrol_snapshot',
+          fingerprint: 'patrol_snapshot',
+          status: 'open',
+          hit_count: 1,
+          payload: snapshot as unknown as Record<string, unknown>,
+          last_seen_at: nowIso,
+          updated_at: nowIso,
+        },
+        { onConflict: 'id' },
+      ),
+    ]);
   }
 
-  return loadWatchdogOverviewServer(supabase, {
+  const overview = await loadWatchdogOverviewServer(supabase, {
     fallbackSnapshot: { lastPatrolAt: nowIso, infraLights, quotaMeters },
     preloadedVnuPulse: vnuPulse,
   });
+  seedWatchdogOverviewCache(overview);
+  return overview;
 }
 
 export async function loadWatchdogOverviewServer(

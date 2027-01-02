@@ -188,6 +188,21 @@ async function fetchHistoricalAdoption(
   internalUserIds: ReadonlySet<string>,
   includeInternal: boolean,
 ): Promise<HistoricalTableStat[]> {
+  // Engine A: single-query SECURITY DEFINER RPC (replaces 20 PostgREST requests across 4 waves)
+  try {
+    const rpcRes = await supabase.rpc('get_admin_historical_adoption', {
+      p_since: sinceIso,
+      p_internal_ids: Array.from(internalUserIds),
+      p_include_internal: includeInternal,
+    });
+    if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+      return rpcRes.data as HistoricalTableStat[];
+    }
+  } catch {
+    // Fall through to Engine B
+  }
+
+  // Engine B: bounded parallel REST fallback
   const defs = [
     { key: 'srs', label: 'Ôn tập từ vựng (FSRS)', table: 'srs_progress', dateCol: 'last_reviewed_at', userCol: 'user_id' },
     { key: 'words', label: 'Kho từ vựng cá nhân đã lưu', table: 'words', dateCol: 'created_at', userCol: 'added_by' },
@@ -196,7 +211,7 @@ async function fetchHistoricalAdoption(
     { key: 'daily_reading', label: 'Hoàn thành Bài đọc hàng ngày', table: 'daily_reading_completions', dateCol: 'completed_at', userCol: 'user_id' },
     { key: 'toeic', label: 'Lịch sử câu hỏi TOEIC', table: 'user_toeic_question_history', dateCol: 'last_answered_at', userCol: 'user_id' },
     { key: 'arena', label: 'Đấu trường & Sân chơi Arena', table: 'arena_score_events', dateCol: 'created_at', userCol: 'user_id' },
-    { key: 'roadmap', label: 'Tiến độ Lộ trình TOEIC/Học tập', table: 'user_roadmap_steps', dateCol: 'updated_at', userCol: 'user_id' },
+    { key: 'roadmap', label: 'Tiến độ Lộ trình TOEIC/Học tập', table: 'user_roadmap_steps', dateCol: 'created_at', userCol: 'user_id' },
     { key: 'roadmap_assessments', label: 'Bài thi & Đánh giá (VNU / VSTEP / CEFR)', table: 'user_roadmap_assessments', dateCol: 'created_at', userCol: 'user_id' },
     { key: 'quiz', label: 'Kết quả Quiz (legacy)', table: 'quiz_results', dateCol: 'completed_at', userCol: 'user_id' },
   ] as const;
@@ -659,24 +674,32 @@ export async function GET(req: Request): Promise<NextResponse> {
     if (!forceRefresh && cached) {
       const age = now - cached.updatedAt;
       if (age < CACHE_TTL_MS) {
-        return NextResponse.json({
-          ...cached.data,
-          cached: true,
-          stale: false,
-        });
+        return NextResponse.json(
+          {
+            ...cached.data,
+            cached: true,
+            stale: false,
+          },
+          { headers: { 'Cache-Control': 'private, no-store' } },
+        );
       }
       if (age < CACHE_STALE_MS) {
         void refreshCache(auth.supabase!, days, includeInternal).catch(() => {});
-        return NextResponse.json({
-          ...cached.data,
-          cached: true,
-          stale: true,
-        });
+        return NextResponse.json(
+          {
+            ...cached.data,
+            cached: true,
+            stale: true,
+          },
+          { headers: { 'Cache-Control': 'private, no-store' } },
+        );
       }
     }
 
     const fresh = await refreshCache(auth.supabase!, days, includeInternal);
-    return NextResponse.json(fresh);
+    return NextResponse.json(fresh, {
+      headers: { 'Cache-Control': 'private, no-store' },
+    });
   } catch (error: unknown) {
     const sr = sessionErrorResponse(error);
     if (sr) return sr;

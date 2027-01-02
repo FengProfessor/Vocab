@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { authorizeWebAdmin } from '@/lib/admin-auth';
 import { safeErrorResponse } from '@/lib/api-security';
 import { sessionErrorResponse } from '@/lib/session-response';
-import { applyWatchdogActionServer } from '@/lib/health-watchdog-server';
+import { applyWatchdogActionServer, invalidateWatchdogOverviewCache } from '@/lib/health-watchdog-server';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,6 +38,10 @@ export async function POST(req: Request): Promise<NextResponse> {
       fingerprint,
       probeOrigin,
     );
+
+    if (result.ok) {
+      invalidateWatchdogOverviewCache();
+    }
 
     return NextResponse.json({
       success: result.ok,

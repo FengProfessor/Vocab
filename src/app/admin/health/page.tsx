@@ -14,7 +14,6 @@ import {
   Wrench,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/lib/supabase';
 import { authFetch } from '@/lib/auth-fetch';
 import type {
   WatchdogErrorGroup,
@@ -23,6 +22,31 @@ import type {
 } from '@/lib/health-watchdog';
 
 const CACHE_KEY = 'lp:admin:health-watchdog:v1';
+
+function readCachedWatchdog(): WatchdogOverviewPayload | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = sessionStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as WatchdogOverviewPayload;
+    if (parsed?.success) return parsed;
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+function broadcastHealthStatus(payload: WatchdogOverviewPayload) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent('lp-admin-health-updated', {
+      detail: {
+        overallStatus: payload.overallStatus,
+        openCount: payload.counts.openCriticalAndError,
+      },
+    }),
+  );
+}
 
 function formatVnDateTime(iso: string | null | undefined): string {
   if (!iso) return 'Chưa quét lần nào';
@@ -39,10 +63,11 @@ function formatVnDateTime(iso: string | null | undefined): string {
 
 export default function AdminHealthWatchdogPage() {
   const router = useRouter();
-  const [data, setData] = useState<WatchdogOverviewPayload | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [data, setData] = useState<WatchdogOverviewPayload | null>(() => readCachedWatchdog());
+  const [isLoading, setIsLoading] = useState<boolean>(() => readCachedWatchdog() === null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isPatrolling, setIsPatrolling] = useState(false);
+  const [autoRefresh, setAutoRefresh] = useState(false);
   const [busyFingerprint, setBusyFingerprint] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -52,39 +77,16 @@ export default function AdminHealthWatchdogPage() {
 
   const loadOverview = useCallback(
     async (forceRefresh = false) => {
-      if (typeof window !== 'undefined' && !forceRefresh) {
-        try {
-          const raw = sessionStorage.getItem(CACHE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw) as WatchdogOverviewPayload;
-            if (parsed?.success) {
-              setData(parsed);
-              setIsLoading(false);
-            }
-          }
-        } catch {
-          /* ignore */
-        }
-      }
-
       if (forceRefresh) setIsRefreshing(true);
 
       try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (!user) {
-          router.push('/auth?next=/admin/health');
-          return;
-        }
-
         const res = await authFetch(`/api/admin/health-watchdog/overview${forceRefresh ? '?refresh=1' : ''}`);
         if (res.status === 401) {
-          router.push('/auth?next=/admin/health');
+          router.replace('/auth?next=/admin/health');
           return;
         }
         if (res.status === 403) {
-          router.push('/');
+          router.replace('/');
           return;
         }
         if (!res.ok) {
@@ -99,6 +101,7 @@ export default function AdminHealthWatchdogPage() {
           } catch {
             /* ignore */
           }
+          broadcastHealthStatus(json);
         }
       } catch (err) {
         setErrorMsg(err instanceof Error ? err.message : 'Chưa tải được Bảng Sức Khỏe Web.');
@@ -113,6 +116,14 @@ export default function AdminHealthWatchdogPage() {
   useEffect(() => {
     void loadOverview(false);
   }, [loadOverview]);
+
+  useEffect(() => {
+    if (!autoRefresh) return;
+    const timer = setInterval(() => {
+      void loadOverview(true);
+    }, 60_000);
+    return () => clearInterval(timer);
+  }, [autoRefresh, loadOverview]);
 
   const handleRunPatrol = async () => {
     setIsPatrolling(true);
@@ -129,6 +140,7 @@ export default function AdminHealthWatchdogPage() {
       } catch {
         /* ignore */
       }
+      broadcastHealthStatus(json);
       toast.success(json.message || 'Đã quét xong các trang chính và dữ liệu hệ thống.');
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Không quét được lúc này.');
@@ -232,8 +244,13 @@ export default function AdminHealthWatchdogPage() {
           <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
             Theo dõi lỗi toàn bộ vai trò &amp; hạn mức
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Kiểm tra tự động gần nhất: {formatVnDateTime(data?.lastPatrolAt)}
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-2">
+            <span>Kiểm tra tự động gần nhất: {formatVnDateTime(data?.lastPatrolAt)}</span>
+            {data && (
+              <span className="inline-flex items-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-0.5 text-[10px] font-mono text-slate-500 dark:text-slate-400">
+                {data.cached ? (data.stale ? 'Cache SWR (đang cập nhật)' : 'Cache SWR') : 'Trực tiếp'}
+              </span>
+            )}
           </p>
         </div>
 
@@ -246,6 +263,21 @@ export default function AdminHealthWatchdogPage() {
           >
             <SearchCheck className="h-4 w-4" />
             <span>{isPatrolling ? 'Đang quét...' : 'Quét kiểm tra ngay'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAutoRefresh((v) => !v)}
+            className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors ${
+              autoRefresh
+                ? 'border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${autoRefresh ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}
+            />
+            <span>Tự cập nhật (60s)</span>
           </button>
 
           <button
